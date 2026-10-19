@@ -12,9 +12,16 @@ describe("action plan priorities", () => {
     expect(plan.find((f) => f.id === "faq")?.priority).toBe("P1");
   });
   it("findings are sorted P0 first", () => {
-    expect(plan[0].priority).toBe("P0");
+    expect(plan[0]?.priority).toBe("P0");
   });
   it("AI assistant tests are never marked executed", () => {
     expect(a.aiTestsExecuted).toBe(false);
+  });
+  it("stays a labeled local demo with no service plan", () => {
+    expect(a.mode).toBe("demo");
+    expect(a.origin).toBe("https://ledgerly.example");
+    expect(a.servicePlan).toBeUndefined();
+    expect(a.serviceFindings).toBeUndefined();
+    expect(a.slug).toBeUndefined();
   });
 });
