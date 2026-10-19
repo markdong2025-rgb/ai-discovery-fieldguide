@@ -6,9 +6,9 @@ import type { Check } from "@/lib/audit-types";
 export const Route = createFileRoute("/results")({
   head: () => ({
     meta: [
-      { title: "Audit results — AI Visibility Audit" },
+      { title: "Audit results — Website Intelligence Audit" },
       { name: "description", content: "Pages accessed, extracted product profile, and content, FAQ and structured-data checks with evidence." },
-      { property: "og:title", content: "Audit results — AI Visibility Audit" },
+      { property: "og:title", content: "Audit results — Website Intelligence Audit" },
       { property: "og:description", content: "Evidence-backed findings about how your website describes your product." },
     ],
   }),
@@ -41,7 +41,7 @@ function ResultsPage() {
 
       <section className="card p-5">
         <h2 className="font-semibold">Pages accessed</h2>
-        <p className="text-sm text-muted-foreground">Every URL requested during this audit, with the response received.</p>
+        <p className="text-sm text-muted-foreground">Every URL the audit service reported, with the response it received.</p>
         <ul className="mt-4 divide-y">
           {audit.pages.map((p) => (
             <li key={p.url} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
@@ -103,6 +103,7 @@ function ResultsPage() {
           <span className="rounded-full bg-unverified-soft px-2 py-0.5 font-mono text-[11px] text-unverified">Not executed</span>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">No queries were sent to ChatGPT, Claude or Perplexity. We make no claim about what they currently say. You can test manually with prompts like:</p>
+        {audit.aiNote && <p className="mt-2 text-xs text-muted-foreground">Service note: {audit.aiNote}</p>}
         <ul className="mt-3 space-y-1 font-mono text-xs">
           <li>“What is {name}?”</li>
           <li>“What are the best {audit.fields.find((f) => f.key === "category")?.value.replace("Not determined", "tools") ?? "tools"} for {audit.input.audience || "small teams"}?”</li>

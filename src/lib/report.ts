@@ -2,8 +2,9 @@ import type { Audit, Finding } from "./audit-types";
 
 export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, string>) {
   const L: string[] = [];
-  L.push(`# AI Visibility Audit — ${a.origin}`);
-  L.push(a.mode === "demo" ? `\n> DEMO DATA — fictional example, no real website was analyzed.\n` : `\n> Live website analysis, ${new Date(a.createdAt).toUTCString()}.\n`);
+  L.push(`# Website Intelligence Audit — ${a.origin}`);
+  L.push(a.mode === "demo" ? `\n> DEMO DATA — fictional example, no real website was analyzed.\n` : `\n> Live website analysis from the Website Intelligence service, ${new Date(a.createdAt).toUTCString()}.\n`);
+  if (a.slug) L.push(`> Report id: ${a.slug}\n`);
   L.push(`> No AI assistants (ChatGPT, Claude, Perplexity) were tested.\n`);
   L.push(`## Pages accessed`);
   a.pages.forEach((p) => L.push(`- [${p.ok ? "ok" : "fail"}] ${p.kind} — ${p.url} (${p.status ?? p.error ?? "n/a"})`));

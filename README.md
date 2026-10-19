@@ -4,6 +4,8 @@ Build a functional MVP prototype for an AI Visibility Audit tool for indie SaaS 
 
 Target users: English-speaking indie SaaS founders who want to understand how AI assistants describe and discover their products.
 
+Live audits call the Python FastAPI service on Fly.io. Set the server env var `WI_API_BASE_URL` (default `https://wi-audit-gomin.fly.dev`). See [Website Intelligence API](#website-intelligence-api). AI assistant tests are not executed.
+
 The product must have three main screens:
 
 1. Audit Input
@@ -70,3 +72,26 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Website Intelligence API
+
+This UI does not crawl websites. The server function `runAudit` proxies `POST /api/audit` on the Python FastAPI backend hosted on Fly.io.
+
+```sh
+# Server-only. Do not prefix with VITE_ (that would expose it to the browser).
+WI_API_BASE_URL=https://wi-audit-gomin.fly.dev
+```
+
+If `WI_API_BASE_URL` is unset, the server function uses `https://wi-audit-gomin.fly.dev`.
+
+The request body requires `url` and `email`, plus optional `product_name`, `target_audience`, and `competitors`. A 200 response is mapped in the browser session onto the existing Results and Plan screens. Markdown and JSON exports are built in the client from that mapped audit (trial export files on the API host may be ephemeral).
+
+The first completed audit for an email is free. The next one returns **HTTP 402**:
+
+```json
+{ "error": "free_exhausted", "message": "Free tier used. Upgrade to Pro ($39/mo).", "upgrade": { "configured": false, "url": "#", "label": "Upgrade to Pro ($39/mo)", "note": "Checkout not configured — test mode." } }
+```
+
+The form shows that message. When `upgrade.configured` is true and `upgrade.url` is `https://…`, the button links there. Otherwise the note is shown as test mode and this app does not collect payment.
+
+Demo mode never calls the API. ChatGPT, Claude, and Perplexity tests are **not executed**.

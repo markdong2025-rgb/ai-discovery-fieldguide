@@ -25,7 +25,7 @@ export function ModeBanner({ audit }: { audit: Audit }) {
     );
   return (
     <div className="rounded-lg border border-verified/30 bg-verified-soft px-4 py-3 text-sm text-verified">
-      <strong>Live analysis.</strong> {audit.pages.filter((p) => p.ok).length} URLs on {audit.origin} were fetched on {new Date(audit.createdAt).toLocaleString()}. Extraction is rule-based, not AI.
+      <strong>Live analysis.</strong> The Website Intelligence service opened {audit.pages.filter((p) => p.ok).length} URL{audit.pages.filter((p) => p.ok).length === 1 ? "" : "s"} on {audit.origin} ({new Date(audit.createdAt).toLocaleString()}). AI assistant tests were not executed.
     </div>
   );
 }
@@ -42,8 +42,8 @@ export function Header() {
     <header className="border-b bg-card">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="grid h-6 w-6 place-items-center rounded bg-primary font-mono text-xs text-primary-foreground">AV</span>
-          AI Visibility Audit
+          <span className="grid h-6 w-6 place-items-center rounded bg-primary font-mono text-xs text-primary-foreground">WI</span>
+          Website Intelligence Audit
         </Link>
         <nav className="flex items-center gap-1 text-sm">
           {STEPS.map((s, i) => (
