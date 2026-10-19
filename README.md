@@ -95,3 +95,11 @@ The first completed audit for an email is free. The next one returns **HTTP 402*
 The form shows that message. When `upgrade.configured` is true and `upgrade.url` is `https://…`, the button links there. Otherwise the note is shown as test mode and this app does not collect payment.
 
 Demo mode never calls the API. ChatGPT, Claude, and Perplexity tests are **not executed**.
+
+### Fly preview (this UI only)
+
+`fly.toml` targets a separate app, `wi-audit-ui-preview`, not the Python app `wi-audit-gomin`. The image builds the Nitro `node-server` output and listens on `PORT` (Fly uses 8080). `WI_API_BASE_URL` is set in `fly.toml` `[env]` for the server process.
+
+```sh
+fly deploy --ha=false
+```

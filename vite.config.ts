@@ -12,4 +12,6 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Fly preview runs Node. Lovable's own builds still pin Cloudflare inside the sandbox.
+  nitro: { preset: "node-server" },
 });
