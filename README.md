@@ -1,14 +1,64 @@
-# Welcome to your Lovable project
+# Ai Discovery Fieldguide
+
+Build a functional MVP prototype for an AI Visibility Audit tool for indie SaaS founders.
+
+Target users: English-speaking indie SaaS founders who want to understand how AI assistants describe and discover their products.
+
+The product must have three main screens:
+
+1. Audit Input
+
+- Website URL input (required).
+- Product name, target audience, and competitor fields (optional).
+- A Run Audit button.
+- URL validation and clear loading/error states.
+
+2. Audit Results
+
+- Show which website pages were actually accessed.
+- Extract the product name, category, features, target audience, pricing, and positioning.
+- Display findings with evidence URLs.
+- Clearly distinguish verified findings, hypotheses, and unverified items.
+- Show website content, FAQ, and structured-data checks.
+- Never fabricate website analysis or AI model test results.
+
+3. Optimization Action Plan
+
+- Prioritized findings (P0–P3).
+- Evidence and source URLs for each finding.
+- Specific recommended changes.
+- Editable copy suggestions and FAQ drafts.
+- A structured-data draft where appropriate.
+- Copy and export report functionality.
+
+Design requirements:
+
+- Professional, minimalist B2B SaaS interface.
+- Clean typography and restrained colors.
+- Responsive desktop and mobile layouts.
+- Clear navigation and intuitive user flow.
+- Include realistic but explicitly labeled demo data for preview purposes.
+
+Technical requirements:
+
+- Build a working interactive prototype, not just a static landing page.
+- Separate demo mode from real analysis mode.
+- Do not claim real website analysis has occurred unless the website was actually accessed and analyzed.
+- Do not claim that ChatGPT, Claude, or Perplexity has been tested unless an actual test was executed.
+- Keep the architecture simple and suitable for a non-technical founder.
+- Do not add authentication, payment processing, subscriptions, or automatic website publishing in this first iteration.
+
+Start by creating the three screens and the end-to-end interaction flow. Then explain what currently works, what is still simulated, and what is required to connect real website analysis.
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/1ff30b20-fd8b-4150-afe4-d1c5fbfba044).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +70,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
