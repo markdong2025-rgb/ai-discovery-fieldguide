@@ -1,0 +1,9 @@
+node_modules
+.output
+dist
+.git
+.cursor
+*.md
+coverage
+.vercel
+.fly

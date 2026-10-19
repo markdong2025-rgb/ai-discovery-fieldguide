@@ -1,54 +1,65 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { emailProblem, publicUrlProblem } from "@/lib/audit-input";
 import { runAudit } from "@/lib/audit.functions";
 import { saveAudit } from "@/lib/audit-store";
 import { demoAudit } from "@/lib/demo-data";
+import { checkoutHref, type UpgradeOffer } from "@/lib/python-audit";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "AI Visibility Audit — How AI assistants see your SaaS" },
-      { name: "description", content: "Audit how clearly your SaaS website explains itself to AI assistants. Evidence-based checks and an action plan." },
-      { property: "og:title", content: "AI Visibility Audit for indie SaaS" },
-      { property: "og:description", content: "Evidence-based website checks and a prioritized plan to improve AI discoverability." },
+      { title: "Website Intelligence Audit — How clearly your site explains your product" },
+      { name: "description", content: "Audit how clearly a public website explains a product. Evidence-based checks and an action plan. AI assistant tests are not executed." },
+      { property: "og:title", content: "Website Intelligence Audit" },
+      { property: "og:description", content: "Evidence-based website checks and a prioritized plan. AI assistant tests are not executed." },
     ],
   }),
   component: InputPage,
 });
 
-function validUrl(v: string) {
-  try {
-    const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`);
-    return /^https?:$/.test(u.protocol) && /\.[a-z]{2,}$/i.test(u.hostname);
-  } catch {
-    return false;
-  }
-}
-
-const STAGES = ["Fetching homepage…", "Discovering pricing, FAQ and about pages…", "Checking robots.txt, sitemap and llms.txt…", "Extracting findings…"];
+const STAGES = ["Contacting the audit service…", "Reading public pages…", "Extracting findings…", "Preparing your results…"];
 
 function InputPage() {
   const nav = useNavigate();
   const audit = useServerFn(runAudit);
-  const [form, setForm] = useState({ url: "", productName: "", audience: "", competitors: "" });
+  const [form, setForm] = useState({ url: "", email: "", productName: "", audience: "", competitors: "" });
   const [touched, setTouched] = useState(false);
   const [loading, setLoading] = useState(false);
   const [stage, setStage] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const urlOk = validUrl(form.url.trim());
+  const [upgrade, setUpgrade] = useState<UpgradeOffer & { message: string } | null>(null);
+  const urlProblem = publicUrlProblem(form.url);
+  const mailProblem = emailProblem(form.email);
+  const urlOk = urlProblem === null;
+  const emailOk = mailProblem === null;
+  const payHref = upgrade ? checkoutHref(upgrade) : undefined;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setTouched(true);
-    if (!urlOk) return;
+    if (!urlOk || !emailOk) return;
     setError(null);
+    setUpgrade(null);
     setLoading(true);
     setStage(0);
     const timer = setInterval(() => setStage((s) => Math.min(s + 1, STAGES.length - 1)), 2200);
     try {
-      const result = await audit({ data: { ...form, url: form.url.trim() } });
-      saveAudit(result);
+      const result = await audit({
+        data: {
+          url: form.url.trim(),
+          email: form.email.trim(),
+          productName: form.productName,
+          audience: form.audience,
+          competitors: form.competitors,
+        },
+      });
+      if (!result.ok) {
+        setUpgrade({ message: result.message, ...result.upgrade });
+        return;
+      }
+      saveAudit(result.audit);
       nav({ to: "/results" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "The audit failed. No analysis was performed.");
@@ -70,19 +81,24 @@ function InputPage() {
       <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
         <section>
           <p className="eyebrow">Step 1 · Audit input</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">How clearly does your website explain your product to AI assistants?</h1>
-          <p className="mt-4 text-muted-foreground">We fetch your public pages, extract what a crawler can actually read, and show every finding with its source URL. Nothing is guessed silently.</p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">How clearly does your website explain your product?</h1>
+          <p className="mt-4 text-muted-foreground">Website Intelligence Audit sends your public URL to the audit service, which reads the pages a crawler can see and returns every finding with its source URL.</p>
           <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
-            <li>· Reads up to 9 URLs: homepage, pricing, FAQ, about, features, robots.txt, sitemap, llms.txt</li>
+            <li>· The service opens public pages such as the homepage, pricing, FAQ, and about</li>
             <li>· Labels each finding <span className="text-verified">verified</span>, <span className="text-hypothesis">hypothesis</span> or <span className="text-unverified">unverified</span></li>
-            <li>· Does <strong className="text-foreground">not</strong> query ChatGPT, Claude or Perplexity in this version</li>
+            <li>· Does <strong className="text-foreground">not</strong> query ChatGPT, Claude or Perplexity — those tests are not executed</li>
           </ul>
         </section>
 
         <form onSubmit={submit} className="card p-5 sm:p-6" noValidate>
           <label className="block text-sm font-medium" htmlFor="url">Website URL <span className="text-destructive">*</span></label>
           <input id="url" className="field mt-1.5" placeholder="https://yourproduct.com" value={form.url} onChange={set("url")} onBlur={() => setTouched(true)} disabled={loading} inputMode="url" autoComplete="url" />
-          {touched && !urlOk && <p className="mt-1.5 text-xs text-destructive">{form.url ? "Enter a valid public URL, e.g. https://example.com" : "Website URL is required."}</p>}
+          {touched && urlProblem && <p className="mt-1.5 text-xs text-destructive">{urlProblem}</p>}
+
+          <label className="mt-4 block text-sm font-medium" htmlFor="email">Email <span className="text-destructive">*</span></label>
+          <input id="email" className="field mt-1.5" type="email" placeholder="you@company.com" value={form.email} onChange={set("email")} onBlur={() => setTouched(true)} disabled={loading} autoComplete="email" />
+          <p className="mt-1.5 text-xs text-muted-foreground">Required. One free completed audit per email. Used only to count that run.</p>
+          {touched && mailProblem && <p className="mt-1.5 text-xs text-destructive">{mailProblem}</p>}
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
@@ -98,6 +114,18 @@ function InputPage() {
           <input id="comp" className="field mt-1.5" placeholder="e.g. FreshBooks, Wave" value={form.competitors} onChange={set("competitors")} disabled={loading} />
 
           {error && <div role="alert" className="mt-5 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">{error}</div>}
+          {upgrade && (
+            <div role="alert" className="mt-5 rounded-md border border-hypothesis/40 bg-hypothesis-soft px-3 py-3 text-sm text-hypothesis">
+              <p className="font-medium">Free audit used</p>
+              <p className="mt-1">{upgrade.message}</p>
+              {upgrade.note ? <p className="mt-1">{upgrade.note}</p> : <p className="mt-1">Checkout is not configured (test mode). No payment is collected in this app.</p>}
+              {payHref ? (
+                <a className="btn btn-primary mt-3" href={payHref} target="_blank" rel="noreferrer">{upgrade.label || "Upgrade"}</a>
+              ) : (
+                <p className="mt-2 text-xs">{upgrade.label}. No payment is collected in this app.</p>
+              )}
+            </div>
+          )}
 
           <button type="submit" className="btn btn-primary mt-6 w-full" disabled={loading}>
             {loading ? <><span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />{STAGES[stage]}</> : "Run audit"}

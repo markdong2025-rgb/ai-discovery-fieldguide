@@ -112,6 +112,17 @@ export function buildPlan(a: Audit): Finding[] {
   return f.sort((x, y) => ORDER.indexOf(x.priority) - ORDER.indexOf(y.priority));
 }
 
+export function initialDrafts(a: Audit): { copy: string; faq: string; jsonld: string } {
+  const base = defaultDrafts(a);
+  const seeds = a.draftSeeds;
+  if (!seeds) return base;
+  return {
+    copy: seeds.copy?.trim() || base.copy,
+    faq: seeds.faq?.trim() || base.faq,
+    jsonld: seeds.jsonld?.trim() || base.jsonld,
+  };
+}
+
 export function defaultDrafts(a: Audit) {
   const v = (k: string) => a.fields.find((x) => x.key === k);
   const name = a.input.productName || v("name")?.value || "YourProduct";

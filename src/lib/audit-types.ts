@@ -2,6 +2,7 @@ export type Status = "verified" | "hypothesis" | "unverified";
 
 export interface AuditInput {
   url: string;
+  email?: string;
   productName?: string;
   audience?: string;
   competitors?: string;
@@ -51,6 +52,13 @@ export interface Audit {
   checks: Check[];
   faqQuestions: string[];
   aiTestsExecuted: false;
+  /** Python report id, when this audit came from the Website Intelligence API. */
+  slug?: string;
+  /** Service disclosure. Always describes tests as not executed. */
+  aiNote?: string;
+  /** Action pack from the API. Plan falls back to local rules when absent (demo). */
+  servicePlan?: Finding[];
+  draftSeeds?: { copy?: string; faq?: string; jsonld?: string };
 }
 
 export type Priority = "P0" | "P1" | "P2" | "P3";
