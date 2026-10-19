@@ -112,14 +112,14 @@ export function buildPlan(a: Audit): Finding[] {
   return f.sort((x, y) => ORDER.indexOf(x.priority) - ORDER.indexOf(y.priority));
 }
 
-export function initialDrafts(a: Audit) {
+export function initialDrafts(a: Audit): { copy: string; faq: string; jsonld: string } {
   const base = defaultDrafts(a);
   const seeds = a.draftSeeds;
   if (!seeds) return base;
   return {
-    copy: seeds.copy?.trim() ? seeds.copy : base.copy,
-    faq: seeds.faq?.trim() ? seeds.faq : base.faq,
-    jsonld: seeds.jsonld?.trim() ? seeds.jsonld : base.jsonld,
+    copy: seeds.copy?.trim() || base.copy,
+    faq: seeds.faq?.trim() || base.faq,
+    jsonld: seeds.jsonld?.trim() || base.jsonld,
   };
 }
 

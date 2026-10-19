@@ -118,15 +118,27 @@ interface RawFinding {
 
 function rawFindings(v: unknown): RawFinding[] {
   if (!Array.isArray(v)) return [];
-  return v.filter(isRecord).map((f) => ({
-    id: str(f["id"]),
-    category: str(f["category"]),
-    finding: str(f["finding"]),
-    label: str(f["label"]),
-    source_url: str(f["source_url"]),
-    quote: str(f["quote"]),
-    judgment: str(f["judgment"]),
-  }));
+  const out: RawFinding[] = [];
+  for (const f of v) {
+    if (!isRecord(f)) continue;
+    const item: RawFinding = {};
+    const id = str(f["id"]);
+    const category = str(f["category"]);
+    const finding = str(f["finding"]);
+    const label = str(f["label"]);
+    const source = str(f["source_url"]);
+    const quote = str(f["quote"]);
+    const judgment = str(f["judgment"]);
+    if (id) item.id = id;
+    if (category) item.category = category;
+    if (finding) item.finding = finding;
+    if (label) item.label = label;
+    if (source) item.source_url = source;
+    if (quote) item.quote = quote;
+    if (judgment) item.judgment = judgment;
+    out.push(item);
+  }
+  return out;
 }
 
 function asPriority(v: unknown): Priority {
