@@ -19,5 +19,7 @@ primary_region = "iad"
 
 [env]
   HOST = "0.0.0.0"
+  PORT = "8080"
+  NITRO_PORT = "8080"
   # Server-only. The browser calls this app; this app calls the Python API.
   WI_API_BASE_URL = "https://wi-audit-gomin.fly.dev"
