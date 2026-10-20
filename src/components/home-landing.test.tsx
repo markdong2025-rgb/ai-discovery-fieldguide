@@ -23,7 +23,12 @@ describe("homepage peel", () => {
       "href",
       "#check",
     );
-    expect(screen.getAllByText(/\$9\.99/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/\$29\.99/)).toBeInTheDocument();
+    expect(screen.getByText(/AI Visibility Growth/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing");
+    expect(screen.queryByText(/\$9\.99/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/live checkout remains/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/observation window/i)).not.toBeInTheDocument();
     expect(screen.getByText(/Sign in is not available/)).toBeInTheDocument();
     expect(
       screen.getByText(/Website Intelligence Audit remains the diagnostic module/),

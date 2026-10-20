@@ -184,11 +184,10 @@ describe("free sliced report", () => {
     const checkout = screen.getByRole("link", { name: "Unlock the full report — $9.99" });
     expect(checkout).toHaveAttribute("href", "https://checkout.example/unlock");
     expect(checkout).not.toHaveTextContent("$29.99");
-    expect(
-      screen.getByText(/live checkout remains \$9\.99 until Mark changes it/),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/\$29\.99 target/)).toBeInTheDocument();
-    expect(screen.getByText(/not charged now/)).toBeInTheDocument();
+    expect(screen.queryByText(/live checkout remains \$9\.99/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/observation window/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$29\.99 target/)).not.toBeInTheDocument();
+    expect(screen.queryByText("$29.99")).not.toBeInTheDocument();
     fireEvent.click(checkout);
     expect(sendBeacon).toHaveBeenCalledTimes(1);
     const [url, blob] = sendBeacon.mock.calls[0] as unknown as [string, Blob];

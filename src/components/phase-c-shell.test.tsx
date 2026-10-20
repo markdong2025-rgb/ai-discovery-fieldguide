@@ -11,24 +11,32 @@ describe("Phase C pricing assumptions", () => {
     render(<PricingAssumption />);
     const page = screen.getByRole("region", { name: "Pricing assumptions" });
     const text = page.textContent ?? "";
-    expect(text).toMatch(/Target package/);
-    expect(text).toMatch(/Not the live charge/);
     expect(text).toMatch(/\$0/);
+    expect(text).toMatch(/1 free run/);
     expect(text).toMatch(/\$29\.99/);
     expect(text).toMatch(/one-time/);
     expect(text).toMatch(/\$69\.99/);
+    expect(text).toMatch(/AI Visibility Growth/);
     expect(text).toMatch(/Coming/);
     expect(text).toMatch(/待真模型/);
     expect(text).toMatch(/NOT_EXECUTED/);
-    expect(text).toMatch(/live checkout remains \$9\.99 until Mark changes it/);
-    expect(text).toMatch(/not charged now/);
     expect(text).toMatch(/Checkout is disabled/);
+    expect(text).not.toMatch(/live checkout remains \$9\.99/i);
+    expect(text).not.toMatch(/observation window/i);
+    expect(text).not.toMatch(/not the live charge/i);
+    expect(text).not.toMatch(/\$29\.99 target/i);
     expect(text).not.toMatch(/\$70|\$79|Starter|\/ month/);
     expect(text).not.toMatch(/Lemon/);
     expect(text).not.toMatch(/monitoring is available/i);
-    expect(PRICING_TIERS.map((tier) => tier.name)).toEqual(["Free", "Fix Pack", "Growth"]);
+    expect(PRICING_TIERS.map((tier) => tier.name)).toEqual([
+      "Free",
+      "Fix Pack",
+      "AI Visibility Growth",
+    ]);
+    expect(screen.getByRole("heading", { name: "AI Visibility Growth" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /^Growth$/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "No checkout" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Not charged here" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "One-time" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Coming" })).toBeDisabled();
     expect(page.querySelector('a[href*="checkout.stripe.com"]')).toBeNull();
     expect(page.querySelector('a[href*="cs_live"]')).toBeNull();
@@ -71,7 +79,13 @@ describe("Phase C pricing assumptions", () => {
     expect(funnel).not.toMatch(/pricing-sample/);
     expect(pricing).not.toMatch(/checkoutHref|UpgradeClickLink|cs_live/);
     expect(pricing).not.toMatch(/Lemon/);
-    expect(upgrade).toMatch(/OBSERVATION_WINDOW_NOTE/);
-    expect(boundary).toMatch(/OBSERVATION_WINDOW_NOTE/);
+    expect(upgrade).not.toMatch(/observation-window|OBSERVATION_WINDOW_NOTE|pricing-sample/);
+    expect(boundary).not.toMatch(/observation-window|OBSERVATION_WINDOW_NOTE/);
+    expect(upgrade).not.toMatch(/\$29\.99/);
+    expect(boundary).not.toMatch(/\$29\.99/);
+    expect(upgrade).toMatch(/priceDisplay/);
+    expect(boundary).toMatch(/priceDisplay/);
+    expect(upgrade).not.toMatch(/live checkout remains \$9\.99/i);
+    expect(boundary).not.toMatch(/live checkout remains \$9\.99/i);
   });
 });

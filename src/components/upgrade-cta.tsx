@@ -5,7 +5,6 @@ import {
   upgradeFallbackUrl,
   type UpgradeClickSource,
 } from "@/lib/funnel";
-import { OBSERVATION_WINDOW_NOTE } from "@/lib/observation-window";
 import { presentUnlockLabel, presentUnlockMessage } from "@/lib/report-access";
 
 export function UpgradeClickLink({
@@ -99,7 +98,6 @@ export function FreeExhaustedBanner({
           Stripe Checkout is not configured (test mode). No payment is collected in this app.
         </p>
       )}
-      <p className="mt-2 text-xs">{OBSERVATION_WINDOW_NOTE}</p>
       {checkoutUrl ? (
         <>
           <UpgradeClickLink

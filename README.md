@@ -92,11 +92,11 @@ The first completed audit for an email is a free summary. Another run returns **
 { "error": "free_exhausted", "message": "Free tier used. Upgrade to Pro ($39/mo).", "upgrade": { "configured": false, "url": "#", "label": "Upgrade to Pro ($39/mo)", "note": "Checkout not configured — test mode." } }
 ```
 
-When the API sends a checkout CTA, the button uses that single price (`checkout.price_display`, for example `$9.99` or the control arm `$4.99`). The screen never shows both prices. An `https` `checkout.url` opens Stripe Checkout when checkout is configured. Otherwise the label links to `GET /upgrade?src=402_banner`. This app does not collect payment.
+When the API sends a checkout CTA, the button uses that single price (`checkout.price_display`). The listed Fix Pack is $29.99 one-time. The button does not substitute a second price. An `https` `checkout.url` opens Stripe Checkout when checkout is configured. Otherwise the label links to `GET /upgrade?src=402_banner`. This app does not collect payment.
 
 Configured means `stripe_checkout_configured: true` on the checkout object, the audit body, or a health/config payload. If that Stripe flag is absent, a legacy `lemon_checkout_configured` value is still read. When both flags are present, Stripe wins. `checkout.configured: true` is the fallback when neither flag is set.
 
-Clicking the 402 control sends `POST /api/funnel/event` with `{ "name": "upgrade_click", "source": "402_banner" }`. A configured https checkout also sends `{ "name": "checkout_start", "source": "402_banner", "price_display": "$9.99" }` when the API included one price. The host is `WI_API_BASE_URL` (server environment, stamped into the page for the browser; default `https://wi-audit-gomin.fly.dev`). The beacon omits email.
+Clicking the 402 control sends `POST /api/funnel/event` with `{ "name": "upgrade_click", "source": "402_banner" }`. A configured https checkout also sends `{ "name": "checkout_start", "source": "402_banner", "price_display": "<the API price>" }` when the API included one price. The host is `WI_API_BASE_URL` (server environment, stamped into the page for the browser; default `https://wi-audit-gomin.fly.dev`). The beacon omits email.
 
 A 200 audit without `report_access` stays the current full payload (legacy). `report_access.unlocked: false` (or `findings_truncated`) is the free slice: top findings and short quotes render, and impact, fix steps, drafts, and Markdown/JSON export are dropped even if the body still contains them. `report_access.unlocked: true` shows that pack. `account.pro` alone does not lock or unlock.
 

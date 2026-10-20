@@ -99,16 +99,15 @@ export function HomeClose() {
         Pricing
       </h2>
       <p className="mx-auto mt-3 max-w-xl text-[#5c5878]">
-        This Preview does not add a price. The free summary has no card. The full fix pack stays the
-        existing one-time unlock when checkout shows $9.99. Live checkout remains $9.99 until Mark
-        changes it. No subscription is added on this page.{" "}
+        Free is $0 for 1 free run. The Fix Pack is $29.99 one-time. AI Visibility Growth stays
+        Coming, and its checkout is disabled. The unlock button on a report uses the price the audit
+        API returns. No subscription checkout is on this page.{" "}
         <a
           href="/pricing"
           className="font-medium text-[#4338ca] underline-offset-2 hover:underline"
         >
-          Target tiers
-        </a>{" "}
-        do not open checkout.
+          Pricing
+        </a>
       </p>
       <a href="#check" className="btn btn-home mt-6 px-6 py-3 text-base">
         {ANALYZE_CTA}
