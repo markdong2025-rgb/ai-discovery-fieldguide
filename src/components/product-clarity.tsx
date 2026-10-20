@@ -1,3 +1,4 @@
+import { Sparkles } from "lucide-react";
 import type {
   CompetitiveGap,
   Field,
@@ -91,17 +92,20 @@ export function CompetitorUrlField({
 export function HomeIntro() {
   return (
     <section>
-      <p className="inline-flex items-center rounded-full border border-primary/15 bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
-        Public-page diagnosis
+      <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ddd6ff] bg-[#f3f0ff] px-3 py-1 text-xs font-medium text-[#4338ca]">
+        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+        AI Visibility Audit
       </p>
-      <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl sm:leading-[1.08]">
-        Can AI search understand your product?
+      <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance text-[#1b1733] sm:text-5xl sm:leading-[1.05]">
+        Find out whether <span className="text-[#5347f5]">AI recommends</span> your brand — and what
+        to improve next.
       </h1>
-      <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-        Find out what your public pages say — and what to improve next. For anyone with a public
-        website. The free summary shows the evidence. The full fix pack is the one-time unlock.
+      <p className="mt-4 text-lg leading-relaxed text-[#5c5878]">
+        AI visibility is the goal: a public website clear enough to be understood, mentioned, or
+        recommended. This audit reads those pages, shows the evidence, and turns gaps into a fix
+        pack.
       </p>
-      <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
+      <ul className="mt-5 space-y-1.5 text-sm text-[#5c5878]">
         <li>
           ChatGPT, Claude, and Perplexity tests are not executed. Model tests stay NOT_EXECUTED.
         </li>

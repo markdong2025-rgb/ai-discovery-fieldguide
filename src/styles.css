@@ -127,19 +127,33 @@
   padding-left: 1.15rem;
   padding-right: 1.15rem;
 }
+@utility btn-home {
+  background: #5347f5;
+  color: #fff;
+  border-radius: 999px;
+  padding-left: 1.2rem;
+  padding-right: 1.2rem;
+  box-shadow: 0 12px 28px -16px rgba(83, 71, 245, 0.9);
+  &:hover:not(:disabled) {
+    background: #4338ca;
+  }
+}
 @utility home-canvas {
   background:
-    radial-gradient(
-      920px 440px at 100% -8%,
-      color-mix(in oklab, var(--color-primary) 18%, white),
-      transparent 62%
-    ),
-    radial-gradient(
-      720px 380px at -8% 0%,
-      color-mix(in oklab, var(--color-primary) 10%, white),
-      transparent 58%
-    ),
-    var(--color-background);
+    radial-gradient(880px 460px at 92% -12%, #e4e0ff 0%, transparent 62%),
+    radial-gradient(640px 380px at -8% 0%, #efeaff 0%, transparent 58%),
+    linear-gradient(180deg, #f7f6fd 0%, #f5f4fb 42%, #f7f6f8 100%);
+  color: #1c1833;
+}
+.home-form {
+  border-radius: 1.25rem;
+  border-color: #e7e4f4;
+  box-shadow: 0 22px 50px -32px rgba(60, 40, 140, 0.35);
+}
+.home-form .field {
+  background: #f6f5fb;
+  border-color: #e3e0f0;
+  border-radius: 0.8rem;
 }
 @utility field {
   width: 100%;

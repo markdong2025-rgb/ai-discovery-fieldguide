@@ -39,8 +39,11 @@ describe("home", () => {
   it("asks the product question and states the boundaries", () => {
     render(<HomeIntro />);
     expect(
-      screen.getByRole("heading", { name: "Can AI search understand your product?" }),
+      screen.getByRole("heading", {
+        name: "Find out whether AI recommends your brand — and what to improve next.",
+      }),
     ).toBeInTheDocument();
+    expect(screen.getByText("AI Visibility Audit")).toBeInTheDocument();
     expect(
       screen.getByText(/ChatGPT, Claude, and Perplexity tests are not executed/),
     ).toBeInTheDocument();

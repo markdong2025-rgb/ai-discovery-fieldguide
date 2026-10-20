@@ -37,9 +37,9 @@ describe("entry check", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use https://cal.com" }));
     expect(screen.getByLabelText(/Website URL/)).toHaveValue("https://cal.com");
     expect(
-      screen.getByRole("button", { name: "Design my AI recommendation check" }).closest("form"),
+      screen.getByRole("button", { name: "Start free audit" }).closest("form"),
     ).toHaveTextContent("NOT_EXECUTED");
-    fireEvent.change(screen.getByLabelText(/Brand name/), { target: { value: "Acme" } });
+    fireEvent.change(screen.getByLabelText(/brand name/i), { target: { value: "Acme" } });
     fireEvent.change(screen.getByLabelText(/Website URL/), {
       target: { value: "https://acme.example" },
     });
@@ -47,7 +47,7 @@ describe("entry check", () => {
       target: { value: "founder@acme.example" },
     });
     fireEvent.change(screen.getByLabelText(/^Market/), { target: { value: "UK" } });
-    fireEvent.click(screen.getByRole("button", { name: "Design my AI recommendation check" }));
+    fireEvent.click(screen.getByRole("button", { name: "Start free audit" }));
     expect(onDesign).toHaveBeenCalledWith(
       expect.objectContaining({ brandName: "Acme", market: "UK", competitorUrls: [] }),
     );
@@ -126,6 +126,11 @@ describe("results entry framing", () => {
     );
 
     const trackerText = tracker.closest("section")?.textContent ?? "";
+    expect(trackerText).toMatch(/DEMO/);
+    expect(trackerText).toMatch(/Illustrative/);
+    expect(trackerText).toMatch(/Coming/);
+    expect(trackerText).toMatch(/not queried/);
+    expect(trackerText).not.toMatch(/Recommended/);
     expect(trackerText).not.toMatch(/0\s*\/\s*3/);
     expect(trackerText).not.toMatch(/2\s*\/\s*3/);
     expect(trackerText).not.toMatch(/\b\d+\s*\/\s*\d+\b/);
