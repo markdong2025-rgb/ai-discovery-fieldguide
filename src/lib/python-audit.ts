@@ -6,6 +6,7 @@ import type {
   Audit,
   AuditInput,
   Check,
+  CheckoutOffer,
   Evidence,
   Field,
   Finding,
@@ -15,13 +16,14 @@ import type {
   Status,
 } from "./audit-types";
 import { readCompetitorScan } from "./clarity";
+import {
+  FREE_EVIDENCE_MAX,
+  readCheckoutOffer,
+  readReportAccess,
+  singlePriceDisplay,
+} from "./report-access";
 
-export interface UpgradeOffer {
-  configured: boolean;
-  url: string;
-  label: string;
-  note: string;
-}
+export type UpgradeOffer = CheckoutOffer;
 
 export type AuditServiceResult =
   | { ok: true; audit: Audit }
@@ -771,8 +773,15 @@ export function adaptPythonAudit(
     });
   }
 
-  const { plan, seeds, cited } = mapActions(payload["actions"], findings);
-  const serviceFindings = mapServiceFindings(findings, cited);
+  const access = readReportAccess(payload);
+  const mapped =
+    access.tier === "free"
+      ? { plan: [] as Finding[], cited: new Map<string, Priority>() }
+      : mapActions(payload["actions"], findings);
+  const { plan, seeds, cited } = mapped;
+  const serviceFindings = mapServiceFindings(findings, cited).map((finding) =>
+    access.tier === "free" ? toFreeFinding(finding) : finding,
+  );
   const aiStatus = str(ai["status"]) ?? "NOT_EXECUTED";
   const aiNote =
     aiStatus === "NOT_EXECUTED"
@@ -814,8 +823,44 @@ export function adaptPythonAudit(
   if (serviceFindings.length) audit.serviceFindings = serviceFindings;
   if (plan.length) audit.servicePlan = plan;
   if (seeds) audit.draftSeeds = seeds;
-  audit.competitorScan = readCompetitorScan(payload, input.competitorUrls ?? []);
+  const scan = readCompetitorScan(payload, input.competitorUrls ?? []);
+  audit.competitorScan =
+    access.tier === "free"
+      ? {
+          ...scan,
+          gaps: scan.gaps.map((gap) => {
+            if (!gap.action) return gap;
+            const next = { ...gap };
+            delete next.action;
+            return next;
+          }),
+        }
+      : scan;
+  audit.reportAccess = access;
+  const banner = isRecord(payload["banner"]) ? payload["banner"] : {};
+  audit.websiteAnalysis =
+    str(banner["website_analysis"])?.toUpperCase() === "NOT_EXECUTED" ? "NOT_EXECUTED" : "EXECUTED";
   return audit;
+}
+
+/** Free view: title, severity, and a short quote. Impact, priority order, and drafts stay off. */
+function toFreeFinding(finding: ServiceFinding): ServiceFinding {
+  const quote = finding.quote ? clipQuote(finding.quote, FREE_EVIDENCE_MAX) : undefined;
+  const item: ServiceFinding = {
+    id: finding.id,
+    title: finding.title,
+    basis: finding.basis,
+    evidence: finding.evidence.map((entry) => {
+      const next: Evidence = { url: entry.url };
+      const snippet = entry.snippet ? clipQuote(entry.snippet, FREE_EVIDENCE_MAX) : quote;
+      if (snippet) next.snippet = snippet;
+      return next;
+    }),
+  };
+  if (finding.category) item.category = finding.category;
+  if (finding.severity) item.severity = finding.severity;
+  if (quote) item.quote = quote;
+  return item;
 }
 
 export function auditHttpError(status: number, body: unknown): string {
@@ -849,16 +894,26 @@ export function interpretAuditHttp(
 ): AuditServiceResult {
   if (status === 402 && isRecord(body) && body["error"] === "free_exhausted") {
     const upgradeRaw = isRecord(body["upgrade"]) ? body["upgrade"] : {};
+    const checkoutRaw = isRecord(body["checkout"]) ? body["checkout"] : {};
+    const merged = { ...upgradeRaw, ...checkoutRaw };
+    const parsed = readCheckoutOffer(merged);
+    const priceDisplay = singlePriceDisplay(
+      merged["price_display"] ?? merged["price"] ?? merged["amount_display"],
+    );
+    const upgrade: UpgradeOffer = {
+      configured: merged["configured"] === true,
+      url: str(merged["url"]) ?? parsed?.url ?? "",
+      label: str(merged["label"]) ?? "Unlock the full report",
+      note: str(merged["note"]) ?? parsed?.note ?? "",
+    };
+    if (priceDisplay) upgrade.priceDisplay = priceDisplay;
     return {
       ok: false,
       code: "free_exhausted",
-      message: str(body["message"]) ?? "Free tier used. Upgrade to run another audit.",
-      upgrade: {
-        configured: upgradeRaw["configured"] === true,
-        url: str(upgradeRaw["url"]) ?? "",
-        label: str(upgradeRaw["label"]) ?? "Upgrade",
-        note: str(upgradeRaw["note"]) ?? "",
-      },
+      message:
+        str(body["message"]) ??
+        "This email has used its free audit. Unlock the full report to continue.",
+      upgrade,
     };
   }
   if (status !== 200) throw new Error(auditHttpError(status, body));

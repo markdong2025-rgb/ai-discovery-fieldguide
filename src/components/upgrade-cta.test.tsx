@@ -34,7 +34,10 @@ describe("FreeExhaustedBanner upgrade click", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent("Checkout not configured — test mode.");
     expect(screen.getByRole("alert")).toHaveTextContent("No payment is collected in this app.");
-    const link = screen.getByRole("link", { name: "Upgrade to Pro ($39/mo)" });
+    expect(screen.getByRole("alert")).toHaveTextContent(/Unlock the full report once/);
+    expect(screen.queryByText(/\$39/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\/mo/)).not.toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Unlock the full report" });
     expect(link).toHaveAttribute("href", `${apiBase}/upgrade?src=402_banner`);
 
     fireEvent.click(link);
@@ -48,7 +51,7 @@ describe("FreeExhaustedBanner upgrade click", () => {
     });
   });
 
-  it("keeps a configured https checkout as the link and still beacons", () => {
+  it("keeps a configured https checkout as the link and posts checkout_start", async () => {
     const sendBeacon = vi.fn(() => true);
     vi.stubGlobal("navigator", { sendBeacon });
     render(
@@ -56,16 +59,26 @@ describe("FreeExhaustedBanner upgrade click", () => {
         apiBase={apiBase}
         message="Free tier used."
         note=""
-        label="Upgrade"
-        checkoutUrl="https://checkout.example/pro"
+        label="Unlock the full report"
+        priceDisplay="$9.99"
+        checkoutUrl="https://checkout.example/unlock"
       />,
     );
-    const link = screen.getByRole("link", { name: "Upgrade" });
-    expect(link).toHaveAttribute("href", "https://checkout.example/pro");
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Checkout is not configured (test mode). No payment is collected in this app.",
-    );
+    const link = screen.getByRole("link", { name: "Unlock the full report — $9.99" });
+    expect(link).toHaveAttribute("href", "https://checkout.example/unlock");
+    expect(screen.queryByText("$4.99")).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$39/)).not.toBeInTheDocument();
     fireEvent.click(link);
-    expect(sendBeacon).toHaveBeenCalledTimes(1);
+    expect(sendBeacon).toHaveBeenCalledTimes(2);
+    const bodies = await Promise.all(
+      sendBeacon.mock.calls.map(async (call) => {
+        const blob = (call as unknown as [string, Blob])[1];
+        return JSON.parse(await readBlob(blob)) as unknown;
+      }),
+    );
+    expect(bodies).toEqual([
+      { name: "upgrade_click", source: "402_banner" },
+      { name: "checkout_start", source: "402_banner", price_display: "$9.99" },
+    ]);
   });
 });

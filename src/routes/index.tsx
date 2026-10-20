@@ -161,7 +161,8 @@ function InputPage() {
             autoComplete="email"
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
-            Required. One free completed audit per email. Used only to count that run.
+            Required. One free summary per email, used only to count that run. The full fix pack is
+            a one-time unlock. The price is on the checkout button when checkout is configured.
           </p>
           {touched && mailProblem && (
             <p className="mt-1.5 text-xs text-destructive">{mailProblem}</p>
@@ -240,6 +241,7 @@ function InputPage() {
               note={upgrade.note}
               label={upgrade.label}
               {...(payHref ? { checkoutUrl: payHref } : {})}
+              {...(upgrade.priceDisplay ? { priceDisplay: upgrade.priceDisplay } : {})}
               {...(emailOk ? { sessionEmail: form.email.trim() } : {})}
             />
           )}

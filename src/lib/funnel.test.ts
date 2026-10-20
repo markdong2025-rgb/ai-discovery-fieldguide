@@ -10,7 +10,10 @@ function readBlob(data: Blob): Promise<string> {
 }
 import { auditApiBase, apiBaseStampScript, DEFAULT_WI_API_BASE_URL } from "./api-base";
 import {
+  checkoutStartEvent,
   funnelEventUrl,
+  rescanWaitlistEvent,
+  sendCheckoutStart,
   sendUpgradeClick,
   upgradeClickEvent,
   upgradeFallbackUrl,
@@ -110,6 +113,50 @@ describe("upgrade click beacon", () => {
       "https://wi-audit-gomin.fly.dev/api/funnel/event",
       expect.objectContaining({ method: "POST", keepalive: true, credentials: "omit" }),
     );
+  });
+
+  it("posts checkout_start with one price arm and no email", async () => {
+    const sendBeacon = vi.fn(() => true);
+    const sent = sendCheckoutStart(
+      "https://wi-audit-gomin.fly.dev/",
+      "results",
+      "$9.99",
+      "founder@example.com",
+      { sendBeacon },
+    );
+    expect(sent).toBe(true);
+    expect(sendBeacon).toHaveBeenCalledTimes(1);
+    const [url, blob] = sendBeacon.mock.calls[0] as unknown as [string, Blob];
+    expect(url).toBe(funnelEventUrl("https://wi-audit-gomin.fly.dev"));
+    expect(blob.type).toBe("application/json");
+    expect(JSON.parse(await readBlob(blob))).toEqual({
+      name: "checkout_start",
+      source: "results",
+      price_display: "$9.99",
+    });
+    expect(checkoutStartEvent("plan", "$4.99 / $9.99")).toEqual({
+      name: "checkout_start",
+      source: "plan",
+    });
+    expect(checkoutStartEvent("402_banner", "$39/mo")).toEqual({
+      name: "checkout_start",
+      source: "402_banner",
+    });
+    expect(checkoutStartEvent("other", "$4.99", "founder@example.com")).toEqual({
+      name: "checkout_start",
+      source: "other",
+      price_display: "$4.99",
+    });
+    expect(checkoutStartEvent("account", "$4.99", "founder@example.com", true)).toEqual({
+      name: "checkout_start",
+      source: "account",
+      price_display: "$4.99",
+      email: "founder@example.com",
+    });
+    expect(rescanWaitlistEvent("results")).toEqual({
+      name: "rescan_waitlist_click",
+      source: "results",
+    });
   });
 
   it("reports failure so the caller can navigate to GET /upgrade", () => {

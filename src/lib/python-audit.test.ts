@@ -29,6 +29,9 @@ describe("python audit adapter", () => {
     expect(audit.mode).toBe("live");
     expect(audit.aiTestsExecuted).toBe(false);
     expect(audit.aiNote?.toLowerCase()).toContain("invent");
+    expect(audit.websiteAnalysis).toBe("EXECUTED");
+    expect(audit.reportAccess?.tier).toBe("legacy");
+    expect(audit.reportAccess?.exportEnabled).toBe(true);
   });
 
   it("maps inferred product name to hypothesis and unknown category to unverified", () => {

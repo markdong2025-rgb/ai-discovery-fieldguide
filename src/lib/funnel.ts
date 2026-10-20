@@ -1,13 +1,32 @@
 import { emailProblem } from "./audit-input";
 import { normalizeApiBase } from "./api-base";
+import { singlePriceDisplay } from "./report-access";
 
 /** Sources the funnel API records for `upgrade_click`. */
 export type UpgradeClickSource = "results" | "account" | "402_banner" | "other";
+
+/** Where a one-time checkout click started. `plan` is not an upgrade_click source. */
+export type CheckoutStartSource = UpgradeClickSource | "plan";
+
+export type RescanWaitlistSource = "results" | "plan";
 
 export interface UpgradeClickEvent {
   name: "upgrade_click";
   source: UpgradeClickSource;
   email?: string;
+}
+
+export interface CheckoutStartEvent {
+  name: "checkout_start";
+  source: CheckoutStartSource;
+  /** The single price arm shown on the button. Omitted when the API sent none. */
+  price_display?: string;
+  email?: string;
+}
+
+export interface RescanWaitlistEvent {
+  name: "rescan_waitlist_click";
+  source: RescanWaitlistSource;
 }
 
 /**
@@ -51,6 +70,26 @@ export function upgradeClickEvent(
   return event;
 }
 
+export function checkoutStartEvent(
+  source: CheckoutStartSource,
+  priceDisplay?: string | null,
+  sessionEmail?: string | null,
+  apiAcceptsEmail = FUNNEL_API_ACCEPTS_EMAIL,
+): CheckoutStartEvent {
+  const event: CheckoutStartEvent = { name: "checkout_start", source };
+  const price = singlePriceDisplay(priceDisplay ?? undefined);
+  if (price) event.price_display = price;
+  const email = sessionEmail?.trim() ?? "";
+  if (apiAcceptsEmail && email && emailProblem(email) === null) {
+    event.email = email;
+  }
+  return event;
+}
+
+export function rescanWaitlistEvent(source: RescanWaitlistSource): RescanWaitlistEvent {
+  return { name: "rescan_waitlist_click", source };
+}
+
 function defaultTransport(): UpgradeClickTransport {
   const transport: UpgradeClickTransport = {};
   const nav = globalThis.navigator as Navigator | undefined;
@@ -64,19 +103,19 @@ function defaultTransport(): UpgradeClickTransport {
   return transport;
 }
 
+type FunnelEvent = UpgradeClickEvent | CheckoutStartEvent | RescanWaitlistEvent;
+
 /**
- * Fire-and-forget POST `{ name: "upgrade_click", source }`.
- * Returns false when nothing could be queued, so the caller can follow GET `/upgrade?src=`.
- * Does not write the payload to the console.
+ * CORS-safe fire-and-forget POST /api/funnel/event.
+ * Returns false when nothing could be queued. Does not write the payload to the console.
  */
-export function sendUpgradeClick(
+function postFunnelEvent(
   apiBase: string,
-  source: UpgradeClickSource,
-  sessionEmail?: string | null,
+  event: FunnelEvent,
   transport: UpgradeClickTransport = defaultTransport(),
 ): boolean {
   const url = funnelEventUrl(apiBase);
-  const body = JSON.stringify(upgradeClickEvent(source, sessionEmail));
+  const body = JSON.stringify(event);
   if (transport.sendBeacon) {
     try {
       const blob = new Blob([body], { type: "application/json" });
@@ -103,4 +142,41 @@ export function sendUpgradeClick(
   } catch {
     return false;
   }
+}
+
+/**
+ * Fire-and-forget POST `{ name: "upgrade_click", source }`.
+ * Returns false when nothing could be queued, so the caller can follow GET `/upgrade?src=`.
+ */
+export function sendUpgradeClick(
+  apiBase: string,
+  source: UpgradeClickSource,
+  sessionEmail?: string | null,
+  transport: UpgradeClickTransport = defaultTransport(),
+): boolean {
+  return postFunnelEvent(apiBase, upgradeClickEvent(source, sessionEmail), transport);
+}
+
+/** Fire-and-forget POST `{ name: "checkout_start", source, price_display? }`. */
+export function sendCheckoutStart(
+  apiBase: string,
+  source: CheckoutStartSource,
+  priceDisplay?: string | null,
+  sessionEmail?: string | null,
+  transport: UpgradeClickTransport = defaultTransport(),
+): boolean {
+  return postFunnelEvent(
+    apiBase,
+    checkoutStartEvent(source, priceDisplay, sessionEmail),
+    transport,
+  );
+}
+
+/** Fire-and-forget POST `{ name: "rescan_waitlist_click", source }`. No email. */
+export function sendRescanWaitlist(
+  apiBase: string,
+  source: RescanWaitlistSource,
+  transport: UpgradeClickTransport = defaultTransport(),
+): boolean {
+  return postFunnelEvent(apiBase, rescanWaitlistEvent(source), transport);
 }

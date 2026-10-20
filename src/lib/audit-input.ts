@@ -89,8 +89,7 @@ export function tryAddCompetitorUrl(
 export function emailProblem(raw: string): string | null {
   const email = raw.trim();
   if (!email) return "Email is required.";
-  if (!EMAIL.test(email))
-    return "Enter a valid email. One free completed audit is included per email.";
+  if (!EMAIL.test(email)) return "Enter a valid email. One free summary is included per email.";
   return null;
 }
 
@@ -105,7 +104,7 @@ export function normalizeAuditInput(d: AuditInput): NormalizedAuditInput {
     throw new Error("Please enter a public website address, e.g. https://example.com");
   }
   if (emailProblem(d.email ?? "")) {
-    throw new Error("A valid email is required. One free completed audit is included per email.");
+    throw new Error("A valid email is required. One free summary is included per email.");
   }
   const raw = d.url.trim();
   const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).toString();

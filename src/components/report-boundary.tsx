@@ -1,0 +1,187 @@
+import { useState } from "react";
+import type { Audit, ReportAccess } from "@/lib/audit-types";
+import { checkoutHref } from "@/lib/python-audit";
+import { sendCheckoutStart, sendRescanWaitlist, type CheckoutStartSource } from "@/lib/funnel";
+import { hiddenFindingCount, presentUnlockLabel } from "@/lib/report-access";
+
+export function HonestyBanner({ audit }: { audit: Audit }) {
+  const website = audit.mode === "demo" ? "NOT_EXECUTED" : (audit.websiteAnalysis ?? "EXECUTED");
+  return (
+    <section
+      className="rounded-lg border border-unverified/40 bg-unverified-soft px-4 py-3 text-sm"
+      aria-label="What this audit did"
+    >
+      <p className="font-medium">What this audit did</p>
+      <p className="mt-1">
+        Website analysis: <span className="font-mono">{website}</span>.
+        {website === "EXECUTED"
+          ? " Public pages were read for this report."
+          : " This view did not read a live website."}
+      </p>
+      <p className="mt-1">
+        AI model tests: <span className="font-mono">NOT_EXECUTED</span>. This is not a probability
+        that ChatGPT, Claude, Perplexity, or any other assistant will mention, cite, or recommend
+        the product.
+      </p>
+      {audit.aiNote && audit.mode === "live" ? (
+        <p className="mt-1 text-muted-foreground">Service note: {audit.aiNote}</p>
+      ) : null}
+    </section>
+  );
+}
+
+export function CheckoutCta({
+  apiBase,
+  source,
+  offer,
+}: {
+  apiBase: string;
+  source: CheckoutStartSource;
+  offer?: ReportAccess["checkout"];
+}) {
+  const label = presentUnlockLabel(offer?.label, offer?.priceDisplay);
+  const href = offer ? checkoutHref(offer) : undefined;
+  if (!href) {
+    return (
+      <div className="mt-4">
+        <p className="text-sm font-medium">{label}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {offer?.note || "Checkout is not configured yet. No payment is collected in this app."}
+        </p>
+      </div>
+    );
+  }
+  return (
+    <a
+      className="btn btn-primary mt-4"
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      onClick={() => {
+        sendCheckoutStart(apiBase, source, offer?.priceDisplay);
+      }}
+    >
+      {label}
+    </a>
+  );
+}
+
+export function UnlockComparison({
+  access,
+  apiBase,
+  source,
+}: {
+  access: ReportAccess;
+  apiBase: string;
+  source: CheckoutStartSource;
+}) {
+  if (access.tier === "legacy") return null;
+  return (
+    <section className="card p-5" aria-labelledby="unlock-comparison-heading">
+      <h2 id="unlock-comparison-heading" className="font-semibold">
+        Free report and full report
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        The full report is a one-time unlock. The checkout button shows the single price returned
+        for this report.
+      </p>
+      <table className="mt-4 w-full text-left text-sm" aria-label="Free report and full report">
+        <thead>
+          <tr className="border-b text-xs text-muted-foreground">
+            <th className="py-2 pr-3 font-medium" scope="col">
+              Included
+            </th>
+            <th className="px-3 py-2 font-medium" scope="col">
+              Free report
+            </th>
+            <th className="py-2 pl-3 font-medium" scope="col">
+              Full report unlock
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {access.comparison.map((row) => (
+            <tr key={row.item} className="border-b last:border-0">
+              <th className="py-2 pr-3 font-normal" scope="row">
+                {row.item}
+              </th>
+              <td className="px-3 py-2">{row.free ? "Included" : "Locked"}</td>
+              <td className="py-2 pl-3">{row.paid ? "Included" : "Locked"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {access.tier === "free" ? (
+        <CheckoutCta apiBase={apiBase} source={source} offer={access.checkout} />
+      ) : (
+        <p className="mt-4 text-sm">This report is unlocked. The full fix pack is included.</p>
+      )}
+    </section>
+  );
+}
+
+const LOCKED_PACK = [
+  "The rest of the finding list",
+  "Full evidence and the business impact for each finding",
+  "Step-by-step changes",
+  "The page and content location for each change",
+  "The full priority order",
+  "Acceptance checks",
+  "Example drafts, marked DRAFT",
+  "Markdown and JSON export",
+];
+
+export function LockedReport({
+  access,
+  shownFindings,
+}: {
+  access: ReportAccess;
+  shownFindings: number;
+}) {
+  const hidden = hiddenFindingCount(access, shownFindings);
+  return (
+    <section className="card border-dashed p-5" aria-label="Locked full report">
+      <h2 className="font-semibold">Full report is locked</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {hidden === undefined
+          ? "The full fix pack is not in this free view."
+          : `${hidden} more finding${hidden === 1 ? "" : "s"} ${hidden === 1 ? "is" : "are"} in the full report. That text is not in this free view.`}
+      </p>
+      <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+        {LOCKED_PACK.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function RescanWaitlist({
+  apiBase,
+  source,
+}: {
+  apiBase: string;
+  source: "results" | "plan";
+}) {
+  const [noted, setNoted] = useState(false);
+  return (
+    <p className="text-sm text-muted-foreground">
+      Need a later rescan after you change the site?{" "}
+      {noted ? (
+        <span>Interest noted for a later rescan.</span>
+      ) : (
+        <button
+          type="button"
+          className="underline"
+          onClick={() => {
+            sendRescanWaitlist(apiBase, source);
+            setNoted(true);
+          }}
+        >
+          Join the rescan waitlist
+        </button>
+      )}
+      . This records interest only. Checkout on this page is the one-time full report.
+    </p>
+  );
+}

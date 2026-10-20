@@ -51,39 +51,50 @@ export function PagesAccessed({ pages }: { pages: PageResult[] }) {
   );
 }
 
-export function FindingsPanel({ findings }: { findings: ServiceFinding[] }) {
+export function FindingsPanel({
+  findings,
+  variant = "full",
+}: {
+  findings: ServiceFinding[];
+  variant?: "free" | "full";
+}) {
   const rows = orderedServiceFindings(findings);
   if (!rows.length) return null;
+  const free = variant === "free";
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="font-semibold">Findings</h2>
+        <h2 className="font-semibold">{free ? "Top findings" : "Findings"}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Returned by the audit service, with the source URL and quote when the service sent them. A
-          priority appears only when an action cites that finding.
+          {free
+            ? "Top findings from this audit, each with a short evidence quote when the service sent one."
+            : "Returned by the audit service, with the source URL and quote when the service sent them. A priority appears only when an action cites that finding."}
         </p>
-        <div className="mt-2">
-          <PriorityLegend />
-        </div>
+        {free ? null : (
+          <div className="mt-2">
+            <PriorityLegend />
+          </div>
+        )}
       </div>
       <ol className="space-y-3">
         {rows.map((f) => (
           <li key={f.id} className="card p-4">
             <div className="flex flex-wrap items-center gap-2">
-              {f.priority ? (
-                <PriorityBadge priority={f.priority} />
-              ) : (
+              {!free && f.priority ? <PriorityBadge priority={f.priority} /> : null}
+              {!free && !f.priority ? (
                 <span className="font-mono text-[11px] text-muted-foreground">
                   Not in the action pack
                 </span>
-              )}
+              ) : null}
               {f.severity && <SeverityBadge severity={f.severity} />}
               {f.category && <span className="eyebrow">{f.category.replaceAll("_", " ")}</span>}
               <span className="flex-1" />
               <StatusBadge s={f.basis} />
             </div>
             <h3 className="mt-2 font-medium">{f.title}</h3>
-            {f.judgment && <p className="mt-2 text-sm text-muted-foreground">{f.judgment}</p>}
+            {!free && f.judgment ? (
+              <p className="mt-2 text-sm text-muted-foreground">{f.judgment}</p>
+            ) : null}
             <EvidenceList evidence={f.evidence} quote={f.quote} />
           </li>
         ))}
@@ -142,7 +153,7 @@ export function ActionDetails({
       {copyDraft && (
         <div className="mt-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="eyebrow">Copy draft</p>
+            <p className="eyebrow">DRAFT · Copy</p>
             {onCopy && (
               <button
                 type="button"
@@ -161,7 +172,7 @@ export function ActionDetails({
       {schemaDraft && (
         <div className="mt-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="eyebrow">Schema draft</p>
+            <p className="eyebrow">DRAFT · Schema</p>
             {onCopy && (
               <button
                 type="button"

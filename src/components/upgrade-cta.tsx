@@ -1,15 +1,18 @@
 import {
+  sendCheckoutStart,
+  sendUpgradeClick,
   upgradeFallbackUrl,
   upgradeHref,
-  sendUpgradeClick,
   type UpgradeClickSource,
 } from "@/lib/funnel";
+import { presentUnlockLabel, presentUnlockMessage } from "@/lib/report-access";
 
 export function UpgradeClickLink({
   apiBase,
   source,
   label,
   checkoutUrl,
+  priceDisplay,
   sessionEmail,
   className,
 }: {
@@ -17,10 +20,12 @@ export function UpgradeClickLink({
   source: UpgradeClickSource;
   label: string;
   checkoutUrl?: string;
+  priceDisplay?: string;
   sessionEmail?: string;
   className?: string;
 }) {
   const href = upgradeHref(apiBase, source, checkoutUrl);
+  const shown = presentUnlockLabel(label, priceDisplay);
   return (
     <a
       className={className}
@@ -29,6 +34,7 @@ export function UpgradeClickLink({
       rel={checkoutUrl ? "noreferrer" : undefined}
       onClick={(event) => {
         const queued = sendUpgradeClick(apiBase, source, sessionEmail);
+        if (checkoutUrl) sendCheckoutStart(apiBase, source, priceDisplay, sessionEmail);
         if (queued && !checkoutUrl) {
           // Beacon already asked the API to record the click. Stay on the honest in-app copy.
           event.preventDefault();
@@ -46,7 +52,7 @@ export function UpgradeClickLink({
         }
       }}
     >
-      {label || "Upgrade"}
+      {shown}
     </a>
   );
 }
@@ -58,6 +64,7 @@ export function FreeExhaustedBanner({
   note,
   label,
   checkoutUrl,
+  priceDisplay,
   sessionEmail,
 }: {
   apiBase: string;
@@ -65,18 +72,21 @@ export function FreeExhaustedBanner({
   note: string;
   label: string;
   checkoutUrl?: string;
+  priceDisplay?: string;
   sessionEmail?: string;
 }) {
+  const shownMessage = presentUnlockMessage(message);
+  const shownLabel = presentUnlockLabel(label, priceDisplay);
   return (
     <div
       role="alert"
       className="mt-5 rounded-md border border-hypothesis/40 bg-hypothesis-soft px-3 py-3 text-sm text-hypothesis"
     >
       <p className="font-medium">Free audit used</p>
-      <p className="mt-1">{message}</p>
+      <p className="mt-1">{shownMessage}</p>
       {note ? (
         <p className="mt-1">{note}</p>
-      ) : (
+      ) : checkoutUrl ? null : (
         <p className="mt-1">
           Checkout is not configured (test mode). No payment is collected in this app.
         </p>
@@ -85,8 +95,9 @@ export function FreeExhaustedBanner({
         <UpgradeClickLink
           apiBase={apiBase}
           source="402_banner"
-          label={label}
+          label={shownLabel}
           checkoutUrl={checkoutUrl}
+          {...(priceDisplay ? { priceDisplay } : {})}
           className="btn btn-primary mt-3"
           {...(sessionEmail ? { sessionEmail } : {})}
         />
@@ -95,7 +106,7 @@ export function FreeExhaustedBanner({
           <UpgradeClickLink
             apiBase={apiBase}
             source="402_banner"
-            label={label}
+            label={shownLabel}
             className="underline"
             {...(sessionEmail ? { sessionEmail } : {})}
           />
