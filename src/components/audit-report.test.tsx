@@ -81,7 +81,7 @@ describe("demo versus live", () => {
   it("labels demo data and does not call it a live audit", () => {
     const demo = demoAudit();
     render(<ModeBanner audit={demo} />);
-    expect(screen.getByText(/Demo data/)).toBeInTheDocument();
+    expect(screen.getByText(/Fictional demo/)).toBeInTheDocument();
     expect(screen.queryByText(/Live analysis/)).not.toBeInTheDocument();
   });
 

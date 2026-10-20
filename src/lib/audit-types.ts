@@ -5,8 +5,61 @@ export interface AuditInput {
   email?: string;
   productName?: string;
   audience?: string;
+  /** Legacy name list for the fictional demo only. Never treated as a scanned site. */
   competitors?: string;
+  /** Public https competitor URLs submitted for a scan. At most 3. */
+  competitorUrls?: string[];
 }
+
+export type GapConfidence =
+  "Confirmed" | "Not found in scanned pages" | "Unable to determine" | "Inference";
+
+export type CompetitorScanStatus = "ok" | "failed" | "skipped_duplicate";
+
+/** One side of a gap row: the audited site or a competitor page. */
+export interface GapSide {
+  status?: GapConfidence;
+  summary?: string;
+  quote?: string;
+  sourceUrl?: string;
+}
+
+export interface CompetitiveGap {
+  /** Human label (`dimension_label`) when the service sent one, otherwise the dimension id. */
+  dimension: string;
+  dimensionId?: string;
+  competitorUrl: string;
+  /** One of the four `evidence_status` labels. Unknown labels stay Unable to determine. */
+  confidence: GapConfidence;
+  /** Raw service label when it was not one of the four confidence values. */
+  serviceLabel?: string;
+  summary: string;
+  own?: GapSide;
+  competitor?: GapSide;
+  action?: string;
+  limitations?: string;
+}
+
+export interface CompetitorAttempt {
+  url: string;
+  scanStatus: CompetitorScanStatus;
+  failureReason?: string;
+}
+
+export interface CompetitorScan {
+  requested: string[];
+  /** Competitor URLs with `scan_status: ok` (or legacy `ok: true`). HTTP 200 alone does not count. */
+  scanned: string[];
+  failed: CompetitorAttempt[];
+  skipped: CompetitorAttempt[];
+  gaps: CompetitiveGap[];
+  /** False when the response omitted `competitor_scans` and `competitive_gaps`. */
+  serviceReported: boolean;
+  metaNote?: string;
+}
+
+/** User progress on a task. This is never evidence verification. */
+export type TaskProgress = "open" | "done_by_user";
 
 export interface Evidence {
   url: string;
@@ -77,6 +130,8 @@ export interface Audit {
   /** Action pack from the API. Plan falls back to local rules when absent (demo). */
   servicePlan?: Finding[];
   draftSeeds?: { copy?: string; faq?: string; jsonld?: string };
+  /** Competitor URL scan. Empty requested means the user did not add URLs. */
+  competitorScan?: CompetitorScan;
 }
 
 export type Priority = "P0" | "P1" | "P2" | "P3";
@@ -104,4 +159,12 @@ export interface Finding {
   notExecuted?: true;
   /** True when the API omitted priority and this P-level was not in the response. */
   priorityDefaulted?: true;
+  /** Finding this task cites, when the service linked one. */
+  relatedFinding?: string;
+  /** Page the change points at. An evidence URL, not a claim the page was edited. */
+  targetPage?: string;
+  /** Outcome text from the service, when it sent one. */
+  outcome?: string;
+  /** Acceptance text from the service, when it sent one. */
+  acceptance?: string;
 }

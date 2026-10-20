@@ -103,8 +103,8 @@ export function ModeBanner({ audit }: { audit: Audit }) {
   if (audit.mode === "demo")
     return (
       <div className="rounded-lg border border-demo/30 bg-demo-soft px-4 py-3 text-sm text-demo">
-        <strong>Demo data.</strong> “Ledgerly” is a fictional product. No real website was accessed
-        and nothing here describes a real company.
+        <strong>Fictional demo.</strong> “Ledgerly” is not a real company. No website was scanned
+        for this view, and this demo is not a live audit.
       </div>
     );
   return (

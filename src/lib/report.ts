@@ -1,4 +1,5 @@
 import type { Audit, Finding } from "./audit-types";
+import { competitorZone, presentTask } from "./clarity";
 
 export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, string>) {
   const L: string[] = [];
@@ -44,8 +45,35 @@ export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, str
       `- ${c.pass === null ? "?" : c.pass ? "PASS" : "FAIL"} ${c.label} — ${c.detail}${c.evidence ? ` — ${c.evidence}` : ""}`,
     ),
   );
+  const zone = competitorZone(a.competitorScan, a.input.competitors);
+  L.push(`\n## Competitive gaps`);
+  if (zone.kind === "gaps") {
+    L.push(`Scanned: ${zone.scanned.join(", ") || "none marked ok"}`);
+    if (zone.metaNote) L.push(zone.metaNote);
+    zone.gaps.forEach((gap) => {
+      L.push(`\n### ${gap.dimension} (${gap.confidence})`);
+      L.push(gap.summary);
+      L.push(`- Competitor: ${gap.competitorUrl}`);
+      if (gap.own?.quote || gap.own?.summary)
+        L.push(`- Your site: ${gap.own.quote ?? gap.own.summary}`);
+      if (gap.competitor?.quote || gap.competitor?.summary)
+        L.push(`- Competitor evidence: ${gap.competitor.quote ?? gap.competitor.summary}`);
+    });
+  } else if (zone.kind === "scanned_without_gaps") {
+    L.push(zone.detail);
+    zone.scanned.forEach((url) => L.push(`- Scanned: ${url}`));
+  } else if (zone.kind === "unavailable") {
+    L.push(zone.detail);
+    zone.requested.forEach((url) => L.push(`- Not scanned: ${url}`));
+  } else {
+    L.push(zone.detail);
+  }
+  L.push(
+    `A competitive gap is not a claim that an AI product will recommend, mention, or cite you.`,
+  );
   L.push(`\n## Action plan`);
   plan.forEach((f) => {
+    const task = presentTask(f);
     L.push(
       `\n### ${f.priority}${f.priorityDefaulted ? " (priority not in response)" : ""} · ${f.title} (${f.basis})`,
     );
@@ -55,11 +83,18 @@ export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, str
       );
     if (f.severity) L.push(`**Severity:** ${f.severity}`);
     if (f.effort) L.push(`**Effort:** ${f.effort}`);
+    if (!f.notExecuted) {
+      L.push(`**Related finding:** ${task.relatedFinding}`);
+      if (task.targetPage) L.push(`**Target page:** ${task.targetPage}`);
+      L.push(`**Outcome:** ${task.outcome}`);
+      L.push(`**Acceptance:** ${task.acceptance}`);
+    }
     if (f.why) L.push(f.why);
     L.push(
       f.notExecuted ? `**Service text:** ${f.recommendation}` : `**Change:** ${f.recommendation}`,
     );
     if (f.howToVerify) L.push(`**${f.notExecuted ? "Service note" : "Verify"}:** ${f.howToVerify}`);
+    if (!f.notExecuted && !f.howToVerify) L.push(`**Verify:** ${task.verification}`);
     f.evidence.forEach((e) =>
       L.push(`- Evidence: ${e.url}${e.snippet ? ` — "${e.snippet}"` : ""}`),
     );

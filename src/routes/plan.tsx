@@ -1,7 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { loadDrafts, saveDrafts, useAudit } from "@/lib/audit-store";
+import {
+  loadDrafts,
+  loadTaskProgress,
+  saveDrafts,
+  saveTaskProgress,
+  useAudit,
+} from "@/lib/audit-store";
 import { buildPlan, initialDrafts } from "@/lib/plan";
 import { download, toMarkdown } from "@/lib/report";
 import { ActionDetails } from "@/components/audit-report";
@@ -13,7 +19,8 @@ import {
   SeverityBadge,
   StatusBadge,
 } from "@/components/audit-ui";
-import type { Audit } from "@/lib/audit-types";
+import { TaskCard } from "@/components/product-clarity";
+import type { Audit, TaskProgress } from "@/lib/audit-types";
 
 export const Route = createFileRoute("/plan")({
   head: () => ({
@@ -27,7 +34,8 @@ export const Route = createFileRoute("/plan")({
       { property: "og:title", content: "Optimization action plan — Website Intelligence Audit" },
       {
         property: "og:description",
-        content: "Prioritized fixes to make your SaaS easier for AI assistants to describe.",
+        content:
+          "Prioritized fixes with evidence, acceptance, and verification. Drafts are not published to your site.",
       },
     ],
   }),
@@ -49,10 +57,21 @@ function PlanPage({ audit }: { audit: Audit }) {
   );
   const seeded = useMemo(() => initialDrafts(audit), [audit]);
   const [drafts, setDrafts] = useState<Record<string, string>>(() => initialDrafts(audit));
+  const [progress, setProgress] = useState<Record<string, TaskProgress>>({});
   useEffect(() => {
     const d = loadDrafts();
     if (d) setDrafts(d);
+    setProgress(loadTaskProgress());
   }, []);
+  const taskKey = (id: string) => `${audit.id}:${id}`;
+  const setTaskProgress = (id: string, next: TaskProgress) => {
+    const key = taskKey(id);
+    const map = { ...progress };
+    if (next === "open") delete map[key];
+    else map[key] = next;
+    setProgress(map);
+    saveTaskProgress(map);
+  };
   const update = (k: string, v: string) => {
     const n = { ...drafts, [k]: v };
     setDrafts(n);
@@ -140,7 +159,12 @@ function PlanPage({ audit }: { audit: Audit }) {
               <h3 className="min-w-0 flex-1 font-medium">{f.title}</h3>
               <StatusBadge s={f.basis} />
             </div>
-            <ActionDetails item={f} onCopy={copy} />
+            <TaskCard
+              item={f}
+              progress={progress[taskKey(f.id)] ?? "open"}
+              onProgress={(next) => setTaskProgress(f.id, next)}
+              onCopy={copy}
+            />
           </li>
         ))}
       </ol>
@@ -149,8 +173,9 @@ function PlanPage({ audit }: { audit: Audit }) {
         <div>
           <h2 className="font-semibold">Editable drafts</h2>
           <p className="text-sm text-muted-foreground">
-            Starting points only — placeholders in [brackets] must be replaced with facts. Edits are
-            saved in this browser tab.
+            Suggested drafts only. They are not written to your site, and they are not customer
+            reviews or case studies. Placeholders in [brackets] must be replaced with facts. Edits
+            stay in this browser tab.
           </p>
         </div>
         {(

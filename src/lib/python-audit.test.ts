@@ -109,6 +109,16 @@ describe("python audit adapter", () => {
     expect(pricing?.why).toMatch(/pricing reference/i);
     expect(pricing?.why).not.toMatch(/Open \/pricing/);
     expect(pricing?.copyDraft).toMatch(/\[Starter\]/);
+    expect(pricing?.relatedFinding).toMatch(/F-01/);
+    expect(pricing?.targetPage).toBe("https://example.com/");
+    expect(audit.competitorScan).toEqual({
+      requested: [],
+      scanned: [],
+      failed: [],
+      skipped: [],
+      gaps: [],
+      serviceReported: false,
+    });
     expect(pricing?.evidence[0]?.snippet).toMatch(/Checked discovered links/);
     const faq = audit.servicePlan?.find((f) => f.id === "F-02");
     expect(faq?.copyDraft).toMatch(/## FAQ/);
@@ -262,6 +272,73 @@ describe("normalizeAuditInput", () => {
       email: "a@b.co",
       productName: "Example",
     });
+  });
+});
+
+describe("competitive gap fixture", () => {
+  const gaps = JSON.parse(
+    readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "fixtures/sample-competitive-gaps.json"),
+      "utf8",
+    ),
+  ) as Record<string, unknown>;
+  const payload = { ...(sample as Record<string, unknown>), ...gaps };
+  const audit = adaptPythonAudit(
+    payload,
+    {
+      url: "https://example.com/",
+      email: "beta@example.com",
+      competitors: "Acme, Globex",
+      competitorUrls: ["https://comp.example/", "https://down.example/"],
+    },
+    "2026-10-19T14:00:00.000Z",
+  );
+
+  it("maps scan_status, the eight dimensions, and the four evidence labels", () => {
+    expect(audit.input.competitors).toBe("Acme, Globex");
+    expect(audit.input.competitorUrls).toEqual(["https://comp.example/", "https://down.example/"]);
+    expect(audit.competitorScan?.scanned).toEqual(["https://comp.example/"]);
+    expect(audit.competitorScan?.failed.map((row) => row.url)).toEqual(["https://down.example/"]);
+    expect(audit.competitorScan?.skipped[0]?.scanStatus).toBe("skipped_duplicate");
+    expect(audit.competitorScan?.serviceReported).toBe(true);
+    expect(audit.competitorScan?.metaNote).toMatch(/does not mean the site does not exist/);
+    expect(audit.competitorScan?.gaps.map((gap) => gap.dimensionId)).toEqual([
+      "product_definition",
+      "audience",
+      "primary_outcome",
+      "pricing_transparency",
+      "buyer_questions",
+      "proof",
+      "structured_facts",
+      "differentiation",
+    ]);
+    expect(audit.competitorScan?.gaps.map((gap) => gap.confidence)).toEqual([
+      "Confirmed",
+      "Not found in scanned pages",
+      "Unable to determine",
+      "Inference",
+      "Confirmed",
+      "Not found in scanned pages",
+      "Unable to determine",
+      "Inference",
+    ]);
+    const pricing = audit.competitorScan?.gaps.find(
+      (gap) => gap.dimensionId === "pricing_transparency",
+    );
+    expect(pricing?.confidence).toBe("Inference");
+    expect(pricing?.competitor?.quote).toBe("From $12");
+    const definition = audit.competitorScan?.gaps[0];
+    expect(definition?.confidence).toBe("Confirmed");
+    expect(definition?.serviceLabel).toBeUndefined();
+  });
+
+  it("does not treat competitor notes as scanned sites", () => {
+    const urls = [
+      ...(audit.competitorScan?.scanned ?? []),
+      ...(audit.competitorScan?.failed.map((row) => row.url) ?? []),
+      ...(audit.competitorScan?.skipped.map((row) => row.url) ?? []),
+    ];
+    expect(urls.join(" ")).not.toMatch(/Acme|Globex/);
   });
 });
 

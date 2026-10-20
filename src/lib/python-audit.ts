@@ -14,6 +14,7 @@ import type {
   ServiceFinding,
   Status,
 } from "./audit-types";
+import { readCompetitorScan } from "./clarity";
 
 export interface UpgradeOffer {
   configured: boolean;
@@ -270,6 +271,15 @@ function mapActions(
     ];
     const effort = meaningfulEffort(raw["effort"]);
     const verify = str(raw["how_to_verify"]);
+    const related =
+      primary?.id && primary.finding ? `${primary.id} — ${primary.finding}` : primary?.finding;
+    const target =
+      str(raw["target_page"]) ??
+      str(raw["target_url"]) ??
+      str(raw["source_url"]) ??
+      primary?.source_url;
+    const outcome = str(raw["outcome"]) ?? str(raw["expected_outcome"]);
+    const acceptance = str(raw["acceptance"]) ?? str(raw["acceptance_criteria"]);
 
     const item: Finding = {
       id: primary?.id ?? (ids[0] ? ids.join("+") : `action-${index + 1}`),
@@ -288,6 +298,10 @@ function mapActions(
     if (schemaText) item.schemaDraft = schemaText;
     if (notRun) item.notExecuted = true;
     if (defaulted) item.priorityDefaulted = true;
+    if (related) item.relatedFinding = related;
+    if (target) item.targetPage = target;
+    if (outcome) item.outcome = outcome;
+    if (acceptance) item.acceptance = acceptance;
     plan.push(item);
 
     for (const id of ids) {
@@ -774,6 +788,13 @@ export function adaptPythonAudit(
   if (audienceIn) input.audience = audienceIn;
   const competitors = str(apiInput["competitors"]) ?? str(request.competitors);
   if (competitors) input.competitors = competitors;
+  const echoedUrls = Array.isArray(apiInput["competitor_urls"])
+    ? apiInput["competitor_urls"].filter(
+        (url): url is string => typeof url === "string" && !!url.trim(),
+      )
+    : [];
+  const requestedUrls = request.competitorUrls?.length ? request.competitorUrls : echoedUrls;
+  if (requestedUrls.length) input.competitorUrls = requestedUrls;
 
   const audit: Audit = {
     id: str(payload["slug"]) ? `live-${str(payload["slug"])}` : `live-${Date.now()}`,
@@ -793,6 +814,7 @@ export function adaptPythonAudit(
   if (serviceFindings.length) audit.serviceFindings = serviceFindings;
   if (plan.length) audit.servicePlan = plan;
   if (seeds) audit.draftSeeds = seeds;
+  audit.competitorScan = readCompetitorScan(payload, input.competitorUrls ?? []);
   return audit;
 }
 

@@ -1,0 +1,186 @@
+{
+  "input": {
+    "url": "https://example.com/",
+    "competitors": "Acme, Globex",
+    "competitor_urls": ["https://comp.example/", "https://down.example/"]
+  },
+  "competitor_scans": [
+    {
+      "url": "https://comp.example/",
+      "scan_status": "ok",
+      "status_code": 200
+    },
+    {
+      "url": "https://down.example/",
+      "scan_status": "failed",
+      "status_code": 200,
+      "failure_reason": "Fetch was not successful."
+    },
+    {
+      "url": "https://comp.example/pricing",
+      "scan_status": "skipped_duplicate",
+      "failure_reason": "Duplicate of https://comp.example/"
+    }
+  ],
+  "competitive_gaps_meta": {
+    "dimensions": [
+      "product_definition",
+      "audience",
+      "primary_outcome",
+      "pricing_transparency",
+      "buyer_questions",
+      "proof",
+      "structured_facts",
+      "differentiation"
+    ],
+    "ai_model_tests": "NOT_EXECUTED",
+    "not_found_note": "Not found in scanned pages does not mean the site does not exist.",
+    "competitors_field": "notes_only"
+  },
+  "competitive_gaps": [
+    {
+      "comparison_dimension": "product_definition",
+      "dimension_label": "Product definition",
+      "competitor_url": "https://comp.example/",
+      "evidence_status": "Confirmed",
+      "confidence": "medium",
+      "own_site_evidence": {
+        "evidence_status": "Not found in scanned pages",
+        "summary": "No product definition was in the scanned pages.",
+        "source_url": "https://example.com/"
+      },
+      "competitor_evidence": {
+        "evidence_status": "Confirmed",
+        "summary": "The competitor page states what the product is.",
+        "source_url": "https://comp.example/",
+        "quote": "Comp is a public status page."
+      },
+      "gap_summary": "The competitor page states a product definition that the audited pages do not.",
+      "recommended_action": "State what the product is in the first screen.",
+      "limitations": "This is not a claim that an AI product will recommend either site."
+    },
+    {
+      "comparison_dimension": "audience",
+      "dimension_label": "Audience",
+      "competitor_url": "https://comp.example/",
+      "evidence_status": "Not found in scanned pages",
+      "own_site_evidence": {
+        "evidence_status": "Not found in scanned pages",
+        "summary": "No audience was stated.",
+        "source_url": "https://example.com/"
+      },
+      "competitor_evidence": {
+        "evidence_status": "Not found in scanned pages",
+        "summary": "No audience was in the competitor pages that were scanned.",
+        "source_url": "https://comp.example/"
+      },
+      "gap_summary": "Neither scanned site stated an audience in the pages opened for this pass.",
+      "recommended_action": "Name who the product is for, if that is true.",
+      "limitations": "Not found in scanned pages does not mean the site does not exist."
+    },
+    {
+      "comparison_dimension": "primary_outcome",
+      "dimension_label": "Primary outcome",
+      "competitor_url": "https://comp.example/",
+      "evidence_status": "Unable to determine",
+      "own_site_evidence": {
+        "evidence_status": "Unable to determine",
+        "summary": "The pages do not say what outcome the product produces."
+      },
+      "competitor_evidence": {
+        "evidence_status": "Unable to determine",
+        "summary": "The competitor pages do not say what outcome the product produces."
+      },
+      "gap_summary": "A primary outcome could not be determined from the scanned pages.",
+      "recommended_action": "Add one sentence on the outcome, only if it is accurate."
+    },
+    {
+      "comparison_dimension": "pricing_transparency",
+      "dimension_label": "Pricing transparency",
+      "competitor_url": "https://comp.example/",
+      "evidence_status": "Inference",
+      "own_site_evidence": {
+        "evidence_status": "Not found in scanned pages",
+        "summary": "No price was found on the audited site.",
+        "source_url": "https://example.com/"
+      },
+      "competitor_evidence": {
+        "evidence_status": "Inference",
+        "summary": "A price-like string was seen, and it was not confirmed as a public plan.",
+        "source_url": "https://comp.example/",
+        "quote": "From $12"
+      },
+      "gap_summary": "Pricing looks present on the competitor page and absent on the audited pages. This is an inference.",
+      "recommended_action": "Publish a price or say that pricing is on request.",
+      "limitations": "An inference is not a confirmed price."
+    },
+    {
+      "comparison_dimension": "buyer_questions",
+      "dimension_label": "Buyer questions",
+      "competitor_url": "https://comp.example/",
+      "evidence_status": "Confirmed",
+      "own_site_evidence": {
+        "evidence_status": "Not found in scanned pages",
+        "summary": "No FAQ was opened.",
+        "source_url": "https://example.com/"
+      },
+      "competitor_evidence": {
+        "evidence_status": "Confirmed",
+        "summary": "The competitor page has a question heading.",
+        "source_url": "https://comp.example/",
+        "quote": "What does Comp include?"
+      },
+      "gap_summary": "The competitor page answers a buyer question. The audited pages do not.",
+      "recommended_action": "Add answers you can support from the product."
+    },
+    {
+      "comparison_dimension": "proof",
+      "dimension_label": "Proof",
+      "competitor_url": "https://comp.example/",
+      "evidence_status": "Not found in scanned pages",
+      "own_site_evidence": {
+        "evidence_status": "Not found in scanned pages",
+        "summary": "No customer proof was in the scanned pages."
+      },
+      "competitor_evidence": {
+        "evidence_status": "Not found in scanned pages",
+        "summary": "No customer proof was in the scanned competitor pages."
+      },
+      "gap_summary": "Proof was not found in the pages scanned for either site.",
+      "recommended_action": "Do not invent reviews or case studies."
+    },
+    {
+      "comparison_dimension": "structured_facts",
+      "dimension_label": "Structured facts",
+      "competitor_url": "https://comp.example/",
+      "evidence_status": "Unable to determine",
+      "own_site_evidence": {
+        "evidence_status": "Not found in scanned pages",
+        "summary": "No JSON-LD was parsed."
+      },
+      "competitor_evidence": {
+        "evidence_status": "Unable to determine",
+        "summary": "Structured data on the competitor site was not determined from this pass."
+      },
+      "gap_summary": "Structured facts could not be compared.",
+      "recommended_action": "Add structured data only for facts that are already visible."
+    },
+    {
+      "comparison_dimension": "differentiation",
+      "dimension_label": "Differentiation",
+      "competitor_url": "https://comp.example/",
+      "evidence_status": "Inference",
+      "own_site_evidence": {
+        "evidence_status": "Unable to determine",
+        "summary": "The audited pages do not say how the product differs."
+      },
+      "competitor_evidence": {
+        "evidence_status": "Inference",
+        "summary": "The competitor page implies a status-page job.",
+        "quote": "Uptime for public services"
+      },
+      "gap_summary": "A difference is only inferred. It is not confirmed.",
+      "recommended_action": "State a difference only where the product actually differs."
+    }
+  ]
+}
