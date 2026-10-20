@@ -3,13 +3,40 @@ import { isThinPublicHost, SAMPLE_PRODUCT_SITES } from "@/lib/sample-sites";
 export function SampleSiteGuidance({
   onUse,
   origin,
+  compact = false,
 }: {
   /** Fills the URL field only. Does not run a check. */
   onUse?: (url: string) => void;
   /** When set, a placeholder host gets a stronger nudge. */
   origin?: string;
+  /** Shorter homepage hint. Same facts, less vertical space. */
+  compact?: boolean;
 }) {
   const thin = origin ? isThinPublicHost(origin) : false;
+  if (compact) {
+    return (
+      <div className="mt-3 text-xs text-muted-foreground" aria-label="Try a real product site">
+        <p>
+          Placeholder hosts such as example.com produce a thin summary. These examples are not saved
+          results. Choosing one only fills the URL. Model tests stay NOT_EXECUTED.
+        </p>
+        {onUse ? (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {SAMPLE_PRODUCT_SITES.map((site) => (
+              <button
+                key={site.url}
+                type="button"
+                className="btn btn-outline px-2 py-1 text-xs"
+                onClick={() => onUse(site.url)}
+              >
+                Use {site.url}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div
       className="mt-3 rounded-lg border border-dashed bg-muted/50 px-3 py-3"

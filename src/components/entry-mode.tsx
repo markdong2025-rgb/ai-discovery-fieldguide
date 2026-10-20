@@ -152,7 +152,7 @@ export function EntryCheckForm({
       </p>
       {show?.email && <p className="mt-1.5 text-xs text-destructive">{show.email}</p>}
 
-      <SampleSiteGuidance onUse={setUrl} />
+      <SampleSiteGuidance compact onUse={setUrl} />
 
       <details className="mt-3 rounded-lg border border-dashed px-3 py-2">
         <summary className="cursor-pointer text-sm font-medium">
@@ -351,14 +351,14 @@ export function TrackerShell() {
           <p className="px-2 text-[10px] font-medium uppercase tracking-[0.14em] text-[#8b87a8]">
             Labels only
           </p>
-          <ul className="mt-2 space-y-1">
+          <ul className="mt-1 space-y-0.5">
             {TRACKER_LABELS.map((label) => (
               <li
                 key={label}
                 className={
                   label === "AI Recommendation"
-                    ? "rounded-lg bg-[#efeaff] px-2 py-1.5 text-xs font-medium text-[#4338ca]"
-                    : "rounded-lg px-2 py-1.5 text-xs text-[#8b87a8]"
+                    ? "rounded-lg bg-[#efeaff] px-2 py-1 text-xs font-medium text-[#4338ca]"
+                    : "rounded-lg px-2 py-1 text-xs text-[#8b87a8]"
                 }
               >
                 {label}
@@ -369,21 +369,18 @@ export function TrackerShell() {
             Not navigation. No data behind these labels.
           </p>
         </div>
-        <div className="p-4 sm:p-5">
+        <div className="p-4">
           <h2 id="tracker-heading" className="text-base font-semibold text-[#1b1733]">
             AI Recommendation Tracker
           </h2>
-          <p className="mt-1 text-xs text-[#6d698c]">
-            A picture of the tracker we have not shipped. Nothing here was queried.
-          </p>
-          <p className="mt-3 text-sm font-medium">
+          <p className="mt-1 text-sm font-medium">
             Illustrative. No simulated AI recommendation performance.
           </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Live recommendation tracking is not running. This shell is not for sale. Model tests
-            stay NOT_EXECUTED.
+          <p className="mt-1 text-xs text-muted-foreground">
+            Live recommendation tracking is not running. This shell is not for sale. Nothing here
+            was queried. Model tests stay NOT_EXECUTED.
           </p>
-          <ul className="mt-4 flex flex-wrap gap-2">
+          <ul className="mt-3 flex flex-wrap gap-1.5">
             {TRACKER_MODELS.map((model) => (
               <li
                 key={model}
@@ -394,7 +391,7 @@ export function TrackerShell() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#e6e3f5] bg-[#f7f6fb] px-3 py-2 text-sm text-[#6d698c]">
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#e6e3f5] bg-[#f7f6fb] px-3 py-2 text-sm text-[#6d698c]">
             <span className="min-w-0 flex-1">No question is sent</span>
             <span className="shrink-0 rounded-lg bg-[#eceaf5] px-2 py-1 text-xs">Not run</span>
           </div>
@@ -410,13 +407,11 @@ export function TrackerShell() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-sm text-muted-foreground">
-            Test run: Coming soon. No question is sent.
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Retest: Coming soon. No chart is drawn in this version.
-          </p>
           <p className="mt-3 text-sm">No live samples yet.</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Test run: Coming soon. No question is sent. Retest: Coming soon. No chart is drawn in
+            this version.
+          </p>
           {noted ? (
             <p className="mt-4 text-sm">
               Interest noted. Live tracking is not running, and this is not a payment.

@@ -161,9 +161,7 @@ function InputPage() {
             )}
             <HomeReassurance />
           </div>
-          <div className="lg:sticky lg:top-20">
-            <TrackerShell />
-          </div>
+          <TrackerShell />
         </div>
         <HomeJourney />
         <HowItWorks />
