@@ -21,12 +21,38 @@ export function demoAudit(): Audit {
     parsePage(O + "/about", "about", aboutHtml),
   ];
   const a = buildAudit(
-    { url: O, productName: "Ledgerly", audience: "freelance designers", competitors: "FreshBooks, Wave" },
+    {
+      url: O,
+      productName: "Ledgerly",
+      audience: "freelance designers",
+      competitors: "FreshBooks, Wave",
+    },
     O,
     [
-      { url: O + "/", kind: "home", status: 200, ok: true, title: parsed[0].title, excerpt: parsed[0].text.slice(0, 200) },
-      { url: O + "/pricing", kind: "pricing", status: 200, ok: true, title: parsed[1].title, excerpt: parsed[1].text.slice(0, 200) },
-      { url: O + "/about", kind: "about", status: 200, ok: true, title: parsed[2].title, excerpt: parsed[2].text.slice(0, 200) },
+      {
+        url: O + "/",
+        kind: "home",
+        status: 200,
+        ok: true,
+        title: parsed[0].title,
+        excerpt: parsed[0].text.slice(0, 200),
+      },
+      {
+        url: O + "/pricing",
+        kind: "pricing",
+        status: 200,
+        ok: true,
+        title: parsed[1].title,
+        excerpt: parsed[1].text.slice(0, 200),
+      },
+      {
+        url: O + "/about",
+        kind: "about",
+        status: 200,
+        ok: true,
+        title: parsed[2].title,
+        excerpt: parsed[2].text.slice(0, 200),
+      },
       { url: O + "/faq", kind: "faq", status: 404, ok: false, error: "Not found" },
       { url: O + "/features", kind: "features", status: 404, ok: false, error: "Not found" },
       { url: O + "/robots.txt", kind: "robots.txt", status: 200, ok: true },

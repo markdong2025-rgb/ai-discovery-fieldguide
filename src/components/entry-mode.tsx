@@ -5,8 +5,13 @@ import { tryAddCompetitorUrl } from "@/lib/audit-input";
 import type { CheckDesign, CheckDesignDraft } from "@/lib/check-design";
 import { MARKETS, readEntryForm } from "@/lib/check-design";
 
+export const ANALYZE_CTA = "Analyze My AI Visibility";
+
+export const CTA_PATH_NOTE =
+  "Preview DEMO path. This designs the check, then opens the public-page diagnostic module. It does not analyze AI answers. Model tests stay NOT_EXECUTED.";
+
 export const HONESTY_STRIP =
-  "We analyze your public pages. This check does not call ChatGPT, Gemini, or Perplexity. Model tests stay NOT_EXECUTED.";
+  "Preview demo. We analyze your public pages. This check does not call ChatGPT, Gemini, or Perplexity. Live AI recommendation monitoring is not running. Model tests stay NOT_EXECUTED.";
 
 export function HonestyStrip() {
   return (
@@ -24,12 +29,10 @@ export function EntryCheckForm({
   busy,
   initial,
   onDesign,
-  onDemo,
 }: {
   busy: boolean;
   initial?: CheckDesign | null;
   onDesign: (draft: CheckDesignDraft) => void;
-  onDemo: () => void;
 }) {
   const [brandName, setBrandName] = useState(initial?.brandName ?? "");
   const [url, setUrl] = useState(initial?.url ?? "");
@@ -38,6 +41,9 @@ export function EntryCheckForm({
   const [competitorUrls, setCompetitorUrls] = useState<string[]>(initial?.competitorUrls ?? []);
   const [competitorDraft, setCompetitorDraft] = useState("");
   const [competitorError, setCompetitorError] = useState<string | null>(null);
+  const [competitorNotes, setCompetitorNotes] = useState(initial?.competitorNotes ?? "");
+  const [audience, setAudience] = useState(initial?.audience ?? "");
+  const [gateOpen, setGateOpen] = useState(Boolean(initial?.email));
   const [touched, setTouched] = useState(false);
   const [problems, setProblems] = useState<ReturnType<typeof readEntryForm> | null>(null);
 
@@ -60,9 +66,12 @@ export function EntryCheckForm({
       market,
       competitorUrls,
       competitorDraft,
+      competitorNotes,
+      audience,
     });
     setProblems(read);
     setCompetitorError(read.competitor);
+    if (read.email || read.competitor) setGateOpen(true);
     if (!read.draft) return;
     if (!read.competitor && competitorDraft.trim()) {
       setCompetitorUrls(read.urls);
@@ -78,12 +87,12 @@ export function EntryCheckForm({
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <label className="block text-xs font-medium text-[#5c5878]" htmlFor="brand">
-            Your brand name <span className="text-destructive">*</span>
+            Brand name <span className="text-destructive">*</span>
           </label>
           <input
             id="brand"
-            className="field mt-1.5"
-            placeholder="e.g. Acme"
+            className="field mt-1.5 bg-white"
+            placeholder="e.g. Northwind"
             value={brandName}
             onChange={(event) => setBrandName(event.target.value)}
             onBlur={() => setTouched(true)}
@@ -98,7 +107,7 @@ export function EntryCheckForm({
           </label>
           <input
             id="url"
-            className="field mt-1.5"
+            className="field mt-1.5 bg-white"
             placeholder="https://yourwebsite.com"
             value={url}
             onChange={(event) => setUrl(event.target.value)}
@@ -111,17 +120,17 @@ export function EntryCheckForm({
         </div>
         <div>
           <label className="block text-xs font-medium text-[#5c5878]" htmlFor="market">
-            Market <span className="text-destructive">*</span>
+            Target market <span className="text-destructive">*</span>
           </label>
           <select
             id="market"
-            className="field mt-1.5"
+            className="field mt-1.5 bg-white"
             value={market}
             onChange={(event) => setMarket(event.target.value)}
             onBlur={() => setTouched(true)}
             disabled={busy}
           >
-            <option value="">Select</option>
+            <option value="">Select market</option>
             {MARKETS.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -132,67 +141,108 @@ export function EntryCheckForm({
         </div>
       </div>
 
-      <label className="mt-3 block text-xs font-medium text-[#5c5878]" htmlFor="email">
-        Email <span className="text-destructive">*</span>
-      </label>
-      <input
-        id="email"
-        className="field mt-1.5"
-        type="email"
-        placeholder="you@company.com"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        onBlur={() => setTouched(true)}
-        disabled={busy}
-        autoComplete="email"
-      />
-      <p className="mt-1.5 text-xs text-muted-foreground">
-        Required. One free summary per email. The full fix pack is a one-time unlock. The price is
-        on the checkout button when checkout is configured.
-      </p>
-      {show?.email && <p className="mt-1.5 text-xs text-destructive">{show.email}</p>}
-
-      <SampleSiteGuidance compact onUse={setUrl} />
-
-      <details className="mt-3 rounded-lg border border-dashed px-3 py-2">
-        <summary className="cursor-pointer text-sm font-medium">
-          Competitor URLs <span className="font-normal text-muted-foreground">optional</span>
-        </summary>
-        <CompetitorUrlField
-          urls={competitorUrls}
-          draft={competitorDraft}
-          error={competitorError}
-          disabled={busy}
-          onDraft={(value) => {
-            setCompetitorDraft(value);
-            setCompetitorError(null);
-          }}
-          onAdd={addCompetitor}
-          onRemove={(item) => setCompetitorUrls(competitorUrls.filter((url) => url !== item))}
-        />
-        <p className="mt-1.5 text-xs text-muted-foreground">
-          Optional, up to 3. Added URLs are sent as competitor_urls on the public-page diagnosis.
-          They are not an AI mention score. Model tests stay NOT_EXECUTED.
-        </p>
-      </details>
-
-      <button type="submit" className="btn btn-home mt-5 w-full" disabled={busy}>
-        Start free audit
-        <span aria-hidden="true">→</span>
-      </button>
-      <p className="mt-2 text-center text-xs text-muted-foreground">
-        This designs the check only. You review it, then run a public-page diagnosis. It does not
-        run a model test. Model tests stay NOT_EXECUTED.
-      </p>
-      <div className="mt-4 flex items-center gap-3 border-t pt-4">
-        <p className="flex-1 text-xs text-muted-foreground">
-          Just exploring? Open the fictional demo. It is DEMO ONLY and stays separate from a live
-          scan.
-        </p>
-        <button type="button" className="btn btn-outline shrink-0" onClick={onDemo} disabled={busy}>
-          View fictional demo
-        </button>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="block text-xs font-medium text-[#5c5878]" htmlFor="notes">
+            Competitors <span className="font-normal text-muted-foreground">optional</span>
+          </label>
+          <input
+            id="notes"
+            className="field mt-1.5 bg-white"
+            placeholder="e.g. Competitor A, Competitor B"
+            value={competitorNotes}
+            onChange={(event) => setCompetitorNotes(event.target.value)}
+            disabled={busy}
+          />
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            Names are notes. They are not scanned and they are not an AI gap.
+          </p>
+          {show?.notes && <p className="mt-1.5 text-xs text-destructive">{show.notes}</p>}
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-[#5c5878]" htmlFor="audience">
+            Target audience <span className="font-normal text-muted-foreground">optional</span>
+          </label>
+          <input
+            id="audience"
+            className="field mt-1.5 bg-white"
+            placeholder="e.g. Developers, Small Business"
+            value={audience}
+            onChange={(event) => setAudience(event.target.value)}
+            disabled={busy}
+          />
+          {show?.audience && <p className="mt-1.5 text-xs text-destructive">{show.audience}</p>}
+        </div>
       </div>
+
+      <div className="mt-3">
+        <button
+          type="button"
+          className="text-xs font-medium text-[#4338ca] underline-offset-2 hover:underline"
+          aria-expanded={gateOpen}
+          aria-controls="email-gate"
+          onClick={() => setGateOpen((open) => !open)}
+        >
+          Email for the free summary
+        </button>
+        {gateOpen ? (
+          <div
+            id="email-gate"
+            className="mt-2 rounded-xl border border-dashed border-[#e0dcf0] p-3"
+          >
+            <label className="block text-xs font-medium text-[#5c5878]" htmlFor="email">
+              Email <span className="text-destructive">*</span>
+            </label>
+            <input
+              id="email"
+              className="field mt-1.5 bg-white"
+              type="email"
+              placeholder="you@company.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              onBlur={() => setTouched(true)}
+              disabled={busy}
+              autoComplete="email"
+            />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Required before the check runs. One free summary per email. The price stays on the
+              checkout button when checkout is configured.
+            </p>
+            {show?.email && <p className="mt-1.5 text-xs text-destructive">{show.email}</p>}
+            <SampleSiteGuidance compact onUse={setUrl} />
+            <CompetitorUrlField
+              urls={competitorUrls}
+              draft={competitorDraft}
+              error={competitorError}
+              disabled={busy}
+              onDraft={(value) => {
+                setCompetitorDraft(value);
+                setCompetitorError(null);
+              }}
+              onAdd={addCompetitor}
+              onRemove={(item) => setCompetitorUrls(competitorUrls.filter((url) => url !== item))}
+            />
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Optional public https URLs, up to 3. Sent as competitor_urls. Not an AI mention score.
+              Model tests stay NOT_EXECUTED.
+            </p>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button type="submit" className="btn btn-home px-5 py-2.5" disabled={busy}>
+          {ANALYZE_CTA}
+          <span aria-hidden="true">→</span>
+        </button>
+        <p className="inline-flex items-center gap-1.5 text-xs text-[#6d698c]">
+          <span className="grid h-4 w-4 place-items-center rounded-full border border-[#d9d6e8] text-[10px]">
+            ○
+          </span>
+          No credit card required
+        </p>
+      </div>
+      <p className="mt-3 text-xs text-muted-foreground">{CTA_PATH_NOTE}</p>
     </form>
   );
 }
@@ -230,13 +280,29 @@ export function CheckPlanCard({
           </dd>
         </div>
         <div>
-          <dt className="font-medium">Market context</dt>
+          <dt className="font-medium">Target market</dt>
           <dd className="mt-1 text-muted-foreground">
-            {design.market}. Context for the check design only.
+            {design.market}. Context for the check design only. Not a sampled market.
           </dd>
         </div>
         <div>
-          <dt className="font-medium">Competitor</dt>
+          <dt className="font-medium">Audience</dt>
+          <dd className="mt-1 text-muted-foreground">
+            {design.audience
+              ? `${design.audience}. Sent as target_audience on the public-page diagnosis. Not an AI answer.`
+              : "None added. An audience would be sent as target_audience. It is not an AI answer."}
+          </dd>
+        </div>
+        <div>
+          <dt className="font-medium">Competitor notes</dt>
+          <dd className="mt-1 text-muted-foreground">
+            {design.competitorNotes
+              ? `${design.competitorNotes}. Notes only. Not scanned and not an AI mention score.`
+              : "None added. Names are not scanned."}
+          </dd>
+        </div>
+        <div>
+          <dt className="font-medium">Competitor URLs</dt>
           <dd className="mt-1 text-muted-foreground">
             {design.competitorUrls.length
               ? `${design.competitorUrls.join(", ")}. Sent as competitor_urls, at most 3. Not an AI mention score.`
@@ -251,7 +317,7 @@ export function CheckPlanCard({
       <button type="button" className="btn btn-home mt-6 w-full" onClick={onRun} disabled={busy}>
         {busy ? (
           <>
-            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+            <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent motion-reduce:animate-none" />
             {stage}
           </>
         ) : (
@@ -276,9 +342,10 @@ export function DiagnosisLead({ design }: { design?: CheckDesign }) {
         Why there’s a gap
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        The gap in this diagnosis is public-page clarity, structure, and evidence. Those are reasons
-        a visitor may find the product hard to understand. This is not a mention share, and it is
-        not a count of AI recommendations. Model tests stay NOT_EXECUTED.
+        Website Intelligence Audit diagnostic module. The gap in this diagnosis is public-page
+        clarity, structure, and evidence. Those are reasons a visitor may find the product hard to
+        understand. This is not a mention share, and it is not a count of AI recommendations.
+        Technical signals are not a guarantee of ranking or citation. Model tests stay NOT_EXECUTED.
       </p>
       {design ? (
         <p className="mt-2 text-sm text-muted-foreground">

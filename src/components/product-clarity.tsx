@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 import type {
   CompetitiveGap,
   Field,
@@ -89,29 +89,41 @@ export function CompetitorUrlField({
   );
 }
 
+const ASPIRATIONS = [
+  "Track brand mentions and recommendations",
+  "Compare competitors across the same questions",
+  "Inspect original answers and citation sources",
+] as const;
+
 export function HomeIntro() {
   return (
     <section>
-      <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ddd6ff] bg-[#f3f0ff] px-3 py-1 text-xs font-medium text-[#4338ca]">
-        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-        AI Visibility Audit
+      <p className="inline-flex rounded-full bg-[#efeaff] px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-[#4338ca]">
+        AI SEARCH VISIBILITY PLATFORM
       </p>
-      <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance text-[#1b1733] sm:text-5xl sm:leading-[1.05]">
-        Find out whether <span className="text-[#5347f5]">AI recommends</span> your brand — and what
-        to improve next.
+      <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance text-[#1b1733] sm:text-5xl sm:leading-[1.08]">
+        Is AI Recommending Your Brand?
       </h1>
       <p className="mt-4 text-lg leading-relaxed text-[#5c5878]">
-        AI visibility is the goal: a public website clear enough to be understood, mentioned, or
-        recommended. This audit reads those pages, shows the evidence, and turns gaps into a fix
-        pack.
+        Track how AI assistants mention, recommend, and cite your brand. Discover where competitors
+        win and what to improve next.
       </p>
-      <ul className="mt-5 space-y-1.5 text-sm text-[#5c5878]">
-        <li>
-          ChatGPT, Claude, and Perplexity tests are not executed. Model tests stay NOT_EXECUTED.
-        </li>
-        <li>This audit does not guarantee an AI recommendation, mention, or citation.</li>
-        <li>The fictional demo is separate from a live scan. Demo data is marked DEMO ONLY.</li>
+      <ul
+        className="mt-5 grid gap-3 text-sm text-[#3c3858] sm:grid-cols-3"
+        aria-label="Aspirational Preview goals"
+      >
+        {ASPIRATIONS.map((item) => (
+          <li key={item} className="flex items-start gap-2">
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#10b981]" aria-hidden="true" />
+            <span>{item}</span>
+          </li>
+        ))}
       </ul>
+      <p className="mt-4 text-sm leading-relaxed text-[#5c5878]">
+        Preview demo. These goals are not verified measurements. ChatGPT, Claude, and Perplexity
+        tests are not executed. Model tests stay NOT_EXECUTED. This check does not guarantee an AI
+        recommendation, mention, or citation.
+      </p>
     </section>
   );
 }

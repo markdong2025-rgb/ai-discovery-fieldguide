@@ -39,18 +39,16 @@ describe("home", () => {
   it("asks the product question and states the boundaries", () => {
     render(<HomeIntro />);
     expect(
-      screen.getByRole("heading", {
-        name: "Find out whether AI recommends your brand — and what to improve next.",
-      }),
+      screen.getByRole("heading", { name: "Is AI Recommending Your Brand?" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("AI Visibility Audit")).toBeInTheDocument();
-    expect(
-      screen.getByText(/ChatGPT, Claude, and Perplexity tests are not executed/),
-    ).toBeInTheDocument();
+    expect(screen.getByText("AI SEARCH VISIBILITY PLATFORM")).toBeInTheDocument();
+    expect(screen.getByText("Track brand mentions and recommendations")).toBeInTheDocument();
+    expect(screen.getByText("Compare competitors across the same questions")).toBeInTheDocument();
+    expect(screen.getByText("Inspect original answers and citation sources")).toBeInTheDocument();
+    expect(screen.getByText(/NOT_EXECUTED/)).toBeInTheDocument();
     expect(
       screen.getByText(/does not guarantee an AI recommendation, mention, or citation/),
     ).toBeInTheDocument();
-    expect(screen.getByText(/fictional demo is separate from a live scan/)).toBeInTheDocument();
     expect(screen.queryByText(/SaaS/i)).not.toBeInTheDocument();
   });
 });

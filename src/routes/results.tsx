@@ -52,7 +52,8 @@ function ResultsPage() {
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">{name}</h1>
           <p className="font-mono text-xs text-muted-foreground">{audit.origin}</p>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            The gap is public-page clarity, structure, and evidence. It is not a mention share.
+            The gap is public-page clarity, structure, and evidence. It is not a mention share, and
+            it is not an AI recommendation test. Model tests stay NOT_EXECUTED.
           </p>
         </div>
         <Link to="/plan" className="btn btn-primary">

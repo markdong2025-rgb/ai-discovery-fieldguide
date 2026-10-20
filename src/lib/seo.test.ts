@@ -68,9 +68,11 @@ describe("on-page seo copy", () => {
     expect(PUBLIC_SITE_ORIGIN).toBe("https://wi-audit-ui.fly.dev");
   });
 
-  it("noindexes results and plan only", () => {
+  it("noindexes results, plan, and the sample report", () => {
     expect(isNoindexPath("/results")).toBe(true);
     expect(isNoindexPath("/plan")).toBe(true);
+    expect(isNoindexPath("/sample-report")).toBe(true);
+    expect(isNoindexPath("/sample-report/")).toBe(true);
     expect(isNoindexPath("/results/")).toBe(true);
     expect(isNoindexPath("/")).toBe(false);
     expect(isNoindexPath("/sitemap.xml")).toBe(false);
