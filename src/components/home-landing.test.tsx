@@ -1,11 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { HomeClose, HomeJourney, HowItWorks } from "./home-landing";
+import { HomeClose, HomeJourney, HomeReassurance, HowItWorks } from "./home-landing";
 
 describe("homepage peel", () => {
   it("keeps track and retest as shells and names the fix pack path", () => {
     render(
       <>
+        <HomeReassurance />
         <HomeJourney />
         <HowItWorks />
         <HomeClose />
@@ -18,12 +19,14 @@ describe("homepage peel", () => {
     expect(screen.getAllByText(/Coming soon/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/NOT_EXECUTED/).length).toBeGreaterThan(0);
     expect(
-      screen.getByRole("heading", { name: "From public pages to a fix pack" }),
+      screen.getByRole("heading", { name: "From a visibility goal to a fix pack" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Start free audit" })).toHaveAttribute(
+    expect(screen.getByRole("heading", { name: "Features" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Start your AI visibility audit" })).toHaveAttribute(
       "href",
       "#check",
     );
+    expect(screen.getByText("First results in minutes")).toBeInTheDocument();
     expect(screen.getAllByText(/\$9\.99/).length).toBeGreaterThan(0);
 
     const text = document.body.textContent ?? "";

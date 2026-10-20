@@ -128,41 +128,56 @@ const STEPS = [
   { to: "/plan", label: "Action plan" },
 ] as const;
 
+const MARKETING = [
+  { href: "/#features", label: "Features" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#fix-pack", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
+] as const;
+
 export function Header() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const home = path === "/";
   return (
-    <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
+    <header
+      className={
+        home
+          ? "sticky top-0 z-20 border-b border-[#e6e3f5]/80 bg-[#f7f6fd]/85 backdrop-blur-md"
+          : "sticky top-0 z-20 border-b bg-card/90 backdrop-blur"
+      }
+    >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary font-mono text-xs text-primary-foreground">
+        <Link to="/" className="flex items-center gap-2.5 tracking-tight">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#5347f5] text-[11px] font-semibold text-white">
             WI
           </span>
-          Website Intelligence Audit
+          <span className="leading-tight">
+            <span className="block font-semibold text-[#1b1733]">Website Intelligence Audit</span>
+            <span className="block text-xs font-normal text-[#6d698c]">AI Visibility Audit</span>
+          </span>
         </Link>
         <nav className="flex flex-wrap items-center gap-1 text-sm">
-          <a
-            href="/#how-it-works"
-            className="rounded-md px-2.5 py-1.5 text-muted-foreground hover:text-foreground"
-          >
-            How it works
-          </a>
-          <a
-            href="/#fix-pack"
-            className="rounded-md px-2.5 py-1.5 text-muted-foreground hover:text-foreground"
-          >
-            Fix pack
-          </a>
-          {STEPS.map((s, i) => (
-            <Link
-              key={s.to}
-              to={s.to}
-              className={`rounded-md px-2.5 py-1.5 ${path === s.to ? "bg-accent text-accent-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              <span className="mr-1 font-mono text-xs opacity-60">{i + 1}</span>
-              {s.label}
-            </Link>
-          ))}
-          <a href="/#check" className="btn btn-primary btn-pill ml-1 px-3 py-1.5">
+          {home
+            ? MARKETING.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="rounded-md px-2.5 py-1.5 text-[#5c5878] hover:text-[#1b1733]"
+                >
+                  {item.label}
+                </a>
+              ))
+            : STEPS.map((s, i) => (
+                <Link
+                  key={s.to}
+                  to={s.to}
+                  className={`rounded-md px-2.5 py-1.5 ${path === s.to ? "bg-accent text-accent-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`}
+                >
+                  <span className="mr-1 font-mono text-xs opacity-60">{i + 1}</span>
+                  {s.label}
+                </Link>
+              ))}
+          <a href="/#check" className="btn btn-home ml-1 px-3.5 py-1.5 text-sm">
             Start free audit
           </a>
         </nav>

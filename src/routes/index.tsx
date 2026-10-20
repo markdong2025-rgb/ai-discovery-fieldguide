@@ -23,17 +23,22 @@ import { faqPageJsonLd } from "@/lib/seo";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Can AI search understand your product?" },
+      {
+        title: "Find out whether AI recommends your brand — Website Intelligence Audit",
+      },
       {
         name: "description",
         content:
-          "See what a public website says about a product, with evidence. AI assistant tests are not executed, and there is no guarantee of an AI recommendation, mention, or citation.",
+          "AI visibility is the goal. This audit reads public pages and shows evidence. It does not call ChatGPT, Claude, or Perplexity. Model tests stay NOT_EXECUTED.",
       },
-      { property: "og:title", content: "Can AI search understand your product?" },
+      {
+        property: "og:title",
+        content: "Find out whether AI recommends your brand — Website Intelligence Audit",
+      },
       {
         property: "og:description",
         content:
-          "Evidence from public pages for any site owner. AI assistant tests are not executed.",
+          "Public-page evidence and a fix pack. AI assistant tests are not executed. Model tests stay NOT_EXECUTED.",
       },
       { "script:ld+json": faqPageJsonLd() },
     ],
@@ -111,7 +116,7 @@ function InputPage() {
   return (
     <main className="home-canvas">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12">
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
           <div className="space-y-5">
             <HomeIntro />
             <HonestyStrip />
@@ -162,9 +167,9 @@ function InputPage() {
         </div>
         <HomeJourney />
         <HowItWorks />
+        <HomeClose />
         <HomeDefinition />
         <HomeFaq />
-        <HomeClose />
       </div>
     </main>
   );

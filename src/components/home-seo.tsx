@@ -14,7 +14,7 @@ export function HomeDefinition() {
 
 export function HomeFaq() {
   return (
-    <section className="mt-10" aria-labelledby="product-clarity-faq">
+    <section id="faq" className="mt-10 scroll-mt-24" aria-labelledby="product-clarity-faq">
       <h2 id="product-clarity-faq" className="text-xl font-semibold tracking-tight">
         FAQ
       </h2>
