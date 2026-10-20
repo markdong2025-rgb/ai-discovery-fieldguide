@@ -18,6 +18,7 @@ import { Route as HistoryRouteImport } from './routes/history'
 import { Route as MentionsRouteImport } from './routes/mentions'
 import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as PlanRouteImport } from './routes/plan'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PromptAnalysisRouteImport } from './routes/prompt-analysis'
 import { Route as PromptsRouteImport } from './routes/prompts'
 import { Route as RecommendationsRouteImport } from './routes/recommendations'
@@ -70,6 +71,11 @@ const PlanRoute = PlanRouteImport.update({
   path: '/plan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PromptAnalysisRoute = PromptAnalysisRouteImport.update({
   id: '/prompt-analysis',
   path: '/prompt-analysis',
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/mentions': typeof MentionsRoute
   '/overview': typeof OverviewRoute
   '/plan': typeof PlanRoute
+  '/pricing': typeof PricingRoute
   '/prompt-analysis': typeof PromptAnalysisRoute
   '/prompts': typeof PromptsRoute
   '/recommendations': typeof RecommendationsRoute
@@ -128,6 +135,7 @@ export interface FileRoutesByTo {
   '/mentions': typeof MentionsRoute
   '/overview': typeof OverviewRoute
   '/plan': typeof PlanRoute
+  '/pricing': typeof PricingRoute
   '/prompt-analysis': typeof PromptAnalysisRoute
   '/prompts': typeof PromptsRoute
   '/recommendations': typeof RecommendationsRoute
@@ -146,6 +154,7 @@ export interface FileRoutesById {
   '/mentions': typeof MentionsRoute
   '/overview': typeof OverviewRoute
   '/plan': typeof PlanRoute
+  '/pricing': typeof PricingRoute
   '/prompt-analysis': typeof PromptAnalysisRoute
   '/prompts': typeof PromptsRoute
   '/recommendations': typeof RecommendationsRoute
@@ -165,6 +174,7 @@ export interface FileRouteTypes {
     | '/mentions'
     | '/overview'
     | '/plan'
+    | '/pricing'
     | '/prompt-analysis'
     | '/prompts'
     | '/recommendations'
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/mentions'
     | '/overview'
     | '/plan'
+    | '/pricing'
     | '/prompt-analysis'
     | '/prompts'
     | '/recommendations'
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | '/mentions'
     | '/overview'
     | '/plan'
+    | '/pricing'
     | '/prompt-analysis'
     | '/prompts'
     | '/recommendations'
@@ -217,6 +229,7 @@ export interface RootRouteChildren {
   MentionsRoute: typeof MentionsRoute
   OverviewRoute: typeof OverviewRoute
   PlanRoute: typeof PlanRoute
+  PricingRoute: typeof PricingRoute
   PromptAnalysisRoute: typeof PromptAnalysisRoute
   PromptsRoute: typeof PromptsRoute
   RecommendationsRoute: typeof RecommendationsRoute
@@ -290,6 +303,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/prompt-analysis': {
       id: '/prompt-analysis'
       path: '/prompt-analysis'
@@ -345,6 +365,7 @@ const rootRouteChildren: RootRouteChildren = {
   MentionsRoute: MentionsRoute,
   OverviewRoute: OverviewRoute,
   PlanRoute: PlanRoute,
+  PricingRoute: PricingRoute,
   PromptAnalysisRoute: PromptAnalysisRoute,
   PromptsRoute: PromptsRoute,
   RecommendationsRoute: RecommendationsRoute,

@@ -85,6 +85,7 @@ describe("on-page seo copy", () => {
       "/website-audit",
       "/action-plan",
       "/history",
+      "/pricing",
       "/account",
     ]) {
       expect(isNoindexPath(path)).toBe(true);

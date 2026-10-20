@@ -26,6 +26,7 @@ const NOINDEX_PATHS = new Set([
   "/website-audit",
   "/action-plan",
   "/history",
+  "/pricing",
   "/account",
 ]);
 

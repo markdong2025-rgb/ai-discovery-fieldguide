@@ -100,7 +100,14 @@ export function HomeClose() {
       </h2>
       <p className="mx-auto mt-3 max-w-xl text-[#5c5878]">
         This Preview does not add a price. The free summary has no card. The full fix pack stays the
-        existing one-time unlock when checkout shows $9.99. No subscription is added on this page.
+        existing one-time unlock when checkout shows $9.99. No subscription is added on this page.{" "}
+        <a
+          href="/pricing"
+          className="font-medium text-[#4338ca] underline-offset-2 hover:underline"
+        >
+          Hypothetical tiers
+        </a>{" "}
+        are a separate assumption page. They do not open checkout.
       </p>
       <a href="#check" className="btn btn-home mt-6 px-6 py-3 text-base">
         {ANALYZE_CTA}

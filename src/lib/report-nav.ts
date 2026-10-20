@@ -23,7 +23,8 @@ export const REPORT_NAV: readonly ReportNavItem[] = [
   { href: "/website-audit", label: "Website Audit", status: "shell" },
   { href: "/action-plan", label: "Action Plan", status: "shell" },
   { href: "/history", label: "History", status: "shell" },
-  { href: "/account", label: "Account & Plans", status: "coming" },
+  { href: "/pricing", label: "Pricing", status: "shell" },
+  { href: "/account", label: "Account & Plans", status: "shell" },
 ];
 
 /** Paths that belong to the report section, including the earlier sample-report shell. */
@@ -50,7 +51,6 @@ export const PREVIEW_COMING: {
   recommendations: PreviewComingPage;
   citations: PreviewComingPage;
   "prompt-analysis": PreviewComingPage;
-  account: PreviewComingPage;
 } = {
   mentions: {
     path: "/mentions",
@@ -87,18 +87,6 @@ export const PREVIEW_COMING: {
     body: "Grouped prompt analysis is not available. The Prompts & Answers page is an illustrative table shell, not an analysis API.",
     notes: ["Coming · Preview", "Model tests stay NOT_EXECUTED."],
     links: [backToOverview, { href: "/prompts", label: "Prompts & Answers shell" }],
-  },
-  account: {
-    path: "/account",
-    title: "Account & Plans — Coming · Preview",
-    description: "Preview label only. Sign-in is not available. Plans are not sold on this page.",
-    body: "Sign-in is not available. An email address on the check is not an authenticated identity. Plans are not sold on this page, and checkout is not on this page. The existing one-time unlock stays on the public-page diagnosis path. Pricing tiers from the design mock are outside this preview phase.",
-    notes: [
-      "Coming · Preview",
-      "This page does not authenticate anyone.",
-      "Checkout is not on this page.",
-    ],
-    links: [backToOverview, { href: "/", label: "Homepage check" }],
   },
 };
 

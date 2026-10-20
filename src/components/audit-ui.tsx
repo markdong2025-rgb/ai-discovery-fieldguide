@@ -129,7 +129,7 @@ const NAV = [
   { href: "/#top", label: "Home" },
   { href: "/overview", label: "Reports" },
   { href: "/#solutions", label: "Solutions" },
-  { href: "/#pricing", label: "Pricing" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/#faq", label: "Resources" },
 ] as const;
 
@@ -159,7 +159,8 @@ export function Header() {
           {NAV.map((item) => {
             const current =
               (item.label === "Home" && (path === "/" || path === "")) ||
-              (item.label === "Reports" && REPORT_SECTION_PATHS.has(path));
+              (item.label === "Reports" && path !== "/pricing" && REPORT_SECTION_PATHS.has(path)) ||
+              (item.label === "Pricing" && path === "/pricing");
             return (
               <a
                 key={item.href}

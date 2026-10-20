@@ -26,7 +26,10 @@ describe("Phase A report shell", () => {
     );
     expect(within(nav).getByRole("link", { name: /Mentions/ })).toHaveTextContent("Coming");
     expect(within(nav).getByRole("link", { name: /Prompt Analysis/ })).toHaveTextContent("Coming");
-    expect(within(nav).getByRole("link", { name: /Account & Plans/ })).toHaveTextContent("Coming");
+    expect(within(nav).getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing");
+    expect(within(nav).getByRole("link", { name: /Account & Plans/ })).not.toHaveTextContent(
+      "Coming",
+    );
     expect(within(nav).getByRole("link", { name: "Competitors" })).not.toHaveTextContent("Coming");
     expect(within(nav).getByRole("link", { name: "Website Audit" })).not.toHaveTextContent(
       "Coming",

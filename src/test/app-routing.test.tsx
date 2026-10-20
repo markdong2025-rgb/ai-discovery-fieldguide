@@ -24,6 +24,7 @@ describe("App routing", () => {
       "/website-audit",
       "/action-plan",
       "/history",
+      "/pricing",
       "/account",
     ]) {
       expect(router.matchRoutes(path).at(-1)?.routeId).not.toBe(rootRouteId);
