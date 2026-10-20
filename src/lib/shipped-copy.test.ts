@@ -27,5 +27,26 @@ describe("shipped UI copy", () => {
     expect(blob).not.toMatch(/\b(Notion|Figma|Linear|Webflow|Supabase|Vercel)\b/);
     expect(blob).not.toMatch(/\bsupabase\b/);
     expect(blob).not.toMatch(/teams already/i);
+    expect(blob).not.toMatch(/BrightLabs|Nexora|Orbit|Summit/);
+    expect(blob).toMatch(/Sample Report — illustrative data/);
+    expect(blob).toMatch(/DEMO/);
+    expect(blob).toMatch(/NOT_EXECUTED/);
+  });
+
+  it("does not mark placeholder visibility rates as Verified", () => {
+    const files: string[] = [];
+    collect(join(process.cwd(), "src/components"), files);
+    const sample = files.filter((file) =>
+      /brand-visibility-report|home-sample-dashboard|report-overview|prompts-answers|preview-coming|app-shell/.test(
+        file,
+      ),
+    );
+    expect(sample.length).toBe(6);
+    const blob = sample.map((file) => readFileSync(file, "utf8")).join("\n");
+    expect(blob).toMatch(/DEMO/);
+    expect(blob).toMatch(/Sample/);
+    expect(blob).toMatch(/Illustrative/);
+    expect(blob).not.toMatch(/Verified/);
+    expect(blob).not.toMatch(/\bLive analysis\b/);
   });
 });

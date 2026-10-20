@@ -1,14 +1,16 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { CheckPlanCard, EntryCheckForm, HonestyStrip, TrackerShell } from "@/components/entry-mode";
-import { HomeClose, HomeJourney, HomeReassurance, HowItWorks } from "@/components/home-landing";
+import { CheckPlanCard, EntryCheckForm } from "@/components/entry-mode";
+import { HomeBenefits, HomeClose, HomeFooter, SampleReportCard } from "@/components/home-landing";
+import { HomeSampleDashboard } from "@/components/home-sample-dashboard";
 import { HomeDefinition, HomeFaq } from "@/components/home-seo";
 import { HomeIntro } from "@/components/product-clarity";
 import { FreeExhaustedBanner } from "@/components/upgrade-cta";
 import { runAudit } from "@/lib/audit.functions";
 import { saveAudit } from "@/lib/audit-store";
 import {
+  diagnosisRequest,
   saveCheckDesign,
   toCheckDesign,
   type CheckDesign,
@@ -24,16 +26,16 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       {
-        title: "Find out whether AI recommends your brand — Website Intelligence Audit",
+        title: "Is AI Recommending Your Brand? — AI Discovery",
       },
       {
         name: "description",
         content:
-          "AI visibility is the goal. This audit reads public pages and shows evidence. It does not call ChatGPT, Claude, or Perplexity. Model tests stay NOT_EXECUTED.",
+          "Preview demo. The goal is to track how AI assistants mention, recommend, and cite a brand. This page runs a public-page diagnosis. It does not call ChatGPT, Claude, or Perplexity. Model tests stay NOT_EXECUTED.",
       },
       {
         property: "og:title",
-        content: "Find out whether AI recommends your brand — Website Intelligence Audit",
+        content: "Is AI Recommending Your Brand? — AI Discovery",
       },
       {
         property: "og:description",
@@ -84,16 +86,8 @@ function InputPage() {
     setStage(0);
     const timer = setInterval(() => setStage((s) => Math.min(s + 1, STAGES.length - 1)), 2200);
     try {
-      // Brand and market stay on the check design. Competitor URLs go out as competitor_urls.
-      const competitorUrls = design.competitorUrls.slice(0, 3);
-      const result = await audit({
-        data: {
-          url: design.url,
-          email: design.email,
-          productName: design.brandName,
-          ...(competitorUrls.length ? { competitorUrls } : {}),
-        },
-      });
+      // Preview DEMO path: public-page diagnosis only. Industry stays on the check design.
+      const result = await audit({ data: diagnosisRequest(design) });
       if (!result.ok) {
         setUpgrade({ message: result.message, ...result.upgrade });
         return;
@@ -114,12 +108,11 @@ function InputPage() {
   }
 
   return (
-    <main className="home-canvas">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+    <main id="top" className="home-canvas">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-12">
           <div className="space-y-5">
             <HomeIntro />
-            <HonestyStrip />
             <div id="check" className="scroll-mt-24">
               {phase === "designed" && design ? (
                 <CheckPlanCard
@@ -132,12 +125,7 @@ function InputPage() {
                   }}
                 />
               ) : (
-                <EntryCheckForm
-                  busy={loading}
-                  initial={design}
-                  onDesign={handleDesign}
-                  onDemo={loadDemo}
-                />
+                <EntryCheckForm busy={loading} initial={design} onDesign={handleDesign} />
               )}
             </div>
             {error && (
@@ -159,15 +147,15 @@ function InputPage() {
                 {...(design?.email ? { sessionEmail: design.email } : {})}
               />
             )}
-            <HomeReassurance />
           </div>
-          <TrackerShell />
+          <HomeSampleDashboard />
         </div>
-        <HomeJourney />
-        <HowItWorks />
+        <HomeBenefits />
+        <SampleReportCard onDemo={loadDemo} />
         <HomeClose />
         <HomeDefinition />
         <HomeFaq />
+        <HomeFooter />
       </div>
     </main>
   );

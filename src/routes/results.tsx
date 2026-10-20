@@ -31,15 +31,23 @@ export const Route = createFileRoute("/results")({
 });
 
 function ResultsPage() {
-  const { ready, audit } = useAudit();
+  const { ready, audit, restoring, error } = useAudit({ restore: true });
   const [designReady, setDesignReady] = useState(false);
   const [design, setDesign] = useState<CheckDesign | null>(null);
   useEffect(() => {
     setDesign(loadCheckDesign());
     setDesignReady(true);
   }, []);
-  if (!ready || !designReady) return null;
-  if (!audit) return <EmptyState />;
+  if (!ready || !designReady) {
+    return restoring ? (
+      <main className="mx-auto max-w-5xl px-4 py-10">
+        <p role="status">
+          Restoring this report from the audit service. No unlock is granted by this page.
+        </p>
+      </main>
+    ) : null;
+  }
+  if (!audit) return <EmptyState {...(error ? { detail: error } : {})} />;
   const name = audit.fields.find((f) => f.key === "name")?.value;
   const free = isFreeReport(audit);
   const matched = design && checkDesignMatchesOrigin(design, audit.origin) ? design : null;
@@ -52,7 +60,8 @@ function ResultsPage() {
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">{name}</h1>
           <p className="font-mono text-xs text-muted-foreground">{audit.origin}</p>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            The gap is public-page clarity, structure, and evidence. It is not a mention share.
+            The gap is public-page clarity, structure, and evidence. It is not a mention share, and
+            it is not an AI recommendation test. Model tests stay NOT_EXECUTED.
           </p>
         </div>
         <Link to="/plan" className="btn btn-primary">

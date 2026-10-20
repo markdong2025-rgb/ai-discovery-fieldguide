@@ -1,5 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { Star } from "lucide-react";
+import { useState } from "react";
 import type { Audit, Evidence, Priority, Status } from "@/lib/audit-types";
+import { REPORT_SECTION_PATHS } from "@/lib/report-nav";
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
   verified: { label: "Verified", cls: "bg-verified-soft text-verified" },
@@ -122,63 +125,66 @@ export function ModeBanner({ audit }: { audit: Audit }) {
   );
 }
 
-const STEPS = [
-  { to: "/", label: "Input" },
-  { to: "/results", label: "Results" },
-  { to: "/plan", label: "Action plan" },
-] as const;
-
-const MARKETING = [
-  { href: "/#features", label: "Features" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/#fix-pack", label: "Pricing" },
-  { href: "/#faq", label: "FAQ" },
+const NAV = [
+  { href: "/#top", label: "Home" },
+  { href: "/overview", label: "Reports" },
+  { href: "/#solutions", label: "Solutions" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/#faq", label: "Resources" },
 ] as const;
 
 export function Header() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const home = path === "/";
+  const [open, setOpen] = useState(false);
   return (
-    <header
-      className={
-        home
-          ? "sticky top-0 z-20 border-b border-[#e6e3f5]/80 bg-[#f7f6fd]/85 backdrop-blur-md"
-          : "sticky top-0 z-20 border-b bg-card/90 backdrop-blur"
-      }
-    >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5 tracking-tight">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#5347f5] text-[11px] font-semibold text-white">
-            WI
-          </span>
-          <span className="leading-tight">
-            <span className="block font-semibold text-[#1b1733]">Website Intelligence Audit</span>
-            <span className="block text-xs font-normal text-[#6d698c]">AI Visibility Audit</span>
-          </span>
+    <header className="sticky top-0 z-20 border-b border-[#e6e3f5]/80 bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <Link to="/" className="flex items-center gap-2 tracking-tight text-[#1b1733]">
+          <Star className="h-5 w-5 fill-[#5347f5] text-[#5347f5]" aria-hidden="true" />
+          <span className="font-semibold">AI Discovery</span>
         </Link>
-        <nav className="flex flex-wrap items-center gap-1 text-sm">
-          {home
-            ? MARKETING.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="rounded-md px-2.5 py-1.5 text-[#5c5878] hover:text-[#1b1733]"
-                >
-                  {item.label}
-                </a>
-              ))
-            : STEPS.map((s, i) => (
-                <Link
-                  key={s.to}
-                  to={s.to}
-                  className={`rounded-md px-2.5 py-1.5 ${path === s.to ? "bg-accent text-accent-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`}
-                >
-                  <span className="mr-1 font-mono text-xs opacity-60">{i + 1}</span>
-                  {s.label}
-                </Link>
-              ))}
-          <a href="/#check" className="btn btn-home ml-1 px-3.5 py-1.5 text-sm">
-            Start free audit
+        <button
+          type="button"
+          className="rounded-md px-3 py-2 text-sm text-[#1b1733] md:hidden"
+          aria-expanded={open}
+          aria-controls="site-nav"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? "Close menu" : "Open menu"}
+        </button>
+        <nav
+          id="site-nav"
+          className={`${open ? "absolute inset-x-0 top-full flex flex-col gap-1 border-b bg-white p-4" : "hidden"} md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0`}
+        >
+          {NAV.map((item) => {
+            const current =
+              (item.label === "Home" && (path === "/" || path === "")) ||
+              (item.label === "Reports" && path !== "/pricing" && REPORT_SECTION_PATHS.has(path)) ||
+              (item.label === "Pricing" && path === "/pricing");
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                className={`rounded-md px-2.5 py-1.5 text-sm ${current ? "font-medium text-[#1b1733] underline decoration-[#5347f5] underline-offset-8" : "text-[#5c5878] hover:text-[#1b1733]"}`}
+                onClick={() => setOpen(false)}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+          <a
+            href="/#sign-in"
+            className="rounded-md px-2.5 py-1.5 text-sm text-[#5c5878] hover:text-[#1b1733]"
+            onClick={() => setOpen(false)}
+          >
+            Sign in
+          </a>
+          <a
+            href="/#check"
+            className="btn btn-home ml-1 px-3.5 py-1.5 text-sm"
+            onClick={() => setOpen(false)}
+          >
+            Get started
           </a>
         </nav>
       </div>
@@ -186,12 +192,14 @@ export function Header() {
   );
 }
 
-export function EmptyState() {
+export function EmptyState({ detail }: { detail?: string }) {
   return (
     <div className="card mx-auto mt-10 max-w-md p-8 text-center">
-      <h2 className="text-lg font-semibold">No audit yet</h2>
+      <h2 className="text-lg font-semibold">
+        {detail ? "Report was not restored" : "No audit yet"}
+      </h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        Run an audit on your website, or load the labeled demo.
+        {detail ?? "Run an audit on your website, or load the labeled demo."}
       </p>
       <Link to="/" className="btn btn-primary mt-5">
         Go to audit input

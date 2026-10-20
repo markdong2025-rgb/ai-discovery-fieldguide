@@ -14,4 +14,20 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches Phase A preview routes instead of the root not-found", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    for (const path of [
+      "/overview",
+      "/prompts",
+      "/competitors",
+      "/website-audit",
+      "/action-plan",
+      "/history",
+      "/pricing",
+      "/account",
+    ]) {
+      expect(router.matchRoutes(path).at(-1)?.routeId).not.toBe(rootRouteId);
+    }
+  });
 });

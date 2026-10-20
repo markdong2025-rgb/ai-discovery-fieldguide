@@ -12,7 +12,23 @@ export const SITEMAP_URL = `${PUBLIC_SITE_ORIGIN}/sitemap.xml`;
 
 export const NOINDEX_ROBOTS = "noindex, nofollow";
 
-const NOINDEX_PATHS = new Set(["/results", "/plan"]);
+const NOINDEX_PATHS = new Set([
+  "/results",
+  "/plan",
+  "/sample-report",
+  "/overview",
+  "/prompts",
+  "/mentions",
+  "/recommendations",
+  "/citations",
+  "/competitors",
+  "/prompt-analysis",
+  "/website-audit",
+  "/action-plan",
+  "/history",
+  "/pricing",
+  "/account",
+]);
 
 /** Session pages are thin and must not be indexed. The homepage stays indexable. */
 export function isNoindexPath(pathname: string): boolean {

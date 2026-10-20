@@ -83,11 +83,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Website Intelligence Audit" },
+      { title: "AI Discovery" },
       {
         name: "description",
         content:
-          "Audit how clearly a public website explains a product. AI assistant tests are not executed.",
+          "AI Discovery Preview. The diagnostic module is a Website Intelligence Audit of public pages. AI assistant tests are not executed.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

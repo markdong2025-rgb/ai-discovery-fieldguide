@@ -1,0 +1,23 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { AppShell } from "@/components/app-shell";
+import { WebsiteAuditPreview } from "@/components/website-audit-preview";
+import { previewHead } from "@/lib/report-nav";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
+
+const title = "Website Audit — DEMO sample — AI Discovery";
+const description =
+  "Preview shell for the public-page diagnosis. The illustrative score is not a Brand Visibility rate. Model tests stay NOT_EXECUTED.";
+
+export const Route = createFileRoute("/website-audit")({
+  headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
+  head: () => previewHead(title, description),
+  component: WebsiteAuditPage,
+});
+
+function WebsiteAuditPage() {
+  return (
+    <AppShell currentPath="/website-audit">
+      <WebsiteAuditPreview />
+    </AppShell>
+  );
+}

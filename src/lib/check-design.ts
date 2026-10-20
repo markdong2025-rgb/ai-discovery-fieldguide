@@ -11,6 +11,13 @@ export interface CheckDesign {
   market: Market;
   /** Public https URLs sent as `competitor_urls` (max 3). Not an AI mention score. */
   competitorUrls: string[];
+  /**
+   * Optional names sent as the existing `competitors` notes field.
+   * Notes are not scanned sites and are not an AI mention score.
+   */
+  competitorNotes: string;
+  /** Optional. Sent as `target_audience` on the public-page diagnosis. Not an AI answer. */
+  audience: string;
   designedAt: string;
 }
 
@@ -20,6 +27,8 @@ export interface CheckDesignDraft {
   email: string;
   market: Market;
   competitorUrls: string[];
+  competitorNotes: string;
+  audience: string;
 }
 
 const KEY = "aiva:check-design";
@@ -41,6 +50,12 @@ export function marketProblem(raw: string): string | null {
   return null;
 }
 
+/** Optional free-text notes. Empty is valid. They are not measurements. */
+export function optionalNoteProblem(raw: string, label: string): string | null {
+  if (raw.trim().length > 120) return `${label} is too long.`;
+  return null;
+}
+
 export interface EntryFormInput {
   brandName: string;
   url: string;
@@ -48,6 +63,8 @@ export interface EntryFormInput {
   market: string;
   competitorUrls: string[];
   competitorDraft: string;
+  competitorNotes?: string;
+  audience?: string;
 }
 
 export interface EntryFormRead {
@@ -58,6 +75,8 @@ export interface EntryFormRead {
   email: string | null;
   market: string | null;
   competitor: string | null;
+  notes: string | null;
+  audience: string | null;
 }
 
 /** Validates the entry form. Competitor URLs stay on the draft and are not a scan request. */
@@ -66,6 +85,10 @@ export function readEntryForm(input: EntryFormInput): EntryFormRead {
   const url = publicUrlProblem(input.url);
   const email = emailProblem(input.email);
   const market = marketProblem(input.market);
+  const audienceRaw = input.audience ?? "";
+  const notesRaw = input.competitorNotes ?? "";
+  const audience = optionalNoteProblem(audienceRaw, "Audience");
+  const notes = optionalNoteProblem(notesRaw, "Competitors");
   let urls = input.competitorUrls;
   let competitor: string | null = null;
   if (input.competitorDraft.trim()) {
@@ -73,8 +96,17 @@ export function readEntryForm(input: EntryFormInput): EntryFormRead {
     competitor = added.error;
     if (!added.error) urls = added.urls;
   }
-  if (brand || url || email || market || competitor || !isMarket(input.market)) {
-    return { draft: null, urls, brand, url, email, market, competitor };
+  if (
+    brand ||
+    url ||
+    email ||
+    market ||
+    competitor ||
+    audience ||
+    notes ||
+    !isMarket(input.market)
+  ) {
+    return { draft: null, urls, brand, url, email, market, competitor, notes, audience };
   }
   return {
     draft: {
@@ -83,6 +115,8 @@ export function readEntryForm(input: EntryFormInput): EntryFormRead {
       email: input.email.trim(),
       market: input.market,
       competitorUrls: urls,
+      competitorNotes: notesRaw.trim(),
+      audience: audienceRaw.trim(),
     },
     urls,
     brand: null,
@@ -90,6 +124,8 @@ export function readEntryForm(input: EntryFormInput): EntryFormRead {
     email: null,
     market: null,
     competitor: null,
+    notes: null,
+    audience: null,
   };
 }
 
@@ -119,6 +155,8 @@ export function loadCheckDesign(): CheckDesign | null {
       competitorUrls: Array.isArray(parsed.competitorUrls)
         ? parsed.competitorUrls.filter((item): item is string => typeof item === "string")
         : [],
+      competitorNotes: typeof parsed.competitorNotes === "string" ? parsed.competitorNotes : "",
+      audience: typeof parsed.audience === "string" ? parsed.audience : "",
       designedAt: typeof parsed.designedAt === "string" ? parsed.designedAt : "",
     };
   } catch {
@@ -138,6 +176,33 @@ export function checkDesignMatchesOrigin(design: CheckDesign, origin: string): b
   const designed = hostOf(design.url);
   const audited = hostOf(origin);
   return designed !== null && designed === audited;
+}
+
+/**
+ * Payload for the existing public-page diagnosis.
+ * Uses only fields the audit API already accepts.
+ * `competitors` is the notes string. It is not a scanned URL list.
+ * This call does not analyze AI answers.
+ */
+export function diagnosisRequest(design: CheckDesign): {
+  url: string;
+  email: string;
+  productName: string;
+  audience?: string;
+  competitors?: string;
+  competitorUrls?: string[];
+} {
+  const audience = design.audience.trim();
+  const competitors = design.competitorNotes.trim();
+  const competitorUrls = design.competitorUrls.slice(0, 3);
+  return {
+    url: design.url,
+    email: design.email,
+    productName: design.brandName,
+    ...(audience ? { audience } : {}),
+    ...(competitors ? { competitors } : {}),
+    ...(competitorUrls.length ? { competitorUrls } : {}),
+  };
 }
 
 export function fixPackHeading(priceDisplay?: string): string {

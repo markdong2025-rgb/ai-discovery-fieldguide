@@ -7,6 +7,7 @@ import {
 } from "@/components/audit-report";
 import { ModeBanner } from "@/components/audit-ui";
 import { CompetitiveGaps, PrioritySummary, ProductSnapshot } from "@/components/product-clarity";
+import { BrandVisibilityReport } from "@/components/brand-visibility-report";
 import { DiagnosisLead, FixPackModule, TrackerShell } from "@/components/entry-mode";
 import { SampleSiteGuidance } from "@/components/sample-site-guidance";
 import {
@@ -75,7 +76,9 @@ export function ResultsReport({
           <h2 className="font-semibold">Public-page findings</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             These findings are public-page gaps in clarity, structure, or evidence. They are reasons
-            the product may be hard to understand. They are not a mention share.
+            the product may be hard to understand. They are not a mention share. Technical signals
+            are not a guarantee of ranking or citation. Labels stay Verified, Hypothesis, or
+            Unverified as the audit marked them.
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {audit.mode === "demo"
@@ -119,6 +122,16 @@ export function ResultsReport({
         note={audit.aiNote}
       />
       {audit.mode === "live" ? <RescanWaitlist apiBase={apiBase} source="results" /> : null}
+
+      <section className="space-y-3" aria-label="Separate sample report">
+        <h2 className="font-semibold">Sample report</h2>
+        <p className="text-sm text-muted-foreground">
+          Separate from the Website Intelligence Audit diagnosis above. The rates in this shell are
+          DEMO placeholders. They were not computed from these pages or findings. Model tests stay
+          NOT_EXECUTED.
+        </p>
+        <BrandVisibilityReport />
+      </section>
     </div>
   );
 }

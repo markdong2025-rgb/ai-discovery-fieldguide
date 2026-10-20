@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkDesignMatchesOrigin,
+  diagnosisRequest,
   fixPackHeading,
   readEntryForm,
   toCheckDesign,
@@ -22,17 +23,32 @@ describe("entry form", () => {
       email: "founder@acme.example",
       market: "US",
       competitorUrls: ["https://rival.example/"],
+      competitorNotes: "",
+      audience: "",
     });
     expect(read.draft && "mentioned" in read.draft).toBe(false);
     const design = toCheckDesign(read.draft!, "2026-10-20T00:00:00.000Z");
     expect(Object.keys(design).sort()).toEqual([
+      "audience",
       "brandName",
+      "competitorNotes",
       "competitorUrls",
       "designedAt",
       "email",
       "market",
       "url",
     ]);
+    expect(diagnosisRequest({ ...design, competitorNotes: "Harbor", audience: "studios" })).toEqual(
+      {
+        url: "https://acme.example",
+        email: "founder@acme.example",
+        productName: "Acme",
+        audience: "studios",
+        competitors: "Harbor",
+        competitorUrls: ["https://rival.example/"],
+      },
+    );
+    expect("industry" in diagnosisRequest(design)).toBe(false);
   });
 
   it("requires a market and a brand", () => {
@@ -57,6 +73,8 @@ describe("entry form", () => {
         email: "founder@acme.example",
         market: "UK",
         competitorUrls: [],
+        competitorNotes: "",
+        audience: "",
       },
       "2026-10-20T00:00:00.000Z",
     );

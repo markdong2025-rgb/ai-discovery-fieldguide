@@ -15,6 +15,8 @@ const design = toCheckDesign(
     email: "founder@acme.example",
     market: "US",
     competitorUrls: ["https://rival.example/"],
+    competitorNotes: "",
+    audience: "",
   },
   "2026-10-20T00:00:00.000Z",
 );
@@ -25,11 +27,12 @@ describe("entry check", () => {
     render(
       <>
         <HonestyStrip />
-        <EntryCheckForm busy={false} onDesign={onDesign} onDemo={() => undefined} />
+        <EntryCheckForm busy={false} onDesign={onDesign} />
       </>,
     );
     expect(screen.getByLabelText("What this check does")).toHaveTextContent(HONESTY_STRIP);
     expect(screen.getByLabelText("What this check does")).toHaveTextContent("NOT_EXECUTED");
+    fireEvent.click(screen.getByRole("button", { name: "Email for the free summary" }));
     const guidance = screen.getByLabelText("Try a real product site");
     expect(guidance).toHaveTextContent("example.com");
     expect(guidance).toHaveTextContent("NOT_EXECUTED");
@@ -37,8 +40,11 @@ describe("entry check", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use https://cal.com" }));
     expect(screen.getByLabelText(/Website URL/)).toHaveValue("https://cal.com");
     expect(
-      screen.getByRole("button", { name: "Start free audit" }).closest("form"),
+      screen.getByRole("button", { name: "Analyze My AI Visibility" }).closest("form"),
     ).toHaveTextContent("NOT_EXECUTED");
+    expect(
+      screen.getByRole("button", { name: "Analyze My AI Visibility" }).closest("form"),
+    ).toHaveTextContent("public-page diagnostic module");
     fireEvent.change(screen.getByLabelText(/brand name/i), { target: { value: "Acme" } });
     fireEvent.change(screen.getByLabelText(/Website URL/), {
       target: { value: "https://acme.example" },
@@ -46,10 +52,16 @@ describe("entry check", () => {
     fireEvent.change(screen.getByLabelText(/^Email/), {
       target: { value: "founder@acme.example" },
     });
-    fireEvent.change(screen.getByLabelText(/^Market/), { target: { value: "UK" } });
-    fireEvent.click(screen.getByRole("button", { name: "Start free audit" }));
+    fireEvent.change(screen.getByLabelText(/^Target market/), { target: { value: "UK" } });
+    fireEvent.click(screen.getByRole("button", { name: "Analyze My AI Visibility" }));
     expect(onDesign).toHaveBeenCalledWith(
-      expect.objectContaining({ brandName: "Acme", market: "UK", competitorUrls: [] }),
+      expect.objectContaining({
+        brandName: "Acme",
+        market: "UK",
+        competitorUrls: [],
+        competitorNotes: "",
+        audience: "",
+      }),
     );
     expect(screen.queryByText(/ChatGPT said you are recommended/)).not.toBeInTheDocument();
   });
