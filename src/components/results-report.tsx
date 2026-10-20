@@ -8,6 +8,7 @@ import {
 import { ModeBanner } from "@/components/audit-ui";
 import { CompetitiveGaps, PrioritySummary, ProductSnapshot } from "@/components/product-clarity";
 import { DiagnosisLead, FixPackModule, TrackerShell } from "@/components/entry-mode";
+import { SampleSiteGuidance } from "@/components/sample-site-guidance";
 import {
   HonestyBanner,
   LockedReport,
@@ -48,11 +49,18 @@ export function ResultsReport({
   return (
     <div className="space-y-8">
       <ModeBanner audit={audit} />
+      {free && audit.mode !== "demo" ? <SampleSiteGuidance origin={audit.origin} /> : null}
       <DiagnosisLead {...(checkDesign ? { design: checkDesign } : {})} />
       <HonestyBanner audit={audit} />
       <FixPackModule heading={fixPackPrice ? fixPackHeading(fixPackPrice) : fixPackHeading()}>
         {audit.reportAccess ? (
-          <UnlockComparison access={audit.reportAccess} apiBase={apiBase} source="results" />
+          <UnlockComparison
+            access={audit.reportAccess}
+            apiBase={apiBase}
+            source="results"
+            {...(audit.input.email ? { email: audit.input.email } : {})}
+            {...(audit.slug ? { slug: audit.slug } : {})}
+          />
         ) : (
           <p className="text-sm text-muted-foreground">
             The action plan holds the one-time fix pack. Checkout on that path is unchanged.
@@ -95,7 +103,11 @@ export function ResultsReport({
 
       <TrackerShell />
 
-      <CompetitiveGaps scan={audit.competitorScan} namedCompetitors={audit.input.competitors} />
+      <CompetitiveGaps
+        scan={audit.competitorScan}
+        namedCompetitors={audit.input.competitors}
+        fullTable={audit.reportAccess?.tier !== "free"}
+      />
 
       <PrioritySummary findings={audit.serviceFindings} tasks={tasks} hideOrder={free} />
 

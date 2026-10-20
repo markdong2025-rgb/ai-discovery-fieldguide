@@ -1,7 +1,12 @@
 import { useState } from "react";
 import type { Audit, ReportAccess } from "@/lib/audit-types";
+import {
+  applyUpgradeIdentity,
+  sendCheckoutStart,
+  sendRescanWaitlist,
+  type CheckoutStartSource,
+} from "@/lib/funnel";
 import { checkoutHref } from "@/lib/python-audit";
-import { sendCheckoutStart, sendRescanWaitlist, type CheckoutStartSource } from "@/lib/funnel";
 import { hiddenFindingCount, presentUnlockLabel } from "@/lib/report-access";
 
 export function HonestyBanner({ audit }: { audit: Audit }) {
@@ -34,13 +39,18 @@ export function CheckoutCta({
   apiBase,
   source,
   offer,
+  email,
+  slug,
 }: {
   apiBase: string;
   source: CheckoutStartSource;
   offer?: ReportAccess["checkout"];
+  email?: string;
+  slug?: string;
 }) {
   const label = presentUnlockLabel(offer?.label, offer?.priceDisplay);
-  const href = offer ? checkoutHref(offer) : undefined;
+  const rawHref = offer ? checkoutHref(offer) : undefined;
+  const href = rawHref ? applyUpgradeIdentity(rawHref, { email, slug }) : undefined;
   if (!href) {
     return (
       <div className="mt-4">
@@ -65,7 +75,11 @@ export function CheckoutCta({
       >
         {label}
       </a>
-      <p className="mt-2 text-xs text-muted-foreground">Opens Stripe Checkout. One-time unlock.</p>
+      <p className="mt-2 text-xs text-muted-foreground">
+        {href.includes("/upgrade?")
+          ? "Opens the audit upgrade link for this report. One-time unlock."
+          : "Opens Stripe Checkout. One-time unlock."}
+      </p>
     </div>
   );
 }
@@ -74,10 +88,14 @@ export function UnlockComparison({
   access,
   apiBase,
   source,
+  email,
+  slug,
 }: {
   access: ReportAccess;
   apiBase: string;
   source: CheckoutStartSource;
+  email?: string;
+  slug?: string;
 }) {
   if (access.tier === "legacy") return null;
   return (
@@ -116,7 +134,13 @@ export function UnlockComparison({
         </tbody>
       </table>
       {access.tier === "free" ? (
-        <CheckoutCta apiBase={apiBase} source={source} offer={access.checkout} />
+        <CheckoutCta
+          apiBase={apiBase}
+          source={source}
+          offer={access.checkout}
+          {...(email ? { email } : {})}
+          {...(slug ? { slug } : {})}
+        />
       ) : (
         <p className="mt-4 text-sm">This report is unlocked. The full fix pack is included.</p>
       )}

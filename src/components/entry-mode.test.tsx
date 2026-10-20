@@ -30,6 +30,15 @@ describe("entry check", () => {
     );
     expect(screen.getByLabelText("What this check does")).toHaveTextContent(HONESTY_STRIP);
     expect(screen.getByLabelText("What this check does")).toHaveTextContent("NOT_EXECUTED");
+    const guidance = screen.getByLabelText("Try a real product site");
+    expect(guidance).toHaveTextContent("example.com");
+    expect(guidance).toHaveTextContent("NOT_EXECUTED");
+    expect(guidance).toHaveTextContent("not saved results");
+    fireEvent.click(screen.getByRole("button", { name: "Use https://cal.com" }));
+    expect(screen.getByLabelText(/Website URL/)).toHaveValue("https://cal.com");
+    expect(
+      screen.getByRole("button", { name: "Design my AI recommendation check" }).closest("form"),
+    ).toHaveTextContent("NOT_EXECUTED");
     fireEvent.change(screen.getByLabelText(/Brand name/), { target: { value: "Acme" } });
     fireEvent.change(screen.getByLabelText(/Website URL/), {
       target: { value: "https://acme.example" },
@@ -55,7 +64,8 @@ describe("entry check", () => {
       />,
     );
     expect(screen.getByRole("heading", { name: "Your check design" })).toBeInTheDocument();
-    expect(screen.getByText(/Contrast note only/)).toBeInTheDocument();
+    expect(screen.getByText(/Sent as competitor_urls, at most 3/)).toBeInTheDocument();
+    expect(screen.queryByText(/not sent for a competitor scan/i)).not.toBeInTheDocument();
     expect(screen.getByText(/Live model mention sampling/)).toBeInTheDocument();
     expect(screen.getByText("Coming. Not part of this check.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Run public-page diagnosis" })).toBeInTheDocument();

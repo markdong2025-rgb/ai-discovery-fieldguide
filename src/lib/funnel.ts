@@ -53,8 +53,48 @@ export function funnelEventUrl(apiBase: string): string {
   return `${normalizeApiBase(apiBase)}/api/funnel/event`;
 }
 
-export function upgradeFallbackUrl(apiBase: string, source: UpgradeClickSource): string {
-  return `${normalizeApiBase(apiBase)}/upgrade?src=${encodeURIComponent(source)}`;
+/** Identity GET /upgrade requires. Email and/or slug. A bare `?src=` is a 400. */
+export interface UpgradeIdentity {
+  email?: string | null;
+  slug?: string | null;
+}
+
+function upgradeParams(source: string, identity?: UpgradeIdentity): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set("src", source);
+  const email = identity?.email?.trim() ?? "";
+  const slug = identity?.slug?.trim() ?? "";
+  if (email && emailProblem(email) === null) params.set("email", email);
+  if (slug && !/[\s/\\]/.test(slug)) params.set("slug", slug);
+  return params;
+}
+
+export function upgradeFallbackUrl(
+  apiBase: string,
+  source: UpgradeClickSource,
+  identity?: UpgradeIdentity,
+): string {
+  return `${normalizeApiBase(apiBase)}/upgrade?${upgradeParams(source, identity).toString()}`;
+}
+
+/**
+ * If `url` is already GET /upgrade, add email and slug. Stripe and other
+ * checkout URLs stay unchanged.
+ */
+export function applyUpgradeIdentity(url: string, identity?: UpgradeIdentity): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return url;
+  }
+  if (!parsed.pathname.endsWith("/upgrade")) return url;
+  const params = upgradeParams(parsed.searchParams.get("src") ?? "results", identity);
+  for (const [key, value] of parsed.searchParams) {
+    if (key !== "email" && key !== "slug" && key !== "src") params.append(key, value);
+  }
+  parsed.search = params.toString();
+  return parsed.toString();
 }
 
 /** Configured https checkout, or the API GET that can record the click. */
@@ -62,8 +102,12 @@ export function upgradeHref(
   apiBase: string,
   source: UpgradeClickSource,
   checkoutUrl?: string,
+  identity?: UpgradeIdentity,
 ): string {
-  return checkoutUrl ?? upgradeFallbackUrl(apiBase, source);
+  if (checkoutUrl && /^https:\/\//i.test(checkoutUrl)) {
+    return applyUpgradeIdentity(checkoutUrl, identity);
+  }
+  return upgradeFallbackUrl(apiBase, source, identity);
 }
 
 export function upgradeClickEvent(
@@ -160,7 +204,8 @@ function postFunnelEvent(
 
 /**
  * Fire-and-forget POST `{ name: "upgrade_click", source }`.
- * Returns false when nothing could be queued, so the caller can follow GET `/upgrade?src=`.
+ * Returns false when nothing could be queued, so the caller can follow GET `/upgrade`
+ * with email and slug. A bare `?src=` is not a valid upgrade URL.
  */
 export function sendUpgradeClick(
   apiBase: string,

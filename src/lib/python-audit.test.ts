@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { emailProblem, normalizeAuditInput, publicUrlProblem } from "./audit-input";
+import { auditPostBody, emailProblem, normalizeAuditInput, publicUrlProblem } from "./audit-input";
 import { initialDrafts } from "./plan";
 import { checkoutIsConfigured } from "./report-access";
 import {
@@ -121,6 +121,7 @@ describe("python audit adapter", () => {
       failed: [],
       skipped: [],
       gaps: [],
+      summary: [],
       serviceReported: false,
     });
     expect(pricing?.evidence[0]?.snippet).toMatch(/Checked discovered links/);
@@ -331,6 +332,31 @@ describe("normalizeAuditInput", () => {
       email: "a@b.co",
       productName: "Example",
     });
+  });
+
+  it("sends at most 3 competitor_urls and omits the field when none were added", () => {
+    const input = normalizeAuditInput({
+      url: "https://example.com",
+      email: "a@b.co",
+      competitorUrls: ["https://a.example/", "https://b.example/", "https://c.example/"],
+    });
+    expect(auditPostBody(input)).toMatchObject({
+      competitor_urls: ["https://a.example/", "https://b.example/", "https://c.example/"],
+    });
+    expect(() =>
+      normalizeAuditInput({
+        url: "https://example.com",
+        email: "a@b.co",
+        competitorUrls: [
+          "https://a.example/",
+          "https://b.example/",
+          "https://c.example/",
+          "https://d.example/",
+        ],
+      }),
+    ).toThrow(/at most 3/i);
+    const empty = normalizeAuditInput({ url: "https://example.com", email: "a@b.co" });
+    expect(auditPostBody(empty)).not.toHaveProperty("competitor_urls");
   });
 });
 

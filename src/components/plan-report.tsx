@@ -29,7 +29,13 @@ export function PlanReport({ audit, apiBase }: { audit: Audit; apiBase: string }
           </p>
         </div>
         <ModeBanner audit={audit} />
-        <UnlockComparison access={audit.reportAccess} apiBase={apiBase} source="plan" />
+        <UnlockComparison
+          access={audit.reportAccess}
+          apiBase={apiBase}
+          source="plan"
+          {...(audit.input.email ? { email: audit.input.email } : {})}
+          {...(audit.slug ? { slug: audit.slug } : {})}
+        />
         <LockedReport
           access={audit.reportAccess}
           shownFindings={audit.serviceFindings?.length ?? 0}
@@ -84,6 +90,10 @@ function UnlockedPlan({ audit, apiBase }: { audit: Audit; apiBase: string }) {
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">
             {fixes.length} recommended change{fixes.length === 1 ? "" : "s"}
           </h1>
+          <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+            These are page changes from the public-page diagnosis. They are not a list of assistants
+            that recommend the product. Model tests stay NOT_EXECUTED.
+          </p>
           {audit.reportAccess?.tier === "unlocked" ? (
             <p className="mt-1 text-sm text-muted-foreground">Full report unlocked.</p>
           ) : null}
@@ -123,7 +133,13 @@ function UnlockedPlan({ audit, apiBase }: { audit: Audit; apiBase: string }) {
       </div>
       <ModeBanner audit={audit} />
       {audit.reportAccess ? (
-        <UnlockComparison access={audit.reportAccess} apiBase={apiBase} source="plan" />
+        <UnlockComparison
+          access={audit.reportAccess}
+          apiBase={apiBase}
+          source="plan"
+          {...(audit.input.email ? { email: audit.input.email } : {})}
+          {...(audit.slug ? { slug: audit.slug } : {})}
+        />
       ) : null}
       {audit.servicePlan && audit.servicePlan.length > 0 && <PriorityLegend />}
 

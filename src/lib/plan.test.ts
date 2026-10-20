@@ -17,6 +17,11 @@ describe("action plan priorities", () => {
   it("AI assistant tests are never marked executed", () => {
     expect(a.aiTestsExecuted).toBe(false);
   });
+  it("does not treat a clearer audience as an AI recommendation", () => {
+    const why = plan.find((f) => f.id === "audience")?.why ?? "";
+    expect(why).toMatch(/NOT_EXECUTED/);
+    expect(why).not.toMatch(/helps you be recommended/i);
+  });
   it("stays a labeled local demo with no service plan", () => {
     expect(a.mode).toBe("demo");
     expect(a.origin).toBe("https://ledgerly.example");

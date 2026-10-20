@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { CheckPlanCard, EntryCheckForm, HonestyStrip } from "@/components/entry-mode";
+import { CheckPlanCard, EntryCheckForm, HonestyStrip, TrackerShell } from "@/components/entry-mode";
+import { HomeClose, HomeJourney, HomeReassurance, HowItWorks } from "@/components/home-landing";
 import { HomeDefinition, HomeFaq } from "@/components/home-seo";
 import { HomeIntro } from "@/components/product-clarity";
 import { FreeExhaustedBanner } from "@/components/upgrade-cta";
@@ -78,12 +79,14 @@ function InputPage() {
     setStage(0);
     const timer = setInterval(() => setStage((s) => Math.min(s + 1, STAGES.length - 1)), 2200);
     try {
-      // Brand and market stay on the check design. Competitor URLs are contrast notes only.
+      // Brand and market stay on the check design. Competitor URLs go out as competitor_urls.
+      const competitorUrls = design.competitorUrls.slice(0, 3);
       const result = await audit({
         data: {
           url: design.url,
           email: design.email,
           productName: design.brandName,
+          ...(competitorUrls.length ? { competitorUrls } : {}),
         },
       });
       if (!result.ok) {
@@ -106,53 +109,63 @@ function InputPage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
-        <HomeIntro />
-
-        <div className="space-y-4">
-          <HonestyStrip />
-          {phase === "designed" && design ? (
-            <CheckPlanCard
-              design={design}
-              busy={loading}
-              stage={STAGES[stage] ?? "Reading public pages…"}
-              onRun={runDiagnosis}
-              onEdit={() => {
-                if (!loading) setPhase("edit");
-              }}
-            />
-          ) : (
-            <EntryCheckForm
-              busy={loading}
-              initial={design}
-              onDesign={handleDesign}
-              onDemo={loadDemo}
-            />
-          )}
-          {error && (
-            <div
-              role="alert"
-              className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
-            >
-              {error}
+    <main className="home-canvas">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12">
+          <div className="space-y-5">
+            <HomeIntro />
+            <HonestyStrip />
+            <div id="check" className="scroll-mt-24">
+              {phase === "designed" && design ? (
+                <CheckPlanCard
+                  design={design}
+                  busy={loading}
+                  stage={STAGES[stage] ?? "Reading public pages…"}
+                  onRun={runDiagnosis}
+                  onEdit={() => {
+                    if (!loading) setPhase("edit");
+                  }}
+                />
+              ) : (
+                <EntryCheckForm
+                  busy={loading}
+                  initial={design}
+                  onDesign={handleDesign}
+                  onDemo={loadDemo}
+                />
+              )}
             </div>
-          )}
-          {upgrade && (
-            <FreeExhaustedBanner
-              apiBase={auditApiBase()}
-              message={upgrade.message}
-              note={upgrade.note}
-              label={upgrade.label}
-              {...(payHref ? { checkoutUrl: payHref } : {})}
-              {...(upgrade.priceDisplay ? { priceDisplay: upgrade.priceDisplay } : {})}
-              {...(design?.email ? { sessionEmail: design.email } : {})}
-            />
-          )}
+            {error && (
+              <div
+                role="alert"
+                className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+              >
+                {error}
+              </div>
+            )}
+            {upgrade && (
+              <FreeExhaustedBanner
+                apiBase={auditApiBase()}
+                message={upgrade.message}
+                note={upgrade.note}
+                label={upgrade.label}
+                {...(payHref ? { checkoutUrl: payHref } : {})}
+                {...(upgrade.priceDisplay ? { priceDisplay: upgrade.priceDisplay } : {})}
+                {...(design?.email ? { sessionEmail: design.email } : {})}
+              />
+            )}
+            <HomeReassurance />
+          </div>
+          <div className="lg:sticky lg:top-20">
+            <TrackerShell />
+          </div>
         </div>
+        <HomeJourney />
+        <HowItWorks />
+        <HomeDefinition />
+        <HomeFaq />
+        <HomeClose />
       </div>
-      <HomeDefinition />
-      <HomeFaq />
     </main>
   );
 }

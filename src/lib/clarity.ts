@@ -8,6 +8,7 @@ import type {
   Finding,
   GapConfidence,
   GapSide,
+  GapSummaryLine,
   Priority,
   ServiceFinding,
   Status,
@@ -143,6 +144,46 @@ function metaNote(payload: Record<string, unknown>): string | undefined {
   return bits.length ? bits.join(" ") : undefined;
 }
 
+function summaryLine(row: unknown): GapSummaryLine | undefined {
+  if (typeof row === "string" && row.trim()) return { summary: row.trim() };
+  if (!isRecord(row)) return undefined;
+  const summary =
+    str(row["summary"]) ?? str(row["gap_summary"]) ?? str(row["text"]) ?? str(row["line"]);
+  if (!summary) return undefined;
+  const dimension =
+    str(row["dimension_label"]) ?? str(row["label"]) ?? str(row["comparison_dimension"]);
+  const line: GapSummaryLine = { summary };
+  if (dimension) line.dimension = dimension;
+  return line;
+}
+
+/** Free-tier lines only. Score, share-of-voice, and mention-rate fields are ignored. */
+export function readGapSummary(payload: unknown): GapSummaryLine[] {
+  if (!isRecord(payload)) return [];
+  const extraction = isRecord(payload["extraction"]) ? payload["extraction"] : {};
+  const raw = payload["competitive_gaps_summary"] ?? extraction["competitive_gaps_summary"];
+  if (typeof raw === "string") {
+    const line = summaryLine(raw);
+    return line ? [line] : [];
+  }
+  if (Array.isArray(raw)) {
+    return raw.flatMap((row) => {
+      const line = summaryLine(row);
+      return line ? [line] : [];
+    });
+  }
+  if (!isRecord(raw)) return [];
+  const lead = summaryLine(raw);
+  const nested = raw["items"] ?? raw["gaps"] ?? raw["rows"];
+  const lines = Array.isArray(nested)
+    ? nested.flatMap((row) => {
+        const line = summaryLine(row);
+        return line ? [line] : [];
+      })
+    : [];
+  return lead ? [lead, ...lines] : lines;
+}
+
 function gapLists(payload: Record<string, unknown>): Record<string, unknown>[] {
   const extraction = isRecord(payload["extraction"]) ? payload["extraction"] : {};
   const lists = [
@@ -253,6 +294,7 @@ export function readCompetitorScan(payload: unknown, requested: string[]): Compe
     failed,
     skipped,
     gaps,
+    summary: readGapSummary(payload),
     serviceReported,
   };
   const note = body ? metaNote(body) : undefined;

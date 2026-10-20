@@ -79,6 +79,15 @@ function freePayload(price = "$9.99") {
       note: "",
     },
   };
+  payload["slug"] = "rpt_free_1";
+  payload["competitive_gaps_summary"] = [
+    {
+      dimension_label: "Product definition",
+      summary: "Free summary line only",
+      mention_rate: "2/4",
+      share_of_voice: 0.5,
+    },
+  ];
   payload["competitive_gaps"] = [
     {
       comparison_dimension: "product_definition",
@@ -131,8 +140,13 @@ describe("free sliced report", () => {
     expect(audit.serviceFindings?.every((finding) => finding.judgment === undefined)).toBe(true);
     expect(audit.serviceFindings?.every((finding) => finding.priority === undefined)).toBe(true);
     expect(audit.serviceFindings?.[0]?.quote?.includes("PAID_QUOTE_TAIL")).toBe(false);
-    expect(audit.competitorScan?.gaps[0]?.action).toBeUndefined();
-    expect(audit.competitorScan?.gaps[0]?.summary).toBe("Short gap summary stays");
+    expect(audit.competitorScan?.gaps).toEqual([]);
+    expect(audit.competitorScan?.summary).toEqual([
+      { dimension: "Product definition", summary: "Free summary line only" },
+    ]);
+    expect(stored).not.toContain("2/4");
+    expect(stored).not.toContain("share_of_voice");
+    expect(stored).not.toContain("short own quote");
     for (const token of PAID_TOKENS) expect(stored).not.toContain(token);
 
     render(<ResultsReport audit={audit} apiBase={apiBase} />);
@@ -155,7 +169,10 @@ describe("free sliced report", () => {
         "3 more findings are in the full report. That text is not in this free view.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText("Short gap summary stays")).toBeInTheDocument();
+    expect(screen.getByText(/Free summary line only/)).toBeInTheDocument();
+    expect(screen.queryByText("Short gap summary stays")).not.toBeInTheDocument();
+    expect(screen.queryByText("short own quote")).not.toBeInTheDocument();
+    expect(screen.queryByText("2/4")).not.toBeInTheDocument();
     expect(screen.queryByText("$4.99")).not.toBeInTheDocument();
     expect(screen.queryByText(/\$39/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Export Markdown" })).not.toBeInTheDocument();
@@ -175,6 +192,33 @@ describe("free sliced report", () => {
       source: "results",
       price_display: "$9.99",
     });
+  });
+
+  it("puts email and slug on a results upgrade URL and keeps Stripe URLs bare", () => {
+    const payload = freePayload();
+    const access = payload["report_access"] as { checkout: { url: string } };
+    access.checkout.url = "https://wi-audit-gomin.fly.dev/upgrade?src=results";
+    const audit = adaptPythonAudit(payload, request, now);
+    const view = render(<ResultsReport audit={audit} apiBase={apiBase} />);
+    const href = screen
+      .getByRole("link", { name: "Unlock the full report — $9.99" })
+      .getAttribute("href");
+    const url = new URL(href ?? "");
+    expect(url.pathname).toBe("/upgrade");
+    expect(url.searchParams.get("email")).toBe("founder@example.com");
+    expect(url.searchParams.get("slug")).toBe("rpt_free_1");
+    expect(url.searchParams.get("src")).toBe("results");
+    view.unmount();
+
+    const stripe = freePayload();
+    const stripeAccess = stripe["report_access"] as { checkout: { url: string } };
+    stripeAccess.checkout.url = "https://checkout.example/unlock";
+    const stripeAudit = adaptPythonAudit(stripe, request, now);
+    render(<ResultsReport audit={stripeAudit} apiBase={apiBase} />);
+    expect(screen.getByRole("link", { name: "Unlock the full report — $9.99" })).toHaveAttribute(
+      "href",
+      "https://checkout.example/unlock",
+    );
   });
 
   it("shows the control price alone when that is the checkout arm", () => {

@@ -1,4 +1,9 @@
 # Frontend preview only. Do not point this file at wi-audit-gomin.
+# P1-01: do not deploy from this change. After the homepage peel is approved,
+# redeploy wi-audit-ui-preview from that PR so the live preview matches it.
+# The UI shows PREVIEW STALE on this host (or when VITE_PREVIEW_STALE=1, or
+# when WI_API_BASE_URL points at a preview host). Production wi-audit-ui is
+# a separate app and is out of scope.
 app = "wi-audit-ui-preview"
 primary_region = "iad"
 

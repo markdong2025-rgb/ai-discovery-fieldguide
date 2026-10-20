@@ -29,6 +29,7 @@ describe("FreeExhaustedBanner upgrade click", () => {
         note="Checkout not configured — test mode."
         label="Upgrade to Pro ($39/mo)"
         sessionEmail="founder@example.com"
+        sessionSlug="rpt_402"
       />,
     );
 
@@ -38,7 +39,10 @@ describe("FreeExhaustedBanner upgrade click", () => {
     expect(screen.queryByText(/\$39/)).not.toBeInTheDocument();
     expect(screen.queryByText(/\/mo/)).not.toBeInTheDocument();
     const link = screen.getByRole("link", { name: "Unlock the full report" });
-    expect(link).toHaveAttribute("href", `${apiBase}/upgrade?src=402_banner`);
+    expect(link).toHaveAttribute(
+      "href",
+      `${apiBase}/upgrade?src=402_banner&email=founder%40example.com&slug=rpt_402`,
+    );
 
     fireEvent.click(link);
     expect(sendBeacon).toHaveBeenCalledTimes(1);

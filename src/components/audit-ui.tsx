@@ -102,9 +102,13 @@ export function PassBadge({ pass }: { pass: boolean | null }) {
 export function ModeBanner({ audit }: { audit: Audit }) {
   if (audit.mode === "demo")
     return (
-      <div className="rounded-lg border border-demo/30 bg-demo-soft px-4 py-3 text-sm text-demo">
-        <strong>Fictional demo.</strong> “Ledgerly” is not a real company. No website was scanned
-        for this view, and this demo is not a live audit.
+      <div
+        className="rounded-lg border border-demo/30 bg-demo-soft px-4 py-3 text-sm text-demo"
+        role="status"
+      >
+        <strong>DEMO ONLY.</strong> <strong>Fictional demo.</strong> “Ledgerly” is not a real
+        company. No website was scanned for this view, and this demo is not a live audit. AI model
+        tests: <span className="font-mono">NOT_EXECUTED</span>.
       </div>
     );
   return (
@@ -112,7 +116,8 @@ export function ModeBanner({ audit }: { audit: Audit }) {
       <strong>Live analysis.</strong> The Website Intelligence service opened{" "}
       {audit.pages.filter((p) => p.ok).length} URL
       {audit.pages.filter((p) => p.ok).length === 1 ? "" : "s"} on {audit.origin} (
-      {new Date(audit.createdAt).toLocaleString()}). AI assistant tests were not executed.
+      {new Date(audit.createdAt).toLocaleString()}). AI assistant tests were not executed. AI model
+      tests: <span className="font-mono">NOT_EXECUTED</span>.
     </div>
   );
 }
@@ -126,15 +131,27 @@ const STEPS = [
 export function Header() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <header className="border-b bg-card">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-20 border-b bg-card/90 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="grid h-6 w-6 place-items-center rounded bg-primary font-mono text-xs text-primary-foreground">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary font-mono text-xs text-primary-foreground">
             WI
           </span>
           Website Intelligence Audit
         </Link>
-        <nav className="flex items-center gap-1 text-sm">
+        <nav className="flex flex-wrap items-center gap-1 text-sm">
+          <a
+            href="/#how-it-works"
+            className="rounded-md px-2.5 py-1.5 text-muted-foreground hover:text-foreground"
+          >
+            How it works
+          </a>
+          <a
+            href="/#fix-pack"
+            className="rounded-md px-2.5 py-1.5 text-muted-foreground hover:text-foreground"
+          >
+            Fix pack
+          </a>
           {STEPS.map((s, i) => (
             <Link
               key={s.to}
@@ -145,6 +162,9 @@ export function Header() {
               {s.label}
             </Link>
           ))}
+          <a href="/#check" className="btn btn-primary btn-pill ml-1 px-3 py-1.5">
+            Start free audit
+          </a>
         </nav>
       </div>
     </header>

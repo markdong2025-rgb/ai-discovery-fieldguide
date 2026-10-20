@@ -91,34 +91,22 @@ export function CompetitorUrlField({
 export function HomeIntro() {
   return (
     <section>
-      <p className="eyebrow">Step 1 · Audit input</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <p className="inline-flex items-center rounded-full border border-primary/15 bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+        Public-page diagnosis
+      </p>
+      <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance sm:text-5xl sm:leading-[1.08]">
         Can AI search understand your product?
       </h1>
-      <p className="mt-4 text-muted-foreground">
-        For anyone with a public website who wants that product understood and discovered. The audit
-        reads public pages and shows the evidence it found.
+      <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+        Find out what your public pages say — and what to improve next. For anyone with a public
+        website. The free summary shows the evidence. The full fix pack is the one-time unlock.
       </p>
-      <ol className="mt-6 space-y-3 text-sm text-muted-foreground">
-        <li>
-          <span className="font-medium text-foreground">1. Add your website.</span> Optionally add
-          1–3 competitor URLs.
-        </li>
-        <li>
-          <span className="font-medium text-foreground">2. Read the results.</span> Product
-          snapshot, website findings, competitive gaps, and priority counts.
-        </li>
-        <li>
-          <span className="font-medium text-foreground">3. Use the action plan.</span> A free
-          summary shows top findings and short evidence. The full fix pack is a one-time unlock.
-          Suggested drafts stay in this browser until you copy them. They are not written to your
-          site.
-        </li>
-      </ol>
       <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
-        <li>ChatGPT, Claude, and Perplexity tests are not executed.</li>
+        <li>
+          ChatGPT, Claude, and Perplexity tests are not executed. Model tests stay NOT_EXECUTED.
+        </li>
         <li>This audit does not guarantee an AI recommendation, mention, or citation.</li>
-        <li>The fictional demo is separate from a live scan.</li>
+        <li>The fictional demo is separate from a live scan. Demo data is marked DEMO ONLY.</li>
       </ul>
     </section>
   );
@@ -176,17 +164,46 @@ export function ProductSnapshot({ fields }: { fields: Field[] }) {
 export function CompetitiveGaps({
   scan,
   namedCompetitors,
+  fullTable = true,
 }: {
   scan: Parameters<typeof competitorZone>[0];
   namedCompetitors?: string | undefined;
+  /** Full `competitive_gaps` rows. Free reports pass false and show the summary only. */
+  fullTable?: boolean;
 }) {
+  const summary = scan?.summary ?? [];
+  if (!fullTable) {
+    return (
+      <section className="card p-5" aria-label="Competitive gap summary">
+        <h2 className="font-semibold">Competitive gaps</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Free summary only. The full comparison table is part of the fix pack unlock. This is not a
+          share of voice or an AI mention score. Model tests stay NOT_EXECUTED.
+        </p>
+        {summary.length === 0 ? (
+          <p className="mt-3 text-sm">
+            No competitive gap summary was returned for this free report.
+          </p>
+        ) : (
+          <ul className="mt-3 space-y-2 text-sm">
+            {summary.map((line, index) => (
+              <li key={`${line.dimension ?? "gap"}-${index}`}>
+                {line.dimension ? <span className="font-medium">{line.dimension}. </span> : null}
+                {line.summary}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    );
+  }
   const zone = competitorZone(scan, namedCompetitors);
   return (
     <section className="card p-5">
       <h2 className="font-semibold">Competitive gaps</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Shown only for competitor URLs the service successfully scanned. A gap is not a claim that
-        an AI product will recommend, mention, or cite you.
+        an AI product will recommend, mention, or cite you. Model tests stay NOT_EXECUTED.
       </p>
       {zone.kind === "empty" && <p className="mt-3 text-sm">{zone.detail}</p>}
       {zone.kind === "unavailable" && (
