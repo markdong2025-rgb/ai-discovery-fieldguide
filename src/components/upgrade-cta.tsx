@@ -1,8 +1,8 @@
 import {
+  applyUpgradeIdentity,
   sendCheckoutStart,
   sendUpgradeClick,
   upgradeFallbackUrl,
-  upgradeHref,
   type UpgradeClickSource,
 } from "@/lib/funnel";
 import { presentUnlockLabel, presentUnlockMessage } from "@/lib/report-access";
@@ -14,6 +14,7 @@ export function UpgradeClickLink({
   checkoutUrl,
   priceDisplay,
   sessionEmail,
+  sessionSlug,
   className,
 }: {
   apiBase: string;
@@ -22,9 +23,13 @@ export function UpgradeClickLink({
   checkoutUrl?: string;
   priceDisplay?: string;
   sessionEmail?: string;
+  sessionSlug?: string;
   className?: string;
 }) {
-  const href = upgradeHref(apiBase, source, checkoutUrl);
+  const identity = { email: sessionEmail, slug: sessionSlug };
+  const href = checkoutUrl
+    ? applyUpgradeIdentity(checkoutUrl, identity)
+    : upgradeFallbackUrl(apiBase, source, identity);
   const shown = presentUnlockLabel(label, priceDisplay);
   return (
     <a
@@ -42,7 +47,7 @@ export function UpgradeClickLink({
         }
         if (!queued && checkoutUrl) {
           // External checkout will not hit GET /upgrade. Record there without leaving the checkout tab.
-          const fallback = upgradeFallbackUrl(apiBase, source);
+          const fallback = upgradeFallbackUrl(apiBase, source, identity);
           void fetch(fallback, {
             method: "GET",
             mode: "no-cors",
@@ -66,6 +71,7 @@ export function FreeExhaustedBanner({
   checkoutUrl,
   priceDisplay,
   sessionEmail,
+  sessionSlug,
 }: {
   apiBase: string;
   message: string;
@@ -74,6 +80,7 @@ export function FreeExhaustedBanner({
   checkoutUrl?: string;
   priceDisplay?: string;
   sessionEmail?: string;
+  sessionSlug?: string;
 }) {
   const shownMessage = presentUnlockMessage(message);
   const shownLabel = presentUnlockLabel(label, priceDisplay);
@@ -101,6 +108,7 @@ export function FreeExhaustedBanner({
             {...(priceDisplay ? { priceDisplay } : {})}
             className="btn btn-primary mt-3"
             {...(sessionEmail ? { sessionEmail } : {})}
+            {...(sessionSlug ? { sessionSlug } : {})}
           />
           <p className="mt-2 text-xs">Opens Stripe Checkout. One-time unlock.</p>
         </>
@@ -112,6 +120,7 @@ export function FreeExhaustedBanner({
             label={shownLabel}
             className="underline"
             {...(sessionEmail ? { sessionEmail } : {})}
+            {...(sessionSlug ? { sessionSlug } : {})}
           />
           . No payment is collected in this app.
         </p>

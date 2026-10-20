@@ -6,6 +6,7 @@ import {
   presentTask,
   prioritySummary,
   readCompetitorScan,
+  readGapSummary,
 } from "./clarity";
 import type { Finding } from "./audit-types";
 
@@ -25,6 +26,24 @@ describe("competitor URLs", () => {
     expect(tryAddCompetitorUrl(first.urls, rival).error).toMatch(/already listed/i);
     const three = ["https://a.example/", "https://b.example/", "https://c.example/"];
     expect(tryAddCompetitorUrl(three, "https://d.example/").error).toMatch(/at most 3/i);
+  });
+});
+
+describe("gap summary", () => {
+  it("keeps free-tier lines and drops mention scores", () => {
+    expect(
+      readGapSummary({
+        competitive_gaps_summary: [
+          {
+            dimension_label: "Pricing",
+            summary: "The pricing page was not in the scanned set.",
+            mention_rate: "2/4",
+            share_of_voice: 0.25,
+          },
+        ],
+      }),
+    ).toEqual([{ dimension: "Pricing", summary: "The pricing page was not in the scanned set." }]);
+    expect(readGapSummary({ competitive_gaps_summary: { mention_rate: "1/4" } })).toEqual([]);
   });
 });
 

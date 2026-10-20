@@ -53,9 +53,20 @@ export interface CompetitorScan {
   failed: CompetitorAttempt[];
   skipped: CompetitorAttempt[];
   gaps: CompetitiveGap[];
+  /**
+   * Short lines from `competitive_gaps_summary`. Free reports show these
+   * instead of `gaps`. Never a share-of-voice or mention score.
+   */
+  summary?: GapSummaryLine[];
   /** False when the response omitted `competitor_scans` and `competitive_gaps`. */
   serviceReported: boolean;
   metaNote?: string;
+}
+
+/** One free-tier line. Dimension is a label, not a score. */
+export interface GapSummaryLine {
+  dimension?: string;
+  summary: string;
 }
 
 /** User progress on a task. This is never evidence verification. */

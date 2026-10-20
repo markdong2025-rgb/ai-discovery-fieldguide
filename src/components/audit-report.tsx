@@ -218,8 +218,8 @@ export function AiTestsNotice({
         </span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        No queries were sent to ChatGPT, Claude, or Perplexity. This audit does not say that any of
-        them recommends or does not recommend {product}.
+        No queries were sent to ChatGPT, Claude, or Perplexity. Model tests stay NOT_EXECUTED. This
+        audit does not say that any of them recommends or does not recommend {product}.
       </p>
       {note && <p className="mt-2 text-xs text-muted-foreground">Service note: {note}</p>}
       <p className="mt-3 text-sm text-muted-foreground">

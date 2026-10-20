@@ -9,7 +9,7 @@ export interface CheckDesign {
   url: string;
   email: string;
   market: Market;
-  /** Contrast notes only. Not sent as a competitor scan. */
+  /** Public https URLs sent as `competitor_urls` (max 3). Not an AI mention score. */
   competitorUrls: string[];
   designedAt: string;
 }

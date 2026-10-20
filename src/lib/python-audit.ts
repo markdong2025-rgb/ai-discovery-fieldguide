@@ -823,12 +823,9 @@ export function adaptPythonAudit(
     access.tier === "free"
       ? {
           ...scan,
-          gaps: scan.gaps.map((gap) => {
-            if (!gap.action) return gap;
-            const next = { ...gap };
-            delete next.action;
-            return next;
-          }),
+          // Full rows stay off the free audit. The summary is the only gap text kept.
+          gaps: [],
+          summary: scan.summary ?? [],
         }
       : scan;
   audit.reportAccess = access;

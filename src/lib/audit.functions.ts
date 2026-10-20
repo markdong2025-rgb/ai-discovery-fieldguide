@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { auditApiBase } from "./api-base";
-import { normalizeAuditInput } from "./audit-input";
+import { auditPostBody, normalizeAuditInput } from "./audit-input";
 import { interpretAuditHttp, type AuditServiceResult } from "./python-audit";
 import type { AuditInput } from "./audit-types";
 
@@ -13,14 +13,7 @@ export const runAudit = createServerFn({ method: "POST" })
       res = await fetch(`${base}/api/audit`, {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({
-          url: data.url,
-          email: data.email,
-          product_name: data.productName ?? null,
-          target_audience: data.audience ?? null,
-          competitors: data.competitors ?? null,
-          ...(data.competitorUrls?.length ? { competitor_urls: data.competitorUrls } : {}),
-        }),
+        body: JSON.stringify(auditPostBody(data)),
         signal: AbortSignal.timeout(90_000),
       });
     } catch (e) {

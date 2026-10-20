@@ -16,6 +16,7 @@ import {
   sendCheckoutStart,
   sendUpgradeClick,
   upgradeClickEvent,
+  applyUpgradeIdentity,
   upgradeFallbackUrl,
   upgradeHref,
 } from "./funnel";
@@ -163,14 +164,25 @@ describe("upgrade click beacon", () => {
     expect(sendUpgradeClick("https://wi-audit-gomin.fly.dev", "402_banner", undefined, {})).toBe(
       false,
     );
-    expect(upgradeFallbackUrl("https://wi-audit-gomin.fly.dev", "402_banner")).toBe(
-      "https://wi-audit-gomin.fly.dev/upgrade?src=402_banner",
+    const identity = { email: "founder@example.com", slug: "rpt_1" };
+    expect(upgradeFallbackUrl("https://wi-audit-gomin.fly.dev", "402_banner", identity)).toBe(
+      "https://wi-audit-gomin.fly.dev/upgrade?src=402_banner&email=founder%40example.com&slug=rpt_1",
     );
-    expect(upgradeHref("https://wi-audit-gomin.fly.dev", "results")).toBe(
-      "https://wi-audit-gomin.fly.dev/upgrade?src=results",
+    expect(upgradeHref("https://wi-audit-gomin.fly.dev", "results", undefined, identity)).toBe(
+      "https://wi-audit-gomin.fly.dev/upgrade?src=results&email=founder%40example.com&slug=rpt_1",
     );
     expect(
-      upgradeHref("https://wi-audit-gomin.fly.dev", "account", "https://checkout.example/pro"),
+      upgradeHref(
+        "https://wi-audit-gomin.fly.dev",
+        "account",
+        "https://checkout.example/pro",
+        identity,
+      ),
     ).toBe("https://checkout.example/pro");
+    expect(
+      applyUpgradeIdentity("https://wi-audit-gomin.fly.dev/upgrade?src=results", identity),
+    ).toBe(
+      "https://wi-audit-gomin.fly.dev/upgrade?src=results&email=founder%40example.com&slug=rpt_1",
+    );
   });
 });

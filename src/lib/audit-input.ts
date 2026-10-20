@@ -118,3 +118,16 @@ export function normalizeAuditInput(d: AuditInput): NormalizedAuditInput {
   if (d.competitorUrls?.length) out.competitorUrls = normalizeCompetitorUrls(d.competitorUrls);
   return out;
 }
+
+/** JSON body for POST /api/audit. Competitor URLs are omitted when empty, and never more than 3. */
+export function auditPostBody(data: NormalizedAuditInput): Record<string, unknown> {
+  const competitorUrls = (data.competitorUrls ?? []).slice(0, 3);
+  return {
+    url: data.url,
+    email: data.email,
+    product_name: data.productName ?? null,
+    target_audience: data.audience ?? null,
+    competitors: data.competitors ?? null,
+    ...(competitorUrls.length ? { competitor_urls: competitorUrls } : {}),
+  };
+}

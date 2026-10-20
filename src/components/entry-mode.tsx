@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CompetitorUrlField } from "@/components/product-clarity";
+import { SampleSiteGuidance } from "@/components/sample-site-guidance";
 import { tryAddCompetitorUrl } from "@/lib/audit-input";
 import type { CheckDesign, CheckDesignDraft } from "@/lib/check-design";
 import { MARKETS, readEntryForm } from "@/lib/check-design";
@@ -10,10 +11,11 @@ export const HONESTY_STRIP =
 export function HonestyStrip() {
   return (
     <aside
-      className="rounded-lg border border-unverified/40 bg-unverified-soft px-4 py-3 text-sm"
+      className="rounded-xl border border-unverified/40 bg-unverified-soft px-4 py-3 text-sm"
       aria-label="What this check does"
     >
-      <p>{HONESTY_STRIP}</p>
+      <p className="font-medium">Honesty</p>
+      <p className="mt-1">{HONESTY_STRIP}</p>
     </aside>
   );
 }
@@ -72,36 +74,47 @@ export function EntryCheckForm({
   const show = touched ? problems : null;
 
   return (
-    <form onSubmit={design} className="card p-5 sm:p-6" noValidate>
-      <label className="block text-sm font-medium" htmlFor="brand">
-        Brand name <span className="text-destructive">*</span>
-      </label>
-      <input
-        id="brand"
-        className="field mt-1.5"
-        value={brandName}
-        onChange={(event) => setBrandName(event.target.value)}
-        onBlur={() => setTouched(true)}
-        disabled={busy}
-        autoComplete="organization"
-      />
-      {show?.brand && <p className="mt-1.5 text-xs text-destructive">{show.brand}</p>}
-
-      <label className="mt-4 block text-sm font-medium" htmlFor="url">
-        Website URL <span className="text-destructive">*</span>
-      </label>
-      <input
-        id="url"
-        className="field mt-1.5"
-        placeholder="https://yourproduct.com"
-        value={url}
-        onChange={(event) => setUrl(event.target.value)}
-        onBlur={() => setTouched(true)}
-        disabled={busy}
-        inputMode="url"
-        autoComplete="url"
-      />
-      {show?.url && <p className="mt-1.5 text-xs text-destructive">{show.url}</p>}
+    <form
+      onSubmit={design}
+      className="card p-5 shadow-[0_18px_50px_-28px_rgba(67,56,202,0.45)] sm:p-6"
+      noValidate
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="block text-sm font-medium" htmlFor="brand">
+            Brand name <span className="text-destructive">*</span>
+          </label>
+          <input
+            id="brand"
+            className="field mt-1.5"
+            placeholder="Your product"
+            value={brandName}
+            onChange={(event) => setBrandName(event.target.value)}
+            onBlur={() => setTouched(true)}
+            disabled={busy}
+            autoComplete="organization"
+          />
+          {show?.brand && <p className="mt-1.5 text-xs text-destructive">{show.brand}</p>}
+        </div>
+        <div>
+          <label className="block text-sm font-medium" htmlFor="url">
+            Website URL <span className="text-destructive">*</span>
+          </label>
+          <input
+            id="url"
+            className="field mt-1.5"
+            placeholder="https://yourproduct.com"
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+            onBlur={() => setTouched(true)}
+            disabled={busy}
+            inputMode="url"
+            autoComplete="url"
+          />
+          {show?.url && <p className="mt-1.5 text-xs text-destructive">{show.url}</p>}
+        </div>
+      </div>
+      <SampleSiteGuidance onUse={setUrl} />
 
       <label className="mt-4 block text-sm font-medium" htmlFor="email">
         Email <span className="text-destructive">*</span>
@@ -156,16 +169,20 @@ export function EntryCheckForm({
         onRemove={(item) => setCompetitorUrls(competitorUrls.filter((url) => url !== item))}
       />
       <p className="mt-1.5 text-xs text-muted-foreground">
-        Optional. A competitor URL is a contrast note on the check design. It is not sent as a
-        competitor scan.
+        Optional, up to 3. Added URLs are sent as competitor_urls on the public-page diagnosis. They
+        are not an AI mention score. Model tests stay NOT_EXECUTED.
       </p>
 
-      <button type="submit" className="btn btn-primary mt-6 w-full" disabled={busy}>
+      <button type="submit" className="btn btn-primary btn-pill mt-6 w-full" disabled={busy}>
         Design my AI recommendation check
       </button>
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        This designs the check only. It does not run a model test. Model tests stay NOT_EXECUTED.
+      </p>
       <div className="mt-5 flex items-center gap-3 border-t pt-5">
         <p className="flex-1 text-xs text-muted-foreground">
-          Just exploring? Open the fictional demo. It stays separate from a live scan.
+          Just exploring? Open the fictional demo. It is DEMO ONLY and stays separate from a live
+          scan.
         </p>
         <button type="button" className="btn btn-outline shrink-0" onClick={onDemo} disabled={busy}>
           View fictional demo
@@ -196,7 +213,8 @@ export function CheckPlanCard({
       </h2>
       <p className="mt-3 text-sm text-muted-foreground">
         This card designs the check for {design.brandName}. It has not queried ChatGPT, Gemini, or
-        Perplexity, and it does not say whether the brand was recommended.
+        Perplexity. Model tests stay NOT_EXECUTED. It does not say whether the brand was
+        recommended.
       </p>
       <dl className="mt-4 space-y-3 text-sm">
         <div>
@@ -216,8 +234,8 @@ export function CheckPlanCard({
           <dt className="font-medium">Competitor</dt>
           <dd className="mt-1 text-muted-foreground">
             {design.competitorUrls.length
-              ? `${design.competitorUrls.join(", ")}. Contrast note only. These URLs are not sent for a competitor scan.`
-              : "None added. A competitor URL would be a contrast note only, not a scan."}
+              ? `${design.competitorUrls.join(", ")}. Sent as competitor_urls, at most 3. Not an AI mention score.`
+              : "None added. A competitor URL would be sent as competitor_urls, not scored as an AI mention."}
           </dd>
         </div>
         <div>
@@ -225,7 +243,12 @@ export function CheckPlanCard({
           <dd className="mt-1 text-muted-foreground">Coming. Not part of this check.</dd>
         </div>
       </dl>
-      <button type="button" className="btn btn-primary mt-6 w-full" onClick={onRun} disabled={busy}>
+      <button
+        type="button"
+        className="btn btn-primary btn-pill mt-6 w-full"
+        onClick={onRun}
+        disabled={busy}
+      >
         {busy ? (
           <>
             <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
@@ -255,7 +278,7 @@ export function DiagnosisLead({ design }: { design?: CheckDesign }) {
       <p className="mt-1 text-sm text-muted-foreground">
         The gap in this diagnosis is public-page clarity, structure, and evidence. Those are reasons
         a visitor may find the product hard to understand. This is not a mention share, and it is
-        not a count of AI recommendations.
+        not a count of AI recommendations. Model tests stay NOT_EXECUTED.
       </p>
       {design ? (
         <p className="mt-2 text-sm text-muted-foreground">
@@ -282,7 +305,7 @@ export function FixPackModule({
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           The unlock is the fix pack: full findings, steps, and acceptance checks. It does not buy a
-          mention, citation, or recommendation.
+          mention, citation, or recommendation. Model tests stay NOT_EXECUTED.
         </p>
       </div>
       {children}
@@ -290,56 +313,71 @@ export function FixPackModule({
   );
 }
 
-const TRACKER_MODELS = ["ChatGPT", "Perplexity", "Gemini"] as const;
+const TRACKER_MODELS = ["ChatGPT", "Claude", "Perplexity", "Gemini"] as const;
 
 export function TrackerShell() {
   const [noted, setNoted] = useState(false);
   return (
-    <section className="card p-5" aria-labelledby="tracker-heading">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id="tracker-heading" className="font-semibold">
-          AI Recommendation Tracker
-        </h2>
+    <section
+      className="card overflow-hidden shadow-[0_24px_70px_-36px_rgba(67,56,202,0.55)]"
+      aria-labelledby="tracker-heading"
+    >
+      <div className="flex items-center justify-between gap-3 border-b bg-muted/50 px-5 py-3">
+        <p className="text-sm font-medium">Illustrative shell</p>
         <span className="rounded-full bg-unverified-soft px-2 py-0.5 font-mono text-[11px] text-unverified">
           Coming soon
         </span>
       </div>
-      <p className="mt-3 text-sm font-medium">
-        Illustrative. No simulated AI recommendation performance.
-      </p>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Live recommendation tracking is not running. No live samples yet. This shell is not for
-        sale.
-      </p>
-      <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-        {TRACKER_MODELS.map((model) => (
-          <li key={model}>
-            <span className="opacity-60">{model}</span>
-            <span> — not queried</span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-sm">No live samples yet.</p>
-      {noted ? (
-        <p className="mt-4 text-sm">
-          Interest noted. Live tracking is not running, and this is not a payment.
+      <div className="p-5">
+        <h2 id="tracker-heading" className="font-semibold">
+          AI Recommendation Tracker
+        </h2>
+        <p className="mt-3 text-sm font-medium">
+          Illustrative. No simulated AI recommendation performance.
         </p>
-      ) : (
-        <form
-          className="mt-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setNoted(true);
-          }}
-        >
-          <button type="submit" className="btn btn-outline">
-            Notify me when live tracking ships
-          </button>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Waitlist only. This does not open checkout.
+        <p className="mt-2 text-sm text-muted-foreground">
+          Live recommendation tracking is not running. This shell is not for sale. Model tests stay
+          NOT_EXECUTED.
+        </p>
+        <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+          {TRACKER_MODELS.map((model) => (
+            <li
+              key={model}
+              className="flex items-center justify-between gap-3 rounded-lg border border-dashed px-3 py-2"
+            >
+              <span className="opacity-60">{model}</span>
+              <span> — not queried</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-muted-foreground">
+          Test run: Coming soon. No question is sent.
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Retest: Coming soon. No chart is drawn in this version.
+        </p>
+        <p className="mt-3 text-sm">No live samples yet.</p>
+        {noted ? (
+          <p className="mt-4 text-sm">
+            Interest noted. Live tracking is not running, and this is not a payment.
           </p>
-        </form>
-      )}
+        ) : (
+          <form
+            className="mt-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setNoted(true);
+            }}
+          >
+            <button type="submit" className="btn btn-outline">
+              Notify me when live tracking ships
+            </button>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Waitlist only. This does not open checkout.
+            </p>
+          </form>
+        )}
+      </div>
     </section>
   );
 }
