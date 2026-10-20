@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 import { useState } from "react";
 import type { Audit, Evidence, Priority, Status } from "@/lib/audit-types";
+import { REPORT_SECTION_PATHS } from "@/lib/report-nav";
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
   verified: { label: "Verified", cls: "bg-verified-soft text-verified" },
@@ -126,7 +127,7 @@ export function ModeBanner({ audit }: { audit: Audit }) {
 
 const NAV = [
   { href: "/#top", label: "Home" },
-  { href: "/sample-report", label: "Reports" },
+  { href: "/overview", label: "Reports" },
   { href: "/#solutions", label: "Solutions" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/#faq", label: "Resources" },
@@ -158,7 +159,7 @@ export function Header() {
           {NAV.map((item) => {
             const current =
               (item.label === "Home" && (path === "/" || path === "")) ||
-              (item.href === "/sample-report" && path === "/sample-report");
+              (item.label === "Reports" && REPORT_SECTION_PATHS.has(path));
             return (
               <a
                 key={item.href}

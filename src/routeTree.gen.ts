@@ -10,18 +10,73 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
+import { Route as CitationsRouteImport } from './routes/citations'
+import { Route as CompetitorsRouteImport } from './routes/competitors'
+import { Route as HistoryRouteImport } from './routes/history'
+import { Route as MentionsRouteImport } from './routes/mentions'
+import { Route as OverviewRouteImport } from './routes/overview'
 import { Route as PlanRouteImport } from './routes/plan'
+import { Route as PromptAnalysisRouteImport } from './routes/prompt-analysis'
+import { Route as PromptsRouteImport } from './routes/prompts'
+import { Route as RecommendationsRouteImport } from './routes/recommendations'
 import { Route as ResultsRouteImport } from './routes/results'
 import { Route as SampleReportRouteImport } from './routes/sample-report'
+import { Route as WebsiteAuditRouteImport } from './routes/website-audit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CitationsRoute = CitationsRouteImport.update({
+  id: '/citations',
+  path: '/citations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompetitorsRoute = CompetitorsRouteImport.update({
+  id: '/competitors',
+  path: '/competitors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MentionsRoute = MentionsRouteImport.update({
+  id: '/mentions',
+  path: '/mentions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OverviewRoute = OverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlanRoute = PlanRouteImport.update({
   id: '/plan',
   path: '/plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PromptAnalysisRoute = PromptAnalysisRouteImport.update({
+  id: '/prompt-analysis',
+  path: '/prompt-analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PromptsRoute = PromptsRouteImport.update({
+  id: '/prompts',
+  path: '/prompts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecommendationsRoute = RecommendationsRouteImport.update({
+  id: '/recommendations',
+  path: '/recommendations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResultsRoute = ResultsRouteImport.update({
@@ -34,39 +89,127 @@ const SampleReportRoute = SampleReportRouteImport.update({
   path: '/sample-report',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WebsiteAuditRoute = WebsiteAuditRouteImport.update({
+  id: '/website-audit',
+  path: '/website-audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/citations': typeof CitationsRoute
+  '/competitors': typeof CompetitorsRoute
+  '/history': typeof HistoryRoute
+  '/mentions': typeof MentionsRoute
+  '/overview': typeof OverviewRoute
   '/plan': typeof PlanRoute
+  '/prompt-analysis': typeof PromptAnalysisRoute
+  '/prompts': typeof PromptsRoute
+  '/recommendations': typeof RecommendationsRoute
   '/results': typeof ResultsRoute
   '/sample-report': typeof SampleReportRoute
+  '/website-audit': typeof WebsiteAuditRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/citations': typeof CitationsRoute
+  '/competitors': typeof CompetitorsRoute
+  '/history': typeof HistoryRoute
+  '/mentions': typeof MentionsRoute
+  '/overview': typeof OverviewRoute
   '/plan': typeof PlanRoute
+  '/prompt-analysis': typeof PromptAnalysisRoute
+  '/prompts': typeof PromptsRoute
+  '/recommendations': typeof RecommendationsRoute
   '/results': typeof ResultsRoute
   '/sample-report': typeof SampleReportRoute
+  '/website-audit': typeof WebsiteAuditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/citations': typeof CitationsRoute
+  '/competitors': typeof CompetitorsRoute
+  '/history': typeof HistoryRoute
+  '/mentions': typeof MentionsRoute
+  '/overview': typeof OverviewRoute
   '/plan': typeof PlanRoute
+  '/prompt-analysis': typeof PromptAnalysisRoute
+  '/prompts': typeof PromptsRoute
+  '/recommendations': typeof RecommendationsRoute
   '/results': typeof ResultsRoute
   '/sample-report': typeof SampleReportRoute
+  '/website-audit': typeof WebsiteAuditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/plan' | '/results' | '/sample-report'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/citations'
+    | '/competitors'
+    | '/history'
+    | '/mentions'
+    | '/overview'
+    | '/plan'
+    | '/prompt-analysis'
+    | '/prompts'
+    | '/recommendations'
+    | '/results'
+    | '/sample-report'
+    | '/website-audit'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/plan' | '/results' | '/sample-report'
-  id: '__root__' | '/' | '/plan' | '/results' | '/sample-report'
+  to:
+    | '/'
+    | '/account'
+    | '/citations'
+    | '/competitors'
+    | '/history'
+    | '/mentions'
+    | '/overview'
+    | '/plan'
+    | '/prompt-analysis'
+    | '/prompts'
+    | '/recommendations'
+    | '/results'
+    | '/sample-report'
+    | '/website-audit'
+  id:
+    | '__root__'
+    | '/'
+    | '/account'
+    | '/citations'
+    | '/competitors'
+    | '/history'
+    | '/mentions'
+    | '/overview'
+    | '/plan'
+    | '/prompt-analysis'
+    | '/prompts'
+    | '/recommendations'
+    | '/results'
+    | '/sample-report'
+    | '/website-audit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
+  CitationsRoute: typeof CitationsRoute
+  CompetitorsRoute: typeof CompetitorsRoute
+  HistoryRoute: typeof HistoryRoute
+  MentionsRoute: typeof MentionsRoute
+  OverviewRoute: typeof OverviewRoute
   PlanRoute: typeof PlanRoute
+  PromptAnalysisRoute: typeof PromptAnalysisRoute
+  PromptsRoute: typeof PromptsRoute
+  RecommendationsRoute: typeof RecommendationsRoute
   ResultsRoute: typeof ResultsRoute
   SampleReportRoute: typeof SampleReportRoute
+  WebsiteAuditRoute: typeof WebsiteAuditRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,11 +221,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/citations': {
+      id: '/citations'
+      path: '/citations'
+      fullPath: '/citations'
+      preLoaderRoute: typeof CitationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/competitors': {
+      id: '/competitors'
+      path: '/competitors'
+      fullPath: '/competitors'
+      preLoaderRoute: typeof CompetitorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mentions': {
+      id: '/mentions'
+      path: '/mentions'
+      fullPath: '/mentions'
+      preLoaderRoute: typeof MentionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/overview': {
+      id: '/overview'
+      path: '/overview'
+      fullPath: '/overview'
+      preLoaderRoute: typeof OverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/plan': {
       id: '/plan'
       path: '/plan'
       fullPath: '/plan'
       preLoaderRoute: typeof PlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prompt-analysis': {
+      id: '/prompt-analysis'
+      path: '/prompt-analysis'
+      fullPath: '/prompt-analysis'
+      preLoaderRoute: typeof PromptAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prompts': {
+      id: '/prompts'
+      path: '/prompts'
+      fullPath: '/prompts'
+      preLoaderRoute: typeof PromptsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recommendations': {
+      id: '/recommendations'
+      path: '/recommendations'
+      fullPath: '/recommendations'
+      preLoaderRoute: typeof RecommendationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/results': {
@@ -99,14 +305,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SampleReportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/website-audit': {
+      id: '/website-audit'
+      path: '/website-audit'
+      fullPath: '/website-audit'
+      preLoaderRoute: typeof WebsiteAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
+  CitationsRoute: CitationsRoute,
+  CompetitorsRoute: CompetitorsRoute,
+  HistoryRoute: HistoryRoute,
+  MentionsRoute: MentionsRoute,
+  OverviewRoute: OverviewRoute,
   PlanRoute: PlanRoute,
+  PromptAnalysisRoute: PromptAnalysisRoute,
+  PromptsRoute: PromptsRoute,
+  RecommendationsRoute: RecommendationsRoute,
   ResultsRoute: ResultsRoute,
   SampleReportRoute: SampleReportRoute,
+  WebsiteAuditRoute: WebsiteAuditRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

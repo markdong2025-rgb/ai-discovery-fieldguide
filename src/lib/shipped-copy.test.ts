@@ -37,9 +37,11 @@ describe("shipped UI copy", () => {
     const files: string[] = [];
     collect(join(process.cwd(), "src/components"), files);
     const sample = files.filter((file) =>
-      /brand-visibility-report|home-sample-dashboard/.test(file),
+      /brand-visibility-report|home-sample-dashboard|report-overview|prompts-answers|preview-coming|app-shell/.test(
+        file,
+      ),
     );
-    expect(sample.length).toBe(2);
+    expect(sample.length).toBe(6);
     const blob = sample.map((file) => readFileSync(file, "utf8")).join("\n");
     expect(blob).toMatch(/DEMO/);
     expect(blob).toMatch(/Sample/);

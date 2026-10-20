@@ -1,0 +1,14 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { PreviewComing } from "@/components/preview-coming";
+import { PREVIEW_COMING, previewHead } from "@/lib/report-nav";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
+
+const page = PREVIEW_COMING.history;
+
+export const Route = createFileRoute("/history")({
+  headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
+  head: () => previewHead(page.title, page.description),
+  component: function HistoryPreview() {
+    return <PreviewComing page={page} />;
+  },
+});
