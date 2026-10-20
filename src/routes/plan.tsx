@@ -3,8 +3,10 @@ import { EmptyState } from "@/components/audit-ui";
 import { PlanReport } from "@/components/plan-report";
 import { auditApiBase } from "@/lib/api-base";
 import { useAudit } from "@/lib/audit-store";
+import { NOINDEX_ROBOTS, noindexMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/plan")({
+  headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
   head: () => ({
     meta: [
       { title: "Optimization action plan — Website Intelligence Audit" },
@@ -19,6 +21,7 @@ export const Route = createFileRoute("/plan")({
         content:
           "Prioritized fixes with evidence, acceptance, and verification. Drafts are not published to your site.",
       },
+      noindexMeta(),
     ],
   }),
   component: PlanRoute,

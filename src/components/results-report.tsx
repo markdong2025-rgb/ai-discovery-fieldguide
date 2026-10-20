@@ -7,6 +7,7 @@ import {
 } from "@/components/audit-report";
 import { ModeBanner } from "@/components/audit-ui";
 import { CompetitiveGaps, PrioritySummary, ProductSnapshot } from "@/components/product-clarity";
+import { DiagnosisLead, FixPackModule, TrackerShell } from "@/components/entry-mode";
 import {
   HonestyBanner,
   LockedReport,
@@ -14,6 +15,8 @@ import {
   UnlockComparison,
 } from "@/components/report-boundary";
 import type { Audit } from "@/lib/audit-types";
+import type { CheckDesign } from "@/lib/check-design";
+import { fixPackHeading } from "@/lib/check-design";
 import { isFreeReport, planItems } from "@/lib/report-access";
 
 function competitorHost(url: string | undefined): string | undefined {
@@ -25,26 +28,47 @@ function competitorHost(url: string | undefined): string | undefined {
   }
 }
 
-export function ResultsReport({ audit, apiBase }: { audit: Audit; apiBase: string }) {
+export function ResultsReport({
+  audit,
+  apiBase,
+  checkDesign,
+}: {
+  audit: Audit;
+  apiBase: string;
+  checkDesign?: CheckDesign;
+}) {
   const free = isFreeReport(audit);
   const tasks = useMemo(() => planItems(audit), [audit]);
   const name = audit.fields.find((f) => f.key === "name")?.value;
   const category = audit.fields.find((f) => f.key === "category")?.value;
   const findings = audit.serviceFindings ?? [];
+  const fixPackPrice =
+    audit.reportAccess?.tier === "free" ? audit.reportAccess.checkout?.priceDisplay : undefined;
 
   return (
     <div className="space-y-8">
       <ModeBanner audit={audit} />
+      <DiagnosisLead {...(checkDesign ? { design: checkDesign } : {})} />
       <HonestyBanner audit={audit} />
-      {audit.reportAccess ? (
-        <UnlockComparison access={audit.reportAccess} apiBase={apiBase} source="results" />
-      ) : null}
+      <FixPackModule heading={fixPackPrice ? fixPackHeading(fixPackPrice) : fixPackHeading()}>
+        {audit.reportAccess ? (
+          <UnlockComparison access={audit.reportAccess} apiBase={apiBase} source="results" />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            The action plan holds the one-time fix pack. Checkout on that path is unchanged.
+          </p>
+        )}
+      </FixPackModule>
 
       <ProductSnapshot fields={audit.fields} />
 
       <section className="space-y-4">
         <div>
-          <h2 className="font-semibold">Website audit findings</h2>
+          <h2 className="font-semibold">Public-page findings</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            These findings are public-page gaps in clarity, structure, or evidence. They are reasons
+            the product may be hard to understand. They are not a mention share.
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {audit.mode === "demo"
               ? "Local demo checks. This is not a live scan and it is not mixed with a service response."
@@ -68,6 +92,8 @@ export function ResultsReport({ audit, apiBase }: { audit: Audit; apiBase: strin
         ) : null}
         <CheckGroups checks={audit.checks} />
       </section>
+
+      <TrackerShell />
 
       <CompetitiveGaps scan={audit.competitorScan} namedCompetitors={audit.input.competitors} />
 

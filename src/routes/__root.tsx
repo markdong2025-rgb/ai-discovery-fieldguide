@@ -15,6 +15,7 @@ import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
 import { apiBaseStampScript } from "../lib/api-base";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { shareImageMeta } from "../lib/seo";
 
 function NotFoundComponent() {
   return (
@@ -89,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      ...shareImageMeta(),
     ],
     links: [
       {

@@ -1,14 +1,23 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { emailProblem, publicUrlProblem, tryAddCompetitorUrl } from "@/lib/audit-input";
+import { CheckPlanCard, EntryCheckForm, HonestyStrip } from "@/components/entry-mode";
+import { HomeDefinition, HomeFaq } from "@/components/home-seo";
+import { HomeIntro } from "@/components/product-clarity";
+import { FreeExhaustedBanner } from "@/components/upgrade-cta";
 import { runAudit } from "@/lib/audit.functions";
 import { saveAudit } from "@/lib/audit-store";
+import {
+  saveCheckDesign,
+  toCheckDesign,
+  type CheckDesign,
+  type CheckDesignDraft,
+} from "@/lib/check-design";
 import { demoAudit } from "@/lib/demo-data";
-import { CompetitorUrlField, HomeIntro } from "@/components/product-clarity";
-import { FreeExhaustedBanner } from "@/components/upgrade-cta";
+import { sendCheckDesignStart, sendCheckPlanView } from "@/lib/funnel";
 import { auditApiBase } from "@/lib/api-base";
 import { checkoutHref, type UpgradeOffer } from "@/lib/python-audit";
+import { faqPageJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,6 +34,7 @@ export const Route = createFileRoute("/")({
         content:
           "Evidence from public pages for any site owner. AI assistant tests are not executed.",
       },
+      { "script:ld+json": faqPageJsonLd() },
     ],
   }),
   component: InputPage,
@@ -40,57 +50,40 @@ const STAGES = [
 function InputPage() {
   const nav = useNavigate();
   const audit = useServerFn(runAudit);
-  const [form, setForm] = useState({
-    url: "",
-    email: "",
-    productName: "",
-    audience: "",
-    competitors: "",
-  });
-  const [competitorUrls, setCompetitorUrls] = useState<string[]>([]);
-  const [competitorDraft, setCompetitorDraft] = useState("");
-  const [competitorError, setCompetitorError] = useState<string | null>(null);
-  const [touched, setTouched] = useState(false);
+  const [phase, setPhase] = useState<"edit" | "designed">("edit");
+  const [design, setDesign] = useState<CheckDesign | null>(null);
   const [loading, setLoading] = useState(false);
   const [stage, setStage] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [upgrade, setUpgrade] = useState<(UpgradeOffer & { message: string }) | null>(null);
-  const urlProblem = publicUrlProblem(form.url);
-  const mailProblem = emailProblem(form.email);
-  const urlOk = urlProblem === null;
-  const emailOk = mailProblem === null;
   const payHref = upgrade ? checkoutHref(upgrade) : undefined;
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setTouched(true);
-    if (!urlOk || !emailOk) return;
-    let urls = competitorUrls;
-    if (competitorDraft.trim()) {
-      const added = tryAddCompetitorUrl(competitorUrls, competitorDraft);
-      if (added.error) {
-        setCompetitorError(added.error);
-        return;
-      }
-      urls = added.urls;
-      setCompetitorUrls(urls);
-      setCompetitorDraft("");
-    }
+  function handleDesign(draft: CheckDesignDraft) {
+    const next = toCheckDesign(draft);
+    saveCheckDesign(next);
+    setDesign(next);
+    setPhase("designed");
     setError(null);
-    setCompetitorError(null);
+    setUpgrade(null);
+    const apiBase = auditApiBase();
+    sendCheckDesignStart(apiBase);
+    sendCheckPlanView(apiBase);
+  }
+
+  async function runDiagnosis() {
+    if (!design || loading) return;
+    setError(null);
     setUpgrade(null);
     setLoading(true);
     setStage(0);
     const timer = setInterval(() => setStage((s) => Math.min(s + 1, STAGES.length - 1)), 2200);
     try {
+      // Brand and market stay on the check design. Competitor URLs are contrast notes only.
       const result = await audit({
         data: {
-          url: form.url.trim(),
-          email: form.email.trim(),
-          productName: form.productName,
-          audience: form.audience,
-          ...(form.competitors.trim() ? { competitors: form.competitors.trim() } : {}),
-          ...(urls.length ? { competitorUrls: urls } : {}),
+          url: design.url,
+          email: design.email,
+          productName: design.brandName,
         },
       });
       if (!result.ok) {
@@ -112,124 +105,35 @@ function InputPage() {
     nav({ to: "/results" });
   }
 
-  function addCompetitor() {
-    const added = tryAddCompetitorUrl(competitorUrls, competitorDraft);
-    setCompetitorError(added.error);
-    if (!added.error) {
-      setCompetitorUrls(added.urls);
-      setCompetitorDraft("");
-    }
-  }
-
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm({ ...form, [k]: e.target.value });
-
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
         <HomeIntro />
 
-        <form onSubmit={submit} className="card p-5 sm:p-6" noValidate>
-          <label className="block text-sm font-medium" htmlFor="url">
-            Website URL <span className="text-destructive">*</span>
-          </label>
-          <input
-            id="url"
-            className="field mt-1.5"
-            placeholder="https://yourproduct.com"
-            value={form.url}
-            onChange={set("url")}
-            onBlur={() => setTouched(true)}
-            disabled={loading}
-            inputMode="url"
-            autoComplete="url"
-          />
-          {touched && urlProblem && <p className="mt-1.5 text-xs text-destructive">{urlProblem}</p>}
-
-          <label className="mt-4 block text-sm font-medium" htmlFor="email">
-            Email <span className="text-destructive">*</span>
-          </label>
-          <input
-            id="email"
-            className="field mt-1.5"
-            type="email"
-            placeholder="you@company.com"
-            value={form.email}
-            onChange={set("email")}
-            onBlur={() => setTouched(true)}
-            disabled={loading}
-            autoComplete="email"
-          />
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            Required. One free summary per email, used only to count that run. The full fix pack is
-            a one-time unlock. The price is on the checkout button when checkout is configured.
-          </p>
-          {touched && mailProblem && (
-            <p className="mt-1.5 text-xs text-destructive">{mailProblem}</p>
-          )}
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="block text-sm font-medium" htmlFor="pn">
-                Product name{" "}
-                <span className="text-xs font-normal text-muted-foreground">optional</span>
-              </label>
-              <input
-                id="pn"
-                className="field mt-1.5"
-                value={form.productName}
-                onChange={set("productName")}
-                disabled={loading}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium" htmlFor="aud">
-                Target audience{" "}
-                <span className="text-xs font-normal text-muted-foreground">optional</span>
-              </label>
-              <input
-                id="aud"
-                className="field mt-1.5"
-                placeholder="Who should understand this product?"
-                value={form.audience}
-                onChange={set("audience")}
-                disabled={loading}
-              />
-            </div>
-          </div>
-          <div className="mt-4">
-            <label className="block text-sm font-medium" htmlFor="notes">
-              Competitor notes{" "}
-              <span className="text-xs font-normal text-muted-foreground">optional</span>
-            </label>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Names only. A note is not a scanned site.
-            </p>
-            <input
-              id="notes"
-              className="field mt-1.5"
-              value={form.competitors}
-              onChange={set("competitors")}
-              disabled={loading}
+        <div className="space-y-4">
+          <HonestyStrip />
+          {phase === "designed" && design ? (
+            <CheckPlanCard
+              design={design}
+              busy={loading}
+              stage={STAGES[stage] ?? "Reading public pages…"}
+              onRun={runDiagnosis}
+              onEdit={() => {
+                if (!loading) setPhase("edit");
+              }}
             />
-          </div>
-          <CompetitorUrlField
-            urls={competitorUrls}
-            draft={competitorDraft}
-            error={competitorError}
-            disabled={loading}
-            onDraft={(value) => {
-              setCompetitorDraft(value);
-              setCompetitorError(null);
-            }}
-            onAdd={addCompetitor}
-            onRemove={(url) => setCompetitorUrls(competitorUrls.filter((item) => item !== url))}
-          />
-
+          ) : (
+            <EntryCheckForm
+              busy={loading}
+              initial={design}
+              onDesign={handleDesign}
+              onDemo={loadDemo}
+            />
+          )}
           {error && (
             <div
               role="alert"
-              className="mt-5 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+              className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
             >
               {error}
             </div>
@@ -242,35 +146,13 @@ function InputPage() {
               label={upgrade.label}
               {...(payHref ? { checkoutUrl: payHref } : {})}
               {...(upgrade.priceDisplay ? { priceDisplay: upgrade.priceDisplay } : {})}
-              {...(emailOk ? { sessionEmail: form.email.trim() } : {})}
+              {...(design?.email ? { sessionEmail: design.email } : {})}
             />
           )}
-
-          <button type="submit" className="btn btn-primary mt-6 w-full" disabled={loading}>
-            {loading ? (
-              <>
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
-                {STAGES[stage]}
-              </>
-            ) : (
-              "Run audit"
-            )}
-          </button>
-          <div className="mt-5 flex items-center gap-3 border-t pt-5">
-            <p className="flex-1 text-xs text-muted-foreground">
-              Just exploring? Open the fictional demo. It stays separate from a live scan.
-            </p>
-            <button
-              type="button"
-              className="btn btn-outline shrink-0"
-              onClick={loadDemo}
-              disabled={loading}
-            >
-              View fictional demo
-            </button>
-          </div>
-        </form>
+        </div>
       </div>
+      <HomeDefinition />
+      <HomeFaq />
     </main>
   );
 }

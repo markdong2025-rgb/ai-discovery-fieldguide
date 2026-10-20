@@ -29,6 +29,15 @@ export interface RescanWaitlistEvent {
   source: RescanWaitlistSource;
 }
 
+/** Optional entry beacons. They do not replace upgrade_click or checkout_start. */
+export interface CheckDesignStartEvent {
+  name: "check_design_start";
+}
+
+export interface CheckPlanViewEvent {
+  name: "check_plan_view";
+}
+
 /**
  * gomin 0.2.1 OpenAPI has no funnel body that accepts email for HMAC.
  * Stay false until that field exists. The beacon must not log plaintext email.
@@ -103,7 +112,12 @@ function defaultTransport(): UpgradeClickTransport {
   return transport;
 }
 
-type FunnelEvent = UpgradeClickEvent | CheckoutStartEvent | RescanWaitlistEvent;
+type FunnelEvent =
+  | UpgradeClickEvent
+  | CheckoutStartEvent
+  | RescanWaitlistEvent
+  | CheckDesignStartEvent
+  | CheckPlanViewEvent;
 
 /**
  * CORS-safe fire-and-forget POST /api/funnel/event.
@@ -170,6 +184,22 @@ export function sendCheckoutStart(
     checkoutStartEvent(source, priceDisplay, sessionEmail),
     transport,
   );
+}
+
+/** Fire-and-forget POST `{ name: "check_design_start" }`. No email and no model payload. */
+export function sendCheckDesignStart(
+  apiBase: string,
+  transport: UpgradeClickTransport = defaultTransport(),
+): boolean {
+  return postFunnelEvent(apiBase, { name: "check_design_start" }, transport);
+}
+
+/** Fire-and-forget POST `{ name: "check_plan_view" }`. No email and no model payload. */
+export function sendCheckPlanView(
+  apiBase: string,
+  transport: UpgradeClickTransport = defaultTransport(),
+): boolean {
+  return postFunnelEvent(apiBase, { name: "check_plan_view" }, transport);
 }
 
 /** Fire-and-forget POST `{ name: "rescan_waitlist_click", source }`. No email. */
