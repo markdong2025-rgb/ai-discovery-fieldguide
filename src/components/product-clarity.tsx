@@ -109,8 +109,10 @@ export function HomeIntro() {
           snapshot, website findings, competitive gaps, and priority counts.
         </li>
         <li>
-          <span className="font-medium text-foreground">3. Use the action plan.</span> Suggested
-          drafts stay in this browser until you copy them. They are not written to your site.
+          <span className="font-medium text-foreground">3. Use the action plan.</span> A free
+          summary shows top findings and short evidence. The full fix pack is a one-time unlock.
+          Suggested drafts stay in this browser until you copy them. They are not written to your
+          site.
         </li>
       </ol>
       <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
@@ -301,26 +303,32 @@ function GapRow({ gap }: { gap: CompetitiveGap }) {
 export function PrioritySummary({
   findings,
   tasks,
+  hideOrder = false,
 }: {
   findings?: ServiceFinding[] | undefined;
   tasks: Finding[];
+  hideOrder?: boolean;
 }) {
   const summary = prioritySummary(findings, tasks);
   const severities = Object.entries(summary.bySeverity);
   return (
     <section className="card p-5">
-      <h2 className="font-semibold">Priority summary</h2>
+      <h2 className="font-semibold">{hideOrder ? "Priority labels" : "Priority summary"}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Counts of action-plan items and finding severities. This is not an AI visibility score.
+        {hideOrder
+          ? "Severity labels on the top findings. The full priority order is part of the full report unlock. This is not an AI visibility score."
+          : "Counts of action-plan items and finding severities. This is not an AI visibility score."}
       </p>
-      <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {summary.priorities.map((priority: Priority) => (
-          <div key={priority} className="rounded-md bg-muted px-3 py-2">
-            <dt className="font-mono text-xs text-muted-foreground">{priority}</dt>
-            <dd className="text-xl font-semibold">{summary.byPriority[priority]}</dd>
-          </div>
-        ))}
-      </dl>
+      {hideOrder ? null : (
+        <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {summary.priorities.map((priority: Priority) => (
+            <div key={priority} className="rounded-md bg-muted px-3 py-2">
+              <dt className="font-mono text-xs text-muted-foreground">{priority}</dt>
+              <dd className="text-xl font-semibold">{summary.byPriority[priority]}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {severities.length > 0 ? (
         <ul className="mt-4 space-y-1 text-sm">
           {severities.map(([severity, count]) => (
@@ -411,7 +419,7 @@ export function TaskCard({
       {task.copyDraft && (
         <div className="mt-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="eyebrow">Suggested copy draft</p>
+            <p className="eyebrow">DRAFT · Suggested copy</p>
             {onCopy && (
               <button
                 type="button"
@@ -433,7 +441,7 @@ export function TaskCard({
       {task.schemaDraft && (
         <div className="mt-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="eyebrow">Suggested schema draft</p>
+            <p className="eyebrow">DRAFT · Suggested schema</p>
             {onCopy && (
               <button
                 type="button"

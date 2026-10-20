@@ -48,7 +48,7 @@ Technical requirements:
 - Do not claim real website analysis has occurred unless the website was actually accessed and analyzed.
 - Do not claim that ChatGPT, Claude, or Perplexity has been tested unless an actual test was executed.
 - Keep the architecture simple and suitable for a non-technical founder.
-- Do not add authentication, payment processing, subscriptions, or automatic website publishing in this first iteration.
+- Do not add authentication, payment processing, subscriptions, or automatic website publishing in this first iteration. Checkout is a link to the audit API's one-time Stripe Checkout URL. This app does not charge a card or sell a monthly plan.
 
 Start by creating the three screens and the end-to-end interaction flow. Then explain what currently works, what is still simulated, and what is required to connect real website analysis.
 
@@ -86,15 +86,19 @@ If `WI_API_BASE_URL` is unset, the server function uses `https://wi-audit-gomin.
 
 The request body requires `url` and `email`, plus optional `product_name`, `target_audience`, and `competitors`. A 200 response is mapped in the browser session onto the existing Results and Plan screens. Markdown and JSON exports are built in the client from that mapped audit (trial export files on the API host may be ephemeral).
 
-The first completed audit for an email is free. The next one returns **HTTP 402**:
+The first completed audit for an email is a free summary. Another run returns **HTTP 402**. Older API copy still says Pro at $39/mo. This UI rewrites that to a one-time full-report unlock and does not sell a subscription. A monthly rescan is a waitlist count only.
 
 ```json
 { "error": "free_exhausted", "message": "Free tier used. Upgrade to Pro ($39/mo).", "upgrade": { "configured": false, "url": "#", "label": "Upgrade to Pro ($39/mo)", "note": "Checkout not configured — test mode." } }
 ```
 
-The form shows that message. When `upgrade.configured` is true and `upgrade.url` is `https://…`, the button links there. Otherwise the upgrade label links to `GET /upgrade?src=402_banner` on the audit API, which shows that checkout is not configured. This app does not collect payment.
+When the API sends a checkout CTA, the button uses that single price (`checkout.price_display`, for example `$9.99` or the control arm `$4.99`). The screen never shows both prices. An `https` `checkout.url` opens Stripe Checkout when checkout is configured. Otherwise the label links to `GET /upgrade?src=402_banner`. This app does not collect payment.
 
-Clicking that control sends a fire-and-forget `POST /api/funnel/event` with `{ "name": "upgrade_click", "source": "402_banner" }`. If the beacon cannot be queued, the browser follows the `GET /upgrade?src=` link so the API can still record the click. The host is `WI_API_BASE_URL` (server environment, stamped into the page for the browser; default `https://wi-audit-gomin.fly.dev`). The beacon omits email: the live API does not accept an email field for HMAC, and the UI does not log the address. Results and account screens have no Upgrade control.
+Configured means `stripe_checkout_configured: true` on the checkout object, the audit body, or a health/config payload. If that Stripe flag is absent, a legacy `lemon_checkout_configured` value is still read. When both flags are present, Stripe wins. `checkout.configured: true` is the fallback when neither flag is set.
+
+Clicking the 402 control sends `POST /api/funnel/event` with `{ "name": "upgrade_click", "source": "402_banner" }`. A configured https checkout also sends `{ "name": "checkout_start", "source": "402_banner", "price_display": "$9.99" }` when the API included one price. The host is `WI_API_BASE_URL` (server environment, stamped into the page for the browser; default `https://wi-audit-gomin.fly.dev`). The beacon omits email.
+
+A 200 audit without `report_access` stays the current full payload (legacy). `report_access.unlocked: false` (or `findings_truncated`) is the free slice: top findings and short quotes render, and impact, fix steps, drafts, and Markdown/JSON export are dropped even if the body still contains them. `report_access.unlocked: true` shows that pack. `account.pro` alone does not lock or unlock.
 
 Demo mode never calls the API. ChatGPT, Claude, and Perplexity tests are **not executed**.
 

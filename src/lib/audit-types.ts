@@ -125,6 +125,10 @@ export interface Audit {
   slug?: string;
   /** Service disclosure. Always describes tests as not executed. */
   aiNote?: string;
+  /** `banner.website_analysis` from the API. Live audits default to EXECUTED. */
+  websiteAnalysis?: "EXECUTED" | "NOT_EXECUTED";
+  /** Free vs one-time unlock. Absent on the fictional demo. */
+  reportAccess?: ReportAccess;
   /** Findings from the API, with source URL, quote, judgment, and severity. */
   serviceFindings?: ServiceFinding[];
   /** Action pack from the API. Plan falls back to local rules when absent (demo). */
@@ -132,6 +136,33 @@ export interface Audit {
   draftSeeds?: { copy?: string; faq?: string; jsonld?: string };
   /** Competitor URL scan. Empty requested means the user did not add URLs. */
   competitorScan?: CompetitorScan;
+}
+
+export type ReportTier = "legacy" | "free" | "unlocked";
+
+export interface UnlockComparisonRow {
+  item: string;
+  free: boolean;
+  paid: boolean;
+}
+
+/** One-time checkout CTA from `checkout` or `upgrade` on the API body. */
+export interface CheckoutOffer {
+  configured: boolean;
+  url: string;
+  label: string;
+  note: string;
+  /** One display price from the API, such as "$9.99". Never a pair. */
+  priceDisplay?: string;
+}
+
+export interface ReportAccess {
+  tier: ReportTier;
+  exportEnabled: boolean;
+  findingsShown?: number;
+  findingsTotal?: number;
+  checkout?: CheckoutOffer;
+  comparison: UnlockComparisonRow[];
 }
 
 export type Priority = "P0" | "P1" | "P2" | "P3";
