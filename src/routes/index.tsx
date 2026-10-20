@@ -5,10 +5,12 @@ import { emailProblem, publicUrlProblem, tryAddCompetitorUrl } from "@/lib/audit
 import { runAudit } from "@/lib/audit.functions";
 import { saveAudit } from "@/lib/audit-store";
 import { demoAudit } from "@/lib/demo-data";
+import { HomeDefinition, HomeFaq } from "@/components/home-seo";
 import { CompetitorUrlField, HomeIntro } from "@/components/product-clarity";
 import { FreeExhaustedBanner } from "@/components/upgrade-cta";
 import { auditApiBase } from "@/lib/api-base";
 import { checkoutHref, type UpgradeOffer } from "@/lib/python-audit";
+import { faqPageJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -25,6 +27,7 @@ export const Route = createFileRoute("/")({
         content:
           "Evidence from public pages for any site owner. AI assistant tests are not executed.",
       },
+      { "script:ld+json": faqPageJsonLd() },
     ],
   }),
   component: InputPage,
@@ -271,6 +274,8 @@ function InputPage() {
           </div>
         </form>
       </div>
+      <HomeDefinition />
+      <HomeFaq />
     </main>
   );
 }

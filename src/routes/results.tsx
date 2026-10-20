@@ -4,8 +4,10 @@ import { EmptyState } from "@/components/audit-ui";
 import { auditApiBase } from "@/lib/api-base";
 import { useAudit } from "@/lib/audit-store";
 import { isFreeReport } from "@/lib/report-access";
+import { NOINDEX_ROBOTS, noindexMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/results")({
+  headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
   head: () => ({
     meta: [
       { title: "Audit results — Can AI search understand your product?" },
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/results")({
         content:
           "Evidence from public pages. No AI visibility score and no recommendation guarantee.",
       },
+      noindexMeta(),
     ],
   }),
   component: ResultsPage,
