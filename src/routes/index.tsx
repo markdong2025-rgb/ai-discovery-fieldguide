@@ -6,6 +6,8 @@ import { runAudit } from "@/lib/audit.functions";
 import { saveAudit } from "@/lib/audit-store";
 import { demoAudit } from "@/lib/demo-data";
 import { CompetitorUrlField, HomeIntro } from "@/components/product-clarity";
+import { FreeExhaustedBanner } from "@/components/upgrade-cta";
+import { auditApiBase } from "@/lib/api-base";
 import { checkoutHref, type UpgradeOffer } from "@/lib/python-audit";
 
 export const Route = createFileRoute("/")({
@@ -232,29 +234,14 @@ function InputPage() {
             </div>
           )}
           {upgrade && (
-            <div
-              role="alert"
-              className="mt-5 rounded-md border border-hypothesis/40 bg-hypothesis-soft px-3 py-3 text-sm text-hypothesis"
-            >
-              <p className="font-medium">Free audit used</p>
-              <p className="mt-1">{upgrade.message}</p>
-              {upgrade.note ? (
-                <p className="mt-1">{upgrade.note}</p>
-              ) : (
-                <p className="mt-1">
-                  Checkout is not configured (test mode). No payment is collected in this app.
-                </p>
-              )}
-              {payHref ? (
-                <a className="btn btn-primary mt-3" href={payHref} target="_blank" rel="noreferrer">
-                  {upgrade.label || "Upgrade"}
-                </a>
-              ) : (
-                <p className="mt-2 text-xs">
-                  {upgrade.label}. No payment is collected in this app.
-                </p>
-              )}
-            </div>
+            <FreeExhaustedBanner
+              apiBase={auditApiBase()}
+              message={upgrade.message}
+              note={upgrade.note}
+              label={upgrade.label}
+              {...(payHref ? { checkoutUrl: payHref } : {})}
+              {...(emailOk ? { sessionEmail: form.email.trim() } : {})}
+            />
           )}
 
           <button type="submit" className="btn btn-primary mt-6 w-full" disabled={loading}>

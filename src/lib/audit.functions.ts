@@ -1,16 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { auditApiBase } from "./api-base";
 import { normalizeAuditInput } from "./audit-input";
 import { interpretAuditHttp, type AuditServiceResult } from "./python-audit";
 import type { AuditInput } from "./audit-types";
-
-const DEFAULT_API = "https://wi-audit-gomin.fly.dev";
-
-function auditApiBase() {
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
-    ?.env;
-  const raw = (env?.["WI_API_BASE_URL"] || DEFAULT_API).trim();
-  return raw.replace(/\/$/, "");
-}
 
 export const runAudit = createServerFn({ method: "POST" })
   .inputValidator((d: AuditInput) => normalizeAuditInput(d))
