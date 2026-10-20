@@ -92,7 +92,9 @@ The first completed audit for an email is free. The next one returns **HTTP 402*
 { "error": "free_exhausted", "message": "Free tier used. Upgrade to Pro ($39/mo).", "upgrade": { "configured": false, "url": "#", "label": "Upgrade to Pro ($39/mo)", "note": "Checkout not configured — test mode." } }
 ```
 
-The form shows that message. When `upgrade.configured` is true and `upgrade.url` is `https://…`, the button links there. Otherwise the note is shown as test mode and this app does not collect payment.
+The form shows that message. When `upgrade.configured` is true and `upgrade.url` is `https://…`, the button links there. Otherwise the upgrade label links to `GET /upgrade?src=402_banner` on the audit API, which shows that checkout is not configured. This app does not collect payment.
+
+Clicking that control sends a fire-and-forget `POST /api/funnel/event` with `{ "name": "upgrade_click", "source": "402_banner" }`. If the beacon cannot be queued, the browser follows the `GET /upgrade?src=` link so the API can still record the click. The host is `WI_API_BASE_URL` (server environment, stamped into the page for the browser; default `https://wi-audit-gomin.fly.dev`). The beacon omits email: the live API does not accept an email field for HMAC, and the UI does not log the address. Results and account screens have no Upgrade control.
 
 Demo mode never calls the API. ChatGPT, Claude, and Perplexity tests are **not executed**.
 
