@@ -4,11 +4,20 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { emailProblem, normalizeAuditInput, publicUrlProblem } from "./audit-input";
 import { initialDrafts } from "./plan";
-import { adaptPythonAudit, checkoutHref, interpretAuditHttp, labelToStatus } from "./python-audit";
+import {
+  adaptPythonAudit,
+  checkoutHref,
+  interpretAuditHttp,
+  labelToStatus,
+  orderedServiceFindings,
+} from "./python-audit";
 import { toMarkdown } from "./report";
 
 const sample = JSON.parse(
-  readFileSync(join(dirname(fileURLToPath(import.meta.url)), "fixtures/python-audit-example.json"), "utf8"),
+  readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "fixtures/python-audit-example.json"),
+    "utf8",
+  ),
 ) as unknown;
 
 const request = { url: "https://example.com/", email: "beta-shape-1792420048@example.com" };
@@ -23,7 +32,10 @@ describe("python audit adapter", () => {
   });
 
   it("maps inferred product name to hypothesis and unknown category to unverified", () => {
-    expect(audit.fields.find((f) => f.key === "name")).toMatchObject({ value: "Example Domain", status: "hypothesis" });
+    expect(audit.fields.find((f) => f.key === "name")).toMatchObject({
+      value: "Example Domain",
+      status: "hypothesis",
+    });
     expect(audit.fields.find((f) => f.key === "category")?.status).toBe("unverified");
     expect(audit.fields.find((f) => f.key === "pricing")?.status).toBe("unverified");
     expect(audit.fields.find((f) => f.key === "features")?.status).toBe("unverified");
@@ -32,7 +44,10 @@ describe("python audit adapter", () => {
   it("keeps fetched and failed pages from the service", () => {
     expect(audit.origin).toBe("https://example.com");
     expect(audit.pages.find((p) => p.kind === "home")).toMatchObject({ ok: true, status: 200 });
-    expect(audit.pages.find((p) => p.url.endsWith("/pricing"))).toMatchObject({ ok: false, status: 404 });
+    expect(audit.pages.find((p) => p.url.endsWith("/pricing"))).toMatchObject({
+      ok: false,
+      status: 404,
+    });
   });
 
   it("turns Python actions into the plan and drafts", () => {
@@ -53,6 +68,114 @@ describe("python audit adapter", () => {
     expect(audit.checks.find((c) => c.id === "robots")?.pass).toBeNull();
     expect(audit.checks.find((c) => c.id === "sitemap")?.pass).toBeNull();
     expect(audit.checks.find((c) => c.id === "llms")?.pass).toBeNull();
+  });
+
+  it("keeps source quotes and severity, and does not invent a priority for uncited findings", () => {
+    expect(audit.serviceFindings?.map((f) => f.id)).toEqual([
+      "F-01",
+      "F-02",
+      "F-04",
+      "F-03",
+      "F-05",
+    ]);
+    const pricing = audit.serviceFindings?.find((f) => f.id === "F-01");
+    expect(pricing).toMatchObject({
+      priority: "P1",
+      severity: "medium",
+      basis: "unverified",
+      quote: "Checked discovered links + common /pricing path within crawl cap",
+    });
+    expect(pricing?.evidence[0]).toMatchObject({
+      url: "https://example.com/",
+      snippet: pricing?.quote,
+    });
+    const uncited = audit.serviceFindings?.find((f) => f.id === "F-05");
+    expect(uncited?.priority).toBeUndefined();
+    expect(uncited?.severity).toBe("n/a");
+    expect(uncited?.judgment).toMatch(/do not treat as an observed gap/i);
+    expect(orderedServiceFindings(audit.serviceFindings ?? []).map((f) => f.id)).toEqual([
+      "F-01",
+      "F-02",
+      "F-04",
+      "F-03",
+      "F-05",
+    ]);
+  });
+
+  it("keeps verify steps, copy, and schema on each action", () => {
+    const pricing = audit.servicePlan?.find((f) => f.id === "F-01");
+    expect(pricing).toMatchObject({ priority: "P1", severity: "medium", effort: "M" });
+    expect(pricing?.howToVerify).toMatch(/Open \/pricing/);
+    expect(pricing?.why).toMatch(/pricing reference/i);
+    expect(pricing?.why).not.toMatch(/Open \/pricing/);
+    expect(pricing?.copyDraft).toMatch(/\[Starter\]/);
+    expect(pricing?.relatedFinding).toMatch(/F-01/);
+    expect(pricing?.targetPage).toBe("https://example.com/");
+    expect(audit.competitorScan).toEqual({
+      requested: [],
+      scanned: [],
+      failed: [],
+      skipped: [],
+      gaps: [],
+      serviceReported: false,
+    });
+    expect(pricing?.evidence[0]?.snippet).toMatch(/Checked discovered links/);
+    const faq = audit.servicePlan?.find((f) => f.id === "F-02");
+    expect(faq?.copyDraft).toMatch(/## FAQ/);
+    expect(faq?.schemaDraft).toMatch(/FAQPage/);
+    expect(faq?.draft).toBe("faq");
+    const ai = audit.servicePlan?.find((f) => f.notExecuted);
+    expect(ai?.effort).toBeUndefined();
+    expect(ai?.recommendation).toMatch(/NOT executed/);
+    expect(ai?.recommendation).not.toMatch(/recommends Example/i);
+    const md = toMarkdown(audit, audit.servicePlan ?? [], initialDrafts(audit));
+    expect(md).toMatch(/Checked discovered links/);
+    expect(md).toMatch(/\*\*Verify:\*\* Open \/pricing/);
+    expect(md).toMatch(/not a claim that the product is recommended or not recommended/i);
+  });
+});
+
+describe("evidence details from a varied payload", () => {
+  it("quotes the homepage headline and meta description", () => {
+    const payload = structuredClone(sample) as {
+      extraction: { page_details: Array<Record<string, unknown>> };
+    };
+    const home = payload.extraction.page_details[0];
+    if (!home) throw new Error("fixture missing homepage");
+    home["h1"] = ["Invoicing for studios"];
+    home["meta_description"] = "Send invoices without chasing clients.";
+    const adapted = adaptPythonAudit(payload, request, "2026-10-19T14:00:00.000Z");
+    const pos = adapted.fields.find((f) => f.key === "positioning");
+    expect(pos?.status).toBe("verified");
+    expect(pos?.evidence.map((e) => e.snippet)).toEqual([
+      "Invoicing for studios",
+      "Send invoices without chasing clients.",
+    ]);
+    expect(pos?.evidence.every((e) => e.url === "https://example.com/")).toBe(true);
+  });
+
+  it("marks a clipped quote", () => {
+    const payload = structuredClone(sample) as { findings: Array<{ id?: string; quote?: string }> };
+    const finding = payload.findings.find((f) => f.id === "F-01");
+    if (!finding) throw new Error("fixture missing F-01");
+    finding.quote = "Q".repeat(1300);
+    const adapted = adaptPythonAudit(payload, request, "2026-10-19T14:00:00.000Z");
+    const quote = adapted.serviceFindings?.find((f) => f.id === "F-01")?.quote ?? "";
+    expect(quote.endsWith("…")).toBe(true);
+    expect(quote.length).toBeLessThan(1300);
+    expect(quote.startsWith("QQQ")).toBe(true);
+  });
+
+  it("flags a missing action priority instead of presenting P2 as service data", () => {
+    const payload = structuredClone(sample) as {
+      actions: Array<{ priority?: string; maps_to_finding_ids?: string[] }>;
+    };
+    const action = payload.actions.find((a) => a.maps_to_finding_ids?.includes("F-01"));
+    if (!action) throw new Error("fixture missing F-01 action");
+    delete action.priority;
+    const adapted = adaptPythonAudit(payload, request, "2026-10-19T14:00:00.000Z");
+    expect(adapted.servicePlan?.find((f) => f.id === "F-01")?.priorityDefaulted).toBe(true);
+    expect(adapted.serviceFindings?.find((f) => f.id === "F-01")?.priority).toBe("P2");
   });
 });
 
@@ -82,10 +205,22 @@ describe("interpretAuditHttp", () => {
   });
 
   it("links only a configured https checkout", () => {
-    expect(checkoutHref({ configured: true, url: "https://checkout.example/pro", label: "Upgrade", note: "" })).toBe(
-      "https://checkout.example/pro",
-    );
-    expect(checkoutHref({ configured: true, url: "http://checkout.example/pro", label: "Upgrade", note: "" })).toBeUndefined();
+    expect(
+      checkoutHref({
+        configured: true,
+        url: "https://checkout.example/pro",
+        label: "Upgrade",
+        note: "",
+      }),
+    ).toBe("https://checkout.example/pro");
+    expect(
+      checkoutHref({
+        configured: true,
+        url: "http://checkout.example/pro",
+        label: "Upgrade",
+        note: "",
+      }),
+    ).toBeUndefined();
   });
 
   it("adapts a 200 body", () => {
@@ -95,8 +230,20 @@ describe("interpretAuditHttp", () => {
   });
 
   it("surfaces email and unsafe-url errors", () => {
-    expect(() => interpretAuditHttp(400, { error: "email_required", hint: "Free = 1 completed run per email" }, request)).toThrow(/email/i);
-    expect(() => interpretAuditHttp(400, { error: "Blocked IP address: 127.0.0.1", type: "UnsafeURLError" }, request)).toThrow(/refused/i);
+    expect(() =>
+      interpretAuditHttp(
+        400,
+        { error: "email_required", hint: "Free = 1 completed run per email" },
+        request,
+      ),
+    ).toThrow(/email/i);
+    expect(() =>
+      interpretAuditHttp(
+        400,
+        { error: "Blocked IP address: 127.0.0.1", type: "UnsafeURLError" },
+        request,
+      ),
+    ).toThrow(/refused/i);
   });
 });
 
@@ -105,16 +252,93 @@ describe("normalizeAuditInput", () => {
     expect(publicUrlProblem("http://127.0.0.1")).toMatch(/public/i);
     expect(publicUrlProblem("http://localhost/admin")).toMatch(/public/i);
     expect(emailProblem("")).toMatch(/required/i);
-    expect(() => normalizeAuditInput({ url: "http://10.1.1.1", email: "a@b.co" })).toThrow(/public/i);
-    expect(() => normalizeAuditInput({ url: "https://example.com", email: "not-an-email" })).toThrow(/email/i);
+    expect(() => normalizeAuditInput({ url: "http://10.1.1.1", email: "a@b.co" })).toThrow(
+      /public/i,
+    );
+    expect(() =>
+      normalizeAuditInput({ url: "https://example.com", email: "not-an-email" }),
+    ).toThrow(/email/i);
   });
 
   it("normalizes a public url and keeps optional fields", () => {
-    expect(normalizeAuditInput({ url: "example.com/pricing", email: "a@b.co", productName: " Example " })).toMatchObject({
+    expect(
+      normalizeAuditInput({
+        url: "example.com/pricing",
+        email: "a@b.co",
+        productName: " Example ",
+      }),
+    ).toMatchObject({
       url: "https://example.com/pricing",
       email: "a@b.co",
       productName: "Example",
     });
+  });
+});
+
+describe("competitive gap fixture", () => {
+  const gaps = JSON.parse(
+    readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "fixtures/sample-competitive-gaps.json"),
+      "utf8",
+    ),
+  ) as Record<string, unknown>;
+  const payload = { ...(sample as Record<string, unknown>), ...gaps };
+  const audit = adaptPythonAudit(
+    payload,
+    {
+      url: "https://example.com/",
+      email: "beta@example.com",
+      competitors: "Acme, Globex",
+      competitorUrls: ["https://comp.example/", "https://down.example/"],
+    },
+    "2026-10-19T14:00:00.000Z",
+  );
+
+  it("maps scan_status, the eight dimensions, and the four evidence labels", () => {
+    expect(audit.input.competitors).toBe("Acme, Globex");
+    expect(audit.input.competitorUrls).toEqual(["https://comp.example/", "https://down.example/"]);
+    expect(audit.competitorScan?.scanned).toEqual(["https://comp.example/"]);
+    expect(audit.competitorScan?.failed.map((row) => row.url)).toEqual(["https://down.example/"]);
+    expect(audit.competitorScan?.skipped[0]?.scanStatus).toBe("skipped_duplicate");
+    expect(audit.competitorScan?.serviceReported).toBe(true);
+    expect(audit.competitorScan?.metaNote).toMatch(/does not mean the site does not exist/);
+    expect(audit.competitorScan?.gaps.map((gap) => gap.dimensionId)).toEqual([
+      "product_definition",
+      "audience",
+      "primary_outcome",
+      "pricing_transparency",
+      "buyer_questions",
+      "proof",
+      "structured_facts",
+      "differentiation",
+    ]);
+    expect(audit.competitorScan?.gaps.map((gap) => gap.confidence)).toEqual([
+      "Confirmed",
+      "Not found in scanned pages",
+      "Unable to determine",
+      "Inference",
+      "Confirmed",
+      "Not found in scanned pages",
+      "Unable to determine",
+      "Inference",
+    ]);
+    const pricing = audit.competitorScan?.gaps.find(
+      (gap) => gap.dimensionId === "pricing_transparency",
+    );
+    expect(pricing?.confidence).toBe("Inference");
+    expect(pricing?.competitor?.quote).toBe("From $12");
+    const definition = audit.competitorScan?.gaps[0];
+    expect(definition?.confidence).toBe("Confirmed");
+    expect(definition?.serviceLabel).toBeUndefined();
+  });
+
+  it("does not treat competitor notes as scanned sites", () => {
+    const urls = [
+      ...(audit.competitorScan?.scanned ?? []),
+      ...(audit.competitorScan?.failed.map((row) => row.url) ?? []),
+      ...(audit.competitorScan?.skipped.map((row) => row.url) ?? []),
+    ];
+    expect(urls.join(" ")).not.toMatch(/Acme|Globex/);
   });
 });
 

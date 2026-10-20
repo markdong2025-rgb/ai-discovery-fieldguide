@@ -5,8 +5,61 @@ export interface AuditInput {
   email?: string;
   productName?: string;
   audience?: string;
+  /** Legacy name list for the fictional demo only. Never treated as a scanned site. */
   competitors?: string;
+  /** Public https competitor URLs submitted for a scan. At most 3. */
+  competitorUrls?: string[];
 }
+
+export type GapConfidence =
+  "Confirmed" | "Not found in scanned pages" | "Unable to determine" | "Inference";
+
+export type CompetitorScanStatus = "ok" | "failed" | "skipped_duplicate";
+
+/** One side of a gap row: the audited site or a competitor page. */
+export interface GapSide {
+  status?: GapConfidence;
+  summary?: string;
+  quote?: string;
+  sourceUrl?: string;
+}
+
+export interface CompetitiveGap {
+  /** Human label (`dimension_label`) when the service sent one, otherwise the dimension id. */
+  dimension: string;
+  dimensionId?: string;
+  competitorUrl: string;
+  /** One of the four `evidence_status` labels. Unknown labels stay Unable to determine. */
+  confidence: GapConfidence;
+  /** Raw service label when it was not one of the four confidence values. */
+  serviceLabel?: string;
+  summary: string;
+  own?: GapSide;
+  competitor?: GapSide;
+  action?: string;
+  limitations?: string;
+}
+
+export interface CompetitorAttempt {
+  url: string;
+  scanStatus: CompetitorScanStatus;
+  failureReason?: string;
+}
+
+export interface CompetitorScan {
+  requested: string[];
+  /** Competitor URLs with `scan_status: ok` (or legacy `ok: true`). HTTP 200 alone does not count. */
+  scanned: string[];
+  failed: CompetitorAttempt[];
+  skipped: CompetitorAttempt[];
+  gaps: CompetitiveGap[];
+  /** False when the response omitted `competitor_scans` and `competitive_gaps`. */
+  serviceReported: boolean;
+  metaNote?: string;
+}
+
+/** User progress on a task. This is never evidence verification. */
+export type TaskProgress = "open" | "done_by_user";
 
 export interface Evidence {
   url: string;
@@ -41,6 +94,22 @@ export interface Check {
   evidence?: string;
 }
 
+/** A finding object from the Website Intelligence API, before it is turned into a plan action. */
+export interface ServiceFinding {
+  id: string;
+  category?: string;
+  title: string;
+  basis: Status;
+  /** Raw `severity_level` from the API. Not converted into a P0–P3 priority. */
+  severity?: string;
+  judgment?: string;
+  /** Present when the API sent a quote, including when it sent no source URL. */
+  quote?: string;
+  evidence: Evidence[];
+  /** Action-pack priority for an action that cites this finding. Omitted when none does. */
+  priority?: Priority;
+}
+
 export interface Audit {
   id: string;
   mode: "demo" | "live";
@@ -56,9 +125,13 @@ export interface Audit {
   slug?: string;
   /** Service disclosure. Always describes tests as not executed. */
   aiNote?: string;
+  /** Findings from the API, with source URL, quote, judgment, and severity. */
+  serviceFindings?: ServiceFinding[];
   /** Action pack from the API. Plan falls back to local rules when absent (demo). */
   servicePlan?: Finding[];
   draftSeeds?: { copy?: string; faq?: string; jsonld?: string };
+  /** Competitor URL scan. Empty requested means the user did not add URLs. */
+  competitorScan?: CompetitorScan;
 }
 
 export type Priority = "P0" | "P1" | "P2" | "P3";
@@ -72,4 +145,26 @@ export interface Finding {
   evidence: Evidence[];
   recommendation: string;
   draft?: "copy" | "faq" | "jsonld";
+  /** Raw finding `severity_level` for the cited finding. Not derived from `priority`. */
+  severity?: string;
+  /** API `how_to_verify`, kept separate from the judgment in `why`. */
+  howToVerify?: string;
+  /** API effort label, such as `S` or `M (2–6h)`. `n/a` is omitted. */
+  effort?: string;
+  /** API `copy_draft` for this action. */
+  copyDraft?: string;
+  /** API `schema_draft_json` for this action, pretty-printed. */
+  schemaDraft?: string;
+  /** True when the action pack is only disclosing that AI tests did not run. */
+  notExecuted?: true;
+  /** True when the API omitted priority and this P-level was not in the response. */
+  priorityDefaulted?: true;
+  /** Finding this task cites, when the service linked one. */
+  relatedFinding?: string;
+  /** Page the change points at. An evidence URL, not a claim the page was edited. */
+  targetPage?: string;
+  /** Outcome text from the service, when it sent one. */
+  outcome?: string;
+  /** Acceptance text from the service, when it sent one. */
+  acceptance?: string;
 }

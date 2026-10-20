@@ -6,7 +6,8 @@ import type { AuditInput } from "./audit-types";
 const DEFAULT_API = "https://wi-audit-gomin.fly.dev";
 
 function auditApiBase() {
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process
+    ?.env;
   const raw = (env?.["WI_API_BASE_URL"] || DEFAULT_API).trim();
   return raw.replace(/\/$/, "");
 }
@@ -26,12 +27,17 @@ export const runAudit = createServerFn({ method: "POST" })
           product_name: data.productName ?? null,
           target_audience: data.audience ?? null,
           competitors: data.competitors ?? null,
+          ...(data.competitorUrls?.length ? { competitor_urls: data.competitorUrls } : {}),
         }),
         signal: AbortSignal.timeout(90_000),
       });
     } catch (e) {
       const timedOut = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
-      throw new Error(timedOut ? "The audit service timed out. No analysis was performed." : "Could not reach the audit service. No analysis was performed.");
+      throw new Error(
+        timedOut
+          ? "The audit service timed out. No analysis was performed."
+          : "Could not reach the audit service. No analysis was performed.",
+      );
     }
 
     const text = await res.text();

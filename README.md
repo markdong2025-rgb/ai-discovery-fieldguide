@@ -1,8 +1,8 @@
 # Ai Discovery Fieldguide
 
-Build a functional MVP prototype for an AI Visibility Audit tool for indie SaaS founders.
+Build a functional MVP prototype for an AI Visibility Audit tool.
 
-Target users: English-speaking indie SaaS founders who want to understand how AI assistants describe and discover their products.
+Target users: anyone with a public website who wants that product understood and discovered. The audit does not guarantee an AI recommendation, mention, or citation.
 
 Live audits call the Python FastAPI service on Fly.io. Set the server env var `WI_API_BASE_URL` (default `https://wi-audit-gomin.fly.dev`). See [Website Intelligence API](#website-intelligence-api). AI assistant tests are not executed.
 
@@ -11,7 +11,7 @@ The product must have three main screens:
 1. Audit Input
 
 - Website URL input (required).
-- Product name, target audience, and competitor fields (optional).
+- Product name, target audience, and up to three competitor URLs (optional).
 - A Run Audit button.
 - URL validation and clear loading/error states.
 

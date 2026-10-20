@@ -1,0 +1,260 @@
+import type { Check, Finding, PageResult, ServiceFinding } from "@/lib/audit-types";
+import { orderedServiceFindings } from "@/lib/python-audit";
+import {
+  EvidenceList,
+  Ext,
+  PassBadge,
+  PriorityBadge,
+  PriorityLegend,
+  SeverityBadge,
+  StatusBadge,
+} from "@/components/audit-ui";
+
+const GROUPS: { id: Check["group"]; label: string }[] = [
+  { id: "content", label: "Website content" },
+  { id: "faq", label: "FAQ" },
+  { id: "structured", label: "Structured data & crawlability" },
+];
+
+export function PagesAccessed({ pages }: { pages: PageResult[] }) {
+  return (
+    <section className="card p-5">
+      <h2 className="font-semibold">Pages accessed</h2>
+      <p className="text-sm text-muted-foreground">
+        Every URL the audit reported, with the response it received. Excerpts are the text the
+        service returned.
+      </p>
+      <ul className="mt-4 divide-y">
+        {pages.map((p) => (
+          <li key={p.url} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
+            <span
+              className={`w-12 font-mono text-xs ${p.ok ? "text-verified" : "text-destructive"}`}
+            >
+              {p.status ?? "—"}
+            </span>
+            <span className="w-24 eyebrow">{p.kind}</span>
+            <span className="min-w-0 flex-1">
+              <Ext url={p.url} />
+            </span>
+            {!p.ok && (
+              <span className="text-xs text-muted-foreground">{p.error ?? "Not used"}</span>
+            )}
+            {p.excerpt && (
+              <p className="basis-full whitespace-pre-wrap break-words text-xs text-muted-foreground">
+                {p.excerpt}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function FindingsPanel({ findings }: { findings: ServiceFinding[] }) {
+  const rows = orderedServiceFindings(findings);
+  if (!rows.length) return null;
+  return (
+    <section className="space-y-3">
+      <div>
+        <h2 className="font-semibold">Findings</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Returned by the audit service, with the source URL and quote when the service sent them. A
+          priority appears only when an action cites that finding.
+        </p>
+        <div className="mt-2">
+          <PriorityLegend />
+        </div>
+      </div>
+      <ol className="space-y-3">
+        {rows.map((f) => (
+          <li key={f.id} className="card p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {f.priority ? (
+                <PriorityBadge priority={f.priority} />
+              ) : (
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  Not in the action pack
+                </span>
+              )}
+              {f.severity && <SeverityBadge severity={f.severity} />}
+              {f.category && <span className="eyebrow">{f.category.replaceAll("_", " ")}</span>}
+              <span className="flex-1" />
+              <StatusBadge s={f.basis} />
+            </div>
+            <h3 className="mt-2 font-medium">{f.title}</h3>
+            {f.judgment && <p className="mt-2 text-sm text-muted-foreground">{f.judgment}</p>}
+            <EvidenceList evidence={f.evidence} quote={f.quote} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function ActionDetails({
+  item,
+  onCopy,
+}: {
+  item: Finding;
+  onCopy?: (text: string, label: string) => void;
+}) {
+  if (item.notExecuted) {
+    return (
+      <>
+        <p className="mt-2 text-sm text-muted-foreground">
+          This is not a website change. AI assistant tests were not executed, so this item is not a
+          claim that any assistant recommends or does not recommend the product.
+        </p>
+        <p className="mt-2 text-sm">{item.recommendation}</p>
+        {item.howToVerify && (
+          <p className="mt-2 text-xs text-muted-foreground">Service note: {item.howToVerify}</p>
+        )}
+      </>
+    );
+  }
+  const copyDraft = item.copyDraft;
+  const schemaDraft = item.schemaDraft;
+  return (
+    <>
+      {item.why ? <p className="mt-2 text-sm text-muted-foreground">{item.why}</p> : null}
+      <p className="mt-3 text-sm">
+        <span className="font-medium">Change: </span>
+        {item.recommendation}
+        {item.draft && (
+          <a href={`#draft-${item.draft}`} className="ml-1 text-primary hover:underline">
+            See draft ↓
+          </a>
+        )}
+        {schemaDraft && item.draft !== "jsonld" && (
+          <a href="#draft-jsonld" className="ml-2 text-primary hover:underline">
+            See structured data ↓
+          </a>
+        )}
+      </p>
+      <EvidenceList evidence={item.evidence} />
+      {item.howToVerify && (
+        <p className="mt-3 text-sm">
+          <span className="font-medium">Verify: </span>
+          {item.howToVerify}
+        </p>
+      )}
+      {copyDraft && (
+        <div className="mt-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="eyebrow">Copy draft</p>
+            {onCopy && (
+              <button
+                type="button"
+                className="btn btn-outline px-2.5 py-1 text-xs"
+                onClick={() => onCopy(copyDraft, "Copy draft copied")}
+              >
+                Copy
+              </button>
+            )}
+          </div>
+          <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-xs">
+            {copyDraft}
+          </pre>
+        </div>
+      )}
+      {schemaDraft && (
+        <div className="mt-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="eyebrow">Schema draft</p>
+            {onCopy && (
+              <button
+                type="button"
+                className="btn btn-outline px-2.5 py-1 text-xs"
+                onClick={() => onCopy(schemaDraft, "Schema draft copied")}
+              >
+                Copy
+              </button>
+            )}
+          </div>
+          <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 font-mono text-xs">
+            {schemaDraft}
+          </pre>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function AiTestsNotice({
+  name,
+  category,
+  audience,
+  competitors,
+  note,
+}: {
+  name?: string | undefined;
+  category?: string | undefined;
+  audience?: string | undefined;
+  competitors?: string | undefined;
+  note?: string | undefined;
+}) {
+  const product = name && name !== "Not found" ? name : "this product";
+  const cat = category && category !== "Not determined" ? category : "tools";
+  const who = audience || "small teams";
+  const rival = competitors?.split(",")[0]?.trim();
+  return (
+    <section className="card border-dashed p-5">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="font-semibold">AI assistant tests</h2>
+        <span className="rounded-full bg-unverified-soft px-2 py-0.5 font-mono text-[11px] text-unverified">
+          Not executed
+        </span>
+      </div>
+      <p className="mt-2 text-sm text-muted-foreground">
+        No queries were sent to ChatGPT, Claude, or Perplexity. This audit does not say that any of
+        them recommends or does not recommend {product}.
+      </p>
+      {note && <p className="mt-2 text-xs text-muted-foreground">Service note: {note}</p>}
+      <p className="mt-3 text-sm text-muted-foreground">
+        You can test that yourself with prompts like:
+      </p>
+      <ul className="mt-2 space-y-1 font-mono text-xs">
+        <li>“What is {product}?”</li>
+        <li>
+          “What are the best {cat} for {who}?”
+        </li>
+        {rival && (
+          <li>
+            “{product} vs {rival}”
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+}
+
+export function CheckGroups({ checks }: { checks: Check[] }) {
+  return (
+    <section className="grid gap-4 lg:grid-cols-3">
+      {GROUPS.map((g) => (
+        <div key={g.id} className="card p-4">
+          <h3 className="font-semibold">{g.label}</h3>
+          <ul className="mt-3 space-y-3">
+            {checks
+              .filter((c) => c.group === g.id)
+              .map((c) => (
+                <li key={c.id} className="text-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <span>{c.label}</span>
+                    <PassBadge pass={c.pass} />
+                  </div>
+                  <p className="mt-0.5 break-words text-xs text-muted-foreground">{c.detail}</p>
+                  {c.evidence && (
+                    <div className="mt-1">
+                      <Ext url={c.evidence} />
+                    </div>
+                  )}
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}

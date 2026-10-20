@@ -1,31 +1,60 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo } from "react";
 import { useAudit } from "@/lib/audit-store";
-import { EmptyState, Ext, ModeBanner, PassBadge, StatusBadge } from "@/components/audit-ui";
-import type { Check } from "@/lib/audit-types";
+import {
+  AiTestsNotice,
+  CheckGroups,
+  FindingsPanel,
+  PagesAccessed,
+} from "@/components/audit-report";
+import { EmptyState, ModeBanner } from "@/components/audit-ui";
+import { CompetitiveGaps, PrioritySummary, ProductSnapshot } from "@/components/product-clarity";
+import { buildPlan } from "@/lib/plan";
 
 export const Route = createFileRoute("/results")({
   head: () => ({
     meta: [
-      { title: "Audit results — Website Intelligence Audit" },
-      { name: "description", content: "Pages accessed, extracted product profile, and content, FAQ and structured-data checks with evidence." },
+      { title: "Audit results — Can AI search understand your product?" },
+      {
+        name: "description",
+        content:
+          "Product snapshot, website findings with evidence, competitive gaps when URLs were scanned, and priority counts. AI assistant tests are not executed.",
+      },
       { property: "og:title", content: "Audit results — Website Intelligence Audit" },
-      { property: "og:description", content: "Evidence-backed findings about how your website describes your product." },
+      {
+        property: "og:description",
+        content:
+          "Evidence from public pages. No AI visibility score and no recommendation guarantee.",
+      },
     ],
   }),
   component: ResultsPage,
 });
 
-const GROUPS: { id: Check["group"]; label: string }[] = [
-  { id: "content", label: "Website content" },
-  { id: "faq", label: "FAQ" },
-  { id: "structured", label: "Structured data & crawlability" },
-];
+function competitorHost(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return undefined;
+  }
+}
 
 function ResultsPage() {
   const { ready, audit } = useAudit();
+  const tasks = useMemo(
+    () =>
+      !audit
+        ? []
+        : audit.servicePlan && audit.servicePlan.length > 0
+          ? audit.servicePlan
+          : buildPlan(audit),
+    [audit],
+  );
   if (!ready) return null;
   if (!audit) return <EmptyState />;
   const name = audit.fields.find((f) => f.key === "name")?.value;
+  const category = audit.fields.find((f) => f.key === "category")?.value;
 
   return (
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
@@ -35,81 +64,47 @@ function ResultsPage() {
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">{name}</h1>
           <p className="font-mono text-xs text-muted-foreground">{audit.origin}</p>
         </div>
-        <Link to="/plan" className="btn btn-primary">View action plan →</Link>
+        <Link to="/plan" className="btn btn-primary">
+          View action plan →
+        </Link>
       </div>
       <ModeBanner audit={audit} />
 
-      <section className="card p-5">
-        <h2 className="font-semibold">Pages accessed</h2>
-        <p className="text-sm text-muted-foreground">Every URL the audit service reported, with the response it received.</p>
-        <ul className="mt-4 divide-y">
-          {audit.pages.map((p) => (
-            <li key={p.url} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-              <span className={`w-12 font-mono text-xs ${p.ok ? "text-verified" : "text-destructive"}`}>{p.status ?? "—"}</span>
-              <span className="w-24 eyebrow">{p.kind}</span>
-              <span className="min-w-0 flex-1"><Ext url={p.url} /></span>
-              {!p.ok && <span className="text-xs text-muted-foreground">{p.error ?? "Not used"}</span>}
-            </li>
-          ))}
-        </ul>
+      <ProductSnapshot fields={audit.fields} />
+
+      <section className="space-y-4">
+        <div>
+          <h2 className="font-semibold">Website audit findings</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {audit.mode === "demo"
+              ? "Local demo checks. This is not a live scan and it is not mixed with a service response."
+              : "Pages, findings, and checks from the audit service, with source URLs and quotes when the service sent them."}
+          </p>
+        </div>
+        <PagesAccessed pages={audit.pages} />
+        {audit.serviceFindings && audit.serviceFindings.length > 0 ? (
+          <FindingsPanel findings={audit.serviceFindings} />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {audit.mode === "demo"
+              ? "The fictional demo does not include a service finding list."
+              : "The audit service did not return a finding list."}
+          </p>
+        )}
+        <CheckGroups checks={audit.checks} />
       </section>
 
-      <section>
-        <h2 className="font-semibold">Extracted product profile</h2>
-        <div className="mt-2 flex flex-wrap gap-3 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5"><StatusBadge s="verified" /> text found on the page</span>
-          <span className="flex items-center gap-1.5"><StatusBadge s="hypothesis" /> inferred by a rule, check it</span>
-          <span className="flex items-center gap-1.5"><StatusBadge s="unverified" /> not found / user-supplied</span>
-        </div>
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {audit.fields.map((f) => (
-            <div key={f.key} className="card p-4">
-              <div className="flex items-start justify-between gap-3">
-                <p className="eyebrow">{f.label}</p>
-                <StatusBadge s={f.status} />
-              </div>
-              <p className="mt-2 text-sm font-medium">{f.value}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{f.note}</p>
-              {f.evidence.map((e, i) => (
-                <div key={i} className="mt-3 border-l-2 pl-3">
-                  {e.snippet && <p className="text-xs italic text-muted-foreground">“{e.snippet}”</p>}
-                  <Ext url={e.url} />
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </section>
+      <CompetitiveGaps scan={audit.competitorScan} namedCompetitors={audit.input.competitors} />
 
-      <section className="grid gap-4 lg:grid-cols-3">
-        {GROUPS.map((g) => (
-          <div key={g.id} className="card p-4">
-            <h3 className="font-semibold">{g.label}</h3>
-            <ul className="mt-3 space-y-3">
-              {audit.checks.filter((c) => c.group === g.id).map((c) => (
-                <li key={c.id} className="text-sm">
-                  <div className="flex items-start justify-between gap-2"><span>{c.label}</span><PassBadge pass={c.pass} /></div>
-                  <p className="mt-0.5 break-words text-xs text-muted-foreground">{c.detail}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </section>
+      <PrioritySummary findings={audit.serviceFindings} tasks={tasks} />
 
-      <section className="card border-dashed p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="font-semibold">AI assistant tests</h2>
-          <span className="rounded-full bg-unverified-soft px-2 py-0.5 font-mono text-[11px] text-unverified">Not executed</span>
-        </div>
-        <p className="mt-2 text-sm text-muted-foreground">No queries were sent to ChatGPT, Claude or Perplexity. We make no claim about what they currently say. You can test manually with prompts like:</p>
-        {audit.aiNote && <p className="mt-2 text-xs text-muted-foreground">Service note: {audit.aiNote}</p>}
-        <ul className="mt-3 space-y-1 font-mono text-xs">
-          <li>“What is {name}?”</li>
-          <li>“What are the best {audit.fields.find((f) => f.key === "category")?.value.replace("Not determined", "tools") ?? "tools"} for {audit.input.audience || "small teams"}?”</li>
-          {audit.input.competitors && <li>“{name} vs {audit.input.competitors.split(",")[0].trim()}”</li>}
-        </ul>
-      </section>
+      <AiTestsNotice
+        name={name}
+        category={category}
+        audience={audit.input.audience}
+        competitors={competitorHost(audit.input.competitorUrls?.[0])}
+        note={audit.aiNote}
+      />
     </main>
   );
 }

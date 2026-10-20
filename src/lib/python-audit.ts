@@ -1,7 +1,20 @@
 // Maps a Website Intelligence (Python / FastAPI) POST /api/audit body onto the
-// Audit shape the Results and Plan screens already render. This module does not
-// fetch pages. AI model tests are never marked executed.
-import type { Audit, AuditInput, Check, Evidence, Field, Finding, PageResult, Priority, Status } from "./audit-types";
+// Audit shape the Results and Plan screens render. This module does not fetch
+// pages. AI model tests are never marked executed. Action priority and finding
+// severity are kept as separate API fields.
+import type {
+  Audit,
+  AuditInput,
+  Check,
+  Evidence,
+  Field,
+  Finding,
+  PageResult,
+  Priority,
+  ServiceFinding,
+  Status,
+} from "./audit-types";
+import { readCompetitorScan } from "./clarity";
 
 export interface UpgradeOffer {
   configured: boolean;
@@ -42,13 +55,68 @@ export function labelToStatus(label: unknown): Status {
   }
 }
 
+const QUOTE_MAX = 1200;
+
+/** Keep evidence quotes intact up to a cap, and mark a cut so the UI does not look complete. */
+export function clipQuote(text: string, max = QUOTE_MAX): string {
+  const t = text.trim();
+  if (t.length <= max) return t;
+  return `${t.slice(0, max).trimEnd()}…`;
+}
+
 function evidence(url: unknown, snippet?: unknown): Evidence[] {
   const href = str(url);
   if (!href) return [];
   const item: Evidence = { url: href };
   const quote = str(snippet);
-  if (quote) item.snippet = quote.slice(0, 400);
+  if (quote) item.snippet = clipQuote(quote);
   return [item];
+}
+
+function windowAround(text: string, term: string, radius = 80): string | undefined {
+  const i = text.toLowerCase().indexOf(term.toLowerCase());
+  if (i < 0) return undefined;
+  const s = Math.max(0, i - radius);
+  const e = Math.min(text.length, i + term.length + radius);
+  return clipQuote(`${s > 0 ? "…" : ""}${text.slice(s, e).trim()}${e < text.length ? "…" : ""}`);
+}
+
+const SEVERITY_RANK: Record<string, number> = {
+  critical: 0,
+  high: 1,
+  medium: 2,
+  low: 3,
+  "n/a": 4,
+  na: 4,
+  none: 5,
+};
+
+/** Lower is more severe. Unknown labels sort after the known scale and are still shown raw. */
+export function severityRank(severity: string | undefined): number {
+  if (!severity) return 9;
+  return SEVERITY_RANK[severity.toLowerCase()] ?? 8;
+}
+
+const PRIORITY_ORDER: Priority[] = ["P0", "P1", "P2", "P3"];
+
+/** P0–P3 from citing actions first. Severity only breaks ties. Uncited findings stay last. */
+export function orderedServiceFindings(findings: ServiceFinding[]): ServiceFinding[] {
+  return findings
+    .map((finding, index) => ({ finding, index }))
+    .sort((a, b) => {
+      const pa = a.finding.priority
+        ? PRIORITY_ORDER.indexOf(a.finding.priority)
+        : PRIORITY_ORDER.length;
+      const pb = b.finding.priority
+        ? PRIORITY_ORDER.indexOf(b.finding.priority)
+        : PRIORITY_ORDER.length;
+      if (pa !== pb) return pa - pb;
+      const sa = severityRank(a.finding.severity);
+      const sb = severityRank(b.finding.severity);
+      if (sa !== sb) return sa - sb;
+      return a.index - b.index;
+    })
+    .map((row) => row.finding);
 }
 
 function originOf(url: string): string {
@@ -114,6 +182,7 @@ interface RawFinding {
   source_url?: string;
   quote?: string;
   judgment?: string;
+  severity_level?: string;
 }
 
 function rawFindings(v: unknown): RawFinding[] {
@@ -129,6 +198,7 @@ function rawFindings(v: unknown): RawFinding[] {
     const source = str(f["source_url"]);
     const quote = str(f["quote"]);
     const judgment = str(f["judgment"]);
+    const severity = str(f["severity_level"]);
     if (id) item.id = id;
     if (category) item.category = category;
     if (finding) item.finding = finding;
@@ -136,21 +206,44 @@ function rawFindings(v: unknown): RawFinding[] {
     if (source) item.source_url = source;
     if (quote) item.quote = quote;
     if (judgment) item.judgment = judgment;
+    if (severity) item.severity_level = severity;
     out.push(item);
   }
   return out;
 }
 
-function asPriority(v: unknown): Priority {
-  return v === "P0" || v === "P1" || v === "P2" || v === "P3" ? v : "P2";
+function asPriority(v: unknown): { priority: Priority; defaulted: boolean } {
+  if (v === "P0" || v === "P1" || v === "P2" || v === "P3")
+    return { priority: v, defaulted: false };
+  return { priority: "P2", defaulted: true };
+}
+
+function meaningfulEffort(v: unknown): string | undefined {
+  const effort = str(v);
+  if (!effort || /^n\/?a$/i.test(effort)) return undefined;
+  return effort;
+}
+
+function schemaDraftText(schema: unknown): string | undefined {
+  if (typeof schema === "string" && schema.trim()) return schema.trim();
+  if (!schema || typeof schema !== "object") return undefined;
+  try {
+    return JSON.stringify(schema, null, 2);
+  } catch {
+    return undefined;
+  }
 }
 
 function looksLikeFaq(copy: string) {
   return /^\s*(#{1,3}\s*)?faq\b/i.test(copy) || /\n#{2,3}\s+what\b/i.test(copy);
 }
 
-function mapActions(actions: unknown, findings: RawFinding[]): { plan: Finding[]; seeds?: DraftSeeds } {
-  if (!Array.isArray(actions)) return { plan: [] };
+function mapActions(
+  actions: unknown,
+  findings: RawFinding[],
+): { plan: Finding[]; seeds?: DraftSeeds; cited: Map<string, Priority> } {
+  const cited = new Map<string, Priority>();
+  if (!Array.isArray(actions)) return { plan: [], cited };
   const plan: Finding[] = [];
   const copies: string[] = [];
   const faqs: string[] = [];
@@ -161,62 +254,139 @@ function mapActions(actions: unknown, findings: RawFinding[]): { plan: Finding[]
     const what = str(raw["what_to_change"]);
     if (!what) return;
     const ids = strings(raw["maps_to_finding_ids"]);
-    const linked = findings.find((f) => f.id && ids.includes(f.id));
+    const linked = findings.filter((f) => f.id && ids.includes(f.id));
+    const primary = linked[0];
     const copy = str(raw["copy_draft"]);
     const schema = raw["schema_draft_json"];
+    const schemaText = schemaDraftText(schema);
     const hasSchema = !!schema && typeof schema === "object";
     const notRun = /not[_\s-]*executed/i.test(what) && ids.length === 0;
     let draft: Finding["draft"];
     if (copy && looksLikeFaq(copy)) draft = "faq";
-    else if (hasSchema) draft = "jsonld";
+    else if (schemaText) draft = "jsonld";
     else if (copy) draft = "copy";
+    const { priority, defaulted } = asPriority(raw["priority"]);
+    const severities = [
+      ...new Set(linked.map((f) => f.severity_level).filter((x): x is string => !!x)),
+    ];
+    const effort = meaningfulEffort(raw["effort"]);
+    const verify = str(raw["how_to_verify"]);
+    const related =
+      primary?.id && primary.finding ? `${primary.id} — ${primary.finding}` : primary?.finding;
+    const target =
+      str(raw["target_page"]) ??
+      str(raw["target_url"]) ??
+      str(raw["source_url"]) ??
+      primary?.source_url;
+    const outcome = str(raw["outcome"]) ?? str(raw["expected_outcome"]);
+    const acceptance = str(raw["acceptance"]) ?? str(raw["acceptance_criteria"]);
 
     const item: Finding = {
-      id: linked?.id ?? (ids[0] ? ids.join("+") : `action-${index + 1}`),
-      priority: asPriority(raw["priority"]),
-      title: notRun ? "AI visibility tests were not executed" : (linked?.finding ?? what),
-      basis: labelToStatus(raw["evidence_label"] ?? linked?.label),
-      why: [linked?.judgment, str(raw["how_to_verify"])].filter((x): x is string => !!x).join(" ") || what,
-      evidence: evidence(raw["source_url"] ?? linked?.source_url, raw["quote"] ?? linked?.quote),
+      id: primary?.id ?? (ids[0] ? ids.join("+") : `action-${index + 1}`),
+      priority,
+      title: notRun ? "AI visibility tests were not executed" : (primary?.finding ?? what),
+      basis: labelToStatus(raw["evidence_label"] ?? primary?.label),
+      why: primary?.judgment ?? "",
+      evidence: evidence(raw["source_url"] ?? primary?.source_url, raw["quote"] ?? primary?.quote),
       recommendation: what,
     };
     if (draft) item.draft = draft;
+    if (severities.length) item.severity = severities.join(", ");
+    if (verify) item.howToVerify = verify;
+    if (effort) item.effort = effort;
+    if (copy) item.copyDraft = copy;
+    if (schemaText) item.schemaDraft = schemaText;
+    if (notRun) item.notExecuted = true;
+    if (defaulted) item.priorityDefaulted = true;
+    if (related) item.relatedFinding = related;
+    if (target) item.targetPage = target;
+    if (outcome) item.outcome = outcome;
+    if (acceptance) item.acceptance = acceptance;
     plan.push(item);
+
+    for (const id of ids) {
+      const prev = cited.get(id);
+      if (!prev || PRIORITY_ORDER.indexOf(priority) < PRIORITY_ORDER.indexOf(prev))
+        cited.set(id, priority);
+    }
 
     if (copy && looksLikeFaq(copy)) faqs.push(copy);
     else if (copy) copies.push(copy);
     if (hasSchema) schemas.push(schema);
   });
 
-  const order: Priority[] = ["P0", "P1", "P2", "P3"];
-  plan.sort((a, b) => order.indexOf(a.priority) - order.indexOf(b.priority));
+  plan.sort((a, b) => PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority));
 
   const seeds: DraftSeeds = {};
   if (copies.length) seeds.copy = copies.join("\n\n");
   if (faqs.length) seeds.faq = faqs.join("\n\n");
-  if (schemas.length) seeds.jsonld = JSON.stringify(schemas.length === 1 ? schemas[0] : schemas, null, 2);
-  return Object.keys(seeds).length ? { plan, seeds } : { plan };
+  if (schemas.length)
+    seeds.jsonld = JSON.stringify(schemas.length === 1 ? schemas[0] : schemas, null, 2);
+  return Object.keys(seeds).length ? { plan, seeds, cited } : { plan, cited };
 }
 
-function fieldFromLabeled(
-  key: string,
-  label: string,
-  raw: unknown,
-  emptyValue: string,
-): Field {
+function mapServiceFindings(
+  findings: RawFinding[],
+  cited: Map<string, Priority>,
+): ServiceFinding[] {
+  const out: ServiceFinding[] = [];
+  for (const f of findings) {
+    const title = f.finding ?? f.id;
+    if (!title) continue;
+    const quote = f.quote ? clipQuote(f.quote) : undefined;
+    const item: ServiceFinding = {
+      id: f.id ?? title,
+      title,
+      basis: labelToStatus(f.label),
+      evidence: evidence(f.source_url, quote),
+    };
+    if (f.category) item.category = f.category;
+    if (f.severity_level) item.severity = f.severity_level;
+    if (f.judgment) item.judgment = f.judgment;
+    if (quote) item.quote = quote;
+    if (f.id) {
+      const priority = cited.get(f.id);
+      if (priority) item.priority = priority;
+    }
+    out.push(item);
+  }
+  return orderedServiceFindings(out);
+}
+
+function fieldFromLabeled(key: string, label: string, raw: unknown, emptyValue: string): Field {
   if (!isRecord(raw)) {
-    return { key, label, value: emptyValue, status: "unverified", note: "Not included in the audit response.", evidence: [] };
+    return {
+      key,
+      label,
+      value: emptyValue,
+      status: "unverified",
+      note: "Not included in the audit response.",
+      evidence: [],
+    };
   }
   const value = str(raw["value"]);
-  const note = str(raw["note"]) ?? (value ? "Returned by the audit service." : "Not found in the audited pages.");
+  const note =
+    str(raw["note"]) ??
+    (value ? "Returned by the audit service." : "Not found in the audited pages.");
   const ev = evidence(raw["source_url"], raw["quote"]);
   if (!value) {
-    return { key, label, value: emptyValue, status: labelToStatus(raw["label"] ?? "unknown"), note, evidence: ev };
+    return {
+      key,
+      label,
+      value: emptyValue,
+      status: labelToStatus(raw["label"] ?? "unknown"),
+      note,
+      evidence: ev,
+    };
   }
   return { key, label, value, status: labelToStatus(raw["label"]), note, evidence: ev };
 }
 
-export function adaptPythonAudit(payload: unknown, request: AuditInput, now = new Date().toISOString()): Audit {
+export function adaptPythonAudit(
+  payload: unknown,
+  request: AuditInput,
+  now = new Date().toISOString(),
+): Audit {
   if (!isRecord(payload) || !isRecord(payload["extraction"])) {
     throw new Error("The audit service returned an unexpected response. No analysis was saved.");
   }
@@ -226,7 +396,9 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
   const ai = isRecord(payload["ai_visibility"]) ? payload["ai_visibility"] : {};
   const findings = rawFindings(payload["findings"]);
   const seed = str(extraction["seed_url"]) ?? str(apiInput["url"]) ?? request.url;
-  const details = Array.isArray(extraction["page_details"]) ? extraction["page_details"].filter(isRecord) : [];
+  const details = Array.isArray(extraction["page_details"])
+    ? extraction["page_details"].filter(isRecord)
+    : [];
 
   const pages: PageResult[] = details.map((p) => {
     const url = str(p["url"]) ?? seed;
@@ -240,21 +412,32 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
     const title = str(p["title"]);
     if (title) page.title = title;
     const excerpt = str(p["text_excerpt"]);
-    if (excerpt) page.excerpt = excerpt.slice(0, 240);
+    if (excerpt) page.excerpt = clipQuote(excerpt, 600);
     if (!ok) page.error = str(p["error"]) ?? "Not used";
     return page;
   });
   if (!pages.length) {
-    pages.push({ url: seed, kind: "home", status: null, ok: false, error: "No pages were returned" });
+    pages.push({
+      url: seed,
+      kind: "home",
+      status: null,
+      ok: false,
+      error: "No pages were returned",
+    });
   }
 
-  const home = details.find((p) => p["ok"] === true && pageKind(str(p["url"]) ?? "", seed) === "home") ?? details.find((p) => p["ok"] === true);
+  const home =
+    details.find((p) => p["ok"] === true && pageKind(str(p["url"]) ?? "", seed) === "home") ??
+    details.find((p) => p["ok"] === true);
   const homeUrl = home ? str(home["url"]) : undefined;
   const h1s = home ? strings(home["h1"]) : [];
   const meta = home ? str(home["meta_description"]) : undefined;
   const title = home ? str(home["title"]) : undefined;
 
-  const audienceText = str(extraction["target_audience_operator"]) ?? str(request.audience) ?? str(apiInput["target_audience"]);
+  const audienceText =
+    str(extraction["target_audience_operator"]) ??
+    str(request.audience) ??
+    str(apiInput["target_audience"]);
   const haystack = details
     .map((p) => str(p["text_excerpt"]) ?? "")
     .join("\n")
@@ -270,13 +453,21 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
       evidence: [],
     };
   } else if (haystack.includes(audienceText.toLowerCase())) {
+    const hit = details.find((p) =>
+      (str(p["text_excerpt"]) ?? "").toLowerCase().includes(audienceText.toLowerCase()),
+    );
+    const hitExcerpt = hit ? str(hit["text_excerpt"]) : undefined;
+    const hitUrl = hit ? str(hit["url"]) : homeUrl;
     audience = {
       key: "audience",
       label: "Target audience",
       value: audienceText,
       status: "verified",
       note: "The stated audience appears in audited page text.",
-      evidence: evidence(homeUrl, audienceText),
+      evidence: evidence(
+        hitUrl,
+        (hitExcerpt && windowAround(hitExcerpt, audienceText)) || audienceText,
+      ),
     };
   } else {
     audience = {
@@ -290,11 +481,21 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
   }
 
   const priceBits = [
-    ...(Array.isArray(extraction["pricing_signals"]) ? extraction["pricing_signals"] : []).map(signalText),
-    ...details.flatMap((p) => (Array.isArray(p["price_signals"]) ? p["price_signals"].map(signalText) : [])),
+    ...(Array.isArray(extraction["pricing_signals"]) ? extraction["pricing_signals"] : []).map(
+      signalText,
+    ),
+    ...details.flatMap((p) =>
+      Array.isArray(p["price_signals"]) ? p["price_signals"].map(signalText) : [],
+    ),
   ].filter((x): x is string => !!x);
   const uniquePrices = [...new Set(priceBits)].slice(0, 8);
-  const pricePage = details.find((p) => Array.isArray(p["price_signals"]) && p["price_signals"].length > 0);
+  const pricePage = details.find(
+    (p) => Array.isArray(p["price_signals"]) && p["price_signals"].length > 0,
+  );
+  const priceExcerpt = pricePage ? str(pricePage["text_excerpt"]) : undefined;
+  const priceSnippet =
+    (priceExcerpt && uniquePrices[0] ? windowAround(priceExcerpt, uniquePrices[0]) : undefined) ??
+    uniquePrices[0];
   const pricing: Field = uniquePrices.length
     ? {
         key: "pricing",
@@ -302,7 +503,7 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
         value: uniquePrices.join(" · "),
         status: "verified",
         note: "Price signals returned by the audit service. Plan-to-price mapping is not verified here.",
-        evidence: evidence(pricePage ? str(pricePage["url"]) : homeUrl, uniquePrices[0]),
+        evidence: evidence(pricePage ? str(pricePage["url"]) : homeUrl, priceSnippet),
       }
     : {
         key: "pricing",
@@ -315,9 +516,25 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
 
   const featureHeadings = [
     ...strings(extraction["h1_inventory"]),
-    ...details.flatMap((p) => (pageKind(str(p["url"]) ?? "", seed) === "home" ? [] : strings(p["h1"]))),
+    ...details.flatMap((p) =>
+      pageKind(str(p["url"]) ?? "", seed) === "home" ? [] : strings(p["h1"]),
+    ),
   ].filter((h) => h.length >= 4 && h.length <= 80 && h !== h1s[0]);
   const uniqueFeatures = [...new Set(featureHeadings)].slice(0, 8);
+  const featureEvidence: Evidence[] = [];
+  const seenFeatures = new Set<string>();
+  for (const p of details) {
+    if (p["ok"] !== true) continue;
+    const url = str(p["url"]);
+    if (!url) continue;
+    for (const heading of strings(p["h1"])) {
+      if (!uniqueFeatures.includes(heading)) continue;
+      const key = `${url}\n${heading}`;
+      if (seenFeatures.has(key)) continue;
+      seenFeatures.add(key);
+      featureEvidence.push({ url, snippet: clipQuote(heading) });
+    }
+  }
   const features: Field = uniqueFeatures.length
     ? {
         key: "features",
@@ -325,7 +542,7 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
         value: uniqueFeatures.join(" · "),
         status: "hypothesis",
         note: "Headings from audited pages. The service did not label these as a feature list.",
-        evidence: homeUrl ? [{ url: homeUrl }] : [],
+        evidence: featureEvidence,
       }
     : {
         key: "features",
@@ -336,6 +553,10 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
         evidence: [],
       };
 
+  const positioningEvidence: Evidence[] = [];
+  if (homeUrl && h1s[0]) positioningEvidence.push({ url: homeUrl, snippet: clipQuote(h1s[0]) });
+  if (homeUrl && meta) positioningEvidence.push({ url: homeUrl, snippet: clipQuote(meta) });
+  if (!positioningEvidence.length && homeUrl) positioningEvidence.push({ url: homeUrl });
   const positioning: Field =
     h1s[0] || meta
       ? {
@@ -344,7 +565,7 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
           value: [h1s[0], meta].filter((x): x is string => !!x).join(" — "),
           status: "verified",
           note: "Quoted from the audited homepage headline and meta description.",
-          evidence: evidence(homeUrl),
+          evidence: positioningEvidence,
         }
       : {
           key: "positioning",
@@ -364,7 +585,9 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
     positioning,
   ];
 
-  const claims = Array.isArray(extraction["claimed_unverified"]) ? extraction["claimed_unverified"] : [];
+  const claims = Array.isArray(extraction["claimed_unverified"])
+    ? extraction["claimed_unverified"]
+    : [];
   const claimLines = claims.map(signalText).filter((x): x is string => !!x);
   if (claimLines.length) {
     fields.push({
@@ -377,22 +600,38 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
     });
   }
 
-  const faqHeadings = details.flatMap((p) => (isRecord(p["faq"]) ? strings(p["faq"]["faq_headings"]) : []));
-  const faqQuestions = [...new Set([...faqHeadings, ...h1s.filter((h) => h.endsWith("?"))])].slice(0, 20);
-  const faqChecked = details.some((p) => isRecord(p["faq"])) || Array.isArray(extraction["faq_audited_pages"]);
+  const faqHeadings = details.flatMap((p) =>
+    isRecord(p["faq"]) ? strings(p["faq"]["faq_headings"]) : [],
+  );
+  const faqQuestions = [...new Set([...faqHeadings, ...h1s.filter((h) => h.endsWith("?"))])].slice(
+    0,
+    20,
+  );
+  const faqChecked =
+    details.some((p) => isRecord(p["faq"])) || Array.isArray(extraction["faq_audited_pages"]);
   const faqPresent =
     faqHeadings.length > 0 ||
-    details.some((p) => isRecord(p["faq"]) && (p["faq"]["faq_heading_present"] === true || (typeof p["faq"]["details_elements"] === "number" && p["faq"]["details_elements"] > 0))) ||
+    details.some(
+      (p) =>
+        isRecord(p["faq"]) &&
+        (p["faq"]["faq_heading_present"] === true ||
+          (typeof p["faq"]["details_elements"] === "number" && p["faq"]["details_elements"] > 0)),
+    ) ||
     (Array.isArray(extraction["faq_audited_pages"]) && extraction["faq_audited_pages"].length > 0);
 
   const types: string[] = [];
-  if (Array.isArray(extraction["json_ld_types_found"])) collectTypes(extraction["json_ld_types_found"], types);
+  if (Array.isArray(extraction["json_ld_types_found"]))
+    collectTypes(extraction["json_ld_types_found"], types);
   for (const p of details) if ("json_ld" in p) collectTypes(p["json_ld"], types);
   const uniqueTypes = [...new Set(types)];
-  const knowJsonLd = Array.isArray(extraction["json_ld_types_found"]) || details.some((p) => "json_ld" in p);
-  const faqSchema = details.some((p) => isRecord(p["faq"]) && p["faq"]["faq_jsonld_hint"] === true) || uniqueTypes.includes("FAQPage");
+  const knowJsonLd =
+    Array.isArray(extraction["json_ld_types_found"]) || details.some((p) => "json_ld" in p);
+  const faqSchema =
+    details.some((p) => isRecord(p["faq"]) && p["faq"]["faq_jsonld_hint"] === true) ||
+    uniqueTypes.includes("FAQPage");
 
-  const attempt = (kind: string) => details.filter((p) => pageKind(str(p["url"]) ?? "", seed) === kind);
+  const attempt = (kind: string) =>
+    details.filter((p) => pageKind(str(p["url"]) ?? "", seed) === kind);
   const pageCheck = (id: string, kind: string, label: string): Check => {
     const rows = attempt(kind);
     const hit = rows.find((p) => p["ok"] === true);
@@ -402,7 +641,11 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
       group: "content",
       label,
       pass,
-      detail: hit ? (str(hit["url"]) ?? "Found") : rows.length ? `Not available (${str(rows[0]?.["error"]) ?? "no successful fetch"})` : "Not included in this audit response",
+      detail: hit
+        ? (str(hit["url"]) ?? "Found")
+        : rows.length
+          ? `Not available (${str(rows[0]?.["error"]) ?? "no successful fetch"})`
+          : "Not included in this audit response",
     };
     const ev = str(hit?.["url"]) ?? str(rows[0]?.["url"]);
     if (ev) check.evidence = ev;
@@ -446,7 +689,8 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
     group: "content",
     label: "Open Graph site name present",
     pass: home ? (ogName ? true : null) : null,
-    detail: ogName ?? "og:site_name was not in the audit extract (og:title is not reported separately)",
+    detail:
+      ogName ?? "og:site_name was not in the audit extract (og:title is not reported separately)",
   };
   if (homeUrl) ogCheck.evidence = homeUrl;
   checks.push(ogCheck);
@@ -458,7 +702,11 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
     group: "faq",
     label: "FAQ section or page exists",
     pass: faqChecked ? faqPresent : null,
-    detail: faqPresent ? `${faqQuestions.length} question-style headings found` : faqChecked ? "No FAQ signals on the pages opened this pass" : "FAQ was not in the audit response",
+    detail: faqPresent
+      ? `${faqQuestions.length} question-style headings found`
+      : faqChecked
+        ? "No FAQ signals on the pages opened this pass"
+        : "FAQ was not in the audit response",
   };
   if (homeUrl) faqContent.evidence = homeUrl;
   checks.push(faqContent);
@@ -493,7 +741,9 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
     pass: knowJsonLd ? uniqueTypes.includes("Organization") : null,
     detail: uniqueTypes.includes("Organization") ? "Present" : "Not present",
   });
-  const software = uniqueTypes.some((t) => ["SoftwareApplication", "WebApplication", "Product"].includes(t));
+  const software = uniqueTypes.some((t) =>
+    ["SoftwareApplication", "WebApplication", "Product"].includes(t),
+  );
   checks.push({
     id: "software",
     group: "structured",
@@ -512,12 +762,17 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
       group: "structured",
       label,
       pass: reported ? reported.ok : null,
-      detail: reported ? (reported.ok ? "Reachable" : (reported.error ?? "Not reachable")) : "Not included in this audit response",
+      detail: reported
+        ? reported.ok
+          ? "Reachable"
+          : (reported.error ?? "Not reachable")
+        : "Not included in this audit response",
       ...(reported ? { evidence: reported.url } : {}),
     });
   }
 
-  const { plan, seeds } = mapActions(payload["actions"], findings);
+  const { plan, seeds, cited } = mapActions(payload["actions"], findings);
+  const serviceFindings = mapServiceFindings(findings, cited);
   const aiStatus = str(ai["status"]) ?? "NOT_EXECUTED";
   const aiNote =
     aiStatus === "NOT_EXECUTED"
@@ -533,6 +788,13 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
   if (audienceIn) input.audience = audienceIn;
   const competitors = str(apiInput["competitors"]) ?? str(request.competitors);
   if (competitors) input.competitors = competitors;
+  const echoedUrls = Array.isArray(apiInput["competitor_urls"])
+    ? apiInput["competitor_urls"].filter(
+        (url): url is string => typeof url === "string" && !!url.trim(),
+      )
+    : [];
+  const requestedUrls = request.competitorUrls?.length ? request.competitorUrls : echoedUrls;
+  if (requestedUrls.length) input.competitorUrls = requestedUrls;
 
   const audit: Audit = {
     id: str(payload["slug"]) ? `live-${str(payload["slug"])}` : `live-${Date.now()}`,
@@ -549,8 +811,10 @@ export function adaptPythonAudit(payload: unknown, request: AuditInput, now = ne
   };
   const slug = str(payload["slug"]);
   if (slug) audit.slug = slug;
+  if (serviceFindings.length) audit.serviceFindings = serviceFindings;
   if (plan.length) audit.servicePlan = plan;
   if (seeds) audit.draftSeeds = seeds;
+  audit.competitorScan = readCompetitorScan(payload, input.competitorUrls ?? []);
   return audit;
 }
 
@@ -559,20 +823,30 @@ export function auditHttpError(status: number, body: unknown): string {
     const error = str(body["error"]);
     const hint = str(body["hint"]);
     const message = str(body["message"]);
-    if (str(body["type"]) === "UnsafeURLError" && error) return `That URL was refused by the audit service (${error}).`;
-    if (error === "email_required") return hint ? `Email is required. ${hint}` : "Email is required.";
+    if (str(body["type"]) === "UnsafeURLError" && error)
+      return `That URL was refused by the audit service (${error}).`;
+    if (error === "email_required")
+      return hint ? `Email is required. ${hint}` : "Email is required.";
     if (message) return hint ? `${message} ${hint}` : message;
     if (error) return hint ? `${error}. ${hint}` : error;
     if (Array.isArray(body["detail"])) {
-      const msgs = body["detail"].map((d) => (isRecord(d) ? str(d["msg"]) : undefined)).filter((x): x is string => !!x);
+      const msgs = body["detail"]
+        .map((d) => (isRecord(d) ? str(d["msg"]) : undefined))
+        .filter((x): x is string => !!x);
       if (msgs.length) return `The audit service rejected the request: ${msgs.join("; ")}`;
     }
   }
-  if (status === 429) return "The audit service is rate-limiting requests. Wait and try again. No analysis was saved.";
+  if (status === 429)
+    return "The audit service is rate-limiting requests. Wait and try again. No analysis was saved.";
   return `The audit service returned HTTP ${status}. No analysis was performed.`;
 }
 
-export function interpretAuditHttp(status: number, body: unknown, request: AuditInput, now?: string): AuditServiceResult {
+export function interpretAuditHttp(
+  status: number,
+  body: unknown,
+  request: AuditInput,
+  now?: string,
+): AuditServiceResult {
   if (status === 402 && isRecord(body) && body["error"] === "free_exhausted") {
     const upgradeRaw = isRecord(body["upgrade"]) ? body["upgrade"] : {};
     return {
@@ -588,7 +862,10 @@ export function interpretAuditHttp(status: number, body: unknown, request: Audit
     };
   }
   if (status !== 200) throw new Error(auditHttpError(status, body));
-  return { ok: true, audit: now ? adaptPythonAudit(body, request, now) : adaptPythonAudit(body, request) };
+  return {
+    ok: true,
+    audit: now ? adaptPythonAudit(body, request, now) : adaptPythonAudit(body, request),
+  };
 }
 
 /** https checkout links only. Test-mode "#" and unset URLs stay in the message. */
