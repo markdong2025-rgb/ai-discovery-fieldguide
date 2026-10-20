@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as ActionPlanRouteImport } from './routes/action-plan'
 import { Route as CitationsRouteImport } from './routes/citations'
 import { Route as CompetitorsRouteImport } from './routes/competitors'
 import { Route as HistoryRouteImport } from './routes/history'
@@ -32,6 +33,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActionPlanRoute = ActionPlanRouteImport.update({
+  id: '/action-plan',
+  path: '/action-plan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CitationsRoute = CitationsRouteImport.update({
@@ -98,6 +104,7 @@ const WebsiteAuditRoute = WebsiteAuditRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/action-plan': typeof ActionPlanRoute
   '/citations': typeof CitationsRoute
   '/competitors': typeof CompetitorsRoute
   '/history': typeof HistoryRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/action-plan': typeof ActionPlanRoute
   '/citations': typeof CitationsRoute
   '/competitors': typeof CompetitorsRoute
   '/history': typeof HistoryRoute
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/action-plan': typeof ActionPlanRoute
   '/citations': typeof CitationsRoute
   '/competitors': typeof CompetitorsRoute
   '/history': typeof HistoryRoute
@@ -149,6 +158,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/action-plan'
     | '/citations'
     | '/competitors'
     | '/history'
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/action-plan'
     | '/citations'
     | '/competitors'
     | '/history'
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/account'
+    | '/action-plan'
     | '/citations'
     | '/competitors'
     | '/history'
@@ -198,6 +210,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  ActionPlanRoute: typeof ActionPlanRoute
   CitationsRoute: typeof CitationsRoute
   CompetitorsRoute: typeof CompetitorsRoute
   HistoryRoute: typeof HistoryRoute
@@ -226,6 +239,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/action-plan': {
+      id: '/action-plan'
+      path: '/action-plan'
+      fullPath: '/action-plan'
+      preLoaderRoute: typeof ActionPlanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/citations': {
@@ -318,6 +338,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  ActionPlanRoute: ActionPlanRoute,
   CitationsRoute: CitationsRoute,
   CompetitorsRoute: CompetitorsRoute,
   HistoryRoute: HistoryRoute,

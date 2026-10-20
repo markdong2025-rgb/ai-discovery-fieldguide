@@ -83,6 +83,7 @@ describe("on-page seo copy", () => {
       "/competitors",
       "/prompt-analysis",
       "/website-audit",
+      "/action-plan",
       "/history",
       "/account",
     ]) {

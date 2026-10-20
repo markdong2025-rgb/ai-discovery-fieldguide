@@ -12,10 +12,12 @@ describe("brand visibility sample shell", () => {
     expect(text).toMatch(/Sample/);
     expect(text).toMatch(/Illustrative/);
     expect(text).toMatch(/NOT_EXECUTED/);
-    expect(text).toMatch(/34%/);
-    expect(text).toMatch(/18%/);
-    expect(text).toMatch(/12%/);
-    expect(text).toMatch(/22 pt/);
+    expect(text).toMatch(/42%/);
+    expect(text).toMatch(/28%/);
+    expect(text).toMatch(/19%/);
+    expect(text).toMatch(/−12%/);
+    expect(text).not.toMatch(/34%/);
+    expect(text).not.toMatch(/22 pt/);
     expect(
       screen.getByRole("heading", { name: "Questions where competitors win" }),
     ).toBeInTheDocument();

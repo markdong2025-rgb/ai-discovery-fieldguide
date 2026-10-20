@@ -1,65 +1,15 @@
 /**
  * Preview DEMO placeholders for the Brand Visibility Report shell.
  *
- * These figures are not measured. No model was queried. Do not label them
- * Verified or Live. The denominators below are documentation only. They are
- * not computed from an audit response. The real formula is still L1.
- *
- * Mention Rate 34%
- *   Placeholder numerator: 34 illustrative answers that mention the brand name.
- *   Placeholder denominator: 100 illustrative completed answers in a designed
- *   question set. That set is not collected.
- *   Qualification (not applied): an answer counts only when the run finished
- *   and the brand string appears.
- *
- * Recommendation Rate 18%
- *   Placeholder numerator: 18 illustrative answers that explicitly recommend
- *   the brand.
- *   Placeholder denominator: the same 100 illustrative answers.
- *   Qualification (not applied): a bare mention is not a recommendation.
- *
- * Citation Rate 12%
- *   Placeholder numerator: 12 illustrative answers whose citation URL host
- *   matches the submitted website.
- *   Placeholder denominator: the same 100 illustrative answers.
- *   Qualification (not applied): a mention with no URL is not a citation.
- *
- * Competitor Gap 22 pt
- *   Placeholder: illustrative competitor mention rate 56% minus the brand
- *   mention placeholder 34%. Not a confidence interval. No competitor answers
- *   were collected. Shown as 22 pt, competitor ahead on the placeholder.
+ * Rates are the shared sample set in sample-rates.ts. Do not declare a second
+ * set here. No model was queried. Do not label the rates Verified or Live.
  */
 
-export const VISIBILITY_SAMPLE_STAMP = "DEMO · Sample · Illustrative";
-
-export const VISIBILITY_SAMPLE_BRAND = "Northwind";
-
-export const VISIBILITY_SAMPLE_RATES = [
-  {
-    id: "mention",
-    label: "Mention Rate",
-    value: "34%",
-    detail: "Share of illustrative answers that mention the brand.",
-  },
-  {
-    id: "recommendation",
-    label: "Recommendation Rate",
-    value: "18%",
-    detail: "Share of illustrative answers that explicitly recommend the brand.",
-  },
-  {
-    id: "citation",
-    label: "Citation Rate",
-    value: "12%",
-    detail: "Share of illustrative answers that cite the target domain.",
-  },
-  {
-    id: "gap",
-    label: "Competitor Gap",
-    value: "22 pt",
-    detail: "Illustrative gap versus a competitor on the same question set.",
-  },
-] as const;
+export {
+  SAMPLE_BRAND as VISIBILITY_SAMPLE_BRAND,
+  SAMPLE_RATES as VISIBILITY_SAMPLE_RATES,
+  SAMPLE_STAMP as VISIBILITY_SAMPLE_STAMP,
+} from "@/lib/sample-rates";
 
 export const VISIBILITY_SAMPLE_QUESTIONS = [
   {

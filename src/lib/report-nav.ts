@@ -18,10 +18,11 @@ export const REPORT_NAV: readonly ReportNavItem[] = [
   { href: "/mentions", label: "Mentions", status: "coming" },
   { href: "/recommendations", label: "Recommendations", status: "coming" },
   { href: "/citations", label: "Citations", status: "coming" },
-  { href: "/competitors", label: "Competitors", status: "coming" },
+  { href: "/competitors", label: "Competitors", status: "shell" },
   { href: "/prompt-analysis", label: "Prompt Analysis", status: "coming" },
-  { href: "/website-audit", label: "Website Audit", status: "coming" },
-  { href: "/history", label: "History", status: "coming" },
+  { href: "/website-audit", label: "Website Audit", status: "shell" },
+  { href: "/action-plan", label: "Action Plan", status: "shell" },
+  { href: "/history", label: "History", status: "shell" },
   { href: "/account", label: "Account & Plans", status: "coming" },
 ];
 
@@ -44,7 +45,13 @@ export type PreviewComingPage = {
 
 const backToOverview: PreviewLink = { href: "/overview", label: "Back to Overview" };
 
-export const PREVIEW_COMING: Record<string, PreviewComingPage> = {
+export const PREVIEW_COMING: {
+  mentions: PreviewComingPage;
+  recommendations: PreviewComingPage;
+  citations: PreviewComingPage;
+  "prompt-analysis": PreviewComingPage;
+  account: PreviewComingPage;
+} = {
   mentions: {
     path: "/mentions",
     title: "Mentions — Coming · Preview",
@@ -72,15 +79,6 @@ export const PREVIEW_COMING: Record<string, PreviewComingPage> = {
     notes: ["Coming · Preview", "Model tests stay NOT_EXECUTED."],
     links: [backToOverview],
   },
-  competitors: {
-    path: "/competitors",
-    title: "Competitors — Coming · Preview",
-    description:
-      "Preview label only. Competitor names on the check are notes. They are not scanned into a competitor report.",
-    body: "Competitor names entered on the homepage check stay notes. They are not scanned, and they do not produce a competitor report on this page.",
-    notes: ["Coming · Preview", "No competitor answers were collected."],
-    links: [backToOverview, { href: "/", label: "Homepage check" }],
-  },
   "prompt-analysis": {
     path: "/prompt-analysis",
     title: "Prompt Analysis — Coming · Preview",
@@ -89,33 +87,6 @@ export const PREVIEW_COMING: Record<string, PreviewComingPage> = {
     body: "Grouped prompt analysis is not available. The Prompts & Answers page is an illustrative table shell, not an analysis API.",
     notes: ["Coming · Preview", "Model tests stay NOT_EXECUTED."],
     links: [backToOverview, { href: "/prompts", label: "Prompts & Answers shell" }],
-  },
-  "website-audit": {
-    path: "/website-audit",
-    title: "Website Audit — Coming · Preview",
-    description:
-      "Preview label only. This page does not show a Website Audit score or Brand Visibility KPIs. Public-page diagnosis stays on the existing check.",
-    body: "This page does not show a Website Audit score, and it does not show Brand Visibility KPIs. Those two measures stay separate. A scored dashboard is not this page. The public-page diagnosis and Fix Pack remain on the homepage check, the results page, and the plan page. Technical signals such as robots, schema, and llms.txt are not a guarantee of recommendation or citation.",
-    notes: [
-      "Coming · Preview",
-      "No audit score is rendered here.",
-      "Model tests stay NOT_EXECUTED.",
-    ],
-    links: [
-      backToOverview,
-      { href: "/", label: "Homepage check" },
-      { href: "/results", label: "Diagnosis results" },
-      { href: "/plan", label: "Fix pack plan" },
-    ],
-  },
-  history: {
-    path: "/history",
-    title: "History — Coming · Preview",
-    description:
-      "Preview label only. No test history is stored here, so a comparable trend is not drawn.",
-    body: "No TestRun history is stored in this UI. A comparable trend is not drawn. A past public-page diagnosis, when one exists, stays on the results page for the current browser session.",
-    notes: ["Coming · Preview", "No history means no trend chart."],
-    links: [backToOverview, { href: "/results", label: "Diagnosis results" }],
   },
   account: {
     path: "/account",

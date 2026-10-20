@@ -25,7 +25,17 @@ describe("Phase A report shell", () => {
       "page",
     );
     expect(within(nav).getByRole("link", { name: /Mentions/ })).toHaveTextContent("Coming");
-    expect(within(nav).getByRole("link", { name: /Website Audit/ })).toHaveTextContent("Coming");
+    expect(within(nav).getByRole("link", { name: /Prompt Analysis/ })).toHaveTextContent("Coming");
+    expect(within(nav).getByRole("link", { name: /Account & Plans/ })).toHaveTextContent("Coming");
+    expect(within(nav).getByRole("link", { name: "Competitors" })).not.toHaveTextContent("Coming");
+    expect(within(nav).getByRole("link", { name: "Website Audit" })).not.toHaveTextContent(
+      "Coming",
+    );
+    expect(within(nav).getByRole("link", { name: "Action Plan" })).toHaveAttribute(
+      "href",
+      "/action-plan",
+    );
+    expect(within(nav).getByRole("link", { name: "History" })).not.toHaveTextContent("Coming");
     expect(screen.getByLabelText("Brand")).toBeDisabled();
     expect(screen.getByText(/does not sign you in/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Open report navigation" })).toBeInTheDocument();
@@ -98,27 +108,16 @@ describe("Phase A report shell", () => {
     expect(screen.getByRole("heading", { name: "Classification" })).toBeInTheDocument();
   });
 
-  it("labels coming pages and keeps Website Audit scores off the visibility shell", () => {
-    render(<PreviewComing page={PREVIEW_COMING["website-audit"]} />);
-    const page = screen.getByRole("region", { name: /Website Audit/ });
-    const text = page.textContent ?? "";
-    expect(text).toMatch(/Coming · Preview/);
-    expect(text).toMatch(/does not show a Website Audit score/);
-    expect(text).toMatch(/Brand Visibility KPIs/);
-    expect(text).toMatch(/not a guarantee/);
-    expect(text).not.toMatch(/\b78\b/);
-    expect(text).not.toMatch(/42%/);
-    expect(screen.getByRole("link", { name: "Homepage check" })).toHaveAttribute("href", "/");
-    expect(screen.getByRole("link", { name: "Diagnosis results" })).toHaveAttribute(
-      "href",
-      "/results",
-    );
-    expect(screen.getByRole("link", { name: "Fix pack plan" })).toHaveAttribute("href", "/plan");
+  it("keeps data-less pages on Coming and keeps pricing tiers out of the shell", () => {
+    render(<PreviewComing page={PREVIEW_COMING["mentions"]} />);
+    const page = screen.getByRole("region", { name: /Mentions/ });
+    expect(page.textContent ?? "").toMatch(/Coming · Preview/);
+    expect(page.textContent ?? "").not.toMatch(/\b78\b/);
+    expect(page.textContent ?? "").not.toMatch(/42%/);
 
     const sources = [
       "src/lib/report-nav.ts",
       "src/components/preview-coming.tsx",
-      "src/routes/website-audit.tsx",
       "src/components/report-overview.tsx",
       "src/components/prompts-answers.tsx",
     ]
