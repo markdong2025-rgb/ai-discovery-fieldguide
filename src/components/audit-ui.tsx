@@ -192,12 +192,14 @@ export function Header() {
   );
 }
 
-export function EmptyState() {
+export function EmptyState({ detail }: { detail?: string }) {
   return (
     <div className="card mx-auto mt-10 max-w-md p-8 text-center">
-      <h2 className="text-lg font-semibold">No audit yet</h2>
+      <h2 className="text-lg font-semibold">
+        {detail ? "Report was not restored" : "No audit yet"}
+      </h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        Run an audit on your website, or load the labeled demo.
+        {detail ?? "Run an audit on your website, or load the labeled demo."}
       </p>
       <Link to="/" className="btn btn-primary mt-5">
         Go to audit input

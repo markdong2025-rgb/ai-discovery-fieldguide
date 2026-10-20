@@ -15,8 +15,8 @@ export function AccountPlans({ initialState = "sample" }: { initialState?: Shell
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-[#1b1733]">Account & Plans</h1>
         <p className="mt-1 max-w-3xl text-sm text-[#6d698c]">
-          This shell does not authenticate anyone. Checkout for hypothetical tiers stays on the
-          pricing page, and those buttons are disabled.
+          This shell does not authenticate anyone. Pricing cards do not open checkout. Sign-in is
+          unavailable.
         </p>
       </div>
       <ShellStateSwitch value={state} onChange={setState} />
@@ -69,7 +69,7 @@ export function AccountPlans({ initialState = "sample" }: { initialState?: Shell
       </p>
       <div className="flex flex-wrap gap-2">
         <a href="/pricing" className="btn btn-outline">
-          Hypothetical tiers
+          Pricing tiers
         </a>
         <a href="/" className="btn btn-outline">
           Homepage check

@@ -6,6 +6,7 @@ import {
   sendRescanWaitlist,
   type CheckoutStartSource,
 } from "@/lib/funnel";
+import { OBSERVATION_WINDOW_NOTE } from "@/lib/observation-window";
 import { checkoutHref } from "@/lib/python-audit";
 import { hiddenFindingCount, presentUnlockLabel } from "@/lib/report-access";
 
@@ -59,6 +60,7 @@ export function CheckoutCta({
           {offer?.note ||
             "Stripe Checkout is not configured yet. No payment is collected in this app."}
         </p>
+        <p className="mt-2 text-xs text-muted-foreground">{OBSERVATION_WINDOW_NOTE}</p>
       </div>
     );
   }
@@ -80,6 +82,7 @@ export function CheckoutCta({
           ? "Opens the audit upgrade link for this report. One-time unlock."
           : "Opens Stripe Checkout. One-time unlock."}
       </p>
+      <p className="mt-2 text-xs text-muted-foreground">{OBSERVATION_WINDOW_NOTE}</p>
     </div>
   );
 }

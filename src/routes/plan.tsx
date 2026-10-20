@@ -28,8 +28,16 @@ export const Route = createFileRoute("/plan")({
 });
 
 function PlanRoute() {
-  const { ready, audit } = useAudit();
-  if (!ready) return null;
-  if (!audit) return <EmptyState />;
+  const { ready, audit, restoring, error } = useAudit({ restore: true });
+  if (!ready) {
+    return restoring ? (
+      <main className="mx-auto max-w-5xl px-4 py-10">
+        <p role="status">
+          Restoring this report from the audit service. No unlock is granted by this page.
+        </p>
+      </main>
+    ) : null;
+  }
+  if (!audit) return <EmptyState {...(error ? { detail: error } : {})} />;
   return <PlanReport audit={audit} apiBase={auditApiBase()} />;
 }
