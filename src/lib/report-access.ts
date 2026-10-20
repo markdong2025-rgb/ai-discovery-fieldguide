@@ -17,9 +17,29 @@ import { buildPlan } from "./plan";
  * unlocked — `unlocked === true` or tier `unlocked` | `paid` | `full`.
  *
  * Checkout CTA is `checkout` (or `upgrade` if checkout is absent): https `url`
- * when `configured` is true, and one `price_display`. Two prices or a "$/mo"
- * string are not shown. `account.pro` alone does not lock or unlock.
+ * and one `price_display`. The link is enabled when `stripe_checkout_configured`
+ * is true. A legacy `lemon_checkout_configured` flag is used only when the
+ * Stripe flag is absent. Two prices or a "$/mo" string are not shown.
+ * `account.pro` alone does not lock or unlock.
  */
+
+/**
+ * Whether one-time checkout is configured.
+ * `stripe_checkout_configured` wins over legacy `lemon_checkout_configured`,
+ * then the generic `configured` boolean on the checkout object.
+ * Accepts a checkout object or a health/config body.
+ */
+export function checkoutIsConfigured(source: unknown, parent?: unknown): boolean {
+  const row = isRecord(source) ? source : undefined;
+  const outer = isRecord(parent) ? parent : undefined;
+  const stripe =
+    bool(row?.["stripe_checkout_configured"]) ?? bool(outer?.["stripe_checkout_configured"]);
+  if (stripe !== undefined) return stripe;
+  const legacy =
+    bool(row?.["lemon_checkout_configured"]) ?? bool(outer?.["lemon_checkout_configured"]);
+  if (legacy !== undefined) return legacy;
+  return row?.["configured"] === true;
+}
 
 /** Free evidence stays a short quote. Longer text is not the paid evidence pack. */
 export const FREE_EVIDENCE_MAX = 280;
@@ -117,7 +137,7 @@ export function presentUnlockMessage(message: string): string {
   return message;
 }
 
-export function readCheckoutOffer(source: unknown): CheckoutOffer | undefined {
+export function readCheckoutOffer(source: unknown, parent?: unknown): CheckoutOffer | undefined {
   if (!isRecord(source)) return undefined;
   const url = str(source["url"]) ?? "";
   const label = str(source["label"]) ?? "";
@@ -125,10 +145,21 @@ export function readCheckoutOffer(source: unknown): CheckoutOffer | undefined {
   const priceDisplay = singlePriceDisplay(
     source["price_display"] ?? source["price"] ?? source["amount_display"],
   );
-  if (!url && !label && !note && !priceDisplay && source["configured"] === undefined)
+  const configured = checkoutIsConfigured(source, parent);
+  if (
+    !url &&
+    !label &&
+    !note &&
+    !priceDisplay &&
+    !configured &&
+    source["configured"] === undefined &&
+    source["stripe_checkout_configured"] === undefined &&
+    source["lemon_checkout_configured"] === undefined
+  ) {
     return undefined;
+  }
   const offer: CheckoutOffer = {
-    configured: source["configured"] === true,
+    configured,
     url,
     label,
     note,
@@ -206,9 +237,9 @@ export function readReportAccess(payload: unknown): ReportAccess {
     tier === "legacy" ? [] : apiRows.length > 0 ? apiRows : DEFAULT_UNLOCK_COMPARISON;
   const apiExport = bool(block?.["export_enabled"]) ?? bool(payload["export_enabled"]);
   const checkout =
-    readCheckoutOffer(block?.["checkout"]) ??
-    readCheckoutOffer(payload["checkout"]) ??
-    readCheckoutOffer(payload["upgrade"]);
+    readCheckoutOffer(block?.["checkout"], payload) ??
+    readCheckoutOffer(payload["checkout"], payload) ??
+    readCheckoutOffer(payload["upgrade"], payload);
   const findingsShown = num(block?.["findings_shown"] ?? payload["findings_shown"]);
   const findingsTotal = num(block?.["findings_total"] ?? payload["findings_total"]);
   const access: ReportAccess = {

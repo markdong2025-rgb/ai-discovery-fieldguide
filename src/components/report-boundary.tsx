@@ -46,23 +46,27 @@ export function CheckoutCta({
       <div className="mt-4">
         <p className="text-sm font-medium">{label}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {offer?.note || "Checkout is not configured yet. No payment is collected in this app."}
+          {offer?.note ||
+            "Stripe Checkout is not configured yet. No payment is collected in this app."}
         </p>
       </div>
     );
   }
   return (
-    <a
-      className="btn btn-primary mt-4"
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      onClick={() => {
-        sendCheckoutStart(apiBase, source, offer?.priceDisplay);
-      }}
-    >
-      {label}
-    </a>
+    <div className="mt-4">
+      <a
+        className="btn btn-primary"
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        onClick={() => {
+          sendCheckoutStart(apiBase, source, offer?.priceDisplay);
+        }}
+      >
+        {label}
+      </a>
+      <p className="mt-2 text-xs text-muted-foreground">Opens Stripe Checkout. One-time unlock.</p>
+    </div>
   );
 }
 

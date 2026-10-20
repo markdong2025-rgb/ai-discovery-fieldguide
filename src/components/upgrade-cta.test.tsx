@@ -64,6 +64,8 @@ describe("FreeExhaustedBanner upgrade click", () => {
         checkoutUrl="https://checkout.example/unlock"
       />,
     );
+    expect(screen.getByRole("alert")).toHaveTextContent("Opens Stripe Checkout. One-time unlock.");
+    expect(screen.queryByText(/lemon/i)).not.toBeInTheDocument();
     const link = screen.getByRole("link", { name: "Unlock the full report — $9.99" });
     expect(link).toHaveAttribute("href", "https://checkout.example/unlock");
     expect(screen.queryByText("$4.99")).not.toBeInTheDocument();

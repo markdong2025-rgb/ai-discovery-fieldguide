@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { emailProblem, normalizeAuditInput, publicUrlProblem } from "./audit-input";
 import { initialDrafts } from "./plan";
+import { checkoutIsConfigured } from "./report-access";
 import {
   adaptPythonAudit,
   checkoutHref,
@@ -205,6 +206,61 @@ describe("interpretAuditHttp", () => {
       expect(result.message).toMatch(/Free tier/);
       expect(checkoutHref(result.upgrade)).toBeUndefined();
     }
+  });
+
+  it("prefers stripe_checkout_configured over a legacy lemon flag", () => {
+    const health = {
+      stripe_checkout_configured: true,
+      lemon_checkout_configured: false,
+    };
+    expect(checkoutIsConfigured(health)).toBe(true);
+    expect(
+      checkoutIsConfigured({
+        stripe_checkout_configured: false,
+        lemon_checkout_configured: true,
+        configured: true,
+      }),
+    ).toBe(false);
+    expect(checkoutIsConfigured({ lemon_checkout_configured: true })).toBe(true);
+
+    const stripe = interpretAuditHttp(
+      402,
+      {
+        error: "free_exhausted",
+        message: "Free tier used.",
+        stripe_checkout_configured: true,
+        lemon_checkout_configured: false,
+        checkout: {
+          url: "https://checkout.stripe.com/c/pay/cs_test",
+          label: "Unlock the full report — $9.99",
+          price_display: "$9.99",
+        },
+      },
+      request,
+    );
+    expect(stripe.ok).toBe(false);
+    if (!stripe.ok) {
+      expect(stripe.upgrade.configured).toBe(true);
+      expect(stripe.upgrade.priceDisplay).toBe("$9.99");
+      expect(checkoutHref(stripe.upgrade)).toBe("https://checkout.stripe.com/c/pay/cs_test");
+    }
+
+    const blocked = interpretAuditHttp(
+      402,
+      {
+        error: "free_exhausted",
+        stripe_checkout_configured: false,
+        lemon_checkout_configured: true,
+        checkout: {
+          configured: true,
+          url: "https://checkout.stripe.com/c/pay/cs_test",
+          price_display: "$9.99",
+        },
+      },
+      request,
+    );
+    expect(blocked.ok).toBe(false);
+    if (!blocked.ok) expect(checkoutHref(blocked.upgrade)).toBeUndefined();
   });
 
   it("links only a configured https checkout", () => {

@@ -162,6 +162,8 @@ describe("free sliced report", () => {
     for (const token of PAID_TOKENS)
       expect(screen.queryByText(token, { exact: false })).not.toBeInTheDocument();
 
+    expect(screen.getByText("Opens Stripe Checkout. One-time unlock.")).toBeInTheDocument();
+    expect(screen.queryByText(/lemon/i)).not.toBeInTheDocument();
     const checkout = screen.getByRole("link", { name: "Unlock the full report — $9.99" });
     expect(checkout).toHaveAttribute("href", "https://checkout.example/unlock");
     fireEvent.click(checkout);

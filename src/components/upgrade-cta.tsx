@@ -88,19 +88,22 @@ export function FreeExhaustedBanner({
         <p className="mt-1">{note}</p>
       ) : checkoutUrl ? null : (
         <p className="mt-1">
-          Checkout is not configured (test mode). No payment is collected in this app.
+          Stripe Checkout is not configured (test mode). No payment is collected in this app.
         </p>
       )}
       {checkoutUrl ? (
-        <UpgradeClickLink
-          apiBase={apiBase}
-          source="402_banner"
-          label={shownLabel}
-          checkoutUrl={checkoutUrl}
-          {...(priceDisplay ? { priceDisplay } : {})}
-          className="btn btn-primary mt-3"
-          {...(sessionEmail ? { sessionEmail } : {})}
-        />
+        <>
+          <UpgradeClickLink
+            apiBase={apiBase}
+            source="402_banner"
+            label={shownLabel}
+            checkoutUrl={checkoutUrl}
+            {...(priceDisplay ? { priceDisplay } : {})}
+            className="btn btn-primary mt-3"
+            {...(sessionEmail ? { sessionEmail } : {})}
+          />
+          <p className="mt-2 text-xs">Opens Stripe Checkout. One-time unlock.</p>
+        </>
       ) : (
         <p className="mt-2 text-xs">
           <UpgradeClickLink

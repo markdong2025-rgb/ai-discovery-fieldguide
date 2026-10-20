@@ -16,12 +16,7 @@ import type {
   Status,
 } from "./audit-types";
 import { readCompetitorScan } from "./clarity";
-import {
-  FREE_EVIDENCE_MAX,
-  readCheckoutOffer,
-  readReportAccess,
-  singlePriceDisplay,
-} from "./report-access";
+import { FREE_EVIDENCE_MAX, readCheckoutOffer, readReportAccess } from "./report-access";
 
 export type UpgradeOffer = CheckoutOffer;
 
@@ -896,17 +891,12 @@ export function interpretAuditHttp(
     const upgradeRaw = isRecord(body["upgrade"]) ? body["upgrade"] : {};
     const checkoutRaw = isRecord(body["checkout"]) ? body["checkout"] : {};
     const merged = { ...upgradeRaw, ...checkoutRaw };
-    const parsed = readCheckoutOffer(merged);
-    const priceDisplay = singlePriceDisplay(
-      merged["price_display"] ?? merged["price"] ?? merged["amount_display"],
-    );
-    const upgrade: UpgradeOffer = {
-      configured: merged["configured"] === true,
-      url: str(merged["url"]) ?? parsed?.url ?? "",
+    const upgrade: UpgradeOffer = readCheckoutOffer(merged, body) ?? {
+      configured: false,
+      url: str(merged["url"]) ?? "",
       label: str(merged["label"]) ?? "Unlock the full report",
-      note: str(merged["note"]) ?? parsed?.note ?? "",
+      note: str(merged["note"]) ?? "",
     };
-    if (priceDisplay) upgrade.priceDisplay = priceDisplay;
     return {
       ok: false,
       code: "free_exhausted",
