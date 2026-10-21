@@ -13,7 +13,15 @@ export const SAMPLE_DISCLOSURE = "Sample report · fixed illustrative dataset";
 
 /** First screen of the sample. Contrasts the live report without copying live data in. */
 export const SAMPLE_LIVE_CONTRAST =
-  "Live audits emphasize Website Audit and the Fix Pack; mention rates need multi-model tracking (Coming).";
+  "These percentages are a fixed illustration, not a live audit and not monitoring. A live run asks Grok, Gemini, and Perplexity about 3 prompts each and does not return a share of voice.";
+
+/** Under the sample tabs on every section. Live delivery is narrower than this layout. */
+export const SAMPLE_TAB_FOOTNOTE =
+  "Layout preview — not a live audit. A live audit prioritizes Website Audit and Action Plan. Not monitoring, and not a share of voice.";
+
+/** Meta and Open Graph for /sample, /sample/*, and the /sample-report redirect. */
+export const SAMPLE_META_DESCRIPTION =
+  "Illustrative sample — not a live audit. Fictional Northwind layout only. Not a live share of voice and not monitoring.";
 
 export const SAMPLE_ASSISTANTS = ["Grok", "Gemini", "Perplexity"] as const;
 export type SampleAssistant = (typeof SAMPLE_ASSISTANTS)[number];
@@ -534,19 +542,33 @@ export function sampleMetaLine(): string {
   return `Northwind · ${sampleReport.dated} · ${sampleReport.answers} answers`;
 }
 
-export function sampleRouteHead(label: string) {
-  const title = `${label} — Northwind — Findora AI`;
-  const description = `${label} for Northwind on a fixed set of 100 answers, dated ${sampleReport.dated}.`;
+export function illustrativeSampleMeta(title: string, description = SAMPLE_META_DESCRIPTION) {
+  return [
+    { title },
+    { name: "description", content: description },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    noindexMeta(),
+  ];
+}
+
+/** Head for /sample and /sample-report, both of which redirect to the overview. */
+export function sampleIndexHead() {
   return {
     headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
     head: () => ({
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        noindexMeta(),
-      ],
+      meta: illustrativeSampleMeta("Illustrative sample — not a live audit — Findora AI"),
+    }),
+  };
+}
+
+export function sampleRouteHead(label: string) {
+  const title = `${label} — Illustrative sample — Findora AI`;
+  const description = `${SAMPLE_META_DESCRIPTION} Section: ${label}.`;
+  return {
+    headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
+    head: () => ({
+      meta: illustrativeSampleMeta(title, description),
     }),
   };
 }

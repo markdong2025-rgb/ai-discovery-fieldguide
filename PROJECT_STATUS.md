@@ -51,4 +51,4 @@ Production `wi-audit-ui` is out of scope. Preview only:
 fly deploy --ha=false
 ```
 
-`fly.toml` already targets `wi-audit-ui-preview` and sets `WI_API_BASE_URL=https://wi-audit-gomin.fly.dev`. Do this from a Fly account that can deploy that app. This run did not deploy.
+`fly.toml` targets `wi-audit-ui-preview` and sets `WI_API_BASE_URL=https://wi-audit-gomin-preview.fly.dev`. Do not point that env at production `wi-audit-gomin`. This run did not deploy.

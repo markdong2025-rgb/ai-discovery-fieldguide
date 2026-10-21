@@ -40,7 +40,7 @@ Findora AI is an AI search visibility audit. It checks your public pages for the
 
 Findora AI is an AI search visibility audit. It checks your public pages for the facts AI answers need and asks Grok, Gemini, and Perplexity about your brand, then gives you fixes you can verify.
 
-Public-page audit plus Grok, Gemini, and Perplexity model checks.
+One-time public-page audit plus model replies from Grok, Gemini, and Perplexity — not an ongoing visibility score.
 
 - Read public pages on a URL you submit
 - Show evidence you can open and check

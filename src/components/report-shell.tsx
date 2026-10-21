@@ -51,6 +51,7 @@ export function ReportShell<T extends string>({
   lede,
   headerAside,
   sampleLayout,
+  navFootnote,
   tabIdPrefix = "report-tab",
   panelId,
   panelTestId,
@@ -68,6 +69,8 @@ export function ReportShell<T extends string>({
   headerAside?: ReactNode;
   /** Sample pages set this to inline, embedded, or page. */
   sampleLayout?: string;
+  /** Short note under the tab list. Sample uses it to separate layout from a live audit. */
+  navFootnote?: string;
   tabIdPrefix?: string;
   panelId?: string;
   panelTestId?: string;
@@ -174,6 +177,14 @@ export function ReportShell<T extends string>({
               </ul>
             )}
           </nav>
+          {navFootnote ? (
+            <p
+              className="mt-3 px-2 text-[11px] leading-snug text-[#6d698c]"
+              data-testid="sample-tab-footnote"
+            >
+              {navFootnote}
+            </p>
+          ) : null}
         </div>
         <div
           data-report-pane=""

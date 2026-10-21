@@ -29,6 +29,9 @@ describe("sample report shell", () => {
       expect(text.match(/illustrative/gi), page.id).toHaveLength(1);
       expect(text, page.id).not.toMatch(BANNED);
       expect(text, page.id).not.toMatch(/\p{Script=Han}/u);
+      expect(text, page.id).toMatch(/Layout preview — not a live audit/);
+      expect(text, page.id).toMatch(/prioritizes Website Audit and Action Plan/);
+      expect(text, page.id).toMatch(/Not monitoring, and not a share of voice/);
       expect(text, page.id).toMatch(page.needle);
 
       const nav = within(region).getByRole("navigation", { name: "Report sections" });
@@ -44,9 +47,7 @@ describe("sample report shell", () => {
 
   it("draws competitor bars from the same mention counts as the gap", () => {
     render(<SampleReportShell section="overview" />);
-    expect(screen.getByTestId("bar-Grok-northwind").getAttribute("style")).toContain(
-      "height: 56%",
-    );
+    expect(screen.getByTestId("bar-Grok-northwind").getAttribute("style")).toContain("height: 56%");
     expect(screen.getByTestId("bar-Gemini-harbor").getAttribute("style")).toContain("height: 40%");
     expect(screen.getByTestId("bar-Gemini-northwind").getAttribute("style")).toContain(
       "height: 32%",
@@ -60,9 +61,11 @@ describe("sample report shell", () => {
     render(<SampleReportShell section="overview" />);
     expect(
       screen.getByText(
-        "Live audits emphasize Website Audit and the Fix Pack; mention rates need multi-model tracking (Coming).",
+        "These percentages are a fixed illustration, not a live audit and not monitoring. A live run asks Grok, Gemini, and Perplexity about 3 prompts each and does not return a share of voice.",
       ),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Illustration only. Not a live share of voice/)).toBeInTheDocument();
+    expect(screen.getByText(/asks about 3 prompts per engine/)).toBeInTheDocument();
   });
 
   it("keeps overview KPI copy inside equal-height cards", () => {
