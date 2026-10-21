@@ -34,7 +34,7 @@ describe("Phase B preview shells", () => {
       expect(text).not.toMatch(/Verified/);
     }
     const homeText = home.textContent ?? "";
-    expect(homeText.match(/Sample report · fixed illustrative dataset/g)).toHaveLength(1);
+    expect(homeText.match(/Sample report · fictional brands, illustrative data/g)).toHaveLength(1);
     expect(homeText).not.toMatch(/\bDEMO\b/);
     expect(homeText).not.toMatch(/NOT_EXECUTED/);
     expect(overview.textContent ?? "").toMatch(/DEMO/);

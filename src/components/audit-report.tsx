@@ -230,8 +230,8 @@ export function AiTestsNotice({
         </span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        Public-page audit plus a Grok model check. We do not query ChatGPT, Claude, or Perplexity
-        yet. This result does not say that ChatGPT, Claude, or Perplexity recommends or does not
+        Public-page audit plus a Grok model check. ChatGPT, Claude, Perplexity, and Gemini are not
+        tested yet. This result does not say that ChatGPT, Claude, Perplexity, or Gemini recommends or does not
         recommend {product}.
       </p>
       {reason ? <p className="mt-2 text-sm">Reason: {reason}</p> : null}

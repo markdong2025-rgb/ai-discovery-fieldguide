@@ -18,7 +18,7 @@ export function WebsiteAuditPreview({ initialState = "sample" }: { initialState?
       </div>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-[#1b1733]">
-          Website Intelligence Audit
+          Findora AI audit
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-[#6d698c]">
           Technical signals such as robots, schema, and llms.txt are not a guarantee of

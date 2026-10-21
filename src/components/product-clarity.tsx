@@ -17,7 +17,7 @@ import {
   SeverityBadge,
   StatusBadge,
 } from "@/components/audit-ui";
-import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
+import { HERO_SCOPE_LINE, HOME_LEAD, HOME_LIMITS } from "@/lib/public-copy";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/seo";
 
 const SNAPSHOT: Status[] = ["verified", "hypothesis", "unverified"];
@@ -106,9 +106,8 @@ export function HomeIntro() {
       <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance text-[#1b1733] sm:text-5xl sm:leading-[1.08]">
         {BRAND_TAGLINE}
       </h1>
-      <p className="mt-4 text-lg leading-relaxed text-[#5c5878]">
-        {GROK_SCOPE_LINE} {BRAND_NAME} shows what a visitor can verify, plus fixes you can check.
-      </p>
+      <p className="mt-4 text-lg leading-relaxed text-[#5c5878]">{HOME_LEAD}</p>
+      <p className="mt-2 text-sm leading-relaxed text-[#6d698c]">{HERO_SCOPE_LINE}</p>
       <ul
         className="mt-5 grid gap-3 text-sm text-[#3c3858] sm:grid-cols-3"
         aria-label="What this audit does"
@@ -120,10 +119,7 @@ export function HomeIntro() {
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-sm leading-relaxed text-[#5c5878]">
-        These checks are not measurements of AI recommendations. This check does not guarantee an AI
-        recommendation, mention, or citation. Ongoing monitoring is not live yet.
-      </p>
+      <p className="mt-4 text-sm leading-relaxed text-[#5c5878]">{HOME_LIMITS}</p>
       <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
         <a href="/aeo" className="font-medium text-[#4338ca] underline-offset-2 hover:underline">
           Answer engine optimization

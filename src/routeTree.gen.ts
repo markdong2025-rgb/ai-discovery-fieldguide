@@ -10,11 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as ActionPlanRouteImport } from './routes/action-plan'
 import { Route as AeoRouteImport } from './routes/aeo'
 import { Route as CitationsRouteImport } from './routes/citations'
 import { Route as CompetitorsRouteImport } from './routes/competitors'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as GeoRouteImport } from './routes/geo'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
@@ -44,6 +46,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -67,6 +74,11 @@ const CitationsRoute = CitationsRouteImport.update({
 const CompetitorsRoute = CompetitorsRouteImport.update({
   id: '/competitors',
   path: '/competitors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GeoRoute = GeoRouteImport.update({
@@ -187,11 +199,13 @@ const SampleWebsiteAuditRoute = SampleWebsiteAuditRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/action-plan': typeof ActionPlanRoute
   '/aeo': typeof AeoRoute
   '/citations': typeof CitationsRoute
   '/competitors': typeof CompetitorsRoute
+  '/faq': typeof FaqRoute
   '/geo': typeof GeoRoute
   '/history': typeof HistoryRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -218,11 +232,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/action-plan': typeof ActionPlanRoute
   '/aeo': typeof AeoRoute
   '/citations': typeof CitationsRoute
   '/competitors': typeof CompetitorsRoute
+  '/faq': typeof FaqRoute
   '/geo': typeof GeoRoute
   '/history': typeof HistoryRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -250,11 +266,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/action-plan': typeof ActionPlanRoute
   '/aeo': typeof AeoRoute
   '/citations': typeof CitationsRoute
   '/competitors': typeof CompetitorsRoute
+  '/faq': typeof FaqRoute
   '/geo': typeof GeoRoute
   '/history': typeof HistoryRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -283,11 +301,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/account'
     | '/action-plan'
     | '/aeo'
     | '/citations'
     | '/competitors'
+    | '/faq'
     | '/geo'
     | '/history'
     | '/how-it-works'
@@ -314,11 +334,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/account'
     | '/action-plan'
     | '/aeo'
     | '/citations'
     | '/competitors'
+    | '/faq'
     | '/geo'
     | '/history'
     | '/how-it-works'
@@ -345,11 +367,13 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/account'
     | '/action-plan'
     | '/aeo'
     | '/citations'
     | '/competitors'
+    | '/faq'
     | '/geo'
     | '/history'
     | '/how-it-works'
@@ -377,11 +401,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
   ActionPlanRoute: typeof ActionPlanRoute
   AeoRoute: typeof AeoRoute
   CitationsRoute: typeof CitationsRoute
   CompetitorsRoute: typeof CompetitorsRoute
+  FaqRoute: typeof FaqRoute
   GeoRoute: typeof GeoRoute
   HistoryRoute: typeof HistoryRoute
   HowItWorksRoute: typeof HowItWorksRoute
@@ -414,6 +440,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account': {
@@ -449,6 +482,13 @@ declare module '@tanstack/react-router' {
       path: '/competitors'
       fullPath: '/competitors'
       preLoaderRoute: typeof CompetitorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/geo': {
@@ -617,11 +657,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
   ActionPlanRoute: ActionPlanRoute,
   AeoRoute: AeoRoute,
   CitationsRoute: CitationsRoute,
   CompetitorsRoute: CompetitorsRoute,
+  FaqRoute: FaqRoute,
   GeoRoute: GeoRoute,
   HistoryRoute: HistoryRoute,
   HowItWorksRoute: HowItWorksRoute,

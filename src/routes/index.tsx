@@ -20,30 +20,10 @@ import { demoAudit } from "@/lib/demo-data";
 import { sendCheckDesignStart, sendCheckPlanView } from "@/lib/funnel";
 import { auditApiBase } from "@/lib/api-base";
 import { checkoutHref, type UpgradeOffer } from "@/lib/python-audit";
-import {
-  BRAND_NAME,
-  BRAND_TAGLINE,
-  faqPageJsonLd,
-  indexableHead,
-  siteGraphJsonLd,
-} from "@/lib/seo";
-
-const homeSeo = indexableHead({
-  path: "/",
-  title: `${BRAND_TAGLINE} — ${BRAND_NAME}`,
-  description:
-    "Findora AI. Public-page audit plus Grok model checks. We do not query ChatGPT, Claude, or Perplexity yet.",
-});
+import { indexableRouteHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      ...homeSeo.meta,
-      { "script:ld+json": faqPageJsonLd() },
-      { "script:ld+json": siteGraphJsonLd() },
-    ],
-    links: homeSeo.links,
-  }),
+  head: () => indexableRouteHead("/"),
   component: InputPage,
 });
 

@@ -6,10 +6,10 @@ import type { CheckDesign, CheckDesignDraft } from "@/lib/check-design";
 import { MARKETS, readEntryForm } from "@/lib/check-design";
 import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 
-export const ANALYZE_CTA = "Analyze My AI Visibility";
+export const ANALYZE_CTA = "Run my free audit";
 
 export const CTA_PATH_NOTE =
-  "This designs the check, then opens the public-page diagnostic module. The diagnosis can include a Grok model check. We do not query ChatGPT, Claude, or Perplexity yet.";
+  "We read the public pages at your URL and ask Grok (xAI) about your brand. Free, no credit card.";
 
 export const HONESTY_STRIP = `${GROK_SCOPE_LINE} Ongoing monitoring is not live yet.`;
 
@@ -155,7 +155,7 @@ export function EntryCheckForm({
             disabled={busy}
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
-            Names are notes. They are not scanned and they are not an AI gap.
+            Optional. Competitor names are saved as notes only; we don't scan them.
           </p>
           {show?.notes && <p className="mt-1.5 text-xs text-destructive">{show.notes}</p>}
         </div>
@@ -266,8 +266,8 @@ export function CheckPlanCard({
         Your check design
       </h2>
       <p className="mt-3 text-sm text-muted-foreground">
-        This card designs the check for {design.brandName}. It has not run a Grok check. We do not
-        query ChatGPT, Claude, or Perplexity yet. It does not say whether the brand was recommended.
+        This card designs the check for {design.brandName}. It has not run a Grok check.{" "}
+        {GROK_SCOPE_LINE} It does not say whether the brand was recommended.
       </p>
       <dl className="mt-4 space-y-3 text-sm">
         <div>
@@ -342,11 +342,11 @@ export function DiagnosisLead({ design }: { design?: CheckDesign }) {
         Why there’s a gap
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Website Intelligence Audit diagnostic module. The gap in this diagnosis is public-page
-        clarity, structure, and evidence. Those are reasons a visitor may find the product hard to
-        understand. This is not a mention share, and it is not a count of AI recommendations.
-        Technical signals are not a guarantee of ranking or citation. A Grok model check is reported
-        as the service returned it. We do not query ChatGPT, Claude, or Perplexity yet.
+        Findora AI audit. The gap in this diagnosis is public-page clarity, structure, and evidence.
+        Those are reasons a visitor may find the product hard to understand. This is not a mention
+        share, and it is not a count of AI recommendations. Technical signals are not a guarantee of
+        ranking or citation. A Grok model check is reported as the service returned it.{" "}
+        {GROK_SCOPE_LINE}
       </p>
       {design ? (
         <p className="mt-2 text-sm text-muted-foreground">

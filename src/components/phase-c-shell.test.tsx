@@ -23,7 +23,7 @@ describe("Phase C pricing assumptions", () => {
     expect(text).not.toMatch(/\p{Script=Han}/u);
     expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(text).toMatch(/Checkout is disabled/);
-    expect(text).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
+    expect(text).toMatch(/\$69\.99\/mo ongoing monitoring, coming and not live yet/);
     expect(text).toMatch(/Grok/);
     expect(text).not.toMatch(/live checkout remains \$9\.99/i);
     expect(text).not.toMatch(/observation window/i);
@@ -46,7 +46,7 @@ describe("Phase C pricing assumptions", () => {
       "/#check",
     );
     expect(screen.getByRole("link", { name: "Run the audit" })).toHaveAttribute("href", "/#check");
-    expect(screen.getByRole("link", { name: "Analyze My AI Visibility" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Run my free audit" })).toHaveAttribute(
       "href",
       "/#check",
     );

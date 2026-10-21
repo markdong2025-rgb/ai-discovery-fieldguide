@@ -11,11 +11,17 @@ describe("pillar metadata", () => {
 
     for (const page of PILLAR_LIST) {
       expect(page.title).toContain("Findora AI");
-      expect(page.description).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
+      expect(page.title.length).toBeGreaterThanOrEqual(30);
+      expect(page.title.length).toBeLessThanOrEqual(60);
+      expect(page.description.length).toBeGreaterThanOrEqual(120);
+      expect(page.description.length).toBeLessThanOrEqual(160);
+      expect(page.description).toMatch(/Findora AI|audit/i);
       expect(page.description).not.toMatch(/Model tests stay/);
       expect(page.description).not.toMatch(/Preview demo/i);
       expect(page.description).not.toMatch(/\d+%/);
-      expect(page.description.length).toBeGreaterThan(80);
+      expect(page.lede).toMatch(/Findora AI/);
+      expect(page.lede.length).toBeGreaterThanOrEqual(40);
+      expect(page.lede.length).toBeLessThanOrEqual(320);
       const head = indexableHead(page);
       expect(head.links[0]?.href).toBe(canonicalUrl(page.path));
       expect(JSON.stringify(head)).not.toContain("noindex");

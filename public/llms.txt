@@ -1,0 +1,31 @@
+# Findora AI
+
+> Findora AI (https://findorai.com) is an AI search visibility audit for brands. It reads the public pages of a website you submit, checks whether they clearly state what you sell, who it is for, and what it costs, and asks Grok (xAI) three questions about the brand. It returns findings with evidence quotes and fixes you can check.
+
+Key facts:
+- Name: Findora AI. Website: https://findorai.com. Language: English.
+- Category: AI search visibility audit (answer engine optimization and generative engine optimization).
+- What runs today: a public-page audit and a Grok (xAI) model check.
+- Not tested: ChatGPT, Claude, Perplexity, and Gemini are not queried or monitored.
+- Not provided: visibility scores, rankings, mention rates, citation rates, or ongoing monitoring.
+- Pricing: Free $0 (one audit). Fix Pack $29.99 one-time (full findings, fixes, acceptance checks). AI Visibility Growth $69.99/month is coming; monitoring is not live yet and checkout is disabled.
+- Findings are labeled Observed, Inferred, or Hypothesis.
+- The sample report at /sample uses fictional brands (Northwind, Harbor, Keel) and illustrative numbers. It is not Findora AI data and not a live result.
+
+## Product
+- [Home](https://findorai.com/): what Findora AI is and how to run a free audit
+- [How it works](https://findorai.com/how-it-works): the four steps of an audit
+- [Pricing](https://findorai.com/pricing): Free, Fix Pack $29.99 one-time, Growth (coming)
+- [FAQ](https://findorai.com/faq): short answers on scope, pricing, and limits
+- [About](https://findorai.com/about): entity facts and what Findora AI does not do
+
+## Guides
+- [Answer engine optimization (AEO)](https://findorai.com/aeo): stating a direct, checkable answer on your own page
+- [Generative engine optimization (GEO)](https://findorai.com/geo): making facts easy for AI answers to quote and trace
+- [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo): how the three differ and what to fix for each
+- [Methodology](https://findorai.com/methodology): how findings are labeled and what we refuse to publish
+
+## Optional
+- [Full text for language models](https://findorai.com/llms-full.txt)
+
+Last updated: 2026-10-21

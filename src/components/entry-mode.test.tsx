@@ -32,7 +32,7 @@ describe("entry check", () => {
     );
     expect(screen.getByLabelText("What this check does")).toHaveTextContent(HONESTY_STRIP);
     expect(screen.getByLabelText("What this check does")).toHaveTextContent(
-      "do not query ChatGPT, Claude, or Perplexity yet",
+      "does not test ChatGPT, Claude, Perplexity, or Gemini yet",
     );
     fireEvent.click(screen.getByRole("button", { name: "Email for the free summary" }));
     const guidance = screen.getByLabelText("Try a real product site");
@@ -42,11 +42,11 @@ describe("entry check", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use https://cal.com" }));
     expect(screen.getByLabelText(/Website URL/)).toHaveValue("https://cal.com");
     expect(
-      screen.getByRole("button", { name: "Analyze My AI Visibility" }).closest("form"),
-    ).toHaveTextContent("do not query ChatGPT, Claude, or Perplexity yet");
+      screen.getByRole("button", { name: "Run my free audit" }).closest("form"),
+    ).toHaveTextContent("We read the public pages at your URL and ask Grok (xAI) about your brand");
     expect(
-      screen.getByRole("button", { name: "Analyze My AI Visibility" }).closest("form"),
-    ).toHaveTextContent("public-page diagnostic module");
+      screen.getByRole("button", { name: "Run my free audit" }).closest("form"),
+    ).toHaveTextContent("Free, no credit card");
     fireEvent.change(screen.getByLabelText(/brand name/i), { target: { value: "Acme" } });
     fireEvent.change(screen.getByLabelText(/Website URL/), {
       target: { value: "https://acme.example" },
@@ -55,7 +55,7 @@ describe("entry check", () => {
       target: { value: "founder@acme.example" },
     });
     fireEvent.change(screen.getByLabelText(/^Target market/), { target: { value: "UK" } });
-    fireEvent.click(screen.getByRole("button", { name: "Analyze My AI Visibility" }));
+    fireEvent.click(screen.getByRole("button", { name: "Run my free audit" }));
     expect(onDesign).toHaveBeenCalledWith(
       expect.objectContaining({
         brandName: "Acme",

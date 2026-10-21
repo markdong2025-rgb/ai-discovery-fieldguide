@@ -16,25 +16,36 @@ import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
 import { apiBaseStampScript } from "../lib/api-base";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { shareImageMeta } from "../lib/seo";
+import { PAGES } from "../lib/public-copy";
+import { shareImageMeta, verificationMeta } from "../lib/seo";
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <meta name="robots" content="noindex" />
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <p className="font-mono text-sm text-muted-foreground">404</p>
+        <h1 className="mt-4 text-xl font-semibold text-foreground">Page not found</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
+        <nav aria-label="Not found" className="mt-6 flex flex-wrap justify-center gap-3 text-sm">
+          <Link to="/" className="font-medium text-primary underline-offset-2 hover:underline">
+            Home
           </Link>
-        </div>
+          <Link
+            to="/how-it-works"
+            className="font-medium text-primary underline-offset-2 hover:underline"
+          >
+            How it works
+          </Link>
+          <Link to="/pricing" className="font-medium text-primary underline-offset-2 hover:underline">
+            Pricing
+          </Link>
+          <Link to="/faq" className="font-medium text-primary underline-offset-2 hover:underline">
+            FAQ
+          </Link>
+        </nav>
       </div>
     </div>
   );
@@ -84,11 +95,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Findora AI" },
-      {
-        name: "description",
-        content:
-          "Findora AI. Public-page audit plus Grok model checks. We do not query ChatGPT, Claude, or Perplexity yet.",
-      },
+      { name: "description", content: PAGES["/"].description },
+      ...verificationMeta(),
       { property: "og:site_name", content: "Findora AI" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -5,7 +5,7 @@
  */
 
 export const GROK_SCOPE_LINE =
-  "Public-page audit plus Grok model checks. We do not query ChatGPT, Claude, or Perplexity yet.";
+  "Findora AI runs a public-page audit and a Grok (xAI) model check. It does not test ChatGPT, Claude, Perplexity, or Gemini yet.";
 
 /** Sample shells are illustrations. They are not the live Grok result for a paid audit. */
 export const SAMPLE_NOT_GROK_RESULT = "This sample is not a live Grok result.";

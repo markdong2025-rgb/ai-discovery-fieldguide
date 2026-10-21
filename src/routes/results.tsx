@@ -18,7 +18,7 @@ export const Route = createFileRoute("/results")({
         content:
           "Product snapshot, website findings with evidence, and the free versus full-report boundary. A Grok model check is shown as the service returned it.",
       },
-      { property: "og:title", content: "Audit results — Website Intelligence Audit" },
+      { property: "og:title", content: "Audit results — Findora AI" },
       {
         property: "og:description",
         content:
@@ -61,8 +61,8 @@ function ResultsPage() {
           <p className="font-mono text-xs text-muted-foreground">{audit.origin}</p>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
             The gap is public-page clarity, structure, and evidence. It is not a mention share. A
-            Grok model check is reported with this diagnosis. We do not query ChatGPT, Claude, or
-            Perplexity yet.
+            Grok model check is reported with this diagnosis. ChatGPT, Claude, Perplexity, and
+            Gemini are not tested yet.
           </p>
         </div>
         <Link to="/plan" className="btn btn-primary">

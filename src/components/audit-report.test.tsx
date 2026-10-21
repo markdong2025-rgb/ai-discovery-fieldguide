@@ -51,7 +51,9 @@ describe("results evidence", () => {
     expect(screen.getByRole("heading", { name: "Grok model check" })).toBeInTheDocument();
     expect(screen.getByText("Not executed")).toBeInTheDocument();
     expect(screen.getByText(/does not recommend Example Domain/)).toBeInTheDocument();
-    expect(screen.getByText(/do not query ChatGPT, Claude, or Perplexity yet/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/ChatGPT, Claude, Perplexity, and Gemini are not tested yet/),
+    ).toBeInTheDocument();
     expect(screen.getByText(/do not invent model answers/i)).toBeInTheDocument();
     expect(screen.getByText(/Paid model API budget/)).toBeInTheDocument();
     expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();

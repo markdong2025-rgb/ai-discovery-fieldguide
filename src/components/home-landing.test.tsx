@@ -13,16 +13,16 @@ describe("homepage peel", () => {
         <HomeFooter />
       </>,
     );
-    expect(screen.getByRole("heading", { name: "Real AI Answers" })).toBeInTheDocument();
-    expect(screen.getByText("Grok check · not a feed")).toBeInTheDocument();
-    expect(screen.getByText("Available · public pages")).toBeInTheDocument();
-    expect(screen.getByText("Available · fix pack")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Grok model check" })).toBeInTheDocument();
+    expect(screen.getByText("Live · Grok (xAI) only")).toBeInTheDocument();
+    expect(screen.getByText("Live · public pages")).toBeInTheDocument();
+    expect(screen.getByText("Live · Fix Pack")).toBeInTheDocument();
     expect(
-      screen.getAllByText(/do not query ChatGPT, Claude, or Perplexity yet/).length,
+      screen.getAllByText(/does not test ChatGPT, Claude, Perplexity, or Gemini yet/).length,
     ).toBeGreaterThan(0);
     expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "View sample report" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Analyze My AI Visibility" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Run my free audit" })).toHaveAttribute(
       "href",
       "#check",
     );
@@ -32,10 +32,10 @@ describe("homepage peel", () => {
     );
     expect(screen.getByRole("link", { name: "Run the audit" })).toHaveAttribute("href", "#check");
     expect(screen.getByRole("button", { name: "Coming" })).toBeDisabled();
-    expect(screen.getByText(/\$0/)).toBeInTheDocument();
-    expect(screen.getByText(/\$29\.99/)).toBeInTheDocument();
-    expect(screen.getByText(/\$69\.99/)).toBeInTheDocument();
-    expect(screen.getByText(/AI Visibility Growth/)).toBeInTheDocument();
+    expect(screen.getAllByText(/\$0/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\$29\.99/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\$69\.99/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/AI Visibility Growth/).length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing");
     expect(screen.getByRole("link", { name: "AEO" })).toHaveAttribute("href", "/aeo");
     expect(screen.getByRole("link", { name: "GEO" })).toHaveAttribute("href", "/geo");
@@ -47,17 +47,18 @@ describe("homepage peel", () => {
       "href",
       "/how-it-works",
     );
+    expect(screen.getByRole("link", { name: "FAQ" })).toHaveAttribute("href", "/faq");
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
     expect(screen.queryByText(/\$9\.99/)).not.toBeInTheDocument();
     expect(screen.queryByText(/live checkout remains/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/observation window/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/audit API/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Preview demo/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/AI Discovery/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Sign in is not available/)).toBeInTheDocument();
-    expect(screen.getByText(/Findora AI is the product name/)).toBeInTheDocument();
-    expect(
-      screen.getByText(/Website Intelligence Audit remains the diagnostic module/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Accounts and sign-in are not available yet/)).toBeInTheDocument();
+    expect(screen.getByText(/AI search visibility audits/)).toBeInTheDocument();
+    expect(screen.queryByText(/Website Intelligence Audit/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Product Clarity Audit/)).not.toBeInTheDocument();
 
     const text = document.body.textContent ?? "";
     expect(text).not.toMatch(/trusted by/i);

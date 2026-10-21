@@ -118,7 +118,7 @@ export function ModeBanner({ audit }: { audit: Audit }) {
     );
   return (
     <div className="rounded-lg border border-verified/30 bg-verified-soft px-4 py-3 text-sm text-verified">
-      <strong>Live analysis.</strong> The Website Intelligence service opened{" "}
+      <strong>Live analysis.</strong> Findora AI opened{" "}
       {audit.pages.filter((p) => p.ok).length} URL
       {audit.pages.filter((p) => p.ok).length === 1 ? "" : "s"} on {audit.origin} (
       {new Date(audit.createdAt).toLocaleString()}). Grok model check:{" "}
@@ -175,13 +175,6 @@ export function Header() {
               </a>
             );
           })}
-          <a
-            href="/#sign-in"
-            className="rounded-md px-2.5 py-1.5 text-sm text-[#5c5878] hover:text-[#1b1733]"
-            onClick={() => setOpen(false)}
-          >
-            Sign in
-          </a>
           <a
             href="/#check"
             className="btn btn-home ml-1 px-3.5 py-1.5 text-sm"

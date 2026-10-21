@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { SampleReportShell } from "@/components/sample-report-shell";
+import { HOME_SAMPLE_DISCLOSURE } from "@/lib/public-copy";
 import { SAMPLE_NAV, type SampleSectionId } from "@/lib/sample-report";
 
 function sampleSectionFromHash(hash: string): SampleSectionId | null {
@@ -30,12 +31,18 @@ export function HomeSampleDashboard() {
   }
 
   return (
-    <div className="relative min-w-0 lg:overflow-hidden" data-hero-sample="">
+    <div
+      className="relative min-w-0 lg:overflow-hidden"
+      data-hero-sample=""
+      data-nosnippet=""
+      aria-label="Sample report with fictional brands"
+    >
       <div className="lg:absolute lg:inset-0 lg:flex lg:min-h-0 lg:flex-col">
         <SampleReportShell
           section={section}
           heading="h2"
           variant="embedded"
+          disclosure={HOME_SAMPLE_DISCLOSURE}
           onSelectSection={selectSection}
         />
       </div>

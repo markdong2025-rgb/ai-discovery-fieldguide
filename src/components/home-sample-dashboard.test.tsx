@@ -35,7 +35,7 @@ describe("homepage inline sample tabs", () => {
         "true",
       );
       const text = region.textContent ?? "";
-      expect(text.match(/Sample report · fixed illustrative dataset/g), item.id).toHaveLength(1);
+      expect(text.match(/Sample report · fictional brands, illustrative data/g), item.id).toHaveLength(1);
       expect(text, item.id).not.toMatch(/\bDEMO\b/);
       expect(text, item.id).not.toMatch(/\p{Script=Han}/u);
     }
