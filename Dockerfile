@@ -1,4 +1,5 @@
-# Separate preview host for the TanStack Start UI. The Python audit API stays on wi-audit-gomin.
+# Preview UI image for wi-audit-ui-preview. API host comes from fly.toml
+# WI_API_BASE_URL (https://wi-audit-gomin-preview.fly.dev). Do not bake production.
 FROM oven/bun:1.4 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
