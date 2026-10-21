@@ -770,7 +770,7 @@ export function adaptPythonAudit(
     detail: software ? "Present" : "Not present",
   });
   for (const [id, label, file] of [
-    ["robots", "robots.txt allows AI crawlers (GPTBot, ClaudeBot, PerplexityBot)", "robots.txt"],
+    ["robots", "robots.txt allows AI crawlers", "robots.txt"],
     ["sitemap", "sitemap.xml reachable", "sitemap.xml"],
     ["llms", "llms.txt present (emerging convention)", "llms.txt"],
   ] as const) {

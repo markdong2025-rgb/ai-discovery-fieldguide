@@ -14,7 +14,7 @@ export function WebsiteAuditPreview({ initialState = "sample" }: { initialState?
     <section aria-label="Website Audit" className="space-y-5">
       <div className="rounded-2xl border border-[#e7e4f4] bg-[#efeaff] px-4 py-3 text-sm text-[#4338ca]">
         {PREVIEW_STAMP}. This page is the public-page diagnosis preview. Brand Visibility rates are
-        not shown here. This sample is not a live Grok result.
+        not shown here. This sample is not a live model-check result.
       </div>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-[#1b1733]">

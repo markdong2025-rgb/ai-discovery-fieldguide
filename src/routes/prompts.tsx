@@ -6,7 +6,7 @@ import { NOINDEX_ROBOTS } from "@/lib/seo";
 
 const title = "Prompts & Answers — Sample — AI Discovery";
 const description =
-  "Preview shell. The table is illustrative. Raw answers are separate from classification. This sample is not a live Grok result.";
+  "Preview shell. The table is illustrative. Raw answers are separate from classification. This sample is not a live model-check result.";
 
 export const Route = createFileRoute("/prompts")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),

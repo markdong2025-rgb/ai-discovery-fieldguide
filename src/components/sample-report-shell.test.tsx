@@ -44,15 +44,15 @@ describe("sample report shell", () => {
 
   it("draws competitor bars from the same mention counts as the gap", () => {
     render(<SampleReportShell section="overview" />);
-    expect(screen.getByTestId("bar-ChatGPT-northwind").getAttribute("style")).toContain(
+    expect(screen.getByTestId("bar-Grok-northwind").getAttribute("style")).toContain(
       "height: 56%",
     );
-    expect(screen.getByTestId("bar-Claude-harbor").getAttribute("style")).toContain("height: 40%");
-    expect(screen.getByTestId("bar-Claude-northwind").getAttribute("style")).toContain(
+    expect(screen.getByTestId("bar-Gemini-harbor").getAttribute("style")).toContain("height: 40%");
+    expect(screen.getByTestId("bar-Gemini-northwind").getAttribute("style")).toContain(
       "height: 32%",
     );
-    expect(screen.getByTestId("bar-Gemini-northwind").getAttribute("style")).toContain(
-      "height: 44%",
+    expect(screen.getByTestId("bar-Perplexity-northwind").getAttribute("style")).toContain(
+      "height: 80%",
     );
   });
 

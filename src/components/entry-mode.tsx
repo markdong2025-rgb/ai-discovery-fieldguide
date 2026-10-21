@@ -9,7 +9,7 @@ import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 export const ANALYZE_CTA = "Run my free audit";
 
 export const CTA_PATH_NOTE =
-  "We read the public pages at your URL and ask Grok (xAI) about your brand. Free, no credit card.";
+  "We read the public pages at your URL and ask Grok, Gemini, and Perplexity about your brand. Free, no credit card.";
 
 export const HONESTY_STRIP = `${GROK_SCOPE_LINE} Ongoing monitoring is not live yet.`;
 
@@ -266,7 +266,7 @@ export function CheckPlanCard({
         Your check design
       </h2>
       <p className="mt-3 text-sm text-muted-foreground">
-        This card designs the check for {design.brandName}. It has not run a Grok check.{" "}
+        This card designs the check for {design.brandName}. It has not run a model check.{" "}
         {GROK_SCOPE_LINE} It does not say whether the brand was recommended.
       </p>
       <dl className="mt-4 space-y-3 text-sm">
@@ -325,8 +325,8 @@ export function CheckPlanCard({
         )}
       </button>
       <p className="mt-3 text-xs text-muted-foreground">
-        Run public-page diagnosis reads public pages and can include a Grok model check. It is not
-        ongoing recommendation monitoring.
+        Run public-page diagnosis reads public pages and can include Grok, Gemini, and Perplexity
+        model checks. It is not ongoing recommendation monitoring.
       </p>
       <button type="button" className="btn btn-outline mt-4" onClick={onEdit} disabled={busy}>
         Edit check design
@@ -345,8 +345,8 @@ export function DiagnosisLead({ design }: { design?: CheckDesign }) {
         Findora AI audit. The gap in this diagnosis is public-page clarity, structure, and evidence.
         Those are reasons a visitor may find the product hard to understand. This is not a mention
         share, and it is not a count of AI recommendations. Technical signals are not a guarantee of
-        ranking or citation. A Grok model check is reported as the service returned it.{" "}
-        {GROK_SCOPE_LINE}
+        ranking or citation. Grok, Gemini, and Perplexity model checks are reported as the service
+        returned them for the engines that ran. {GROK_SCOPE_LINE}
       </p>
       {design ? (
         <p className="mt-2 text-sm text-muted-foreground">
@@ -381,7 +381,7 @@ export function FixPackModule({
   );
 }
 
-const TRACKER_MODELS = ["ChatGPT", "Claude", "Perplexity", "Gemini"] as const;
+const TRACKER_MODELS = ["Grok", "Gemini", "Perplexity"] as const;
 
 const TRACKER_LABELS = [
   "Overview",
@@ -446,7 +446,8 @@ export function TrackerShell() {
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             Illustrative shell. Ongoing monitoring is not live yet. Nothing in this shell was
-            queried. A one-shot Grok check is separate and is not shown here.
+            queried. One-shot checks for Grok, Gemini, and Perplexity are separate and are not shown
+            here.
           </p>
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {TRACKER_MODELS.map((model) => (

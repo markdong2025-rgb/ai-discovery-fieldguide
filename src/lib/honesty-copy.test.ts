@@ -1,7 +1,16 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { modelTestState } from "./honesty-copy";
+import { GROK_SCOPE_LINE, modelTestState } from "./honesty-copy";
+
+const STALE_SCOPE = [
+  /Grok only/i,
+  /Live · Grok \(xAI\) only/,
+  /are not tested yet/,
+  /does not test ChatGPT, Claude, Perplexity/,
+  /ChatGPT, Claude, and Perplexity are not queried/,
+  /not a live Grok result/,
+];
 
 const WALLS = [
   /Model tests stay NOT_EXECUTED/,
@@ -36,6 +45,51 @@ describe("Grok honesty copy", () => {
       note: "refused",
     });
     expect(modelTestState("skipped", undefined, undefined, undefined).status).toBe("SKIPPED");
+  });
+
+  it("names only Grok, Gemini, and Perplexity", () => {
+    expect(GROK_SCOPE_LINE).toMatch(/public-page audit/);
+    expect(GROK_SCOPE_LINE).toMatch(/Grok, Gemini, and Perplexity/);
+    expect(GROK_SCOPE_LINE).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic|not connected yet/);
+    expect(GROK_SCOPE_LINE).not.toMatch(/ChatGPT, Claude, Perplexity, and Gemini are not tested/);
+  });
+
+  it("keeps ChatGPT, Claude, OpenAI, and Anthropic out of shipped copy", () => {
+    const root = process.cwd();
+    const forbidden = /\b(ChatGPT|Claude|OpenAI|Anthropic)\b|not connected yet/i;
+    const hits: string[] = [];
+    for (const file of [
+      ...walk(join(root, "src")),
+      join(root, "README.md"),
+      join(root, "PROJECT_STATUS.md"),
+      join(root, "public/llms.txt"),
+      join(root, "public/llms-full.txt"),
+    ]) {
+      const lines = readFileSync(file, "utf8").split("\n");
+      lines.forEach((line, index) => {
+        if (line.includes("chatgpt|claude")) return;
+        if (forbidden.test(line)) hits.push(`${relative(root, file)}:${index + 1}`);
+      });
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("keeps stale Grok-only and five-engine claims out of shipped copy", () => {
+    const root = process.cwd();
+    const hits: string[] = [];
+    for (const file of [
+      ...walk(join(root, "src")),
+      join(root, "README.md"),
+      join(root, "PROJECT_STATUS.md"),
+      join(root, "public/llms.txt"),
+      join(root, "public/llms-full.txt"),
+    ]) {
+      const text = readFileSync(file, "utf8");
+      for (const wall of STALE_SCOPE) {
+        if (wall.test(text)) hits.push(`${relative(root, file)} ${wall}`);
+      }
+    }
+    expect(hits).toEqual([]);
   });
 
   it("keeps the NOT_EXECUTED wall and absolute multi-model claims out of shipped copy", () => {

@@ -63,10 +63,9 @@ export const VISIBILITY_SAMPLE_ACTIONS = [
  * Denominator: none. Each number is a percent of the chart frame only.
  */
 export const VISIBILITY_SAMPLE_BARS = [
-  { platform: "ChatGPT", brand: 62, competitorA: 48, competitorB: 36 },
-  { platform: "Claude", brand: 44, competitorA: 70, competitorB: 40 },
+  { platform: "Grok", brand: 62, competitorA: 48, competitorB: 36 },
+  { platform: "Gemini", brand: 44, competitorA: 70, competitorB: 40 },
   { platform: "Perplexity", brand: 36, competitorA: 58, competitorB: 42 },
-  { platform: "Gemini", brand: 66, competitorA: 50, competitorB: 46 },
 ] as const;
 
 export const VISIBILITY_SAMPLE_PROMPTS = [

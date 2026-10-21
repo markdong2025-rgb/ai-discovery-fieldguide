@@ -14,7 +14,7 @@ describe("pricing sample constants", () => {
     expect(GROWTH_STAMP).toBe("Coming — monitoring not live yet");
     const coming = PRICING_TIERS.find((tier) => tier.id === "growth");
     expect(coming?.features).toContain("Monitoring not live yet");
-    expect(coming?.features).toContain("Not a one-shot Grok check");
+    expect(coming?.features).toContain("Not a one-shot Grok, Gemini, and Perplexity check");
     expect(coming?.label).toBe("Coming — monitoring not live yet");
     expect(coming?.button).toBe("Coming");
     expect(existsSync(join(process.cwd(), "src/lib/observation-window.ts"))).toBe(false);

@@ -98,11 +98,12 @@ describe("sampleReport fixture", () => {
 
     const bars = mentionBars();
     expect(
-      bars.find((group) => group.assistant === "ChatGPT")?.bars.map((bar) => bar.height),
+      bars.find((group) => group.assistant === "Grok")?.bars.map((bar) => bar.height),
     ).toEqual([56, 32, 24]);
-    const claude = bars.find((group) => group.assistant === "Claude");
-    expect(claude?.bars.find((bar) => bar.id === "northwind")?.height).toBe(32);
-    expect(claude?.bars.find((bar) => bar.id === "harbor")?.height).toBe(40);
+    const gemini = bars.find((group) => group.assistant === "Gemini");
+    expect(gemini?.bars.find((bar) => bar.id === "northwind")?.height).toBe(32);
+    expect(gemini?.bars.find((bar) => bar.id === "harbor")?.height).toBe(40);
+    expect(bars.map((group) => group.assistant)).toEqual(["Grok", "Gemini", "Perplexity"]);
   });
 
   it("stays off the paid audit path and out of the report store", () => {

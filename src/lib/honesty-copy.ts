@@ -1,20 +1,26 @@
 /**
- * Product-scope sentences. A diagnosis can include one Grok check.
- * ChatGPT, Claude, and Perplexity are not queried.
- * Ongoing monitoring is a separate Coming plan, not that one-shot check.
+ * Product-scope sentences. A diagnosis is a public-page audit plus
+ * model checks on Grok, Gemini, and Perplexity.
+ * Ongoing monitoring is a separate Coming plan, not those one-shot checks.
+ * Sample shells stay illustrations. They are not a live multi-model result.
  */
 
-export const GROK_SCOPE_LINE =
-  "Findora AI runs a public-page audit and a Grok (xAI) model check. It does not test ChatGPT, Claude, Perplexity, or Gemini yet.";
+export const LIVE_ENGINES = "Grok, Gemini, and Perplexity";
 
-/** A Grok reply is evidence of that reply. It is not a visibility score. */
+export const GROK_SCOPE_LINE =
+  "Findora AI runs a public-page audit and Grok, Gemini, and Perplexity model checks.";
+
+/** A model reply is evidence of that reply. It is not a visibility score. */
 export const MODEL_REPLY_NOT_SCORE = "Model replies are not a visibility score.";
 
 /** Top bar on a live report. Same slot as the sample disclosure, different claim. */
 export const LIVE_REPORT_DISCLOSURE = `Live report. ${MODEL_REPLY_NOT_SCORE}`;
 
-/** Sample shells are illustrations. They are not the live Grok result for a paid audit. */
-export const SAMPLE_NOT_GROK_RESULT = "This sample is not a live Grok result.";
+/** Sample shells are illustrations. They are not a live model-check result. */
+export const SAMPLE_NOT_GROK_RESULT = "This sample is not a live model-check result.";
+
+/** Single service status covers whichever of the live engines actually ran. */
+export const ENGINES_THAT_RAN = "The status is what the service returned for the engines that ran.";
 
 export const GROWTH_MONITORING_STAMP = "Coming — monitoring not live yet";
 

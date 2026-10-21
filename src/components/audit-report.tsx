@@ -81,29 +81,29 @@ export function FindingsPanel({
         )}
       </div>
       {rows.length > 0 ? (
-      <ol className="space-y-3" data-testid="findings-list">
-        {rows.map((f) => (
-          <li key={f.id} className="card p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {!free && f.priority ? <PriorityBadge priority={f.priority} /> : null}
-              {!free && !f.priority ? (
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  Not in the action pack
-                </span>
+        <ol className="space-y-3" data-testid="findings-list">
+          {rows.map((f) => (
+            <li key={f.id} className="card p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {!free && f.priority ? <PriorityBadge priority={f.priority} /> : null}
+                {!free && !f.priority ? (
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    Not in the action pack
+                  </span>
+                ) : null}
+                {f.severity && <SeverityBadge severity={f.severity} />}
+                {f.category && <span className="eyebrow">{f.category.replaceAll("_", " ")}</span>}
+                <span className="flex-1" />
+                <StatusBadge s={f.basis} />
+              </div>
+              <h3 className="mt-2 font-medium">{f.title}</h3>
+              {!free && f.judgment ? (
+                <p className="mt-2 text-sm text-muted-foreground">{f.judgment}</p>
               ) : null}
-              {f.severity && <SeverityBadge severity={f.severity} />}
-              {f.category && <span className="eyebrow">{f.category.replaceAll("_", " ")}</span>}
-              <span className="flex-1" />
-              <StatusBadge s={f.basis} />
-            </div>
-            <h3 className="mt-2 font-medium">{f.title}</h3>
-            {!free && f.judgment ? (
-              <p className="mt-2 text-sm text-muted-foreground">{f.judgment}</p>
-            ) : null}
-            <EvidenceList evidence={f.evidence} quote={f.quote} />
-          </li>
-        ))}
-      </ol>
+              <EvidenceList evidence={f.evidence} quote={f.quote} />
+            </li>
+          ))}
+        </ol>
       ) : null}
       {moreLine ? (
         <p className="text-sm font-medium" data-testid="fix-pack-more">
@@ -235,15 +235,15 @@ export function AiTestsNotice({
   return (
     <section className="card border-dashed p-5">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="font-semibold">Grok model check</h2>
+        <h2 className="font-semibold">Model checks</h2>
         <span className="rounded-full bg-unverified-soft px-2 py-0.5 font-mono text-[11px] text-unverified">
           {label}
         </span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        Public-page audit plus a Grok model check. ChatGPT, Claude, Perplexity, and Gemini are not
-        tested yet. This result does not say that ChatGPT, Claude, Perplexity, or Gemini recommends or does not
-        recommend {product}.
+        Public-page audit plus Grok, Gemini, and Perplexity model checks. The status is what the
+        service returned for the engines that ran. This result does not say that Grok, Gemini, or
+        Perplexity recommends or does not recommend {product}.
       </p>
       {reason ? <p className="mt-2 text-sm">Reason: {reason}</p> : null}
       {note && <p className="mt-2 text-xs text-muted-foreground">Service note: {note}</p>}

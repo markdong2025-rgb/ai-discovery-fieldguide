@@ -160,7 +160,13 @@ describe("free sliced report", () => {
     expect(screen.getAllByText("Severity medium").length).toBeGreaterThan(0);
     expect(screen.getByLabelText("What this audit did")).toHaveTextContent("Website analysis:");
     expect(screen.getByLabelText("What this audit did")).toHaveTextContent("EXECUTED");
-    expect(screen.getByLabelText("What this audit did")).toHaveTextContent("Grok model check:");
+    expect(screen.getByLabelText("What this audit did")).toHaveTextContent("Model checks:");
+    expect(screen.getByLabelText("What this audit did")).toHaveTextContent(
+      "Grok, Gemini, and Perplexity",
+    );
+    expect(screen.getByLabelText("What this audit did")).not.toHaveTextContent(
+      "not connected yet",
+    );
     expect(screen.getByLabelText("What this audit did")).toHaveTextContent("NOT_EXECUTED");
     expect(screen.getByLabelText("What this audit did")).not.toHaveTextContent(
       "Model tests stay NOT_EXECUTED",

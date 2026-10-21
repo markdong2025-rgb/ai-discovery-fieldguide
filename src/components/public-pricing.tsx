@@ -55,8 +55,8 @@ export function PublicPricing({
             {tier.kind === "coming" ? (
               <>
                 <p className="mt-3 text-xs text-[#6d698c]">
-                  Checkout is disabled. Ongoing monitoring is not live yet. A one-shot Grok check is
-                  separate from this plan.
+                  Checkout is disabled. Ongoing monitoring is not live yet. A one-shot check of
+                  Grok, Gemini, and Perplexity is separate from this plan.
                 </p>
                 <button type="button" className="btn btn-outline mt-4" disabled>
                   {tier.button}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Audit, ReportAccess } from "@/lib/audit-types";
 import { actionsLockedLine } from "@/lib/free-findings";
 import { sendCheckoutStart, sendRescanWaitlist, type CheckoutStartSource } from "@/lib/funnel";
-import { MODEL_REPLY_NOT_SCORE, GROK_SCOPE_LINE } from "@/lib/honesty-copy";
+import { ENGINES_THAT_RAN, MODEL_REPLY_NOT_SCORE, GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 import { checkoutHref } from "@/lib/python-audit";
 import { hiddenFindingCount, presentUnlockLabel } from "@/lib/report-access";
 
@@ -22,9 +22,9 @@ export function HonestyBanner({ audit }: { audit: Audit }) {
           : " This view did not read a live website."}
       </p>
       <p className="mt-1">
-        Grok model check: <span className="font-mono">{model}</span>. {GROK_SCOPE_LINE} This is not
-        a probability that ChatGPT, Claude, or Perplexity will mention, cite, or recommend the
-        product. {MODEL_REPLY_NOT_SCORE}
+        Model checks: <span className="font-mono">{model}</span>. {GROK_SCOPE_LINE}{" "}
+        {ENGINES_THAT_RAN} This is not a probability that Grok, Gemini, or Perplexity will mention,
+        cite, or recommend the product. {MODEL_REPLY_NOT_SCORE}
       </p>
       {audit.aiModelReason ? <p className="mt-1">Reason: {audit.aiModelReason}</p> : null}
       {audit.aiNote && audit.mode === "live" ? (

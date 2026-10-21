@@ -27,10 +27,9 @@ describe("pillar pages", () => {
       for (const link of homeLinks) expect(link).toHaveAttribute("href", "/");
       const text = document.body.textContent ?? "";
       expect(text.length).toBeGreaterThan(900);
-      expect(text).toMatch(/does not test ChatGPT, Claude, Perplexity, or Gemini yet/);
-      expect(text).toMatch(/ChatGPT, Claude, Perplexity, and Gemini are not tested yet/);
+      expect(text).toMatch(/Grok, Gemini, and Perplexity/);
+      expect(text).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic|not connected yet/);
       expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
-      expect(text).not.toMatch(/does not call ChatGPT/);
       expect(text).not.toMatch(/\d+(\.\d+)?%/);
       expect(text).not.toMatch(/trusted by/i);
       expect(text).not.toMatch(/case study/i);
@@ -44,13 +43,13 @@ describe("pillar pages", () => {
 
   it("names the methodology labels without turning them into a score", () => {
     render(<MethodologyPage />);
-    for (const label of ["Observed", "Inferred", "Hypothesis", "Grok check status"]) {
+    for (const label of ["Observed", "Inferred", "Hypothesis", "Model check status"]) {
       expect(screen.getByRole("heading", { name: label })).toBeInTheDocument();
     }
     expect(screen.getByText(/is a visibility score/i)).toBeInTheDocument();
-    expect(
-      screen.getAllByText(/ChatGPT, Claude, Perplexity, and Gemini are not tested yet/).length,
-    ).toBeGreaterThan(0);
-    expect(screen.getByText(/shown as the service returned it/)).toBeInTheDocument();
+    expect(screen.getByText(/shown as the service returned them/)).toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(
+      /ChatGPT|Claude|OpenAI|Anthropic|not connected yet/,
+    );
   });
 });

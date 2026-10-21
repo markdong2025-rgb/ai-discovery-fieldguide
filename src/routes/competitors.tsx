@@ -6,7 +6,7 @@ import { NOINDEX_ROBOTS } from "@/lib/seo";
 
 const title = "Competitor Analysis — Sample — AI Discovery";
 const description =
-  "Preview shell. Competitor rows are Sample and Illustrative. They are not a scan. This sample is not a live Grok result.";
+  "Preview shell. Competitor rows are Sample and Illustrative. They are not a scan. This sample is not a live model-check result.";
 
 export const Route = createFileRoute("/competitors")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
