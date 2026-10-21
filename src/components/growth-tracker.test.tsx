@@ -136,6 +136,50 @@ describe("growth tracker", () => {
     expect(document.body.textContent ?? "").not.toMatch(/%|Northwind|Mention Rate|ChatGPT|Claude/);
   });
 
+  it("lists all nine rows of the sample preview run", async () => {
+    const runId = "mon-findorai_com-20261021135932-d9ca";
+    const prompts = ["p1", "p2", "p3"] as const;
+    const engines = ["grok", "gemini", "perplexity"] as const;
+    const rows = engines.flatMap((engine) =>
+      prompts.map((promptId) => ({
+        engine,
+        promptId,
+        prompt: `Prompt ${promptId}`,
+        status: "EXECUTED",
+        mention: promptId === "p1",
+        recommend: false as const,
+        cite: engine === "perplexity",
+        raw: `${engine} stored reply`,
+      })),
+    );
+    render(
+      <GrowthTracker
+        site="findorai.com"
+        apiBase="https://wi-audit-gomin-preview.fly.dev"
+        client={client({
+          site: "findorai.com",
+          runs: [
+            {
+              runId,
+              site: "findorai.com",
+              week: "2026-W43",
+              startedAt: "2026-10-21T13:59:32.000Z",
+              status: "EXECUTED",
+              promptSetId: "default",
+              rows,
+            },
+          ],
+        })}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "Latest monitoring run" });
+    expect(within(table).getAllByRole("row")).toHaveLength(10);
+    expect(screen.getByText(/9 stored rows/)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(runId))).toBeInTheDocument();
+    expect(screen.getByText(/No prior week is stored/)).toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(/%|ChatGPT|Claude/);
+  });
+
   it("says baseline when the client has no earlier week", async () => {
     const onlyLatest: MonitoringRunsResponse = {
       site: "findorai.com",

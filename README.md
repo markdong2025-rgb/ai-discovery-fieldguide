@@ -104,7 +104,7 @@ Demo mode never calls the API. A live audit can include Grok, Gemini, and Perple
 
 ### Fly preview (this UI only)
 
-`fly.toml` targets a separate app, `wi-audit-ui-preview`, not the Python app `wi-audit-gomin`. The image builds the Nitro `node-server` output and listens on `PORT` (Fly uses 8080). `WI_API_BASE_URL` is set in `fly.toml` `[env]` for the server process.
+`fly.toml` targets a separate app, `wi-audit-ui-preview`, not the Python app `wi-audit-gomin`. The image builds the Nitro `node-server` output and listens on `PORT` (Fly uses 8080). `WI_API_BASE_URL` in that file is `https://wi-audit-gomin-preview.fly.dev` for the preview app only. Production `wi-audit-ui` is a separate app.
 
 ```sh
 fly deploy --ha=false

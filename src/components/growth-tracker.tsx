@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { MODEL_REPLY_NOT_SCORE } from "@/lib/honesty-copy";
+import { listMonitoringRuns, triggerMonitoringSample } from "@/lib/monitoring.functions";
 import {
-  createMonitoringClient,
   formatStamp,
   trackerTable,
   type MonitoringClient,
+  type MonitoringRunsResponse,
   type TrackerTable,
 } from "@/lib/monitoring";
 
@@ -24,6 +26,7 @@ const CHECKOUT = "AI Visibility Growth stays $69.99/mo and Coming. Checkout is d
 /**
  * Live Growth path. Reads monitoring runs for the audited site.
  * Sample illustrative rates are not imported here.
+ * The page calls this app. This app calls `WI_API_BASE_URL`.
  */
 export function GrowthTracker({
   site,
@@ -36,7 +39,57 @@ export function GrowthTracker({
   client?: MonitoringClient;
   focus?: TrackerFocus;
 }) {
-  const resolved = useMemo(() => client ?? createMonitoringClient(apiBase), [client, apiBase]);
+  if (client) {
+    return <GrowthTrackerView site={site} apiBase={apiBase} client={client} focus={focus} />;
+  }
+  return <LiveGrowthTracker site={site} apiBase={apiBase} focus={focus} />;
+}
+
+function LiveGrowthTracker({
+  site,
+  apiBase,
+  focus,
+}: {
+  site: string;
+  apiBase: string;
+  focus: TrackerFocus;
+}) {
+  const listFn = useServerFn(listMonitoringRuns);
+  const triggerFn = useServerFn(triggerMonitoringSample);
+  const listRef = useRef(listFn);
+  const triggerRef = useRef(triggerFn);
+  listRef.current = listFn;
+  triggerRef.current = triggerFn;
+  const client = useMemo<MonitoringClient>(
+    () => ({
+      listRuns: (value) =>
+        listRef.current({ data: value }).then((result) => {
+          if (!result.ok) throw new Error(result.message);
+          return result.data;
+        }),
+      triggerRun: (value) =>
+        triggerRef.current({ data: value }).then((result) => {
+          if (!result.ok) throw new Error(result.message);
+          return result.data;
+        }),
+    }),
+    [],
+  );
+  return <GrowthTrackerView site={site} apiBase={apiBase} client={client} focus={focus} />;
+}
+
+function GrowthTrackerView({
+  site,
+  apiBase,
+  client,
+  focus,
+}: {
+  site: string;
+  apiBase: string;
+  client: MonitoringClient;
+  focus: TrackerFocus;
+}) {
+  void apiBase;
   const [phase, setPhase] = useState<
     | { status: "loading" }
     | { status: "error"; message: string }
@@ -57,8 +110,8 @@ export function GrowthTracker({
     }
     let cancelled = false;
     setPhase({ status: "loading" });
-    resolved
-      .listRuns(site)
+    const load: Promise<MonitoringRunsResponse> = client.listRuns(site);
+    load
       .then((data) => {
         if (!cancelled) setPhase({ status: "ready", table: trackerTable(data.runs) });
       })
@@ -72,7 +125,7 @@ export function GrowthTracker({
     return () => {
       cancelled = true;
     };
-  }, [resolved, site, reloadKey]);
+  }, [client, site, reloadKey]);
 
   async function onTrigger() {
     if (!site.trim() || triggering) return;
@@ -80,7 +133,7 @@ export function GrowthTracker({
     setTriggerError(null);
     setTriggerNote(null);
     try {
-      await resolved.triggerRun(site);
+      await client.triggerRun(site);
       setTriggerNote("Sample requested. Stored runs are loading again.");
       setReloadKey((value) => value + 1);
     } catch (error: unknown) {
@@ -229,6 +282,8 @@ function RunFrame({ table, children }: { table: TrackerTable; children: ReactNod
         {table.week ? ` · ${table.week}` : ""}
         {stamp ? ` · ${stamp}` : ""}
         {` · Run ${table.runId}`}
+        {table.runStatus ? ` · ${table.runStatus}` : ""}
+        {` · ${table.rows.length} stored ${table.rows.length === 1 ? "row" : "rows"}`}
         {table.promptSetId ? ` · Prompt set ${table.promptSetId}` : ""}
       </p>
       <p className="text-sm text-[#3c3758]">

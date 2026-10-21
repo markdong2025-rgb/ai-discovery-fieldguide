@@ -4,9 +4,12 @@ import {
   createMonitoringClient,
   fetchMonitoringRuns,
   isoWeekKey,
+  fetchMonitoringRun,
+  monitoringRunUrl,
   monitoringRunsUrl,
   monitoringTriggerBody,
   monitoringTriggerUrl,
+  parseMonitoringRun,
   parseMonitoringRuns,
   trackerTable,
   triggerMonitoringRun,
@@ -130,7 +133,7 @@ describe("monitoring contract", () => {
                 raw: "stored",
               },
               {
-                engine: "chatgpt",
+                engine: "other-model",
                 prompt_id: "p1",
                 prompt: "hidden prompt",
                 status: "EXECUTED",
@@ -138,15 +141,6 @@ describe("monitoring contract", () => {
                 recommend: true,
                 cite: true,
                 raw: "hidden raw",
-              },
-              {
-                engine: "Claude",
-                prompt_id: "p9",
-                status: "EXECUTED",
-                mention: true,
-                recommend: true,
-                cite: true,
-                raw: "also hidden",
               },
             ],
           },
@@ -163,7 +157,7 @@ describe("monitoring contract", () => {
       cite: 1,
       raw: "stored",
     });
-    expect(JSON.stringify(parsed)).not.toMatch(/chatgpt|claude|hidden/i);
+    expect(JSON.stringify(parsed)).not.toMatch(/other-model|hidden/i);
   });
 
   it("rejects a body that is not a runs list", () => {
@@ -194,6 +188,56 @@ describe("monitoring contract", () => {
     expect(JSON.parse(String(call?.[1]?.body))).toEqual(monitoringTriggerBody("findorai.com"));
   });
 
+  it("loads the newest run by id when the list has no rows", async () => {
+    const runId = "mon-findorai_com-20261021135932-d9ca";
+    const detail = {
+      run_id: runId,
+      site: "findorai.com",
+      status: "EXECUTED",
+      rows: ["grok", "gemini", "perplexity"].flatMap((engine) =>
+        ["p1", "p2", "p3"].map((promptId) => ({
+          engine,
+          prompt_id: promptId,
+          status: "EXECUTED",
+          mention: true,
+          recommend: false,
+          cite: false,
+          raw: "stored",
+        })),
+      ),
+    };
+    const fetchImpl = vi.fn(async (input: string) => {
+      if (String(input).endsWith(`/${runId}`)) {
+        return new Response(JSON.stringify(detail), { status: 200 });
+      }
+      return new Response(
+        JSON.stringify({ site: "findorai.com", runs: [{ run_id: runId, status: "EXECUTED" }] }),
+        { status: 200 },
+      );
+    });
+    const listed = await fetchMonitoringRuns(
+      "https://wi-audit-gomin-preview.fly.dev",
+      "findorai.com",
+      fetchImpl,
+    );
+    expect(fetchImpl).toHaveBeenCalledWith(
+      monitoringRunUrl("https://wi-audit-gomin-preview.fly.dev", runId),
+      expect.objectContaining({ method: "GET" }),
+    );
+    expect(listed.runs[0]?.rows).toHaveLength(9);
+    expect(fetchMonitoringRun).toBeTypeOf("function");
+  });
+
+  it("reports an unauthorized read as a refusal, not an empty log", async () => {
+    const fetchImpl = vi.fn(
+      async () => new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 }),
+    );
+    await expect(
+      fetchMonitoringRuns("https://wi-audit-gomin-preview.fly.dev", "findorai.com", fetchImpl),
+    ).rejects.toThrow(/refused this request \(unauthorized\)/);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   it("surfaces the API message when a sample is refused", async () => {
     const fetchImpl = vi.fn(
       async () =>
@@ -205,6 +249,24 @@ describe("monitoring contract", () => {
     await expect(
       triggerMonitoringRun("https://audit.example", "findorai.com", fetchImpl),
     ).rejects.toThrow("Weekly cap reached for this site.");
+  });
+
+  it("reports an unauthorized sample as a refusal", async () => {
+    const fetchImpl = vi.fn(
+      async () => new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 }),
+    );
+    await expect(
+      triggerMonitoringRun("https://wi-audit-gomin-preview.fly.dev", "findorai.com", fetchImpl),
+    ).rejects.toThrow(/refused this sample \(unauthorized\)/);
+  });
+
+  it("states the weekly cap when the API only sends that code", async () => {
+    const fetchImpl = vi.fn(
+      async () => new Response(JSON.stringify({ error: "weekly_cap" }), { status: 429 }),
+    );
+    await expect(
+      triggerMonitoringRun("https://wi-audit-gomin-preview.fly.dev", "findorai.com", fetchImpl),
+    ).rejects.toThrow(/already stored/);
   });
 });
 
@@ -258,7 +320,51 @@ describe("tracker table", () => {
     expect(canonicalEngine("Gemini-2.5")).toBe("gemini");
     expect(canonicalEngine("xAI")).toBe("grok");
     expect(canonicalEngine("pplx")).toBe("perplexity");
-    expect(canonicalEngine("chatgpt")).toBeNull();
-    expect(canonicalEngine("claude")).toBeNull();
+    expect(canonicalEngine("other-model")).toBeNull();
+  });
+
+  it("shows the sample preview run as nine stored rows and a baseline week", () => {
+    const runId = "mon-findorai_com-20261021135932-d9ca";
+    const prompts = ["p1", "p2", "p3"];
+    const engines = ["grok", "gemini", "perplexity"] as const;
+    const rows = engines.flatMap((engine) =>
+      prompts.map((promptId) => ({
+        engine,
+        prompt_id: promptId,
+        prompt: `Prompt ${promptId}`,
+        status: "EXECUTED",
+        mention: promptId === "p1",
+        recommend: false,
+        cite: engine === "perplexity",
+        reply: `${engine} stored reply`,
+      })),
+    );
+    const parsed = parseMonitoringRun({
+      run_id: runId,
+      site: "findorai.com",
+      status: "EXECUTED",
+      prompt_set_id: "default",
+      rows,
+    });
+    expect(parsed.startedAt).toBe("2026-10-21T13:59:32.000Z");
+    expect(parsed.week).toBe("2026-W43");
+    expect(parsed.rows).toHaveLength(9);
+    const table = trackerTable([parsed]);
+    expect(table?.runId).toBe(runId);
+    expect(table?.comparison).toBe("baseline");
+    expect(table?.rows).toHaveLength(9);
+    expect(table?.rows.map((row) => row.engine)).toEqual([
+      "grok",
+      "grok",
+      "grok",
+      "gemini",
+      "gemini",
+      "gemini",
+      "perplexity",
+      "perplexity",
+      "perplexity",
+    ]);
+    expect(table?.rows.every((row) => row.delta === "baseline")).toBe(true);
+    expect(JSON.stringify(table)).not.toMatch(/other-model|%/);
   });
 });

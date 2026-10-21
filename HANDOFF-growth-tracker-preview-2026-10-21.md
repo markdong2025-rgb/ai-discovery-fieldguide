@@ -23,7 +23,13 @@ The sample report, including its illustrative percentages, is unchanged and is n
 
 ## API contract
 
-Parent will deploy gomin-preview with the monitoring endpoints. This UI calls `WI_API_BASE_URL` (default `https://wi-audit-gomin.fly.dev`). Shapes live in `src/lib/monitoring.ts`.
+The preview API is live at `https://wi-audit-gomin-preview.fly.dev` (health `0.2.13-growth-monitor`, `MONITORING_ENABLED` on, price arm `$29.99`). `fly.toml` for `wi-audit-ui-preview` sets `WI_API_BASE_URL` to that host. The production UI app is unchanged. The browser calls a same-origin server function. That function calls `WI_API_BASE_URL`. Shapes live in `src/lib/monitoring.ts`.
+
+`GET {apiBase}/api/monitoring/runs?site={host}` then `GET {apiBase}/api/monitoring/runs/{run_id}` for the newest run, so a summary list still shows that run's rows.
+
+A public read of `GET /api/monitoring/runs?site=findorai.com` and `GET /api/monitoring/runs/mon-findorai_com-20261021135932-d9ca` on 2026-10-21 returned HTTP 401 `{"error":"unauthorized"}`, including from the preview UI origin. OpenAPI lists optional `X-Internal-Token`, and the preview CORS allow-list does not include that header. The tracker shows the refusal sentence. It does not draw an empty log and it does not invent the nine rows.
+
+When the same endpoints return the stored run, the table is one row per stored row. The sample id `mon-findorai_com-20261021135932-d9ca` is one EXECUTED batch. Nine stored rows (three prompts by Grok, Gemini, and Perplexity) render as nine table rows, ordered Grok, then Gemini, then Perplexity. The id's timestamp is 2026-10-21 13:59:32 UTC, ISO week 2026-W43. With no earlier week, the change column is baseline. Mention, recommend, and cite are the stored labels. Raw text expands on the row.
 
 `GET {apiBase}/api/monitoring/runs?site={host}`
 
@@ -67,7 +73,7 @@ Parent will deploy gomin-preview with the monitoring endpoints. This UI calls `W
 }
 ```
 
-HTTP 404, 405, and 501 render “Monitoring runs are not available from this API yet.” That is not an empty log. An empty `runs` array is the empty log. A non-OK JSON body shows `message` or `error`. Suggested preview site: `findorai.com`. The cap of 3 prompts by 3 engines per week stays on the API.
+HTTP 404, 405, and 501 render “Monitoring runs are not available from this API yet.” That is not an empty log. An empty `runs` array is the empty log. HTTP 401 renders the refusal sentence. POST HTTP 429 with `weekly_cap`, or a message, says this week's sample is already stored and does not start another run. A non-OK JSON body prefers `message`. Suggested preview site: `findorai.com`. The cap of 3 prompts by 3 engines per week stays on the API.
 
 ## Checks
 

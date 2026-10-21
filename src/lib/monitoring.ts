@@ -1,10 +1,12 @@
 /**
  * Preview contract for scheduled mention sampling.
  *
- * The parent API (T-GROW-01 / T-GROW-02) is not on this repo. This client calls
- * `WI_API_BASE_URL` and renders only what that response stores.
+ * Live preview API: `https://wi-audit-gomin-preview.fly.dev`
+ * (health `0.2.13-growth-monitor`). The page calls `WI_API_BASE_URL`.
+ * Production stays on its own host. This client renders only stored rows.
  *
  * GET  {apiBase}/api/monitoring/runs?site={host}
+ * GET  {apiBase}/api/monitoring/runs/{run_id}
  * POST {apiBase}/api/monitoring/runs
  *
  * GET 200:
@@ -44,8 +46,12 @@
  * { "site": "findorai.com", "prompt_set_id": "default", "engines": ["grok", "gemini", "perplexity"] }
  *
  * POST 200/202 may return `{ "run_id", "status" }` or an empty body.
+ * POST 429 with `weekly_cap` means this week's batch is already stored.
+ * HTTP 401 is a refusal. It is not an empty log.
  * HTTP 404, 405, and 501 mean the endpoint is not on this API yet.
- * Engines other than Grok, Gemini, and Perplexity are omitted and never labeled.
+ * The list call is followed by GET of the newest run id so a summary list
+ * still shows that run's rows. Engines other than Grok, Gemini, and
+ * Perplexity are omitted and never labeled.
  */
 
 import { normalizeApiBase } from "./api-base";
@@ -135,6 +141,10 @@ export function monitoringRunsUrl(apiBase: string, site: string): string {
   const url = new URL(`${normalizeApiBase(apiBase)}/api/monitoring/runs`);
   url.searchParams.set("site", site);
   return url.toString();
+}
+
+export function monitoringRunUrl(apiBase: string, runId: string): string {
+  return `${normalizeApiBase(apiBase)}/api/monitoring/runs/${encodeURIComponent(runId)}`;
 }
 
 export function monitoringTriggerUrl(apiBase: string): string {
@@ -370,6 +380,14 @@ export function parseMonitoringRuns(payload: unknown, requestedSite = ""): Monit
   };
 }
 
+export function parseMonitoringRun(payload: unknown): MonitoringRun {
+  const record = asRecord(payload);
+  const nested = record ? asRecord(record["run"]) : null;
+  const candidate = nested ?? record;
+  if (!candidate) throw new MonitoringContractError();
+  return parseRun(candidate, textField(candidate, "site") ?? "");
+}
+
 export function createMonitoringClient(
   apiBase: string,
   fetchImpl: FetchLike = globalThis.fetch,
@@ -404,10 +422,53 @@ export async function fetchMonitoringRuns(
   if (!response.ok) {
     throw new MonitoringRequestError(
       response.status,
-      readErrorMessage(text) ?? `Monitoring runs returned HTTP ${response.status}.`,
+      failureMessage(response.status, text) ?? `Monitoring runs returned HTTP ${response.status}.`,
     );
   }
-  return parseMonitoringRuns(parseJson(text), site);
+  const listed = parseMonitoringRuns(parseJson(text), site);
+  const { latest } = selectLatestAndPrior(listed.runs);
+  if (!latest) return listed;
+  try {
+    const detail = await fetchMonitoringRun(apiBase, latest.runId, fetchImpl);
+    if (detail.rows.length === 0 && latest.rows.length > 0) return listed;
+    return {
+      site: listed.site || detail.site,
+      runs: listed.runs.map((run) => (run.runId === detail.runId ? mergeRun(run, detail) : run)),
+    };
+  } catch (error) {
+    if (latest.rows.length > 0) return listed;
+    throw error;
+  }
+}
+
+export async function fetchMonitoringRun(
+  apiBase: string,
+  runId: string,
+  fetchImpl: FetchLike = globalThis.fetch,
+): Promise<MonitoringRun> {
+  let response: Response;
+  try {
+    response = await fetchImpl(monitoringRunUrl(apiBase, runId), {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    });
+  } catch {
+    throw new MonitoringRequestError(0, "Monitoring runs could not be loaded.");
+  }
+  const text = await response.text();
+  if (isMissingEndpoint(response.status)) {
+    throw new MonitoringRequestError(
+      response.status,
+      "Monitoring runs are not available from this API yet.",
+    );
+  }
+  if (!response.ok) {
+    throw new MonitoringRequestError(
+      response.status,
+      failureMessage(response.status, text) ?? `Monitoring runs returned HTTP ${response.status}.`,
+    );
+  }
+  return parseMonitoringRun(parseJson(text));
 }
 
 export async function triggerMonitoringRun(
@@ -435,7 +496,8 @@ export async function triggerMonitoringRun(
   if (!response.ok) {
     throw new MonitoringRequestError(
       response.status,
-      readErrorMessage(text) ?? `Monitoring sample returned HTTP ${response.status}.`,
+      failureMessage(response.status, text, "sample") ??
+        `Monitoring sample returned HTTP ${response.status}.`,
     );
   }
   if (!text.trim()) return { status: "accepted" };
@@ -462,16 +524,43 @@ function parseJson(text: string): unknown {
   }
 }
 
-function readErrorMessage(text: string): string | null {
-  if (!text.trim()) return null;
-  try {
-    const body = JSON.parse(text) as { message?: unknown; error?: unknown };
-    if (typeof body.message === "string" && body.message.trim()) return body.message.trim();
-    if (typeof body.error === "string" && body.error.trim()) return body.error.trim();
-  } catch {
-    return null;
+const WEEKLY_CAP_MESSAGE =
+  "This week's sample is already stored. The weekly cap is one batch for this site. No new run was started.";
+
+const UNAUTHORIZED_READ =
+  "The monitoring API refused this request (unauthorized). No runs were loaded, and this is not an empty log.";
+
+const UNAUTHORIZED_SAMPLE =
+  "The monitoring API refused this sample (unauthorized). No new run was started.";
+
+function failureMessage(status: number, text: string, purpose: "read" | "sample" = "read"): string | null {
+  const { code, message } = readErrorParts(text);
+  const token = (code ?? message ?? "").toLowerCase();
+  if (status === 429 || token === "weekly_cap") {
+    if (message && message.toLowerCase() !== "weekly_cap") return message;
+    return WEEKLY_CAP_MESSAGE;
   }
-  return null;
+  if (status === 401 || token === "unauthorized") {
+    return purpose === "sample" ? UNAUTHORIZED_SAMPLE : UNAUTHORIZED_READ;
+  }
+  return message ?? code;
+}
+
+function readErrorParts(text: string): { code: string | null; message: string | null } {
+  if (!text.trim()) return { code: null, message: null };
+  try {
+    const body = JSON.parse(text) as { message?: unknown; error?: unknown; detail?: unknown };
+    const code = typeof body.error === "string" && body.error.trim() ? body.error.trim() : null;
+    const message =
+      typeof body.message === "string" && body.message.trim()
+        ? body.message.trim()
+        : typeof body.detail === "string" && body.detail.trim()
+          ? body.detail.trim()
+          : null;
+    return { code, message };
+  } catch {
+    return { code: null, message: null };
+  }
 }
 
 function textField(record: Record<string, unknown>, key: string): string | null {
@@ -479,15 +568,36 @@ function textField(record: Record<string, unknown>, key: string): string | null 
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
+function mergeRun(listed: MonitoringRun, detail: MonitoringRun): MonitoringRun {
+  return {
+    ...listed,
+    ...detail,
+    site: detail.site || listed.site,
+    week: detail.week ?? listed.week,
+    startedAt: detail.startedAt ?? listed.startedAt,
+    status: detail.status ?? listed.status,
+    promptSetId: detail.promptSetId ?? listed.promptSetId,
+    rows: detail.rows.length > 0 ? detail.rows : listed.rows,
+  };
+}
+
 function parseRun(value: unknown, fallbackSite: string): MonitoringRun {
   const record = asRecord(value);
-  const runId = record ? textField(record, "run_id") : null;
-  const rows = record ? record["rows"] : undefined;
-  if (!record || !runId || !Array.isArray(rows)) throw new MonitoringContractError();
-  const startedAt = parseStamp(record["started_at"]);
+  const runId = record
+    ? (textField(record, "run_id") ?? textField(record, "runId") ?? textField(record, "id"))
+    : null;
+  const rows = record ? (record["rows"] ?? record["results"] ?? record["evidence"]) : undefined;
+  if (!record || !runId) throw new MonitoringContractError();
+  const rowList = Array.isArray(rows) ? rows : [];
+  const startedAt =
+    parseStamp(record["started_at"]) ??
+    parseStamp(record["startedAt"]) ??
+    parseStamp(record["created_at"]) ??
+    parseStamp(record["createdAt"]) ??
+    stampFromRunId(runId);
   const week = parseWeek(record["week"]) ?? (startedAt ? isoWeekKey(startedAt) : null);
   const parsedRows: MonitoringRow[] = [];
-  rows.forEach((row, index) => {
+  rowList.forEach((row, index) => {
     const parsed = parseRow(row, index);
     if (parsed) parsedRows.push(parsed);
   });
@@ -497,30 +607,42 @@ function parseRun(value: unknown, fallbackSite: string): MonitoringRun {
     week,
     startedAt,
     status: textField(record, "status"),
-    promptSetId: textField(record, "prompt_set_id"),
+    promptSetId: textField(record, "prompt_set_id") ?? textField(record, "promptSetId"),
     rows: parsedRows,
   };
 }
 
 function parseRow(value: unknown, index: number): MonitoringRow | null {
   const record = asRecord(value);
-  const engineRaw = record ? record["engine"] : undefined;
+  const engineRaw = record ? (record["engine"] ?? record["model"] ?? record["engine_id"]) : undefined;
   if (!record || typeof engineRaw !== "string") return null;
   const engine = canonicalEngine(engineRaw);
   if (!engine) return null;
   const promptIdRaw = record["prompt_id"] ?? record["promptId"];
   const promptId =
     typeof promptIdRaw === "string" && promptIdRaw.trim() ? promptIdRaw.trim() : `row-${index + 1}`;
+  const signals = asRecord(record["signals"]);
   return {
     engine,
     promptId,
-    prompt: textField(record, "prompt") ?? promptId,
+    prompt: textField(record, "prompt") ?? textField(record, "question") ?? promptId,
     status: parseStatus(record["status"]),
-    mention: parseSignal(record["mention"]),
-    recommend: parseSignal(record["recommend"]),
-    cite: parseSignal(record["cite"]),
-    raw: parseRaw(record["raw"]),
+    mention: parseSignal(record["mention"] ?? record["mentioned"] ?? signals?.["mention"]),
+    recommend: parseSignal(
+      record["recommend"] ?? record["recommended"] ?? signals?.["recommend"],
+    ),
+    cite: parseSignal(record["cite"] ?? record["cited"] ?? signals?.["cite"]),
+    raw: parseRaw(record["raw"] ?? record["reply"] ?? record["raw_reply"] ?? record["response"]),
   };
+}
+
+function stampFromRunId(runId: string): string | null {
+  const match = /-(\d{14})-/.exec(runId);
+  if (!match?.[1]) return null;
+  const stamp = match[1];
+  return parseStamp(
+    `${stamp.slice(0, 4)}-${stamp.slice(4, 6)}-${stamp.slice(6, 8)}T${stamp.slice(8, 10)}:${stamp.slice(10, 12)}:${stamp.slice(12, 14)}.000Z`,
+  );
 }
 
 function parseStatus(value: unknown): string {
