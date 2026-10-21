@@ -56,6 +56,20 @@ describe("sample report shell", () => {
     );
   });
 
+  it("keeps overview KPI copy inside equal-height cards", () => {
+    render(<SampleReportShell section="overview" />);
+    const cards = ["Mention Rate", "Recommendation Rate", "Citation Rate", "Competitor Gap"].map(
+      (label) => screen.getByRole("article", { name: label }),
+    );
+    expect(cards).toHaveLength(4);
+    for (const card of cards) {
+      expect(card.className).toContain("min-w-0");
+      expect(card.className).toContain("overflow-hidden");
+      expect(card.className).toContain("h-full");
+      expect(card.querySelector("h2")?.className).toContain("break-words");
+    }
+  });
+
   it("keeps the website audit page on page clarity, not the visibility rates", () => {
     render(<SampleReportShell section="website-audit" />);
     const region = screen.getByRole("region", { name: "Website Audit" });

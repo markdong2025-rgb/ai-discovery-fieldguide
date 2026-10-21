@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import {
   SAMPLE_ASSISTANTS,
   SAMPLE_BRANDS,
@@ -84,7 +84,57 @@ function DataTable({
   );
 }
 
-function MentionChart({ sub }: { sub: "h2" | "h3" }) {
+function KpiCard({
+  kpi,
+  sub,
+  featured = false,
+}: {
+  kpi: { id: string; label: string; value: string; detail: string };
+  sub: "h2" | "h3";
+  featured?: boolean;
+}) {
+  return (
+    <article
+      aria-label={kpi.label}
+      data-kpi={kpi.id}
+      className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-[#eeeaf8] p-3"
+    >
+      <Heading
+        level={sub}
+        className="text-[11px] font-medium leading-tight break-words text-[#5c5878] [overflow-wrap:anywhere]"
+      >
+        {kpi.label}
+      </Heading>
+      <p
+        className={
+          featured
+            ? "mt-2 text-3xl font-semibold tracking-tight text-[#1b1733] sm:text-4xl"
+            : "mt-2 text-2xl font-semibold tracking-tight text-[#1b1733]"
+        }
+      >
+        {kpi.value}
+      </p>
+      <p className="mt-1 text-[11px] leading-snug break-words text-[#6d698c] [overflow-wrap:anywhere]">
+        {kpi.detail}
+      </p>
+    </article>
+  );
+}
+
+function KpiGrid({ sub }: { sub: "h2" | "h3" }) {
+  const kpis = sampleKpis();
+  return (
+    <div className="@container min-w-0">
+      <div className="grid auto-rows-fr grid-cols-2 items-stretch gap-2 @min-[36rem]:grid-cols-4">
+        {kpis.map((kpi) => (
+          <KpiCard key={kpi.id} kpi={kpi} sub={sub} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MentionChart({ sub, compact = false }: { sub: "h2" | "h3"; compact?: boolean }) {
   const groups = mentionBars();
   return (
     <div className="rounded-xl border border-[#eeeaf8] p-3">
@@ -104,7 +154,7 @@ function MentionChart({ sub }: { sub: "h2" | "h3" }) {
         ))}
       </ul>
       <div
-        className="mt-3 flex h-36 items-end gap-3"
+        className={compact ? "mt-3 flex h-24 items-end gap-3" : "mt-3 flex h-36 items-end gap-3"}
         role="img"
         aria-label={`Mention rates. ${chartSummary()}.`}
       >
@@ -134,28 +184,11 @@ function MentionChart({ sub }: { sub: "h2" | "h3" }) {
   );
 }
 
-function OverviewBody({ sub }: { sub: "h2" | "h3" }) {
-  const kpis = sampleKpis();
+function OverviewBody({ sub, compact = false }: { sub: "h2" | "h3"; compact?: boolean }) {
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-        {kpis.map((kpi) => (
-          <article
-            key={kpi.id}
-            aria-label={kpi.label}
-            className="rounded-xl border border-[#eeeaf8] p-3"
-          >
-            <Heading level={sub} className="text-xs text-[#5c5878]">
-              {kpi.label}
-            </Heading>
-            <p className="mt-2 text-2xl font-semibold tracking-tight text-[#1b1733] sm:text-3xl">
-              {kpi.value}
-            </p>
-            <p className="mt-1 text-[11px] leading-snug text-[#6d698c]">{kpi.detail}</p>
-          </article>
-        ))}
-      </div>
-      <MentionChart sub={sub} />
+    <div className={compact ? "space-y-3" : "space-y-4"}>
+      <KpiGrid sub={sub} />
+      <MentionChart sub={sub} compact={compact} />
       <div className="grid gap-2 sm:grid-cols-2">
         <article className="rounded-xl border border-[#eeeaf8] p-3">
           <Heading level={sub} className="text-sm font-semibold text-[#1b1733]">
@@ -216,13 +249,7 @@ function MentionsBody({ sub }: { sub: "h2" | "h3" }) {
   ).join(", ");
   return (
     <div className="space-y-4">
-      <article aria-label={kpi.label} className="rounded-xl border border-[#eeeaf8] p-4">
-        <Heading level={sub} className="text-xs text-[#5c5878]">
-          {kpi.label}
-        </Heading>
-        <p className="mt-2 text-4xl font-semibold tracking-tight text-[#1b1733]">{kpi.value}</p>
-        <p className="mt-1 text-sm text-[#6d698c]">{kpi.detail}</p>
-      </article>
+      <KpiCard kpi={kpi} sub={sub} featured />
       <DataTable
         caption="Mentions by assistant"
         headers={["Assistant", "Answers", "Northwind", "Harbor", "Keel"]}
@@ -263,13 +290,7 @@ function RecommendationsBody({ sub }: { sub: "h2" | "h3" }) {
   });
   return (
     <div className="space-y-4">
-      <article aria-label={kpi.label} className="rounded-xl border border-[#eeeaf8] p-4">
-        <Heading level={sub} className="text-xs text-[#5c5878]">
-          {kpi.label}
-        </Heading>
-        <p className="mt-2 text-4xl font-semibold tracking-tight text-[#1b1733]">{kpi.value}</p>
-        <p className="mt-1 text-sm text-[#6d698c]">{kpi.detail}</p>
-      </article>
+      <KpiCard kpi={kpi} sub={sub} featured />
       <p className="text-sm leading-relaxed text-[#5c5878]">
         {namedOnly} answers name Northwind and do not recommend it. A name alone is not counted
         here.
@@ -317,13 +338,7 @@ function CitationsBody({ sub }: { sub: "h2" | "h3" }) {
   const split = sampleReport.citationSplit.northwind;
   return (
     <div className="space-y-4">
-      <article aria-label={kpi.label} className="rounded-xl border border-[#eeeaf8] p-4">
-        <Heading level={sub} className="text-xs text-[#5c5878]">
-          {kpi.label}
-        </Heading>
-        <p className="mt-2 text-4xl font-semibold tracking-tight text-[#1b1733]">{kpi.value}</p>
-        <p className="mt-1 text-sm text-[#6d698c]">{kpi.detail}</p>
-      </article>
+      <KpiCard kpi={kpi} sub={sub} featured />
       <p className="text-sm leading-relaxed text-[#5c5878]">
         {split.withRecommendation} of the {totals.northwind.recommendations} recommendations cite{" "}
         {sampleBrand("northwind").domain}. {split.mentionOnly} answers cite the domain and do not
@@ -382,13 +397,7 @@ function CompetitorsBody({ sub }: { sub: "h2" | "h3" }) {
   });
   return (
     <div className="space-y-4">
-      <article aria-label={kpi.label} className="rounded-xl border border-[#eeeaf8] p-4">
-        <Heading level={sub} className="text-xs text-[#5c5878]">
-          {kpi.label}
-        </Heading>
-        <p className="mt-2 text-4xl font-semibold tracking-tight text-[#1b1733]">{kpi.value}</p>
-        <p className="mt-1 text-sm text-[#6d698c]">{kpi.detail}</p>
-      </article>
+      <KpiCard kpi={kpi} sub={sub} featured />
       <DataTable
         caption="Brand comparison"
         headers={["Brand", "Mentions", "Mention rate", "Recommendations", "Citations"]}
@@ -559,10 +568,18 @@ function WebsiteAuditBody({ sub }: { sub: "h2" | "h3" }) {
   );
 }
 
-function SectionBody({ section, sub }: { section: SampleSectionId; sub: "h2" | "h3" }) {
+function SectionBody({
+  section,
+  sub,
+  compact = false,
+}: {
+  section: SampleSectionId;
+  sub: "h2" | "h3";
+  compact?: boolean;
+}) {
   switch (section) {
     case "overview":
-      return <OverviewBody sub={sub} />;
+      return <OverviewBody sub={sub} compact={compact} />;
     case "mentions":
       return <MentionsBody sub={sub} />;
     case "recommendations":
@@ -578,32 +595,70 @@ function SectionBody({ section, sub }: { section: SampleSectionId; sub: "h2" | "
   }
 }
 
+const tabClass = (current: boolean) =>
+  current
+    ? "block w-full rounded-lg bg-[#efeaff] px-2 py-1 text-left text-xs font-medium text-[#4338ca]"
+    : "block w-full rounded-lg px-2 py-1 text-left text-xs text-[#5c5878] hover:bg-[#f6f5fb]";
+
 export function SampleReportShell({
   section,
   heading = "h1",
   variant = "page",
+  onSelectSection,
 }: {
   section: SampleSectionId;
   heading?: "h1" | "h2";
   variant?: "embedded" | "page";
+  /** When set, tabs swap this shell in place and do not follow /sample/* links. */
+  onSelectSection?: (section: SampleSectionId) => void;
 }) {
   const page = sampleSection(section);
   const sub = heading === "h1" ? "h2" : "h3";
+  const embedded = variant === "embedded";
+  const inline = embedded && onSelectSection != null;
   const titleClass =
     variant === "page"
       ? "text-2xl font-semibold tracking-tight text-[#1b1733]"
       : "text-base font-semibold text-[#1b1733]";
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (!onSelectSection) return;
+    const index = SAMPLE_NAV.findIndex((item) => item.id === section);
+    let next = index;
+    if (event.key === "ArrowDown") next = (index + 1) % SAMPLE_NAV.length;
+    else if (event.key === "ArrowUp") next = (index - 1 + SAMPLE_NAV.length) % SAMPLE_NAV.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = SAMPLE_NAV.length - 1;
+    else return;
+    event.preventDefault();
+    const id = SAMPLE_NAV[next]?.id;
+    if (!id) return;
+    onSelectSection(id);
+    document.getElementById(`sample-tab-${id}`)?.focus();
+  }
+
   return (
     <section
       aria-label={page.title}
       data-section={section}
-      className="overflow-hidden rounded-3xl border border-[#e6e3f5] bg-white shadow-[0_30px_80px_-42px_rgba(67,56,202,0.45)]"
+      data-sample-layout={inline ? "inline" : variant}
+      className={
+        embedded
+          ? "flex flex-col overflow-hidden rounded-3xl border border-[#e6e3f5] bg-white shadow-[0_30px_80px_-42px_rgba(67,56,202,0.45)] lg:h-full lg:min-h-0"
+          : "overflow-hidden rounded-3xl border border-[#e6e3f5] bg-white shadow-[0_30px_80px_-42px_rgba(67,56,202,0.45)]"
+      }
     >
-      <p className="bg-[#efeaff] px-4 py-2 text-xs font-medium text-[#4338ca]">
+      <p className="shrink-0 bg-[#efeaff] px-4 py-2 text-xs font-medium text-[#4338ca]">
         {SAMPLE_DISCLOSURE}
       </p>
-      <div className="grid md:grid-cols-[11rem_minmax(0,1fr)]">
-        <div className="border-b border-[#eeeaf8] bg-[#fcfbff] p-3 md:border-b-0 md:border-r">
+      <div
+        className={
+          embedded
+            ? "grid md:grid-cols-[11rem_minmax(0,1fr)] lg:min-h-0 lg:flex-1"
+            : "grid md:grid-cols-[11rem_minmax(0,1fr)]"
+        }
+      >
+        <div className="border-b border-[#eeeaf8] bg-[#fcfbff] p-3 md:overflow-y-auto md:border-b-0 md:border-r">
           <p className="flex items-center gap-1.5 px-2 text-xs font-semibold text-[#1b1733]">
             <span className="text-[#5347f5]" aria-hidden="true">
               ✦
@@ -611,37 +666,80 @@ export function SampleReportShell({
             Findora AI
           </p>
           <nav aria-label="Report sections" className="mt-2">
-            <ul className="space-y-0.5">
-              {SAMPLE_NAV.map((item) => {
-                const current = item.id === section;
-                return (
-                  <li key={item.id}>
-                    <a
-                      href={item.href}
-                      aria-current={current ? "page" : undefined}
-                      className={
-                        current
-                          ? "block rounded-lg bg-[#efeaff] px-2 py-1 text-xs font-medium text-[#4338ca]"
-                          : "block rounded-lg px-2 py-1 text-xs text-[#5c5878] hover:bg-[#f6f5fb]"
-                      }
+            {inline ? (
+              <div
+                role="tablist"
+                aria-orientation="vertical"
+                aria-label="Report sections"
+                className="space-y-0.5"
+                onKeyDown={onTabKeyDown}
+              >
+                {SAMPLE_NAV.map((item) => {
+                  const current = item.id === section;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      id={`sample-tab-${item.id}`}
+                      aria-selected={current}
+                      aria-controls="sample-panel"
+                      tabIndex={current ? 0 : -1}
+                      onClick={() => onSelectSection(item.id)}
+                      className={tabClass(current)}
                     >
                       {item.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <ul className="space-y-0.5">
+                {SAMPLE_NAV.map((item) => {
+                  const current = item.id === section;
+                  return (
+                    <li key={item.id}>
+                      <a
+                        href={item.href}
+                        aria-current={current ? "page" : undefined}
+                        className={tabClass(current)}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </nav>
         </div>
-        <div className={variant === "page" ? "space-y-4 p-4 sm:p-6" : "space-y-4 p-4"}>
-          <header>
-            <Heading level={heading} className={titleClass}>
-              {page.title}
-            </Heading>
+        <div className={embedded ? "flex flex-col p-4 lg:min-h-0" : "space-y-4 p-4 sm:p-6"}>
+          <header className={embedded ? "shrink-0" : undefined}>
+            <div className="flex items-start justify-between gap-3">
+              <Heading level={heading} className={titleClass}>
+                {page.title}
+              </Heading>
+              {embedded ? (
+                <a
+                  href="/sample/overview"
+                  className="shrink-0 text-[11px] font-medium text-[#4338ca] underline-offset-2 hover:underline"
+                >
+                  View full sample
+                </a>
+              ) : null}
+            </div>
             <p className="mt-1 text-xs text-[#6d698c]">{sampleMetaLine()}</p>
             <p className="mt-2 text-sm leading-relaxed text-[#5c5878]">{sectionLede(section)}</p>
           </header>
-          <SectionBody section={section} sub={sub} />
+          <div
+            id={inline ? "sample-panel" : undefined}
+            role={inline ? "tabpanel" : undefined}
+            aria-labelledby={inline ? `sample-tab-${section}` : undefined}
+            data-testid={embedded ? "sample-panel" : undefined}
+            className={embedded ? "mt-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto" : undefined}
+          >
+            <SectionBody section={section} sub={sub} compact={embedded} />
+          </div>
         </div>
       </div>
     </section>
