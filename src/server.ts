@@ -2,7 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-import { NOINDEX_ROBOTS, isNoindexPath } from "./lib/seo";
+import { robotsTagForRequest } from "./lib/seo";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -46,17 +46,12 @@ function isH3SwallowedErrorBody(body: string): boolean {
 }
 
 function withNoindex(request: Request, response: Response): Response {
-  let pathname = "/";
-  try {
-    pathname = new URL(request.url).pathname;
-  } catch {
-    return response;
-  }
-  if (!isNoindexPath(pathname)) return response;
+  const tag = robotsTagForRequest(request.url);
+  if (!tag) return response;
   const existing = response.headers.get("x-robots-tag");
   if (existing?.includes("noindex") && existing.includes("nofollow")) return response;
   const headers = new Headers(response.headers);
-  headers.set("X-Robots-Tag", NOINDEX_ROBOTS);
+  headers.set("X-Robots-Tag", tag);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,

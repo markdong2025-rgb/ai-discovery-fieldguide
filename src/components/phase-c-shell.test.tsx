@@ -3,14 +3,15 @@ import { join } from "node:path";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { AccountPlans } from "./account-plans";
-import { PricingAssumption } from "./pricing-assumption";
+import { PublicPricing } from "./public-pricing";
 import { PRICING_TIERS } from "@/lib/pricing-sample";
 
 describe("Phase C pricing assumptions", () => {
-  it("renders the locked tiers with checkout disabled", () => {
-    render(<PricingAssumption />);
-    const page = screen.getByRole("region", { name: "Pricing assumptions" });
+  it("renders the locked tiers with Growth checkout disabled", () => {
+    render(<PublicPricing />);
+    const page = screen.getByRole("region", { name: "Pricing" });
     const text = page.textContent ?? "";
+    expect(text).toMatch(/Findora AI/);
     expect(text).toMatch(/\$0/);
     expect(text).toMatch(/1 free run/);
     expect(text).toMatch(/\$29\.99/);
@@ -21,6 +22,7 @@ describe("Phase C pricing assumptions", () => {
     expect(text).toMatch(/待真模型/);
     expect(text).toMatch(/NOT_EXECUTED/);
     expect(text).toMatch(/Checkout is disabled/);
+    expect(text).toMatch(/does not call ChatGPT, Claude, or Perplexity/);
     expect(text).not.toMatch(/live checkout remains \$9\.99/i);
     expect(text).not.toMatch(/observation window/i);
     expect(text).not.toMatch(/not the live charge/i);
@@ -28,6 +30,8 @@ describe("Phase C pricing assumptions", () => {
     expect(text).not.toMatch(/\$70|\$79|Starter|\/ month/);
     expect(text).not.toMatch(/Lemon/);
     expect(text).not.toMatch(/monitoring is available/i);
+    expect(text).not.toMatch(/audit API/i);
+    expect(text).not.toMatch(/Preview demo/i);
     expect(PRICING_TIERS.map((tier) => tier.name)).toEqual([
       "Free",
       "Fix Pack",
@@ -35,20 +39,18 @@ describe("Phase C pricing assumptions", () => {
     ]);
     expect(screen.getByRole("heading", { name: "AI Visibility Growth" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /^Growth$/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "No checkout" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "One-time" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "Run a free audit" })).toHaveAttribute(
+      "href",
+      "/#check",
+    );
+    expect(screen.getByRole("link", { name: "Run the audit" })).toHaveAttribute("href", "/#check");
+    expect(screen.getByRole("link", { name: "Analyze My AI Visibility" })).toHaveAttribute(
+      "href",
+      "/#check",
+    );
     expect(screen.getByRole("button", { name: "Coming" })).toBeDisabled();
     expect(page.querySelector('a[href*="checkout.stripe.com"]')).toBeNull();
     expect(page.querySelector('a[href*="cs_live"]')).toBeNull();
-  });
-
-  it("does not show tier prices in the empty state", () => {
-    render(<PricingAssumption initialState="empty" />);
-    const page = screen.getByRole("region", { name: "Pricing assumptions" });
-    expect(page.textContent ?? "").toMatch(/—/);
-    expect(page.textContent ?? "").not.toMatch(/\$29\.99/);
-    expect(page.textContent ?? "").not.toMatch(/\$69\.99/);
-    expect(page.textContent ?? "").not.toMatch(/\$70/);
   });
 
   it("keeps account from pretending to be signed in", () => {
@@ -73,7 +75,7 @@ describe("Phase C pricing assumptions", () => {
     const upgrade = readFileSync(join(root, "src/components/upgrade-cta.tsx"), "utf8");
     const boundary = readFileSync(join(root, "src/components/report-boundary.tsx"), "utf8");
     const funnel = readFileSync(join(root, "src/lib/funnel.ts"), "utf8");
-    const pricing = readFileSync(join(root, "src/components/pricing-assumption.tsx"), "utf8");
+    const pricing = readFileSync(join(root, "src/components/public-pricing.tsx"), "utf8");
     expect(upgrade).not.toMatch(/pricing-sample/);
     expect(boundary).not.toMatch(/pricing-sample/);
     expect(funnel).not.toMatch(/pricing-sample/);

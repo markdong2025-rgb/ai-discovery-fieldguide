@@ -30,4 +30,17 @@ describe("App routing", () => {
       expect(router.matchRoutes(path).at(-1)?.routeId).not.toBe(rootRouteId);
     }
   });
+
+  it("matches the indexable AEO and GEO pillars", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    for (const path of [
+      "/aeo",
+      "/geo",
+      "/guides/seo-vs-aeo-vs-geo",
+      "/methodology",
+      "/how-it-works",
+    ]) {
+      expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
+    }
+  });
 });

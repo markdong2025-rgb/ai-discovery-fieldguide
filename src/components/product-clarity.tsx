@@ -17,6 +17,7 @@ import {
   SeverityBadge,
   StatusBadge,
 } from "@/components/audit-ui";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/seo";
 
 const SNAPSHOT: Status[] = ["verified", "hypothesis", "unverified"];
 
@@ -89,30 +90,30 @@ export function CompetitorUrlField({
   );
 }
 
-const ASPIRATIONS = [
-  "Track brand mentions and recommendations",
-  "Compare competitors across the same questions",
-  "Inspect original answers and citation sources",
+const WHAT_RUNS = [
+  "Read public pages on a URL you submit",
+  "Show evidence you can open and check",
+  "List fixes and acceptance checks in the Fix Pack",
 ] as const;
 
 export function HomeIntro() {
   return (
     <section>
       <p className="inline-flex rounded-full bg-[#efeaff] px-3 py-1 text-[11px] font-medium tracking-[0.14em] text-[#4338ca]">
-        AI SEARCH VISIBILITY PLATFORM
+        {BRAND_NAME}
       </p>
       <h1 className="mt-4 text-4xl font-semibold tracking-tight text-balance text-[#1b1733] sm:text-5xl sm:leading-[1.08]">
-        Is AI Recommending Your Brand?
+        {BRAND_TAGLINE}
       </h1>
       <p className="mt-4 text-lg leading-relaxed text-[#5c5878]">
-        Track how AI assistants mention, recommend, and cite your brand. Discover where competitors
-        win and what to improve next.
+        {BRAND_NAME} reads the public pages of a website and shows what a visitor can verify, plus
+        fixes you can check. It does not call ChatGPT, Claude, or Perplexity.
       </p>
       <ul
         className="mt-5 grid gap-3 text-sm text-[#3c3858] sm:grid-cols-3"
-        aria-label="Aspirational Preview goals"
+        aria-label="What this audit does"
       >
-        {ASPIRATIONS.map((item) => (
+        {WHAT_RUNS.map((item) => (
           <li key={item} className="flex items-start gap-2">
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#10b981]" aria-hidden="true" />
             <span>{item}</span>
@@ -120,9 +121,22 @@ export function HomeIntro() {
         ))}
       </ul>
       <p className="mt-4 text-sm leading-relaxed text-[#5c5878]">
-        Preview demo. These goals are not verified measurements. ChatGPT, Claude, and Perplexity
-        tests are not executed. Model tests stay NOT_EXECUTED. This check does not guarantee an AI
-        recommendation, mention, or citation.
+        These checks are not measurements of AI recommendations. Model tests stay NOT_EXECUTED. This
+        check does not guarantee an AI recommendation, mention, or citation.
+      </p>
+      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+        <a href="/aeo" className="font-medium text-[#4338ca] underline-offset-2 hover:underline">
+          Answer engine optimization
+        </a>
+        <a href="/geo" className="font-medium text-[#4338ca] underline-offset-2 hover:underline">
+          Generative engine optimization
+        </a>
+        <a
+          href="/how-it-works"
+          className="font-medium text-[#4338ca] underline-offset-2 hover:underline"
+        >
+          How it works
+        </a>
       </p>
     </section>
   );

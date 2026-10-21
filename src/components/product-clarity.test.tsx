@@ -13,6 +13,7 @@ import {
 } from "./product-clarity";
 import type { Field, Finding } from "@/lib/audit-types";
 import { readCompetitorScan } from "@/lib/clarity";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/seo";
 
 const hypothesis: Field = {
   key: "name",
@@ -36,19 +37,30 @@ const task: Finding = {
 };
 
 describe("home", () => {
-  it("asks the product question and states the boundaries", () => {
+  it("states the Findora tagline and the audit boundaries", () => {
     render(<HomeIntro />);
+    expect(screen.getByRole("heading", { name: BRAND_TAGLINE })).toBeInTheDocument();
+    expect(screen.getByText(BRAND_NAME)).toBeInTheDocument();
+    expect(screen.getByText("Read public pages on a URL you submit")).toBeInTheDocument();
+    expect(screen.getByText("Show evidence you can open and check")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Is AI Recommending Your Brand?" }),
+      screen.getByText("List fixes and acceptance checks in the Fix Pack"),
     ).toBeInTheDocument();
-    expect(screen.getByText("AI SEARCH VISIBILITY PLATFORM")).toBeInTheDocument();
-    expect(screen.getByText("Track brand mentions and recommendations")).toBeInTheDocument();
-    expect(screen.getByText("Compare competitors across the same questions")).toBeInTheDocument();
-    expect(screen.getByText("Inspect original answers and citation sources")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Answer engine optimization" })).toHaveAttribute(
+      "href",
+      "/aeo",
+    );
+    expect(screen.getByRole("link", { name: "Generative engine optimization" })).toHaveAttribute(
+      "href",
+      "/geo",
+    );
     expect(screen.getByText(/NOT_EXECUTED/)).toBeInTheDocument();
+    expect(screen.getByText(/does not call ChatGPT, Claude, or Perplexity/)).toBeInTheDocument();
     expect(
       screen.getByText(/does not guarantee an AI recommendation, mention, or citation/),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/Preview demo/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/AI Discovery/)).not.toBeInTheDocument();
     expect(screen.queryByText(/SaaS/i)).not.toBeInTheDocument();
   });
 });

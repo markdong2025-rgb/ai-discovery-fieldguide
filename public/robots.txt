@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://wi-audit-ui.fly.dev/sitemap.xml
+Sitemap: https://findorai.com/sitemap.xml

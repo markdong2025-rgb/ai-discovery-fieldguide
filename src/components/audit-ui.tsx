@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 import { useState } from "react";
 import type { Audit, Evidence, Priority, Status } from "@/lib/audit-types";
-import { REPORT_SECTION_PATHS } from "@/lib/report-nav";
+import { PreviewEnvBadge } from "@/components/preview-env-badge";
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
   verified: { label: "Verified", cls: "bg-verified-soft text-verified" },
@@ -126,11 +126,11 @@ export function ModeBanner({ audit }: { audit: Audit }) {
 }
 
 const NAV = [
-  { href: "/#top", label: "Home" },
-  { href: "/overview", label: "Reports" },
-  { href: "/#solutions", label: "Solutions" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/#faq", label: "Resources" },
+  { href: "/#top", label: "Home", path: "/" },
+  { href: "/how-it-works", label: "How it works", path: "/how-it-works" },
+  { href: "/aeo", label: "AEO", path: "/aeo" },
+  { href: "/geo", label: "GEO", path: "/geo" },
+  { href: "/pricing", label: "Pricing", path: "/pricing" },
 ] as const;
 
 export function Header() {
@@ -139,10 +139,13 @@ export function Header() {
   return (
     <header className="sticky top-0 z-20 border-b border-[#e6e3f5]/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 tracking-tight text-[#1b1733]">
-          <Star className="h-5 w-5 fill-[#5347f5] text-[#5347f5]" aria-hidden="true" />
-          <span className="font-semibold">AI Discovery</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2 tracking-tight text-[#1b1733]">
+            <Star className="h-5 w-5 fill-[#5347f5] text-[#5347f5]" aria-hidden="true" />
+            <span className="font-semibold">Findora AI</span>
+          </Link>
+          <PreviewEnvBadge />
+        </div>
         <button
           type="button"
           className="rounded-md px-3 py-2 text-sm text-[#1b1733] md:hidden"
@@ -157,10 +160,7 @@ export function Header() {
           className={`${open ? "absolute inset-x-0 top-full flex flex-col gap-1 border-b bg-white p-4" : "hidden"} md:static md:flex md:flex-row md:items-center md:gap-1 md:border-0 md:bg-transparent md:p-0`}
         >
           {NAV.map((item) => {
-            const current =
-              (item.label === "Home" && (path === "/" || path === "")) ||
-              (item.label === "Reports" && path !== "/pricing" && REPORT_SECTION_PATHS.has(path)) ||
-              (item.label === "Pricing" && path === "/pricing");
+            const current = path === item.path;
             return (
               <a
                 key={item.href}

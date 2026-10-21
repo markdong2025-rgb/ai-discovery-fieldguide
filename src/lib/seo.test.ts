@@ -3,16 +3,22 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  BRAND_NAME,
   HOME_FAQ,
+  INDEXABLE_PATHS,
   NOINDEX_ROBOTS,
   OG_IMAGE_ALT,
   OG_IMAGE_URL,
   PRODUCT_CLARITY_DEFINITION,
   PUBLIC_SITE_ORIGIN,
   SITEMAP_URL,
+  canonicalUrl,
   faqPageJsonLd,
+  indexableHead,
   isNoindexPath,
+  robotsTagForRequest,
   shareImageMeta,
+  siteGraphJsonLd,
   wordCount,
 } from "./seo";
 
@@ -56,7 +62,7 @@ describe("on-page seo copy", () => {
     );
   });
 
-  it("points the share image at the fly.dev host", () => {
+  it("points the share image at the findorai.com apex", () => {
     const meta = shareImageMeta();
     expect(meta.find((tag) => "property" in tag && tag.property === "og:image")?.content).toBe(
       OG_IMAGE_URL,
@@ -64,11 +70,31 @@ describe("on-page seo copy", () => {
     expect(meta.find((tag) => "name" in tag && tag.name === "twitter:image")?.content).toBe(
       OG_IMAGE_URL,
     );
-    expect(OG_IMAGE_URL.startsWith(PUBLIC_SITE_ORIGIN)).toBe(true);
-    expect(PUBLIC_SITE_ORIGIN).toBe("https://wi-audit-ui.fly.dev");
+    expect(PUBLIC_SITE_ORIGIN).toBe("https://findorai.com");
+    expect(OG_IMAGE_URL).toBe("https://findorai.com/og-image.png");
+    expect(OG_IMAGE_ALT).toMatch(/Findora AI/);
+    expect(OG_IMAGE_ALT).toMatch(/NOT_EXECUTED/);
   });
 
-  it("noindexes results, plan, the sample report, and Phase A preview routes", () => {
+  it("canonicalizes indexable paths and noindexes only shells plus the preview host", () => {
+    expect(canonicalUrl("/")).toBe("https://findorai.com/");
+    expect(canonicalUrl("/pricing/")).toBe("https://findorai.com/pricing");
+    expect(canonicalUrl("/guides/seo-vs-aeo-vs-geo")).toBe(
+      "https://findorai.com/guides/seo-vs-aeo-vs-geo",
+    );
+    const head = indexableHead({
+      title: `Pricing — ${BRAND_NAME}`,
+      description: "Prices.",
+      path: "/pricing",
+    });
+    expect(head.links).toEqual([{ rel: "canonical", href: "https://findorai.com/pricing" }]);
+    expect(head.meta).toContainEqual({
+      property: "og:url",
+      content: "https://findorai.com/pricing",
+    });
+    expect(head.meta).toContainEqual({ property: "og:site_name", content: BRAND_NAME });
+    expect(JSON.stringify(head)).not.toContain("noindex");
+
     expect(isNoindexPath("/results")).toBe(true);
     expect(isNoindexPath("/plan")).toBe(true);
     expect(isNoindexPath("/sample-report")).toBe(true);
@@ -85,27 +111,86 @@ describe("on-page seo copy", () => {
       "/website-audit",
       "/action-plan",
       "/history",
-      "/pricing",
       "/account",
     ]) {
       expect(isNoindexPath(path)).toBe(true);
     }
-    expect(isNoindexPath("/")).toBe(false);
+    for (const path of INDEXABLE_PATHS) {
+      expect(isNoindexPath(path)).toBe(false);
+    }
     expect(isNoindexPath("/sitemap.xml")).toBe(false);
     expect(NOINDEX_ROBOTS).toContain("noindex");
     expect(NOINDEX_ROBOTS).toContain("nofollow");
+
+    expect(robotsTagForRequest("https://findorai.com/")).toBeNull();
+    expect(robotsTagForRequest("https://findorai.com/pricing")).toBeNull();
+    expect(robotsTagForRequest("https://www.findorai.com/")).toBeNull();
+    expect(robotsTagForRequest("https://wi-audit-ui.fly.dev/")).toBeNull();
+    expect(robotsTagForRequest("https://findorai.com/overview")).toBe(NOINDEX_ROBOTS);
+    expect(robotsTagForRequest("https://findorai.com/sample-report")).toBe(NOINDEX_ROBOTS);
+    expect(robotsTagForRequest("https://wi-audit-ui-preview.fly.dev/")).toBe(NOINDEX_ROBOTS);
+    expect(robotsTagForRequest("https://wi-audit-ui-preview.fly.dev/pricing")).toBe(NOINDEX_ROBOTS);
+    expect(robotsTagForRequest("not a url")).toBeNull();
+  });
+
+  it("publishes WebSite and Organization facts without ratings", () => {
+    const graph = siteGraphJsonLd();
+    const types = graph["@graph"].map((node) => node["@type"]);
+    expect(types).toEqual(["WebSite", "Organization"]);
+    for (const node of graph["@graph"]) {
+      expect(node.name).toBe(BRAND_NAME);
+      expect(node.url).toBe("https://findorai.com/");
+    }
+    expect(JSON.stringify(graph)).not.toMatch(/aggregateRating|reviewCount|sameAs/i);
   });
 });
 
 describe("static seo files", () => {
-  it("serves a homepage sitemap and a robots Sitemap line", () => {
+  it("serves only intentional indexable URLs and a findorai.com Sitemap line", () => {
     const sitemap = readFileSync(join(root, "public/sitemap.xml"), "utf8");
     const robots = readFileSync(join(root, "public/robots.txt"), "utf8");
-    expect(sitemap).toContain(`<loc>${PUBLIC_SITE_ORIGIN}/</loc>`);
+    const locs = sitemap.match(/<loc>([^<]+)<\/loc>/g) ?? [];
+    expect(locs.map((loc) => loc.replace(/<\/?loc>/g, ""))).toEqual(
+      INDEXABLE_PATHS.map((path) => canonicalUrl(path)),
+    );
+    expect(sitemap).not.toContain("fly.dev");
     expect(sitemap).not.toContain("/results");
     expect(sitemap).not.toContain("/plan");
+    expect(sitemap).not.toContain("/overview");
+    expect(sitemap).not.toContain("/account");
+    expect(sitemap).not.toContain("/sample-report");
     expect(robots).toContain(`Sitemap: ${SITEMAP_URL}`);
     expect(robots).toContain("Allow: /");
+    expect(robots).not.toContain("fly.dev");
+    expect(SITEMAP_URL).toBe("https://findorai.com/sitemap.xml");
+  });
+
+  it("keeps Preview demo and AI Discovery off indexable route heads", () => {
+    const files = [
+      "src/routes/index.tsx",
+      "src/routes/pricing.tsx",
+      "src/routes/__root.tsx",
+      "src/routes/aeo.tsx",
+      "src/routes/geo.tsx",
+      "src/routes/methodology.tsx",
+      "src/routes/how-it-works.tsx",
+      "src/routes/guides/seo-vs-aeo-vs-geo.tsx",
+      "src/components/home-landing.tsx",
+      "src/components/public-pricing.tsx",
+      "src/components/audit-ui.tsx",
+    ];
+    for (const file of files) {
+      const source = readFileSync(join(root, file), "utf8");
+      expect(source, file).not.toMatch(/Preview demo/i);
+      expect(source, file).not.toMatch(/AI Discovery/);
+    }
+    const pricing = readFileSync(join(root, "src/routes/pricing.tsx"), "utf8");
+    expect(pricing).toContain("indexableHead");
+    expect(pricing).not.toMatch(/noindex/);
+    const overview = readFileSync(join(root, "src/routes/overview.tsx"), "utf8");
+    expect(overview).toContain("previewHead");
+    const sample = readFileSync(join(root, "src/routes/sample-report.tsx"), "utf8");
+    expect(sample).toContain("noindexMeta");
   });
 
   it("ships a 1200×630 PNG and drops the Lovable twitter handle from the shell", () => {

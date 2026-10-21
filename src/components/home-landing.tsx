@@ -1,12 +1,12 @@
 import { Check, Shield, Sparkles, Zap } from "lucide-react";
-import { ANALYZE_CTA } from "@/components/entry-mode";
+import { PublicPricing } from "@/components/public-pricing";
 
 const BENEFITS = [
   {
     icon: Sparkles,
     title: "Real AI Answers",
     status: "Planned · unavailable",
-    body: "Collecting assistant answers is not available in this Preview. Model tests stay NOT_EXECUTED. This card is not a live feed.",
+    body: "Collecting assistant answers is not available. Model tests stay NOT_EXECUTED. This card is not a live feed.",
   },
   {
     icon: Shield,
@@ -30,11 +30,19 @@ export function HomeBenefits() {
         id="benefits-heading"
         className="mt-2 max-w-xl text-3xl font-semibold tracking-tight text-[#1b1733]"
       >
-        Turn AI visibility into real business growth
+        What this audit can and cannot do
       </h2>
       <p className="mt-3 max-w-2xl text-[#5c5878]">
-        The verified work in this Preview is a public-page audit. Assistant answers are planned and
-        unavailable. Model tests stay NOT_EXECUTED.
+        The verified work on this site is a public-page audit. Assistant answers are planned and
+        unavailable. Model tests stay NOT_EXECUTED. The{" "}
+        <a href="/aeo" className="font-medium text-[#4338ca] underline-offset-2 hover:underline">
+          answer engine notes
+        </a>{" "}
+        and{" "}
+        <a href="/geo" className="font-medium text-[#4338ca] underline-offset-2 hover:underline">
+          generative engine notes
+        </a>{" "}
+        explain those limits.
       </p>
       <ul className="mt-8 grid gap-4 lg:grid-cols-3">
         {BENEFITS.map((item) => (
@@ -87,49 +95,42 @@ export function SampleReportCard({ onDemo }: { onDemo: () => void }) {
 
 export function HomeClose() {
   return (
-    <section
-      id="pricing"
-      className="mt-16 scroll-mt-24 overflow-hidden rounded-3xl border border-[#e7e4f4] bg-white px-6 py-14 text-center shadow-[0_24px_60px_-40px_rgba(67,56,202,0.45)] sm:px-10"
-      aria-labelledby="close-heading"
-    >
-      <span id="fix-pack" className="sr-only">
-        Fix pack
-      </span>
-      <h2 id="close-heading" className="text-3xl font-semibold tracking-tight text-[#1b1733]">
-        Pricing
-      </h2>
-      <p className="mx-auto mt-3 max-w-xl text-[#5c5878]">
-        Free is $0 for 1 free run. The Fix Pack is $29.99 one-time. AI Visibility Growth stays
-        Coming, and its checkout is disabled. The unlock button on a report uses the price the audit
-        API returns. No subscription checkout is on this page.{" "}
-        <a
-          href="/pricing"
-          className="font-medium text-[#4338ca] underline-offset-2 hover:underline"
-        >
-          Pricing
-        </a>
-      </p>
-      <a href="#check" className="btn btn-home mt-6 px-6 py-3 text-base">
-        {ANALYZE_CTA}
-        <span aria-hidden="true">→</span>
-      </a>
-      <p className="mt-4 text-xs text-[#6d698c]">
-        The check is a public-page diagnosis, not an AI recommendation test. Model tests stay
-        NOT_EXECUTED.
-      </p>
-    </section>
+    <div className="mt-16">
+      <PublicPricing headingLevel="h2" ctaHref="#check" />
+    </div>
   );
 }
+
+const FOOTER_LINKS = [
+  { href: "/aeo", label: "AEO" },
+  { href: "/geo", label: "GEO" },
+  { href: "/guides/seo-vs-aeo-vs-geo", label: "SEO vs AEO vs GEO" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/how-it-works", label: "How it works" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
+] as const;
 
 export function HomeFooter() {
   return (
     <footer className="mt-16 border-t border-[#e7e4f4] py-8 text-sm text-[#6d698c]">
-      <p id="sign-in">
-        Sign in is not available in this Preview. No account is created on this page.
+      <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2">
+        {FOOTER_LINKS.map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            className="font-medium text-[#4338ca] underline-offset-2 hover:underline"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+      <p id="sign-in" className="mt-4">
+        Sign in is not available. No account is created on this page.
       </p>
       <p className="mt-2">
         <Check className="mr-1 inline h-3.5 w-3.5 text-[#5347f5]" aria-hidden="true" />
-        AI Discovery is the Preview name. Website Intelligence Audit remains the diagnostic module.
+        Findora AI is the product name. Website Intelligence Audit remains the diagnostic module.
       </p>
       <p className="mt-2">Model tests stay NOT_EXECUTED.</p>
     </footer>
