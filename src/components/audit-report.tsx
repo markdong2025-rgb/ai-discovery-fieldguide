@@ -1,7 +1,14 @@
 import type { Check, Finding, PageResult, ServiceFinding } from "@/lib/audit-types";
 import { selectFreeFindings } from "@/lib/free-findings";
+import {
+  FINDING_CONFIDENCE_NOTE,
+  FINDING_LIST_FREE,
+  FINDING_LIST_FULL,
+  toReportFindings,
+} from "@/lib/findings-schema";
 import { orderedServiceFindings } from "@/lib/python-audit";
 import {
+  ConfidenceBadge,
   EvidenceList,
   Ext,
   PassBadge,
@@ -56,24 +63,41 @@ export function FindingsPanel({
   findings,
   variant = "full",
   moreLine,
+  illustrative = false,
 }: {
   findings: ServiceFinding[];
   variant?: "free" | "full";
   /** "+N more in Fix Pack · $price" under a free list. Omitted when nothing is locked. */
   moreLine?: string;
+  /**
+   * Demo or sample rows. Keeps the older status badge and does not apply
+   * live confidence, so fiction is not labeled Observed or Inferred.
+   */
+  illustrative?: boolean;
 }) {
   const free = variant === "free";
   const rows = free ? selectFreeFindings(findings) : orderedServiceFindings(findings);
+  const reports = illustrative ? [] : toReportFindings(rows);
+  const byId = new Map(reports.map((row) => [row.id, row]));
   if (!rows.length && !moreLine) return null;
   return (
     <section className="space-y-3">
       <div>
         <h2 className="font-semibold">{free ? "Top findings" : "Findings"}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {free
-            ? "Top findings from this audit, each with a short evidence quote when the service sent one."
-            : "Returned by the audit service, with the source URL and quote when the service sent them. A priority appears only when an action cites that finding."}
+          {illustrative
+            ? free
+              ? "Top findings from this audit, each with a short evidence quote when the service sent one."
+              : "Returned by the audit service, with the source URL and quote when the service sent them. A priority appears only when an action cites that finding."
+            : free
+              ? FINDING_LIST_FREE
+              : FINDING_LIST_FULL}
         </p>
+        {illustrative ? null : (
+          <p className="mt-1 text-sm text-muted-foreground" data-testid="finding-confidence-note">
+            {FINDING_CONFIDENCE_NOTE}
+          </p>
+        )}
         {free ? null : (
           <div className="mt-2">
             <PriorityLegend />
@@ -82,27 +106,34 @@ export function FindingsPanel({
       </div>
       {rows.length > 0 ? (
         <ol className="space-y-3" data-testid="findings-list">
-          {rows.map((f) => (
-            <li key={f.id} className="card p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                {!free && f.priority ? <PriorityBadge priority={f.priority} /> : null}
-                {!free && !f.priority ? (
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    Not in the action pack
-                  </span>
+          {rows.map((f) => {
+            const report = byId.get(f.id);
+            return (
+              <li key={f.id} className="card p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {!free && f.priority ? <PriorityBadge priority={f.priority} /> : null}
+                  {!free && !f.priority ? (
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      Not in the action pack
+                    </span>
+                  ) : null}
+                  {f.severity && <SeverityBadge severity={f.severity} />}
+                  {f.category && <span className="eyebrow">{f.category.replaceAll("_", " ")}</span>}
+                  <span className="flex-1" />
+                  {report ? (
+                    <ConfidenceBadge confidence={report.confidence} />
+                  ) : (
+                    <StatusBadge s={f.basis} />
+                  )}
+                </div>
+                <h3 className="mt-2 font-medium">{f.title}</h3>
+                {!free && f.judgment ? (
+                  <p className="mt-2 text-sm text-muted-foreground">{f.judgment}</p>
                 ) : null}
-                {f.severity && <SeverityBadge severity={f.severity} />}
-                {f.category && <span className="eyebrow">{f.category.replaceAll("_", " ")}</span>}
-                <span className="flex-1" />
-                <StatusBadge s={f.basis} />
-              </div>
-              <h3 className="mt-2 font-medium">{f.title}</h3>
-              {!free && f.judgment ? (
-                <p className="mt-2 text-sm text-muted-foreground">{f.judgment}</p>
-              ) : null}
-              <EvidenceList evidence={f.evidence} quote={f.quote} />
-            </li>
-          ))}
+                <EvidenceList evidence={f.evidence} quote={f.quote} />
+              </li>
+            );
+          })}
         </ol>
       ) : null}
       {moreLine ? (

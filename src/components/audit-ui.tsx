@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 import { useState } from "react";
-import type { Audit, Evidence, Priority, Status } from "@/lib/audit-types";
+import type { Audit, Evidence, FindingConfidence, Priority, Status } from "@/lib/audit-types";
 import { PreviewEnvBadge } from "@/components/preview-env-badge";
 import { ENGINES_THAT_RAN, GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 
@@ -17,6 +17,24 @@ export function StatusBadge({ s }: { s: Status }) {
       className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-mono text-[11px] font-medium ${STATUS[s].cls}`}
     >
       {STATUS[s].label}
+    </span>
+  );
+}
+
+const CONFIDENCE: Record<FindingConfidence, string> = {
+  Observed: "bg-verified-soft text-verified",
+  Inferred: "bg-hypothesis-soft text-hypothesis",
+  Hypothesis: "bg-unverified-soft text-unverified",
+};
+
+/** Live finding confidence. Not a score and not an accuracy rate. */
+export function ConfidenceBadge({ confidence }: { confidence: FindingConfidence }) {
+  return (
+    <span
+      data-testid="finding-confidence"
+      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-mono text-[11px] font-medium ${CONFIDENCE[confidence]}`}
+    >
+      {confidence}
     </span>
   );
 }

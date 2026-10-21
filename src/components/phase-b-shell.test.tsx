@@ -69,6 +69,8 @@ describe("Phase B preview shells", () => {
     expect(text).toMatch(/not a guarantee/);
     expect(text).not.toMatch(/42%/);
     expect(text).not.toMatch(/Mention Rate/);
+    expect(text).not.toMatch(/\bObserved\b/);
+    expect(text).not.toMatch(/\bInferred\b/);
     expect(screen.getByText("Verified")).toBeInTheDocument();
     expect(screen.getByText("Hypothesis")).toBeInTheDocument();
     expect(screen.getAllByText("Unverified").length).toBeGreaterThan(0);

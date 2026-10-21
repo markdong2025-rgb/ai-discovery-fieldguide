@@ -19,6 +19,7 @@ import type { Audit } from "@/lib/audit-types";
 import type { CheckDesign } from "@/lib/check-design";
 import { fixPackHeading } from "@/lib/check-design";
 import { freeCapState } from "@/lib/free-findings";
+import { FINDING_SECTION_LABELS } from "@/lib/findings-schema";
 import { isFreeReport, planItems } from "@/lib/report-access";
 
 function competitorHost(url: string | undefined): string | undefined {
@@ -79,8 +80,7 @@ export function WebsiteAuditPanel({
           <p className="mt-1 text-sm text-muted-foreground">
             These findings are public-page gaps in clarity, structure, or evidence. They are reasons
             the product may be hard to understand. They are not a mention share. Technical signals
-            are not a guarantee of ranking or citation. Labels stay Verified, Hypothesis, or
-            Unverified as the audit marked them.
+            are not a guarantee of ranking or citation. {FINDING_SECTION_LABELS}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {audit.mode === "demo"
@@ -94,6 +94,7 @@ export function WebsiteAuditPanel({
           <FindingsPanel
             findings={findings}
             variant={free ? "free" : "full"}
+            illustrative={audit.mode !== "live"}
             {...(free && cap.moreLine ? { moreLine: cap.moreLine } : {})}
           />
         ) : (
