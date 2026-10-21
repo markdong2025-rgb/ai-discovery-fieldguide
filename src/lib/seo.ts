@@ -53,9 +53,10 @@ const NOINDEX_PATHS = new Set([
   "/account",
 ]);
 
-/** Session and DEMO shell pages are thin and must not be indexed. */
+/** Session, sample report, and preview shell pages are thin and must not be indexed. */
 export function isNoindexPath(pathname: string): boolean {
   const trimmed = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (trimmed === "/sample" || trimmed.startsWith("/sample/")) return true;
   return NOINDEX_PATHS.has(trimmed);
 }
 

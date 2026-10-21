@@ -31,6 +31,23 @@ describe("App routing", () => {
     }
   });
 
+  it("matches the sample report paths", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    for (const path of [
+      "/sample",
+      "/sample/overview",
+      "/sample/mentions",
+      "/sample/recommendations",
+      "/sample/citations",
+      "/sample/competitors",
+      "/sample/prompt-analysis",
+      "/sample/website-audit",
+      "/sample-report",
+    ]) {
+      expect(router.matchRoutes(path).at(-1)?.routeId).not.toBe(rootRouteId);
+    }
+  });
+
   it("matches the indexable AEO and GEO pillars", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     for (const path of [
