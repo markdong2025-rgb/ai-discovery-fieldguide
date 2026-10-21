@@ -37,25 +37,47 @@ function Heading({
   return <Tag className={className}>{children}</Tag>;
 }
 
-function DataTable({
+type TableLayout = "metrics" | "prose" | "cards";
+
+function columnClass(layout: TableLayout, index: number, header: boolean): string {
+  const sticky =
+    index === 0
+      ? `sticky left-0 border-r border-[#eeeaf8] bg-white ${header ? "z-20" : "z-10"}`
+      : "";
+  const weight = header || index === 0 ? "font-medium" : "";
+  if (layout === "prose" && !header) {
+    const size = index === 0 ? "min-w-[7rem] max-w-[14rem]" : "min-w-[5.5rem] max-w-[16rem]";
+    return `px-3 py-2 align-top break-words whitespace-normal ${weight} ${size} ${sticky}`;
+  }
+  if (layout === "cards" && index === 0 && !header) {
+    return "sticky left-0 z-10 min-w-[16rem] max-w-[22rem] border-r border-[#eeeaf8] bg-white px-3 py-2 align-top font-medium break-words whitespace-normal";
+  }
+  return `px-3 py-2 whitespace-nowrap ${weight} ${sticky}`;
+}
+
+function ScrollTable({
   caption,
   headers,
   rows,
   emphasizeLast = false,
+  layout,
 }: {
   caption: string;
   headers: readonly string[];
   rows: readonly (readonly string[])[];
   emphasizeLast?: boolean;
+  layout: TableLayout;
 }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+    <div className="min-w-0 max-w-full overflow-x-auto" data-table-scroll="">
+      <table
+        className={`border-collapse text-left text-sm ${layout === "prose" ? "w-full" : "w-max min-w-full"}`}
+      >
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="text-xs text-[#6d698c]">
-            {headers.map((header) => (
-              <th key={header} scope="col" className="px-2 py-2 font-medium">
+            {headers.map((header, index) => (
+              <th key={header} scope="col" className={columnClass(layout, index, true)}>
                 {header}
               </th>
             ))}
@@ -69,11 +91,14 @@ function DataTable({
             >
               {row.map((cell, cellIndex) =>
                 cellIndex === 0 ? (
-                  <th key={`${rowIndex}-0`} scope="row" className="px-2 py-2 font-medium">
+                  <th key={`${rowIndex}-0`} scope="row" className={columnClass(layout, 0, false)}>
                     {cell}
                   </th>
                 ) : (
-                  <td key={`${rowIndex}-${cellIndex}`} className="px-2 py-2">
+                  <td
+                    key={`${rowIndex}-${cellIndex}`}
+                    className={columnClass(layout, cellIndex, false)}
+                  >
                     {cell}
                   </td>
                 ),
@@ -82,6 +107,89 @@ function DataTable({
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function PromptCards({
+  caption,
+  headers,
+  rows,
+}: {
+  caption: string;
+  headers: readonly string[];
+  rows: readonly (readonly string[])[];
+}) {
+  const [lead, ...rest] = headers;
+  return (
+    <ul
+      aria-label={caption}
+      className="report-prompt-cards list-none space-y-3 p-0"
+      data-testid="prompt-cards"
+    >
+      {rows.map((row, rowIndex) => (
+        <li
+          key={`${row[0]}-${rowIndex}`}
+          className="min-w-0 rounded-xl border border-[#eeeaf8] p-3"
+        >
+          <p className="text-[11px] font-medium text-[#6d698c]">{lead}</p>
+          <p className="mt-1 break-words text-sm leading-relaxed whitespace-normal text-[#1b1733]">
+            {row[0]}
+          </p>
+          <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2">
+            {rest.map((header, index) => (
+              <div key={header} className="min-w-0">
+                <dt className="text-[11px] font-medium text-[#6d698c]">{header}</dt>
+                <dd className="mt-0.5 break-words text-sm whitespace-normal text-[#1b1733]">
+                  {row[index + 1] ?? ""}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DataTable({
+  caption,
+  headers,
+  rows,
+  emphasizeLast = false,
+  layout = "metrics",
+}: {
+  caption: string;
+  headers: readonly string[];
+  rows: readonly (readonly string[])[];
+  emphasizeLast?: boolean;
+  layout?: TableLayout;
+}) {
+  if (layout === "cards") {
+    return (
+      <div className="min-w-0 max-w-full" data-table-presentation="cards">
+        <PromptCards caption={caption} headers={headers} rows={rows} />
+        <div className="report-prompt-table min-w-0 max-w-full">
+          <ScrollTable
+            caption={caption}
+            headers={headers}
+            rows={rows}
+            emphasizeLast={emphasizeLast}
+            layout="cards"
+          />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="min-w-0 max-w-full" data-table-presentation={layout}>
+      <ScrollTable
+        caption={caption}
+        headers={headers}
+        rows={rows}
+        emphasizeLast={emphasizeLast}
+        layout={layout}
+      />
     </div>
   );
 }
@@ -322,6 +430,7 @@ function ExampleTable({ caption }: { caption: string }) {
   return (
     <DataTable
       caption={caption}
+      layout="cards"
       headers={["Prompt", "Assistant", "Names", "Recommends", "Cites"]}
       rows={sampleReport.examples.map((row) => [
         row.prompt,
@@ -371,6 +480,7 @@ function UrlTable({
       </Heading>
       <DataTable
         caption={title}
+        layout="prose"
         headers={["URL", "Answers"]}
         emphasizeLast
         rows={[
@@ -537,6 +647,7 @@ function WebsiteAuditBody({ sub }: { sub: "h2" | "h3" }) {
       </ul>
       <DataTable
         caption="Pages in the review"
+        layout="prose"
         headers={["Page", "Status", "Note"]}
         rows={audit.pages.map((page) => [page.name, page.status, page.note])}
       />

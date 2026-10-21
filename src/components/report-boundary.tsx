@@ -112,32 +112,47 @@ export function UnlockComparison({
         The full report is a one-time unlock. The checkout button shows the single price returned
         for this report.
       </p>
-      <table className="mt-4 w-full text-left text-sm" aria-label="Free report and full report">
-        <thead>
-          <tr className="border-b text-xs text-muted-foreground">
-            <th className="py-2 pr-3 font-medium" scope="col">
-              Included
-            </th>
-            <th className="px-3 py-2 font-medium" scope="col">
-              Free report
-            </th>
-            <th className="py-2 pl-3 font-medium" scope="col">
-              Full report unlock
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {access.comparison.map((row) => (
-            <tr key={row.item} className="border-b last:border-0">
-              <th className="py-2 pr-3 font-normal" scope="row">
-                {row.item}
+      <div className="mt-4 min-w-0 max-w-full overflow-x-auto" data-table-scroll="">
+        <table
+          className="w-max min-w-full text-left text-sm"
+          aria-label="Free report and full report"
+        >
+          <thead>
+            <tr className="border-b text-xs text-muted-foreground">
+              <th
+                className="sticky left-0 z-20 border-r border-border bg-card py-2 pr-3 font-medium whitespace-nowrap"
+                scope="col"
+              >
+                Included
               </th>
-              <td className="px-3 py-2">{row.free ? "Included" : "Locked"}</td>
-              <td className="py-2 pl-3">{row.paid ? "Included" : "Locked"}</td>
+              <th className="px-3 py-2 font-medium whitespace-nowrap" scope="col">
+                Free report
+              </th>
+              <th className="py-2 pl-3 font-medium whitespace-nowrap" scope="col">
+                Full report unlock
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {access.comparison.map((row) => (
+              <tr key={row.item} className="border-b last:border-0">
+                <th
+                  className="sticky left-0 z-10 max-w-[12rem] min-w-[8rem] border-r border-border bg-card py-2 pr-3 align-top font-normal break-words"
+                  scope="row"
+                >
+                  {row.item}
+                </th>
+                <td className="px-3 py-2 align-top whitespace-nowrap">
+                  {row.free ? "Included" : "Locked"}
+                </td>
+                <td className="py-2 pl-3 align-top whitespace-nowrap">
+                  {row.paid ? "Included" : "Locked"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {access.tier === "free" ? (
         <CheckoutCta
           apiBase={apiBase}
