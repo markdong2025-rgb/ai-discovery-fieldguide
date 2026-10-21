@@ -11,8 +11,10 @@ describe("pricing sample constants", () => {
       ["AI Visibility Growth", "$69.99", "/mo", "coming"],
     ]);
     expect(PRICING_TIERS.map((tier) => tier.name)).not.toContain("Growth");
-    expect(GROWTH_STAMP).toBe("Coming · 待真模型");
+    expect(GROWTH_STAMP).toBe("Coming · Awaiting real model");
     const coming = PRICING_TIERS.find((tier) => tier.id === "growth");
+    expect(coming?.features).toContain("Awaiting real model");
+    expect(coming?.label).toBe("Coming · Awaiting real model");
     expect(coming?.button).toBe("Coming");
     expect(existsSync(join(process.cwd(), "src/lib/observation-window.ts"))).toBe(false);
     const source = readFileSync(join(process.cwd(), "src/lib/pricing-sample.ts"), "utf8");
