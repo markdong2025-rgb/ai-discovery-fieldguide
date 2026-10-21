@@ -1,7 +1,7 @@
 // Maps a Website Intelligence (Python / FastAPI) POST /api/audit body onto the
 // Audit shape the Results and Plan screens render. This module does not fetch
-// pages. AI model tests are never marked executed. Action priority and finding
-// severity are kept as separate API fields.
+// pages and does not call a model. It keeps the Grok status the service returned.
+// Action priority and finding severity stay separate API fields.
 import type {
   Audit,
   AuditInput,
@@ -16,6 +16,7 @@ import type {
   Status,
 } from "./audit-types";
 import { readCompetitorScan } from "./clarity";
+import { modelTestState } from "./honesty-copy";
 import { FREE_EVIDENCE_MAX, readCheckoutOffer, readReportAccess } from "./report-access";
 
 export type UpgradeOffer = CheckoutOffer;
@@ -281,7 +282,7 @@ function mapActions(
     const item: Finding = {
       id: primary?.id ?? (ids[0] ? ids.join("+") : `action-${index + 1}`),
       priority,
-      title: notRun ? "AI visibility tests were not executed" : (primary?.finding ?? what),
+      title: primary?.finding ?? what,
       basis: labelToStatus(raw["evidence_label"] ?? primary?.label),
       why: primary?.judgment ?? "",
       evidence: evidence(raw["source_url"] ?? primary?.source_url, raw["quote"] ?? primary?.quote),
@@ -777,11 +778,13 @@ export function adaptPythonAudit(
   const serviceFindings = mapServiceFindings(findings, cited).map((finding) =>
     access.tier === "free" ? toFreeFinding(finding) : finding,
   );
-  const aiStatus = str(ai["status"]) ?? "NOT_EXECUTED";
-  const aiNote =
-    aiStatus === "NOT_EXECUTED"
-      ? (str(ai["note"]) ?? "AI assistant tests were not executed.")
-      : "This app does not treat AI model tests as executed.";
+  const banner = isRecord(payload["banner"]) ? payload["banner"] : {};
+  const model = modelTestState(
+    str(banner["ai_model_tests"]),
+    str(ai["status"]),
+    str(ai["reason"]),
+    str(ai["note"]),
+  );
 
   const input: AuditInput = { url: str(apiInput["url"]) ?? request.url };
   const email = str(request.email) ?? str(account["email"]);
@@ -810,8 +813,10 @@ export function adaptPythonAudit(
     fields,
     checks,
     faqQuestions,
-    aiTestsExecuted: false,
-    aiNote,
+    aiTestsExecuted: model.status === "EXECUTED",
+    aiModelTests: model.status,
+    ...(model.reason ? { aiModelReason: model.reason } : {}),
+    ...(model.note ? { aiNote: model.note } : {}),
   };
   const slug = str(payload["slug"]);
   if (slug) audit.slug = slug;
@@ -829,7 +834,6 @@ export function adaptPythonAudit(
         }
       : scan;
   audit.reportAccess = access;
-  const banner = isRecord(payload["banner"]) ? payload["banner"] : {};
   audit.websiteAnalysis =
     str(banner["website_analysis"])?.toUpperCase() === "NOT_EXECUTED" ? "NOT_EXECUTED" : "EXECUTED";
   return audit;

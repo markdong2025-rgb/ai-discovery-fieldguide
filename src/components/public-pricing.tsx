@@ -1,4 +1,5 @@
 import { ANALYZE_CTA } from "@/components/entry-mode";
+import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 import { GROWTH_STAMP, PRICING_TIERS } from "@/lib/pricing-sample";
 import { BRAND_NAME } from "@/lib/seo";
 
@@ -23,9 +24,8 @@ export function PublicPricing({
         </Heading>
         <p className="mx-auto mt-3 max-w-2xl text-[#5c5878]">
           {BRAND_NAME} lists three ways to start. Free is one public-page run. The middle card is
-          the one-time unlock. The third plan stays Coming. The audit reads public pages. It does
-          not call ChatGPT, Claude, or Perplexity, and it is not AI recommendation monitoring. Model
-          tests stay NOT_EXECUTED.
+          the one-time unlock. The third plan stays Coming because ongoing monitoring is not live.{" "}
+          {GROK_SCOPE_LINE}
         </p>
       </div>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -56,8 +56,8 @@ export function PublicPricing({
             {tier.kind === "coming" ? (
               <>
                 <p className="mt-3 text-xs text-[#6d698c]">
-                  Checkout is disabled. This is not live AI monitoring. Model tests stay
-                  NOT_EXECUTED.
+                  Checkout is disabled. Ongoing monitoring is not live yet. A one-shot Grok check is
+                  separate from this plan.
                 </p>
                 <button type="button" className="btn btn-outline mt-4" disabled>
                   {tier.button}
@@ -77,8 +77,7 @@ export function PublicPricing({
           <span aria-hidden="true">→</span>
         </a>
         <p className="mt-4 text-xs text-[#6d698c]">
-          The check is a public-page diagnosis, not an AI recommendation test. Model tests stay
-          NOT_EXECUTED.
+          {GROK_SCOPE_LINE} Ongoing monitoring is not this check.
         </p>
       </div>
     </section>

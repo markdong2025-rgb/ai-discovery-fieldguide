@@ -11,7 +11,8 @@ describe("brand visibility sample shell", () => {
     expect(text).toMatch(/DEMO/);
     expect(text).toMatch(/Sample/);
     expect(text).toMatch(/Illustrative/);
-    expect(text).toMatch(/NOT_EXECUTED/);
+    expect(text).toMatch(/not a live Grok result/);
+    expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(text).toMatch(/42%/);
     expect(text).toMatch(/28%/);
     expect(text).toMatch(/19%/);
@@ -42,7 +43,8 @@ describe("brand visibility sample shell", () => {
     const text = panel.textContent ?? "";
     expect(text).toMatch(/Sample Report — illustrative data/);
     expect(text).toMatch(/DEMO/);
-    expect(text).toMatch(/NOT_EXECUTED/);
+    expect(text).toMatch(/not a live Grok result/);
+    expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(text).toMatch(/not a live recommendation test/i);
     expect(text).not.toMatch(/Verified/);
     expect(text).not.toMatch(/BrightLabs|Nexora|Orbit|Summit/);

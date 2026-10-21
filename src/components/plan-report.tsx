@@ -92,7 +92,7 @@ function UnlockedPlan({ audit, apiBase }: { audit: Audit; apiBase: string }) {
           </h1>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
             These are page changes from the public-page diagnosis. They are not a list of assistants
-            that recommend the product. Model tests stay NOT_EXECUTED.
+            that recommend the product. The Grok model check is shown as returned.
           </p>
           {audit.reportAccess?.tier === "unlocked" ? (
             <p className="mt-1 text-sm text-muted-foreground">Full report unlocked.</p>

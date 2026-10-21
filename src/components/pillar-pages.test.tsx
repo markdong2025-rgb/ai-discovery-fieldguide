@@ -27,8 +27,9 @@ describe("pillar pages", () => {
       for (const link of homeLinks) expect(link).toHaveAttribute("href", "/");
       const text = document.body.textContent ?? "";
       expect(text.length).toBeGreaterThan(900);
-      expect(text).toMatch(/NOT_EXECUTED/);
-      expect(text).toMatch(/ChatGPT/);
+      expect(text).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
+      expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
+      expect(text).not.toMatch(/does not call ChatGPT/);
       expect(text).not.toMatch(/\d+(\.\d+)?%/);
       expect(text).not.toMatch(/trusted by/i);
       expect(text).not.toMatch(/case study/i);
@@ -42,10 +43,13 @@ describe("pillar pages", () => {
 
   it("names the methodology labels without turning them into a score", () => {
     render(<MethodologyPage />);
-    for (const label of ["Observed", "Inferred", "Hypothesis", "NOT_EXECUTED"]) {
+    for (const label of ["Observed", "Inferred", "Hypothesis", "Grok check status"]) {
       expect(screen.getByRole("heading", { name: label })).toBeInTheDocument();
     }
     expect(screen.getByText(/not a visibility score/i)).toBeInTheDocument();
-    expect(screen.getByText(/does not call ChatGPT, Claude, or Perplexity/)).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/do not query ChatGPT, Claude, or Perplexity yet/).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByText(/shown as the service returned it/)).toBeInTheDocument();
   });
 });

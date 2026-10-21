@@ -6,7 +6,7 @@ import { NOINDEX_ROBOTS } from "@/lib/seo";
 
 const title = "Action Plan — DEMO sample — AI Discovery";
 const description =
-  "Preview shell. Tasks are illustrative and not started. They are not the Fix Pack. Model tests stay NOT_EXECUTED.";
+  "Preview shell. Tasks are illustrative and not started. They are not the Fix Pack. This sample is not a live Grok result.";
 
 export const Route = createFileRoute("/action-plan")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),

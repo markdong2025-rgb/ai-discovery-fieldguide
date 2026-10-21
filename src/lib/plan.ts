@@ -43,7 +43,7 @@ export function buildPlan(a: Audit): Finding[] {
       priority: "P1",
       title: "Target audience is not stated explicitly",
       basis: aud.status === "hypothesis" ? "hypothesis" : "verified",
-      why: "A stated audience makes the product easier for a reader to place. This check does not say an assistant will recommend it. Model tests stay NOT_EXECUTED.",
+      why: "A stated audience makes the product easier for a reader to place. This check does not say an assistant will recommend it. We do not query ChatGPT, Claude, or Perplexity yet.",
       evidence: aud.evidence.length ? aud.evidence : ev(home?.url, "No audience phrase found"),
       recommendation:
         "State your audience in the H1 or subheadline, using the words your customers use.",

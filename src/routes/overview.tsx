@@ -6,7 +6,7 @@ import { NOINDEX_ROBOTS } from "@/lib/seo";
 
 const title = "Report Overview — DEMO sample — AI Discovery";
 const description =
-  "Preview shell. KPI placeholders are Sample, DEMO, and Illustrative. They are not a live measurement. Model tests stay NOT_EXECUTED.";
+  "Preview shell. KPI placeholders are Sample, DEMO, and Illustrative. They are not a live measurement. This sample is not a live Grok result.";
 
 export const Route = createFileRoute("/overview")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),

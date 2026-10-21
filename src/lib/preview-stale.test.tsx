@@ -58,7 +58,8 @@ describe("preview stale banner", () => {
     );
     const banner = screen.getByRole("status", { name: "Preview stale" });
     expect(banner).toHaveTextContent("PREVIEW STALE");
-    expect(banner).toHaveTextContent("NOT_EXECUTED");
+    expect(banner).not.toHaveTextContent("NOT_EXECUTED");
+    expect(banner).not.toHaveTextContent("Model tests stay");
     expect(banner).toHaveTextContent("not production");
   });
 });

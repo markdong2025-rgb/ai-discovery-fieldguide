@@ -11,7 +11,8 @@ describe("pillar metadata", () => {
 
     for (const page of PILLAR_LIST) {
       expect(page.title).toContain("Findora AI");
-      expect(page.description).toMatch(/NOT_EXECUTED/);
+      expect(page.description).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
+      expect(page.description).not.toMatch(/Model tests stay/);
       expect(page.description).not.toMatch(/Preview demo/i);
       expect(page.description).not.toMatch(/\d+%/);
       expect(page.description.length).toBeGreaterThan(80);

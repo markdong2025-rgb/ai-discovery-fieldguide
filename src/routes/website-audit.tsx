@@ -6,7 +6,7 @@ import { NOINDEX_ROBOTS } from "@/lib/seo";
 
 const title = "Website Audit — DEMO sample — AI Discovery";
 const description =
-  "Preview shell for the public-page diagnosis. The illustrative score is not a Brand Visibility rate. Model tests stay NOT_EXECUTED.";
+  "Preview shell for the public-page diagnosis. The illustrative score is not a Brand Visibility rate. This sample is not a live Grok result.";
 
 export const Route = createFileRoute("/website-audit")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),

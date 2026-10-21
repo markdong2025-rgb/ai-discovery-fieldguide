@@ -1,18 +1,19 @@
 import { Check, Shield, Sparkles, Zap } from "lucide-react";
 import { PublicPricing } from "@/components/public-pricing";
+import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 
 const BENEFITS = [
   {
     icon: Sparkles,
     title: "Real AI Answers",
-    status: "Planned · unavailable",
-    body: "Collecting assistant answers is not available. Model tests stay NOT_EXECUTED. This card is not a live feed.",
+    status: "Grok check · not a feed",
+    body: "A diagnosis can include a Grok model check. This card is not a live feed of ChatGPT, Claude, or Perplexity. Ongoing monitoring is not live yet.",
   },
   {
     icon: Shield,
     title: "Evidence-Based",
     status: "Available · public pages",
-    body: "The check that runs today reads public pages and shows evidence you can verify. It does not collect original AI answers or citation sources from assistants.",
+    body: "The check that runs today reads public pages and can include a Grok model check. It does not collect ChatGPT, Claude, or Perplexity answers.",
   },
   {
     icon: Zap,
@@ -33,8 +34,8 @@ export function HomeBenefits() {
         What this audit can and cannot do
       </h2>
       <p className="mt-3 max-w-2xl text-[#5c5878]">
-        The verified work on this site is a public-page audit. Assistant answers are planned and
-        unavailable. Model tests stay NOT_EXECUTED. The{" "}
+        The verified work on this site is a public-page audit plus a Grok model check. We do not
+        query ChatGPT, Claude, or Perplexity yet. Ongoing monitoring is not live yet. The{" "}
         <a href="/aeo" className="font-medium text-[#4338ca] underline-offset-2 hover:underline">
           answer engine notes
         </a>{" "}
@@ -73,8 +74,8 @@ export function SampleReportCard({ onDemo }: { onDemo: () => void }) {
             See how it works
           </h2>
           <p className="mt-2 max-w-xl text-sm text-[#5c5878]">
-            Opens the existing fictional demo on the results page. It is not a live recommendation
-            test, and it is separate from a public-page diagnosis. Model tests stay NOT_EXECUTED.
+            Opens the existing fictional demo on the results page. Sample only. It is not a live
+            Grok result, and it is separate from a public-page diagnosis.
           </p>
           <button type="button" className="btn btn-outline mt-4" onClick={onDemo}>
             View sample report
@@ -132,7 +133,7 @@ export function HomeFooter() {
         <Check className="mr-1 inline h-3.5 w-3.5 text-[#5347f5]" aria-hidden="true" />
         Findora AI is the product name. Website Intelligence Audit remains the diagnostic module.
       </p>
-      <p className="mt-2">Model tests stay NOT_EXECUTED.</p>
+      <p className="mt-2">{GROK_SCOPE_LINE}</p>
     </footer>
   );
 }

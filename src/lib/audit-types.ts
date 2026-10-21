@@ -131,10 +131,18 @@ export interface Audit {
   fields: Field[];
   checks: Check[];
   faqQuestions: string[];
-  aiTestsExecuted: false;
+  /** True only when this run's Grok model check status is EXECUTED. */
+  aiTestsExecuted: boolean;
+  /**
+   * Grok model check status from the service: EXECUTED, FAILED, NOT_EXECUTED,
+   * or another token the service sent. Demo stays NOT_EXECUTED.
+   */
+  aiModelTests: string;
+  /** Service reason for FAILED or NOT_EXECUTED, shown as returned. */
+  aiModelReason?: string;
   /** Python report id, when this audit came from the Website Intelligence API. */
   slug?: string;
-  /** Service disclosure. Always describes tests as not executed. */
+  /** Service note. Passed through for EXECUTED, FAILED, and NOT_EXECUTED. */
   aiNote?: string;
   /** `banner.website_analysis` from the API. Live audits default to EXECUTED. */
   websiteAnalysis?: "EXECUTED" | "NOT_EXECUTED";

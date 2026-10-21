@@ -1,0 +1,52 @@
+/**
+ * Product-scope sentences. A diagnosis can include one Grok check.
+ * ChatGPT, Claude, and Perplexity are not queried.
+ * Ongoing monitoring is a separate Coming plan, not that one-shot check.
+ */
+
+export const GROK_SCOPE_LINE =
+  "Public-page audit plus Grok model checks. We do not query ChatGPT, Claude, or Perplexity yet.";
+
+/** Sample shells are illustrations. They are not the live Grok result for a paid audit. */
+export const SAMPLE_NOT_GROK_RESULT = "This sample is not a live Grok result.";
+
+export const GROWTH_MONITORING_STAMP = "Coming — monitoring not live yet";
+
+export type ModelTestState = {
+  /** Service token, uppercased. EXECUTED, FAILED, NOT_EXECUTED, or another token the service sent. */
+  status: string;
+  reason?: string;
+  note?: string;
+};
+
+/**
+ * Prefer a real Grok outcome over a missing or NOT_EXECUTED banner.
+ * An absent status stays NOT_EXECUTED. Unknown tokens are kept so a new
+ * service state is not relabeled.
+ */
+export function modelTestState(
+  bannerStatus: string | undefined,
+  visibilityStatus: string | undefined,
+  reason: string | undefined,
+  note: string | undefined,
+): ModelTestState {
+  const candidates = [bannerStatus, visibilityStatus]
+    .map((value) => value?.trim().toUpperCase())
+    .filter((value): value is string => !!value);
+  const status =
+    candidates.find((value) => value === "EXECUTED") ??
+    candidates.find((value) => value === "FAILED") ??
+    candidates[0] ??
+    "NOT_EXECUTED";
+  const state: ModelTestState = { status };
+  if (reason?.trim()) state.reason = reason.trim();
+  if (note?.trim()) state.note = note.trim();
+  return state;
+}
+
+export function grokStatusLabel(status: string): string {
+  if (status === "EXECUTED") return "Executed";
+  if (status === "FAILED") return "Failed";
+  if (status === "NOT_EXECUTED") return "Not executed";
+  return status;
+}

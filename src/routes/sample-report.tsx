@@ -9,8 +9,7 @@ export const Route = createFileRoute("/sample-report")({
       { title: "Brand Visibility Report — DEMO sample — Website Intelligence Audit" },
       {
         name: "description",
-        content:
-          "DEMO sample layout. Rates are illustrative placeholders, not a measurement. Model tests stay NOT_EXECUTED.",
+        content: "Sample. Illustrative rates, not a live Grok result.",
       },
       {
         property: "og:title",
@@ -18,8 +17,7 @@ export const Route = createFileRoute("/sample-report")({
       },
       {
         property: "og:description",
-        content:
-          "Preview demo shell. Not a running recommendation measurement. Model tests stay NOT_EXECUTED.",
+        content: "Sample. Illustrative rates, not a live Grok result.",
       },
       noindexMeta(),
     ],
@@ -31,9 +29,7 @@ function SampleReportPage() {
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <p className="text-sm text-muted-foreground">
-        Preview demo shell for the Brand Visibility Report. The public-page diagnosis still starts
-        on the homepage. This page does not run it, and it does not query an assistant. Model tests
-        stay NOT_EXECUTED.
+        The public-page diagnosis starts on the homepage.
       </p>
       <BrandVisibilityReport />
       <Link to="/" className="btn btn-outline">

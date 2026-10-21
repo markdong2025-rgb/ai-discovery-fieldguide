@@ -120,15 +120,16 @@ export function ResultsReport({
         audience={audit.input.audience}
         competitors={competitorHost(audit.input.competitorUrls?.[0])}
         note={audit.aiNote}
+        status={audit.aiModelTests}
+        reason={audit.aiModelReason}
       />
       {audit.mode === "live" ? <RescanWaitlist apiBase={apiBase} source="results" /> : null}
 
       <section className="space-y-3" aria-label="Separate sample report">
         <h2 className="font-semibold">Sample report</h2>
         <p className="text-sm text-muted-foreground">
-          Separate from the Website Intelligence Audit diagnosis above. The rates in this shell are
-          DEMO placeholders. They were not computed from these pages or findings. Model tests stay
-          NOT_EXECUTED.
+          Sample. Separate from the diagnosis above. These rates are illustrative and are not this
+          audit&apos;s Grok result.
         </p>
         <BrandVisibilityReport />
       </section>

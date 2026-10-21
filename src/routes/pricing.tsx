@@ -6,7 +6,7 @@ const pricingSeo = indexableHead({
   path: "/pricing",
   title: `Pricing — ${BRAND_NAME}`,
   description:
-    "Free is $0 for 1 free run. Fix Pack is $29.99 one-time. AI Visibility Growth is $69.99 and Coming, with checkout disabled. Model tests stay NOT_EXECUTED.",
+    "Free is $0 for 1 free run. Fix Pack is $29.99 one-time. AI Visibility Growth is $69.99 and Coming — monitoring not live yet, with checkout disabled.",
 });
 
 export const Route = createFileRoute("/pricing")({

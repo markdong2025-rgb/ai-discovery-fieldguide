@@ -16,7 +16,7 @@ export const OG_IMAGE_URL = `${PUBLIC_SITE_ORIGIN}${OG_IMAGE_PATH}`;
 export const OG_IMAGE_WIDTH = "1200";
 export const OG_IMAGE_HEIGHT = "630";
 export const OG_IMAGE_ALT =
-  "Findora AI. Public-page evidence and actionable fixes you can verify. Model tests stay NOT_EXECUTED.";
+  "Findora AI. Public-page audit plus Grok model checks. We do not query ChatGPT, Claude, or Perplexity yet.";
 
 export const SITEMAP_URL = `${PUBLIC_SITE_ORIGIN}/sitemap.xml`;
 
@@ -103,11 +103,10 @@ export function indexableHead(input: { title: string; description: string; path:
 }
 
 /**
- * About 40–60 words. Public-page evidence, verifiable fixes, no AI-mention measurement.
- * AI assistant tests stay NOT_EXECUTED.
+ * About 40–60 words. Public-page evidence, verifiable fixes, Grok check, no other assistants.
  */
 export const PRODUCT_CLARITY_DEFINITION =
-  "A Product Clarity Audit reads the public pages of a website and records what a visitor can verify about the product. Findings include evidence and actionable fixes you can check. It does not measure AI mentions or citations, and AI assistant tests stay NOT_EXECUTED.";
+  "A Product Clarity Audit reads the public pages of a website and records what a visitor can verify about the product. Findings include evidence and actionable fixes you can check. The audit can include a Grok model check. It does not measure AI mentions or citations, and it does not query ChatGPT, Claude, or Perplexity yet.";
 
 export function wordCount(text: string): number {
   const words = text.trim().match(/\S+/g);
@@ -124,7 +123,7 @@ export const HOME_FAQ: readonly HomeFaqItem[] = [
   {
     question: "Do you query ChatGPT?",
     answer:
-      "No. A Product Clarity Audit does not query ChatGPT, Claude, or Perplexity. AI assistant tests stay NOT_EXECUTED.",
+      "A public-page audit can include a Grok model check. We do not query ChatGPT, Claude, or Perplexity yet.",
   },
   {
     question: "Is this mention monitoring?",
