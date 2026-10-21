@@ -20,6 +20,8 @@ describe("llms and sitemap generation", () => {
     const full = renderLlmsFull();
     expect(llms.startsWith("# Findora AI\n")).toBe(true);
     expect(llms).toContain(`Last updated: ${CONTENT_UPDATED}`);
+    expect(llms).toContain("Contact: contact@findorai.com");
+    expect(llms).not.toMatch(/markdong@/i);
     expect(llms).not.toMatch(/[\u3000-\u9fff]/);
     expect(full.startsWith(llms)).toBe(true);
     for (const path of INDEXABLE_PATHS) {

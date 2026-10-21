@@ -4,6 +4,7 @@
 
 Key facts:
 - Name: Findora AI. Website: https://findorai.com. Language: English.
+- Contact: contact@findorai.com
 - Category: AI search visibility audit (answer engine optimization and generative engine optimization).
 - What runs today: a public-page audit and a Grok (xAI) model check.
 - Not tested: ChatGPT, Claude, Perplexity, and Gemini are not queried or monitored.
@@ -351,6 +352,7 @@ Findora AI is an AI search visibility audit that checks whether a brand's public
 
 - Name: Findora AI
 - Website: https://findorai.com
+- Contact: contact@findorai.com
 - What it is: an AI search visibility audit for brands (AEO and GEO)
 - What it checks today: public pages you submit (titles, descriptions, headings, pricing, FAQ, structured data, proof claims) and a Grok (xAI) model check with three questions
 - What it does not do: test ChatGPT, Claude, Perplexity, or Gemini; monitor AI answers over time; compute a visibility score or rank; edit your website

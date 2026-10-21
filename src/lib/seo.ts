@@ -3,6 +3,7 @@
  * is served from www, fly.dev, or the preview app. This wave does not 301 those hosts.
  */
 import {
+  CONTACT_EMAIL,
   CONTENT_UPDATED,
   FAQ,
   HOME_FAQ,
@@ -139,6 +140,12 @@ export function organizationJsonLd() {
     "@id": ORG_ID,
     name: BRAND_NAME,
     url: `${PUBLIC_SITE_ORIGIN}/`,
+    email: CONTACT_EMAIL,
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: CONTACT_EMAIL,
+    },
     description:
       "Findora AI is an AI search visibility audit. It checks a brand's public pages and runs a Grok (xAI) model check. It does not test ChatGPT, Claude, Perplexity, or Gemini.",
     logo: OG_IMAGE_URL,
