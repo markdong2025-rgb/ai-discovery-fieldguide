@@ -164,8 +164,8 @@ describe("free sliced report", () => {
     expect(screen.getByLabelText("What this audit did")).toHaveTextContent(
       "Grok, Gemini, and Perplexity",
     );
-    expect(screen.getByLabelText("What this audit did")).toHaveTextContent(
-      "ChatGPT and Claude are not connected yet",
+    expect(screen.getByLabelText("What this audit did")).not.toHaveTextContent(
+      "not connected yet",
     );
     expect(screen.getByLabelText("What this audit did")).toHaveTextContent("NOT_EXECUTED");
     expect(screen.getByLabelText("What this audit did")).not.toHaveTextContent(

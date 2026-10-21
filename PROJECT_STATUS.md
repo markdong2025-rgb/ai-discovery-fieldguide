@@ -24,7 +24,7 @@ Frontend status for the Website Intelligence Audit UI. Setup and API request det
 - Priority summary is counts by P0–P3 and severity. There is no 0–100 AI score
 - Marking a task done stores “done by you”. That status is not Verified. Verified still requires a rescan this UI does not run
 - Suggested drafts are labeled as not written to the site
-- Grok, Gemini, and Perplexity model checks are shown as EXECUTED, FAILED, or NOT_EXECUTED for the engines that ran. ChatGPT and Claude are not connected yet. The copy does not guarantee a recommendation, mention, or citation
+- Grok, Gemini, and Perplexity model checks are shown as EXECUTED, FAILED, or NOT_EXECUTED for the engines that ran. The copy does not guarantee a recommendation, mention, or citation
 - Demo mode remains the local Ledgerly fixture, banner “Fictional demo”, and it does not call the API
 - A probe `POST` with `competitor_urls` and `http://127.0.0.1` returned HTTP 400 `UnsafeURLError` and did not reject the extra field. No free audit was spent
 

@@ -28,9 +28,8 @@ describe("pillar pages", () => {
       const text = document.body.textContent ?? "";
       expect(text.length).toBeGreaterThan(900);
       expect(text).toMatch(/Grok, Gemini, and Perplexity/);
-      expect(text).toMatch(/ChatGPT and Claude are not connected yet/);
+      expect(text).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic|not connected yet/);
       expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
-      expect(text).not.toMatch(/does not call ChatGPT/);
       expect(text).not.toMatch(/\d+(\.\d+)?%/);
       expect(text).not.toMatch(/trusted by/i);
       expect(text).not.toMatch(/case study/i);
@@ -48,9 +47,9 @@ describe("pillar pages", () => {
       expect(screen.getByRole("heading", { name: label })).toBeInTheDocument();
     }
     expect(screen.getByText(/is a visibility score/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/ChatGPT and Claude are not connected yet/).length).toBeGreaterThan(
-      0,
-    );
     expect(screen.getByText(/shown as the service returned them/)).toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(
+      /ChatGPT|Claude|OpenAI|Anthropic|not connected yet/,
+    );
   });
 });

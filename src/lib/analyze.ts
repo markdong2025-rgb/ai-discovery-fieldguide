@@ -476,7 +476,7 @@ export function buildAudit(
   checks.push({
     id: "robots",
     group: "structured",
-    label: "robots.txt allows AI crawlers (GPTBot, ClaudeBot, PerplexityBot)",
+    label: "robots.txt allows AI crawlers",
     pass: extra.robots.fetched ? extra.robots.blocked.length === 0 : null,
     detail: !extra.robots.fetched
       ? "robots.txt not reachable — could not check"

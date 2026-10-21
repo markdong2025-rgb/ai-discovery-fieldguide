@@ -7,7 +7,7 @@ Key facts:
 - Contact: contact@findorai.com
 - Category: AI search visibility audit (answer engine optimization and generative engine optimization).
 - What runs today: a public-page audit and Grok, Gemini, and Perplexity model checks.
-- Not connected: ChatGPT and Claude are not queried or monitored.
+- Model checks today: Grok, Gemini, and Perplexity.
 - Not provided: visibility scores, rankings, mention rates, citation rates, or ongoing monitoring.
 - Pricing: Free $0 (one audit). Fix Pack $29.99 one-time (full findings, fixes, acceptance checks). AI Visibility Growth $69.99/month is coming; monitoring is not live yet and checkout is disabled.
 - Findings are labeled Observed, Inferred, or Hypothesis.
@@ -40,7 +40,7 @@ Findora AI is an AI search visibility audit. It checks your public pages for the
 
 Findora AI is an AI search visibility audit. It checks your public pages for the facts AI answers need and asks Grok, Gemini, and Perplexity about your brand, then gives you fixes you can verify.
 
-Public-page audit plus Grok, Gemini, and Perplexity model checks. ChatGPT and Claude are not connected yet.
+Public-page audit plus Grok, Gemini, and Perplexity model checks.
 
 - Read public pages on a URL you submit
 - Show evidence you can open and check
@@ -55,7 +55,7 @@ Today Findora AI does two things: a public-page audit and Grok, Gemini, and Perp
 ### Grok, Gemini, and Perplexity
 Live · model checks
 
-Each audit asks Grok, Gemini, and Perplexity about your brand: what they know, which category they would place you in, and whether they would mention you. Replies are shown as returned, not as a score. ChatGPT and Claude are not connected yet.
+Each audit asks Grok, Gemini, and Perplexity about your brand: what they know, which category they would place you in, and whether they would mention you. Replies are shown as returned, not as a score.
 
 ### Evidence-based
 Live · public pages
@@ -77,7 +77,7 @@ Findora AI has two live options and one coming plan. Free: one audit with top fi
 
 ## What is Findora AI?
 
-Findora AI is an AI search visibility audit for brands. It reads the public pages of a website you submit, records whether they clearly state what you sell, who it's for, and what it costs, and asks Grok (xAI), Gemini, and Perplexity what they know about the brand. Each finding comes with evidence and a fix you can check. ChatGPT and Claude are not connected yet, and it does not monitor AI answers over time.
+Findora AI is an AI search visibility audit for brands. It reads the public pages of a website you submit, records whether they clearly state what you sell, who it's for, and what it costs, and asks Grok (xAI), Gemini, and Perplexity what they know about the brand. Each finding comes with evidence and a fix you can check. It does not monitor AI answers over time.
 
 ## FAQ
 
@@ -85,7 +85,7 @@ Q: What is Findora AI?
 A: Findora AI (findorai.com) is an AI search visibility audit. It reads the public pages at a URL you submit, checks whether they clearly state what you sell, who it is for, and what it costs, and asks Grok (xAI), Gemini, and Perplexity what they know about your brand. You get findings with evidence and fixes you can check.
 
 Q: Which AI models does Findora AI test?
-A: Grok (xAI), Gemini, and Perplexity. Each audit asks those engines about your brand: what they know, which category they would place you in, and whether they would mention you. ChatGPT and Claude are not connected yet.
+A: Grok (xAI), Gemini, and Perplexity. Each audit asks those engines about your brand: what they know, which category they would place you in, and whether they would mention you.
 
 Q: How much does Findora AI cost?
 A: The first audit is free ($0). The Fix Pack is $29.99, paid once, not monthly. AI Visibility Growth ($69.99/mo) is coming. Monitoring is not live yet and its checkout is disabled.
@@ -161,7 +161,7 @@ The one-time Fix Pack adds the full findings, the fixes, and acceptance checks. 
 
 Findora AI does not measure how often an assistant mentions, recommends, or cites a brand. It is not mention monitoring and it is not multi-model recommendation monitoring. No recommendation rate, citation rate, or mention rate is produced. Grok, Gemini, and Perplexity model checks are a separate result and are shown as the service returned them. The audit does not guarantee an AI recommendation, mention, or citation.
 
-The sample charts elsewhere in the product use fictional brands. They are not evidence for this page. AI Visibility Growth stays Coming — monitoring not live yet — and its checkout is disabled. Ongoing monitoring is not a one-shot check of Grok, Gemini, and Perplexity. ChatGPT and Claude are not connected yet.
+The sample charts elsewhere in the product use fictional brands. They are not evidence for this page. AI Visibility Growth stays Coming — monitoring not live yet — and its checkout is disabled. Ongoing monitoring is not a one-shot check of Grok, Gemini, and Perplexity.
 
 ## Sources
 
@@ -192,17 +192,16 @@ If the service cannot fetch a URL, that URL stays unscanned. An unscanned page i
 
 ## What we will not invent
 
-There is no citation leaderboard and no share of voice on this page. There is no customer story, because we are not publishing one. ChatGPT and Claude are not connected yet. The audit does not guarantee an AI recommendation, mention, or citation.
+There is no citation leaderboard and no share of voice on this page. There is no customer story, because we are not publishing one. The audit does not guarantee an AI recommendation, mention, or citation.
 
 AI Visibility Growth is listed at $69.99/mo and marked Coming — monitoring not live yet. Checkout for that plan is disabled. A one-shot check of Grok, Gemini, and Perplexity is not a monitored citation rate. The way to start today is the public-page audit, then the methodology labels that explain each finding.
 
 ## Sources
 
-Aggarwal and coauthors describe generative engine optimization as work that makes a source easier for a generated answer to use. Google's AI features guide describes how those features relate to a website. OpenAI and Perplexity publish the names of their crawlers. Findora AI does not claim those companies cite a page. It checks whether the page states a fact a person can quote.
+Aggarwal and coauthors describe generative engine optimization as work that makes a source easier for a generated answer to use. Google's AI features guide describes how those features relate to a website. Findora AI does not claim a crawler cites a page. It checks whether the page states a fact a person can quote.
 
 - [Aggarwal et al., GEO: Generative Engine Optimization (arXiv 2311.09735)](https://arxiv.org/abs/2311.09735)
 - [Google Search Central: AI features and your website](https://developers.google.com/search/docs/appearance/ai-features)
-- [OpenAI crawlers](https://platform.openai.com/docs/bots)
 - [Perplexity crawlers](https://docs.perplexity.ai/guides/bots)
 
 # SEO vs AEO vs GEO: what each one optimizes for
@@ -220,13 +219,13 @@ The names overlap in marketing, and they should not overlap in a report. Use the
 | --- | --- | --- | --- |
 | SEO | Can a person and a classic crawler understand the page from its own text? | Titles, headings, and sentences that state the offer without requiring a login. | The audit fetches public pages and keeps a quote plus the URL. |
 | AEO | Does the page answer a specific question in language a reader can verify? | A direct description of the product, the audience, and the price, each tied to evidence. | The audit can show that the answer is missing or present on the page. It does not query an answer engine. |
-| GEO | Could a generative answer quote a fact and point back to this page? | A concrete sentence and a stable URL a person can open. Not a claim that a model already cited it. | Generative citations are not measured. Grok, Gemini, and Perplexity model checks are not a citation rate. ChatGPT and Claude are not connected yet. |
+| GEO | Could a generative answer quote a fact and point back to this page? | A concrete sentence and a stable URL a person can open. Not a claim that a model already cited it. | Generative citations are not measured. Grok, Gemini, and Perplexity model checks are not a citation rate. |
 
 ## How to use this comparison
 
 If a page cannot be understood from its own text, classic SEO and any later answer-engine work both stall. Start with the public-page audit. Read the methodology page for the labels Observed, Inferred, and Hypothesis, and for the separate model check status.
 
-A sample report is a labeled illustration on fictional brands. It is not a measurement of AI visibility, and it is not proof that SEO, AEO, or GEO worked. ChatGPT and Claude are not connected yet. The audit does not guarantee an AI recommendation, mention, or citation.
+A sample report is a labeled illustration on fictional brands. It is not a measurement of AI visibility, and it is not proof that SEO, AEO, or GEO worked. The audit does not guarantee an AI recommendation, mention, or citation.
 
 ## Sources
 
@@ -249,7 +248,7 @@ Observed means text the audit fetched from a public URL, shown with a quote and 
 
 ## Inferred
 
-Inferred means a reading of pages the audit fetched. Competitive-gap rows can carry the service label Inference. Inference is not a measurement of what Grok, Gemini, Perplexity, ChatGPT, or Claude would answer. It is an interpretation of the public text, and the report says so. A gap is not a share of voice.
+Inferred means a reading of pages the audit fetched. Competitive-gap rows can carry the service label Inference. Inference is not a measurement of what Grok, Gemini, or Perplexity would answer. It is an interpretation of the public text, and the report says so. A gap is not a share of voice.
 
 ## Hypothesis
 
@@ -257,7 +256,7 @@ Hypothesis means a suggested explanation the fetched pages did not confirm. Hypo
 
 ## Model check status
 
-Grok, Gemini, and Perplexity model checks are shown as the service returned them, including a failure and its reason, such as a spending limit. The status is for the engines that ran. ChatGPT and Claude are not connected yet. Mention monitoring and recommendation monitoring are not live. When a check did not run, no rate was calculated. An empty result is not shown as zero, and it is not a recommendation.
+Grok, Gemini, and Perplexity model checks are shown as the service returned them, including a failure and its reason, such as a spending limit. The status is for the engines that ran. Mention monitoring and recommendation monitoring are not live. When a check did not run, no rate was calculated. An empty result is not shown as zero, and it is not a recommendation.
 
 The product is not multi-model recommendation monitoring. AI Visibility Growth remains Coming — monitoring not live yet — and checkout for that plan stays disabled. A one-shot check of Grok, Gemini, and Perplexity is not that monitoring plan.
 
@@ -298,7 +297,7 @@ You leave with evidence you can open and fixes you can check on your own site. L
 
 ## What the result is not
 
-It is not a transcript of ChatGPT or Claude, and it is not a claim that Grok, Gemini, or Perplexity recommended the brand. It is not mention monitoring. It is not a leaderboard. A sample shell in this app is an illustration and does not replace the audit. ChatGPT and Claude are not connected yet. If you want the check, start it from the homepage. If you want the labels first, read the methodology.
+It is not a claim that Grok, Gemini, or Perplexity recommended the brand. It is not mention monitoring. It is not a leaderboard. A sample shell in this app is an illustration and does not replace the audit. If you want the check, start it from the homepage. If you want the labels first, read the methodology.
 
 # Findora AI FAQ
 
@@ -311,7 +310,7 @@ Q: What is Findora AI?
 A: Findora AI (findorai.com) is an AI search visibility audit. It reads the public pages at a URL you submit, checks whether they clearly state what you sell, who it is for, and what it costs, and asks Grok (xAI), Gemini, and Perplexity what they know about your brand. You get findings with evidence and fixes you can check.
 
 Q: Which AI models does Findora AI test?
-A: Grok (xAI), Gemini, and Perplexity. Each audit asks those engines about your brand: what they know, which category they would place you in, and whether they would mention you. ChatGPT and Claude are not connected yet.
+A: Grok (xAI), Gemini, and Perplexity. Each audit asks those engines about your brand: what they know, which category they would place you in, and whether they would mention you.
 
 Q: What pages does the audit read?
 A: Your homepage and other public pages it can reach from it, such as pricing, FAQ, about, and product pages. It does not log in, submit forms, or read pages behind a paywall.
@@ -355,7 +354,7 @@ Findora AI is an AI search visibility audit that checks whether a brand's public
 - Contact: contact@findorai.com
 - What it is: an AI search visibility audit for brands (AEO and GEO)
 - What it checks today: public pages you submit (titles, descriptions, headings, pricing, FAQ, structured data, proof claims) and Grok, Gemini, and Perplexity model checks
-- What it does not do: connect ChatGPT or Claude; monitor AI answers over time; compute a visibility score or rank; edit your website
+- What it does not do: monitor AI answers over time; compute a visibility score or rank; edit your website
 - Pricing: Free $0 (one audit) · Fix Pack $29.99 one-time · AI Visibility Growth $69.99/mo, coming (monitoring not live yet)
 - Language: English
 
@@ -363,11 +362,11 @@ Findora AI is an AI search visibility audit that checks whether a brand's public
 
 Findora AI labels every finding Observed, Inferred, or Hypothesis. Observed means the audit quoted a sentence from a public page and kept the URL, so you can open that page and see the same words. Inferred means a reading of pages the audit fetched, such as a gap between your page and a competitor page you asked us to open. Hypothesis means a suggested explanation the fetched pages did not confirm. None of these labels is a visibility score, a rank, a mention rate, or a citation rate. The methodology page explains how each label is used and what the audit refuses to publish.
 
-Grok, Gemini, and Perplexity model checks are separate from those labels. Each audit asks those engines what they know about the brand, which category they would place the brand in, and whether they would mention the brand. The replies are shown as returned. A reply is not a score, and a missing reply is not shown as zero. ChatGPT and Claude are not connected yet.
+Grok, Gemini, and Perplexity model checks are separate from those labels. Each audit asks those engines what they know about the brand, which category they would place the brand in, and whether they would mention the brand. The replies are shown as returned. A reply is not a score, and a missing reply is not shown as zero.
 
 ## Why we publish our limits
 
-Findora AI publishes its limits because an audit is only useful if you can tell what was checked. Today the product does two things: it reads public pages you submit, and it asks Grok, Gemini, and Perplexity what they know. ChatGPT and Claude are not connected yet. It does not watch AI answers over time. Ongoing monitoring is planned as AI Visibility Growth at $69.99 per month, and that plan is coming with checkout disabled because monitoring is not live yet.
+Findora AI publishes its limits because an audit is only useful if you can tell what was checked. Today the product does two things: it reads public pages you submit, and it asks Grok, Gemini, and Perplexity what they know. It does not watch AI answers over time. Ongoing monitoring is planned as AI Visibility Growth at $69.99 per month, and that plan is coming with checkout disabled because monitoring is not live yet.
 
 The free audit costs $0 and returns the checks that ran, top findings with a short evidence quote, and the replies from Grok, Gemini, and Perplexity. The Fix Pack costs $29.99 once and adds the full findings, a fix for each one, and acceptance checks. Suggested copy stays marked DRAFT. Findora AI does not write changes to your site and does not guarantee that an AI product will recommend, mention, or cite your brand.
 

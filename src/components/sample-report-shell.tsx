@@ -496,7 +496,7 @@ function CompetitorsBody({ sub }: { sub: "h2" | "h3" }) {
   const totals = brandTotals();
   const kpi = sampleKpis().find((item) => item.id === "gap");
   if (!kpi) throw new Error("Missing gap KPI");
-  const claude = sampleReport.assistants.Claude;
+  const geminiLead = sampleReport.assistants.Gemini;
   const rows = (["northwind", "harbor", "keel"] as const).map((id) => {
     const brand = sampleBrand(id);
     const counts = sumCounts(id);
@@ -518,9 +518,9 @@ function CompetitorsBody({ sub }: { sub: "h2" | "h3" }) {
       />
       <MentionChart sub={sub} />
       <p className="text-sm leading-relaxed text-[#5c5878]">
-        On Claude, Harbor is named in {claude.harbor.mentions} of {sampleReport.perAssistant}{" "}
-        answers and Northwind in {claude.northwind.mentions} of {sampleReport.perAssistant}. That is
-        the assistant where Harbor leads.
+        On Gemini, Harbor is named in {geminiLead.harbor.mentions} of {sampleReport.perAssistant}{" "}
+        answers and Northwind in {geminiLead.northwind.mentions} of {sampleReport.perAssistant}. That
+        is the assistant where Harbor leads.
       </p>
     </div>
   );

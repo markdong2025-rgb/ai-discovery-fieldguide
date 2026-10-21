@@ -52,7 +52,7 @@ describe("results evidence", () => {
     expect(screen.getByText("Not executed")).toBeInTheDocument();
     expect(screen.getByText(/does not recommend Example Domain/)).toBeInTheDocument();
     expect(screen.getByText(/Grok, Gemini, and Perplexity model checks/)).toBeInTheDocument();
-    expect(screen.getByText(/ChatGPT and Claude are not connected yet/)).toBeInTheDocument();
+    expect(screen.queryByText(/not connected yet/)).not.toBeInTheDocument();
     expect(screen.getByText(/do not invent model answers/i)).toBeInTheDocument();
     expect(screen.getByText(/Paid model API budget/)).toBeInTheDocument();
     expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
@@ -124,7 +124,7 @@ describe("demo versus live", () => {
     expect(screen.getByText(/Live analysis/)).toBeInTheDocument();
     expect(screen.getByText(/Model checks/)).toBeInTheDocument();
     expect(screen.getByText(/Grok, Gemini, and Perplexity/)).toBeInTheDocument();
-    expect(screen.getByText(/ChatGPT and Claude are not connected yet/)).toBeInTheDocument();
+    expect(screen.queryByText(/not connected yet/)).not.toBeInTheDocument();
     expect(screen.getByText("NOT_EXECUTED")).toBeInTheDocument();
     expect(screen.getByText(/Paid model API budget/)).toBeInTheDocument();
     expect(screen.queryByText(/were not executed/i)).not.toBeInTheDocument();

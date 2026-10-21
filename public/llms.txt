@@ -7,7 +7,7 @@ Key facts:
 - Contact: contact@findorai.com
 - Category: AI search visibility audit (answer engine optimization and generative engine optimization).
 - What runs today: a public-page audit and Grok, Gemini, and Perplexity model checks.
-- Not connected: ChatGPT and Claude are not queried or monitored.
+- Model checks today: Grok, Gemini, and Perplexity.
 - Not provided: visibility scores, rankings, mention rates, citation rates, or ongoing monitoring.
 - Pricing: Free $0 (one audit). Fix Pack $29.99 one-time (full findings, fixes, acceptance checks). AI Visibility Growth $69.99/month is coming; monitoring is not live yet and checkout is disabled.
 - Findings are labeled Observed, Inferred, or Hypothesis.

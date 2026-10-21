@@ -147,7 +147,7 @@ export function organizationJsonLd() {
       email: CONTACT_EMAIL,
     },
     description:
-      "Findora AI is an AI search visibility audit. It checks a brand's public pages and runs Grok, Gemini, and Perplexity model checks. ChatGPT and Claude are not connected yet.",
+      "Findora AI is an AI search visibility audit. It checks a brand's public pages and runs Grok, Gemini, and Perplexity model checks.",
     logo: OG_IMAGE_URL,
   };
 }

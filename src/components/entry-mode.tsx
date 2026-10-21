@@ -381,7 +381,7 @@ export function FixPackModule({
   );
 }
 
-const TRACKER_MODELS = ["ChatGPT", "Claude", "Perplexity", "Gemini"] as const;
+const TRACKER_MODELS = ["Grok", "Gemini", "Perplexity"] as const;
 
 const TRACKER_LABELS = [
   "Overview",
@@ -447,7 +447,7 @@ export function TrackerShell() {
           <p className="mt-1 text-xs text-muted-foreground">
             Illustrative shell. Ongoing monitoring is not live yet. Nothing in this shell was
             queried. One-shot checks for Grok, Gemini, and Perplexity are separate and are not shown
-            here. ChatGPT and Claude are not connected yet.
+            here.
           </p>
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {TRACKER_MODELS.map((model) => (

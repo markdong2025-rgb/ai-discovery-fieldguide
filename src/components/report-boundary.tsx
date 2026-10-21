@@ -23,8 +23,8 @@ export function HonestyBanner({ audit }: { audit: Audit }) {
       </p>
       <p className="mt-1">
         Model checks: <span className="font-mono">{model}</span>. {GROK_SCOPE_LINE}{" "}
-        {ENGINES_THAT_RAN} This is not a probability that ChatGPT or Claude will mention, cite, or
-        recommend the product. {MODEL_REPLY_NOT_SCORE}
+        {ENGINES_THAT_RAN} This is not a probability that Grok, Gemini, or Perplexity will mention,
+        cite, or recommend the product. {MODEL_REPLY_NOT_SCORE}
       </p>
       {audit.aiModelReason ? <p className="mt-1">Reason: {audit.aiModelReason}</p> : null}
       {audit.aiNote && audit.mode === "live" ? (

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { GROK_SCOPE_LINE, modelTestState, NOT_CONNECTED } from "./honesty-copy";
+import { GROK_SCOPE_LINE, modelTestState } from "./honesty-copy";
 
 const STALE_SCOPE = [
   /Grok only/i,
@@ -47,11 +47,31 @@ describe("Grok honesty copy", () => {
     expect(modelTestState("skipped", undefined, undefined, undefined).status).toBe("SKIPPED");
   });
 
-  it("names Grok, Gemini, and Perplexity and leaves ChatGPT and Claude unconnected", () => {
+  it("names only Grok, Gemini, and Perplexity", () => {
     expect(GROK_SCOPE_LINE).toMatch(/public-page audit/);
     expect(GROK_SCOPE_LINE).toMatch(/Grok, Gemini, and Perplexity/);
-    expect(GROK_SCOPE_LINE).toMatch(NOT_CONNECTED);
+    expect(GROK_SCOPE_LINE).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic|not connected yet/);
     expect(GROK_SCOPE_LINE).not.toMatch(/ChatGPT, Claude, Perplexity, and Gemini are not tested/);
+  });
+
+  it("keeps ChatGPT, Claude, OpenAI, and Anthropic out of shipped copy", () => {
+    const root = process.cwd();
+    const forbidden = /\b(ChatGPT|Claude|OpenAI|Anthropic)\b|not connected yet/i;
+    const hits: string[] = [];
+    for (const file of [
+      ...walk(join(root, "src")),
+      join(root, "README.md"),
+      join(root, "PROJECT_STATUS.md"),
+      join(root, "public/llms.txt"),
+      join(root, "public/llms-full.txt"),
+    ]) {
+      const lines = readFileSync(file, "utf8").split("\n");
+      lines.forEach((line, index) => {
+        if (line.includes("chatgpt|claude")) return;
+        if (forbidden.test(line)) hits.push(`${relative(root, file)}:${index + 1}`);
+      });
+    }
+    expect(hits).toEqual([]);
   });
 
   it("keeps stale Grok-only and five-engine claims out of shipped copy", () => {

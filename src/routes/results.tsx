@@ -62,8 +62,7 @@ function ResultsPage() {
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
             The gap is public-page clarity, structure, and evidence. It is not a mention share.
             Grok, Gemini, and Perplexity model checks are reported with this diagnosis as the
-            service returned them for the engines that ran. ChatGPT and Claude are not connected
-            yet.
+            service returned them for the engines that ran.
           </p>
         </div>
         <Link to="/plan" className="btn btn-primary">

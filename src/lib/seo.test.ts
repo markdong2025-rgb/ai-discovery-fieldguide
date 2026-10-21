@@ -35,13 +35,13 @@ describe("on-page seo copy", () => {
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/public pages/i);
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/Grok \(xAI\)/);
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/Grok \(xAI\), Gemini, and Perplexity/);
-    expect(PRODUCT_CLARITY_DEFINITION).toMatch(/ChatGPT and Claude are not connected yet/);
+    expect(PRODUCT_CLARITY_DEFINITION).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic|not connected yet/);
   });
 
   it("answers the homepage FAQ questions without citation promises", () => {
     expect(HOME_FAQ).toHaveLength(6);
     const blob = HOME_FAQ.map((item) => `${item.question} ${item.answer}`).join("\n");
-    expect(blob).toMatch(/are not connected yet/);
+    expect(blob).not.toMatch(/are not connected yet|ChatGPT|Claude|OpenAI|Anthropic/);
     expect(blob).toMatch(/Gemini/);
     expect(blob).toMatch(/Perplexity/);
     expect(blob).toMatch(/Grok/);

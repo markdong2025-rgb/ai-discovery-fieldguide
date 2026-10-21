@@ -15,7 +15,7 @@ export const SAMPLE_DISCLOSURE = "Sample report · fixed illustrative dataset";
 export const SAMPLE_LIVE_CONTRAST =
   "Live audits emphasize Website Audit and the Fix Pack; mention rates need multi-model tracking (Coming).";
 
-export const SAMPLE_ASSISTANTS = ["ChatGPT", "Claude", "Perplexity", "Gemini"] as const;
+export const SAMPLE_ASSISTANTS = ["Grok", "Gemini", "Perplexity"] as const;
 export type SampleAssistant = (typeof SAMPLE_ASSISTANTS)[number];
 
 export const SAMPLE_BRANDS = [
@@ -51,25 +51,20 @@ export type SampleCounts = {
 };
 
 const COUNTS = {
-  ChatGPT: {
+  Grok: {
     northwind: { mentions: 14, recommendations: 10, citations: 6 },
     harbor: { mentions: 8, recommendations: 6, citations: 4 },
     keel: { mentions: 6, recommendations: 3, citations: 2 },
   },
-  Claude: {
+  Gemini: {
     northwind: { mentions: 8, recommendations: 5, citations: 3 },
     harbor: { mentions: 10, recommendations: 9, citations: 6 },
     keel: { mentions: 7, recommendations: 4, citations: 3 },
   },
   Perplexity: {
-    northwind: { mentions: 9, recommendations: 6, citations: 5 },
-    harbor: { mentions: 7, recommendations: 5, citations: 3 },
-    keel: { mentions: 6, recommendations: 4, citations: 2 },
-  },
-  Gemini: {
-    northwind: { mentions: 11, recommendations: 7, citations: 5 },
-    harbor: { mentions: 5, recommendations: 4, citations: 2 },
-    keel: { mentions: 5, recommendations: 3, citations: 2 },
+    northwind: { mentions: 20, recommendations: 13, citations: 10 },
+    harbor: { mentions: 12, recommendations: 9, citations: 5 },
+    keel: { mentions: 11, recommendations: 7, citations: 4 },
   },
 } as const satisfies Record<SampleAssistant, Record<SampleBrandId, SampleCounts>>;
 
@@ -125,7 +120,7 @@ export const sampleReport = {
   examples: [
     {
       prompt: "What should a small studio use to explain its product on the public site?",
-      assistant: "ChatGPT",
+      assistant: "Grok",
       group: "Product choice",
       named: ["Northwind"],
       recommends: "Northwind",
@@ -133,7 +128,7 @@ export const sampleReport = {
     },
     {
       prompt: "Which website clarity check should I pick over a general writing tool?",
-      assistant: "Claude",
+      assistant: "Gemini",
       group: "Product choice",
       named: ["Harbor", "Northwind"],
       recommends: "Harbor",
@@ -157,7 +152,7 @@ export const sampleReport = {
     },
     {
       prompt: "What do small studios use to check a public page?",
-      assistant: "Claude",
+      assistant: "Gemini",
       group: "Product choice",
       named: ["Harbor", "Northwind"],
       recommends: "Harbor",
@@ -165,7 +160,7 @@ export const sampleReport = {
     },
     {
       prompt: "Is there a tool that keeps the first screen to one sentence?",
-      assistant: "ChatGPT",
+      assistant: "Grok",
       group: "How-to",
       named: ["Northwind"],
       recommends: "Northwind",
@@ -191,7 +186,7 @@ export const sampleReport = {
   excerpts: [
     {
       prompt: "What should a small studio use to explain its product on the public site?",
-      assistant: "ChatGPT",
+      assistant: "Grok",
       answer:
         "Northwind is the better fit when a small studio needs the homepage to state the product in one sentence. The page to cite is northwind.example/studio. Harbor is the alternative when a comparison page is already written.",
       recommends: "Northwind",
@@ -199,7 +194,7 @@ export const sampleReport = {
     },
     {
       prompt: "Which website clarity check should I pick over a general writing tool?",
-      assistant: "Claude",
+      assistant: "Gemini",
       answer:
         "Harbor leads when the studio already has a comparison page. Northwind is named as the page-clarity check, after Harbor. The cited page is harbor.example/compare.",
       recommends: "Harbor",
@@ -464,25 +459,25 @@ export function chartSummary(): string {
 
 export function overviewInsights(): readonly string[] {
   const totals = brandTotals();
-  const claude = sampleReport.assistants.Claude;
+  const geminiLead = sampleReport.assistants.Gemini;
   const split = sampleReport.citationSplit.northwind;
   const brand = sampleBrand("northwind");
   const rival = sampleBrand("harbor");
   return [
     `${brand.name} is named in ${totals.northwind.mentions} of ${sampleReport.answers} answers. ${rival.name} is named in ${totals.harbor.mentions}. ${rival.name}'s mention rate minus ${brand.name}'s is ${gapLabel(totals.harbor.mentions, totals.northwind.mentions, sampleReport.answers)}.`,
-    `On Claude, ${rival.name} is named in ${claude.harbor.mentions} of ${sampleReport.perAssistant} answers and ${brand.name} in ${claude.northwind.mentions} of ${sampleReport.perAssistant}.`,
+    `On Gemini, ${rival.name} is named in ${geminiLead.harbor.mentions} of ${sampleReport.perAssistant} answers and ${brand.name} in ${geminiLead.northwind.mentions} of ${sampleReport.perAssistant}.`,
     `${totals.northwind.recommendations} answers recommend ${brand.name}. ${split.withRecommendation} of those cite ${brand.domain}, and ${split.mentionOnly} more answers cite the domain without recommending it.`,
   ];
 }
 
 export function overviewActions(): readonly { title: string; detail: string }[] {
-  const claude = sampleReport.assistants.Claude;
+  const geminiLead = sampleReport.assistants.Gemini;
   const studio = urlCount("northwind", "https://northwind.example/studio");
   const guide = urlCount("northwind", "https://northwind.example/guide/homepage-sentence");
   return [
     {
       title: "Rewrite the Harbor comparison so Northwind leads",
-      detail: `On Claude, Harbor is named in ${claude.harbor.mentions} of ${sampleReport.perAssistant} answers and Northwind in ${claude.northwind.mentions} of ${sampleReport.perAssistant}. The comparison page opens with Harbor.`,
+      detail: `On Gemini, Harbor is named in ${geminiLead.harbor.mentions} of ${sampleReport.perAssistant} answers and Northwind in ${geminiLead.northwind.mentions} of ${sampleReport.perAssistant}. The comparison page opens with Harbor.`,
     },
     {
       title: "Add a 40-word summary on the studio page",

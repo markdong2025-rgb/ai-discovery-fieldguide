@@ -16,7 +16,7 @@ export const PROMPT_ROWS = [
   {
     id: "remote-teams",
     prompt: "What are the best project management tools for remote teams in 2025?",
-    engine: "ChatGPT",
+    engine: "Grok",
     brandMentioned: "Yes",
     recommended: "Yes",
     citedUrls: "2",
@@ -33,7 +33,7 @@ export const PROMPT_ROWS = [
   {
     id: "crm",
     prompt: "Which CRM is the better fit for a small sales team?",
-    engine: "Claude",
+    engine: "Gemini",
     brandMentioned: "Yes",
     recommended: "No",
     citedUrls: "2",
@@ -82,7 +82,7 @@ export const PROMPT_ROWS = [
   {
     id: "collaboration",
     prompt: "What should a distributed team read before choosing a collaboration tool?",
-    engine: "ChatGPT",
+    engine: "Grok",
     brandMentioned: "Yes",
     recommended: "Yes",
     citedUrls: "2",

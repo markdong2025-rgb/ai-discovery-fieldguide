@@ -19,8 +19,8 @@ describe("homepage peel", () => {
     expect(screen.getByText("Live · model checks")).toBeInTheDocument();
     expect(screen.getByText("Live · public pages")).toBeInTheDocument();
     expect(screen.getByText("Live · Fix Pack")).toBeInTheDocument();
-    expect(screen.getAllByText(/ChatGPT and Claude are not connected yet/).length).toBeGreaterThan(
-      0,
+    expect(document.body.textContent ?? "").not.toMatch(
+      /ChatGPT|Claude|OpenAI|Anthropic|not connected yet/,
     );
     expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "View sample report" })).toBeInTheDocument();

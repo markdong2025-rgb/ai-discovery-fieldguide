@@ -242,8 +242,8 @@ export function AiTestsNotice({
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
         Public-page audit plus Grok, Gemini, and Perplexity model checks. The status is what the
-        service returned for the engines that ran. ChatGPT and Claude are not connected yet. This
-        result does not say that ChatGPT or Claude recommends or does not recommend {product}.
+        service returned for the engines that ran. This result does not say that Grok, Gemini, or
+        Perplexity recommends or does not recommend {product}.
       </p>
       {reason ? <p className="mt-2 text-sm">Reason: {reason}</p> : null}
       {note && <p className="mt-2 text-xs text-muted-foreground">Service note: {note}</p>}

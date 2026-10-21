@@ -1,17 +1,14 @@
 /**
  * Product-scope sentences. A diagnosis is a public-page audit plus
  * model checks on Grok, Gemini, and Perplexity.
- * ChatGPT and Claude are not connected.
  * Ongoing monitoring is a separate Coming plan, not those one-shot checks.
  * Sample shells stay illustrations. They are not a live multi-model result.
  */
 
 export const LIVE_ENGINES = "Grok, Gemini, and Perplexity";
 
-export const NOT_CONNECTED = "ChatGPT and Claude are not connected yet.";
-
 export const GROK_SCOPE_LINE =
-  "Findora AI runs a public-page audit and Grok, Gemini, and Perplexity model checks. ChatGPT and Claude are not connected yet.";
+  "Findora AI runs a public-page audit and Grok, Gemini, and Perplexity model checks.";
 
 /** A model reply is evidence of that reply. It is not a visibility score. */
 export const MODEL_REPLY_NOT_SCORE = "Model replies are not a visibility score.";

@@ -57,9 +57,12 @@ describe("home", () => {
     expect(screen.getByText(/Findora AI is an AI search visibility audit/)).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Public-page audit plus Grok, Gemini, and Perplexity model checks. ChatGPT and Claude are not connected yet/,
+        /Public-page audit plus Grok, Gemini, and Perplexity model checks/,
       ),
     ).toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(
+      /ChatGPT|Claude|OpenAI|Anthropic|not connected yet/,
+    );
     expect(
       screen.getByText(/No audit can guarantee an AI mention or citation/),
     ).toBeInTheDocument();

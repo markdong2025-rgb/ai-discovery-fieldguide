@@ -19,7 +19,7 @@ describe("action plan priorities", () => {
   });
   it("does not treat a clearer audience as an AI recommendation", () => {
     const why = plan.find((f) => f.id === "audience")?.why ?? "";
-    expect(why).toMatch(/ChatGPT and Claude are not connected yet/);
+    expect(why).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic|not connected yet/);
     expect(why).toMatch(/does not say Grok, Gemini, or Perplexity will recommend it/);
     expect(why).not.toMatch(/helps you be recommended/i);
   });

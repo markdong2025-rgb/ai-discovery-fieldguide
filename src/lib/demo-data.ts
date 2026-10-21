@@ -61,7 +61,7 @@ export function demoAudit(): Audit {
     ],
     parsed,
     {
-      robots: { fetched: true, blocked: ["GPTBot"], url: O + "/robots.txt" },
+      robots: { fetched: true, blocked: ["a listed crawler"], url: O + "/robots.txt" },
       sitemap: { fetched: true, ok: false, url: O + "/sitemap.xml" },
       llms: { fetched: true, ok: false, url: O + "/llms.txt" },
     },

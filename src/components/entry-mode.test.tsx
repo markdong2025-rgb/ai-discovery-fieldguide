@@ -32,8 +32,9 @@ describe("entry check", () => {
     );
     expect(screen.getByLabelText("What this check does")).toHaveTextContent(HONESTY_STRIP);
     expect(screen.getByLabelText("What this check does")).toHaveTextContent(
-      "ChatGPT and Claude are not connected yet",
+      "Grok, Gemini, and Perplexity",
     );
+    expect(screen.getByLabelText("What this check does")).not.toHaveTextContent("not connected yet");
     fireEvent.click(screen.getByRole("button", { name: "Email for the free summary" }));
     const guidance = screen.getByLabelText("Try a real product site");
     expect(guidance).toHaveTextContent("example.com");
