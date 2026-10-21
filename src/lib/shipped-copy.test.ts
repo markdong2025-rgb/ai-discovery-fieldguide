@@ -28,7 +28,9 @@ describe("shipped UI copy", () => {
     expect(blob).not.toMatch(/\bsupabase\b/);
     expect(blob).not.toMatch(/teams already/i);
     expect(blob).not.toMatch(/BrightLabs|Nexora|Orbit|Summit/);
-    expect(blob).toMatch(/Sample report · fixed illustrative dataset/);
+    expect(blob).toMatch(/SAMPLE_DISCLOSURE/);
+    const disclosure = readFileSync(join(process.cwd(), "src/lib/sample-report.ts"), "utf8");
+    expect(disclosure).toMatch(/Sample report · fixed illustrative dataset/);
     expect(blob).not.toMatch(/\bDEMO\b/);
     expect(blob).toMatch(/Public-page audit plus Grok model checks/);
     expect(blob).not.toMatch(/Model tests stay NOT_EXECUTED/);
