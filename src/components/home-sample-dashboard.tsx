@@ -39,7 +39,8 @@ export function HomeSampleDashboard() {
       className="overflow-hidden rounded-3xl border border-[#e6e3f5] bg-white shadow-[0_30px_80px_-42px_rgba(67,56,202,0.45)]"
     >
       <p className="bg-[#efeaff] px-4 py-2 text-xs font-semibold text-[#4338ca]">
-        Sample Report — illustrative data. {VISIBILITY_SAMPLE_STAMP}. Model tests stay NOT_EXECUTED.
+        Sample Report — illustrative data. {VISIBILITY_SAMPLE_STAMP}. This sample is not a live Grok
+        result.
       </p>
       <div className="grid md:grid-cols-[9.25rem_minmax(0,1fr)]">
         <div
@@ -145,7 +146,7 @@ export function HomeSampleDashboard() {
               ))}
             </div>
             <p className="mt-2 text-[11px] text-[#6d698c]">
-              {VISIBILITY_SAMPLE_STAMP}. Platforms were not queried. Model tests stay NOT_EXECUTED.
+              {VISIBILITY_SAMPLE_STAMP}. This sample is not a live Grok result.
             </p>
           </div>
 

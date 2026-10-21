@@ -31,17 +31,19 @@ describe("entry check", () => {
       </>,
     );
     expect(screen.getByLabelText("What this check does")).toHaveTextContent(HONESTY_STRIP);
-    expect(screen.getByLabelText("What this check does")).toHaveTextContent("NOT_EXECUTED");
+    expect(screen.getByLabelText("What this check does")).toHaveTextContent(
+      "do not query ChatGPT, Claude, or Perplexity yet",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Email for the free summary" }));
     const guidance = screen.getByLabelText("Try a real product site");
     expect(guidance).toHaveTextContent("example.com");
-    expect(guidance).toHaveTextContent("NOT_EXECUTED");
+    expect(guidance).toHaveTextContent("does not run a scan");
     expect(guidance).toHaveTextContent("not saved results");
     fireEvent.click(screen.getByRole("button", { name: "Use https://cal.com" }));
     expect(screen.getByLabelText(/Website URL/)).toHaveValue("https://cal.com");
     expect(
       screen.getByRole("button", { name: "Analyze My AI Visibility" }).closest("form"),
-    ).toHaveTextContent("NOT_EXECUTED");
+    ).toHaveTextContent("do not query ChatGPT, Claude, or Perplexity yet");
     expect(
       screen.getByRole("button", { name: "Analyze My AI Visibility" }).closest("form"),
     ).toHaveTextContent("public-page diagnostic module");
@@ -78,10 +80,10 @@ describe("entry check", () => {
     expect(screen.getByRole("heading", { name: "Your check design" })).toBeInTheDocument();
     expect(screen.getByText(/Sent as competitor_urls, at most 3/)).toBeInTheDocument();
     expect(screen.queryByText(/not sent for a competitor scan/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/Live model mention sampling/)).toBeInTheDocument();
-    expect(screen.getByText("Coming. Not part of this check.")).toBeInTheDocument();
+    expect(screen.getByText("Ongoing monitoring")).toBeInTheDocument();
+    expect(screen.getByText(/Not part of this check/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Run public-page diagnosis" })).toBeInTheDocument();
-    expect(screen.getByText(/does not run a live AI recommendation test/)).toBeInTheDocument();
+    expect(screen.getByText(/not ongoing recommendation monitoring/)).toBeInTheDocument();
   });
 });
 

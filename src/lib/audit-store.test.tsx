@@ -75,6 +75,7 @@ describe("useAudit restore", () => {
       checks: [],
       faqQuestions: [],
       aiTestsExecuted: false,
+      aiModelTests: "NOT_EXECUTED",
       slug: "rpt_restore",
     } satisfies Audit);
     window.history.replaceState({}, "", "/results?email=founder@example.com&slug=rpt_restore");

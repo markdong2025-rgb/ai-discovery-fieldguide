@@ -56,9 +56,13 @@ export const PREVIEW_COMING: {
     path: "/mentions",
     title: "Mentions — Coming · Preview",
     description:
-      "Preview label only. Mention rows are not collected. Model tests stay NOT_EXECUTED.",
+      "Preview label only. Mention rows are not collected. This sample is not a live Grok result.",
     body: "A mention list needs completed answers. This UI has no Prompt or TestRun collection. Nothing was collected, so this page stays a Coming preview.",
-    notes: ["Coming · Preview", "Empty is not shown as 0%.", "Model tests stay NOT_EXECUTED."],
+    notes: [
+      "Coming · Preview",
+      "Empty is not shown as 0%.",
+      "This sample is not a live Grok result.",
+    ],
     links: [backToOverview],
   },
   recommendations: {
@@ -67,7 +71,7 @@ export const PREVIEW_COMING: {
     description:
       "Preview label only. Explicit recommendations are not collected. A mention is not a recommendation.",
     body: "An explicit recommendation list is not available. A mention is not a recommendation. This page does not invent one.",
-    notes: ["Coming · Preview", "Model tests stay NOT_EXECUTED."],
+    notes: ["Coming · Preview", "This sample is not a live Grok result."],
     links: [backToOverview, { href: "/prompts", label: "Prompts & Answers shell" }],
   },
   citations: {
@@ -76,7 +80,7 @@ export const PREVIEW_COMING: {
     description:
       "Preview label only. Citation URLs are not collected. Technical page signals are not citations.",
     body: "Citation URLs are not collected here. Technical signals on a public page are not citations, and they are not a guarantee of recommendation.",
-    notes: ["Coming · Preview", "Model tests stay NOT_EXECUTED."],
+    notes: ["Coming · Preview", "This sample is not a live Grok result."],
     links: [backToOverview],
   },
   "prompt-analysis": {
@@ -85,7 +89,7 @@ export const PREVIEW_COMING: {
     description:
       "Preview label only. Grouped prompt analysis is not available. The Prompts & Answers shell is separate.",
     body: "Grouped prompt analysis is not available. The Prompts & Answers page is an illustrative table shell, not an analysis API.",
-    notes: ["Coming · Preview", "Model tests stay NOT_EXECUTED."],
+    notes: ["Coming · Preview", "This sample is not a live Grok result."],
     links: [backToOverview, { href: "/prompts", label: "Prompts & Answers shell" }],
   },
 };

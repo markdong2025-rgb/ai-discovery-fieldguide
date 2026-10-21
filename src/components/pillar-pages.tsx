@@ -96,17 +96,18 @@ export function AeoPage() {
           that mark is not a new observation.
         </p>
       </Section>
-      <Section title="What stays NOT_EXECUTED">
+      <Section title="What this page does not measure">
         <p>
           Findora AI does not measure how often an assistant mentions, recommends, or cites a brand.
-          It is not mention monitoring and it is not AI recommendation monitoring. No recommendation
-          rate, citation rate, or mention rate is produced, because those tests are NOT_EXECUTED.
-          The audit does not guarantee an AI recommendation, mention, or citation.
+          It is not mention monitoring and it is not multi-model recommendation monitoring. No
+          recommendation rate, citation rate, or mention rate is produced. A Grok model check is a
+          separate result and is shown as the service returned it. The audit does not guarantee an
+          AI recommendation, mention, or citation.
         </p>
         <p>
-          The sample charts elsewhere in the product are labeled DEMO. They are not evidence for
-          this page. AI Visibility Growth, the plan closer to ongoing monitoring, is Coming and its
-          checkout is disabled.
+          The sample charts elsewhere in the product are labeled Sample. They are not evidence for
+          this page. AI Visibility Growth stays Coming — monitoring not live yet — and its checkout
+          is disabled. Ongoing monitoring is not a one-shot Grok check.
         </p>
       </Section>
     </PillarLayout>
@@ -145,14 +146,14 @@ export function GeoPage() {
       <Section title="What we will not invent">
         <p>
           There is no citation leaderboard and no share of voice on this page. There is no customer
-          story, because we are not publishing one. Findora AI does not call ChatGPT, Claude, or
-          Perplexity. Model tests stay NOT_EXECUTED. The audit does not guarantee an AI
-          recommendation, mention, or citation.
+          story, because we are not publishing one. We do not query ChatGPT, Claude, or Perplexity
+          yet. The audit does not guarantee an AI recommendation, mention, or citation.
         </p>
         <p>
-          AI Visibility Growth is listed at $69.99 and marked Coming. Checkout for that plan is
-          disabled. Turning GEO into a monitored metric has not been executed. The way to start
-          today is the public-page audit, then the methodology labels that explain each finding.
+          AI Visibility Growth is listed at $69.99 and marked Coming — monitoring not live yet.
+          Checkout for that plan is disabled. A one-shot Grok check is not a monitored citation
+          rate. The way to start today is the public-page audit, then the methodology labels that
+          explain each finding.
         </p>
       </Section>
     </PillarLayout>
@@ -232,7 +233,8 @@ export function ComparisonPage() {
                   already cited it.
                 </td>
                 <td className="px-3 py-3 align-top">
-                  Generative citations are not measured. Model tests stay NOT_EXECUTED.
+                  Generative citations are not measured. A Grok model check is not a citation rate.
+                  We do not query ChatGPT, Claude, or Perplexity yet.
                 </td>
               </tr>
             </tbody>
@@ -243,12 +245,12 @@ export function ComparisonPage() {
         <p>
           If a page cannot be understood from its own text, classic SEO and any later answer-engine
           work both stall. Start with the public-page audit. Read the methodology page for the
-          labels Observed, Inferred, Hypothesis, and NOT_EXECUTED.
+          labels Observed, Inferred, and Hypothesis, and for the separate Grok check status.
         </p>
         <p>
           A DEMO sample report is a labeled illustration. It is not a measurement of AI visibility,
-          and it is not proof that SEO, AEO, or GEO “worked.” Findora AI does not call ChatGPT,
-          Claude, or Perplexity, and it does not guarantee an AI recommendation, mention, or
+          and it is not proof that SEO, AEO, or GEO “worked.” We do not query ChatGPT, Claude, or
+          Perplexity yet, and the audit does not guarantee an AI recommendation, mention, or
           citation.
         </p>
       </Section>
@@ -284,17 +286,18 @@ export function MethodologyPage() {
           evidence. This version does not run that rescan.
         </p>
       </Section>
-      <Section title="NOT_EXECUTED">
+      <Section title="Grok check status">
         <p>
-          NOT_EXECUTED means the AI assistant tests were not run. The audit does not call ChatGPT,
-          Claude, or Perplexity. Mention monitoring was not run. Recommendation monitoring was not
-          run. Where you see NOT_EXECUTED, no rate was calculated. An empty result is not shown as
-          zero, and it is not a recommendation.
+          A Grok model check is shown as the service returned it, including a failure and its
+          reason, such as a spending limit. We do not query ChatGPT, Claude, or Perplexity yet.
+          Mention monitoring and recommendation monitoring are not live. When a check did not run,
+          no rate was calculated. An empty result is not shown as zero, and it is not a
+          recommendation.
         </p>
         <p>
-          The product is not AI recommendation monitoring. AI Visibility Growth remains Coming, and
-          checkout for that plan stays disabled, until a real model test exists. Publishing a price
-          for a plan that cannot run is not the same as running it.
+          The product is not multi-model recommendation monitoring. AI Visibility Growth remains
+          Coming — monitoring not live yet — and checkout for that plan stays disabled. A one-shot
+          Grok check is not that monitoring plan.
         </p>
       </Section>
       <Section title="What a free run returns">
@@ -328,9 +331,9 @@ export function HowItWorksPage() {
             compared. A name without a URL is not scanned.
           </li>
           <li>
-            Run the diagnosis. The Website Intelligence Audit fetches public pages and extracts
-            findings. This step does not call ChatGPT, Claude, or Perplexity. Model tests stay
-            NOT_EXECUTED.
+            Run the diagnosis. The Website Intelligence Audit fetches public pages, can include a
+            Grok model check, and extracts findings. We do not query ChatGPT, Claude, or Perplexity
+            yet.
           </li>
           <li>
             Read the free summary. It includes the checks that ran, top findings, and a short
@@ -343,25 +346,26 @@ export function HowItWorksPage() {
             run.
           </li>
           <li>
-            Leave AI Visibility Growth until it exists. It is listed at $69.99 and marked Coming.
-            Checkout for that plan is disabled. It is not AI recommendation monitoring.
+            Leave AI Visibility Growth until monitoring exists. It is listed at $69.99 and marked
+            Coming — monitoring not live yet. Checkout for that plan is disabled. It is not a
+            one-shot Grok check.
           </li>
         </ol>
       </Section>
       <Section title="What the result is">
         <p>
           You leave with evidence you can open and fixes you can check on your own site. Labels on
-          the methodology page tell you whether a line was observed, inferred, still a hypothesis,
-          or never executed. The audit does not guarantee an AI recommendation, mention, or
-          citation.
+          the methodology page tell you whether a line was observed, inferred, or still a
+          hypothesis. A Grok model check is shown separately, as returned. The audit does not
+          guarantee an AI recommendation, mention, or citation.
         </p>
       </Section>
       <Section title="What the result is not">
         <p>
           It is not a transcript of ChatGPT, Claude, or Perplexity. It is not mention monitoring. It
-          is not a leaderboard. A DEMO shell in this app is a fictional illustration and does not
-          replace the diagnosis. If you want the check, start it from the homepage. If you want the
-          labels first, read the methodology.
+          is not a leaderboard. A sample shell in this app is an illustration and does not replace
+          the diagnosis. If you want the check, start it from the homepage. If you want the labels
+          first, read the methodology.
         </p>
       </Section>
     </PillarLayout>

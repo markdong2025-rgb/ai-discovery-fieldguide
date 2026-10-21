@@ -4,7 +4,7 @@ Build a functional MVP prototype for an AI Visibility Audit tool.
 
 Target users: anyone with a public website who wants that product understood and discovered. The audit does not guarantee an AI recommendation, mention, or citation.
 
-Live audits call the Python FastAPI service on Fly.io. Set the server env var `WI_API_BASE_URL` (default `https://wi-audit-gomin.fly.dev`). See [Website Intelligence API](#website-intelligence-api). AI assistant tests are not executed.
+Live audits call the Python FastAPI service on Fly.io. Set the server env var `WI_API_BASE_URL` (default `https://wi-audit-gomin.fly.dev`). See [Website Intelligence API](#website-intelligence-api). A live audit can include a Grok model check. ChatGPT, Claude, and Perplexity are not queried yet.
 
 The product must have three main screens:
 
@@ -100,7 +100,7 @@ Clicking the 402 control sends `POST /api/funnel/event` with `{ "name": "upgrade
 
 A 200 audit without `report_access` stays the current full payload (legacy). `report_access.unlocked: false` (or `findings_truncated`) is the free slice: top findings and short quotes render, and impact, fix steps, drafts, and Markdown/JSON export are dropped even if the body still contains them. `report_access.unlocked: true` shows that pack. `account.pro` alone does not lock or unlock.
 
-Demo mode never calls the API. ChatGPT, Claude, and Perplexity tests are **not executed**.
+Demo mode never calls the API. A live audit can include a Grok model check. ChatGPT, Claude, and Perplexity are not queried yet.
 
 ### Fly preview (this UI only)
 

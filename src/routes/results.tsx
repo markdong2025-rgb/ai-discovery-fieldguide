@@ -16,7 +16,7 @@ export const Route = createFileRoute("/results")({
       {
         name: "description",
         content:
-          "Product snapshot, website findings with evidence, and the free versus full-report boundary. AI assistant tests are not executed.",
+          "Product snapshot, website findings with evidence, and the free versus full-report boundary. A Grok model check is shown as the service returned it.",
       },
       { property: "og:title", content: "Audit results — Website Intelligence Audit" },
       {
@@ -60,8 +60,9 @@ function ResultsPage() {
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">{name}</h1>
           <p className="font-mono text-xs text-muted-foreground">{audit.origin}</p>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            The gap is public-page clarity, structure, and evidence. It is not a mention share, and
-            it is not an AI recommendation test. Model tests stay NOT_EXECUTED.
+            The gap is public-page clarity, structure, and evidence. It is not a mention share. A
+            Grok model check is reported with this diagnosis. We do not query ChatGPT, Claude, or
+            Perplexity yet.
           </p>
         </div>
         <Link to="/plan" className="btn btn-primary">

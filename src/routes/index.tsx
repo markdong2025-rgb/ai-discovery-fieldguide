@@ -32,7 +32,7 @@ const homeSeo = indexableHead({
   path: "/",
   title: `${BRAND_TAGLINE} — ${BRAND_NAME}`,
   description:
-    "Findora AI reads the public pages of a website and shows evidence and fixes you can verify. It does not call ChatGPT, Claude, or Perplexity. Model tests stay NOT_EXECUTED.",
+    "Findora AI. Public-page audit plus Grok model checks. We do not query ChatGPT, Claude, or Perplexity yet.",
 });
 
 export const Route = createFileRoute("/")({

@@ -11,10 +11,11 @@ describe("pricing sample constants", () => {
       ["AI Visibility Growth", "$69.99", "/mo", "coming"],
     ]);
     expect(PRICING_TIERS.map((tier) => tier.name)).not.toContain("Growth");
-    expect(GROWTH_STAMP).toBe("Coming · Awaiting real model");
+    expect(GROWTH_STAMP).toBe("Coming — monitoring not live yet");
     const coming = PRICING_TIERS.find((tier) => tier.id === "growth");
-    expect(coming?.features).toContain("Awaiting real model");
-    expect(coming?.label).toBe("Coming · Awaiting real model");
+    expect(coming?.features).toContain("Monitoring not live yet");
+    expect(coming?.features).toContain("Not a one-shot Grok check");
+    expect(coming?.label).toBe("Coming — monitoring not live yet");
     expect(coming?.button).toBe("Coming");
     expect(existsSync(join(process.cwd(), "src/lib/observation-window.ts"))).toBe(false);
     const source = readFileSync(join(process.cwd(), "src/lib/pricing-sample.ts"), "utf8");

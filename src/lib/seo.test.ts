@@ -32,19 +32,21 @@ describe("on-page seo copy", () => {
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/public pages/i);
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/actionable fixes/i);
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/does not measure AI mentions/i);
-    expect(PRODUCT_CLARITY_DEFINITION).toMatch(/NOT_EXECUTED/);
+    expect(PRODUCT_CLARITY_DEFINITION).toMatch(/Grok model check/);
+    expect(PRODUCT_CLARITY_DEFINITION).toMatch(/does not query ChatGPT, Claude, or Perplexity yet/);
   });
 
   it("answers the required FAQ questions without citation promises", () => {
     expect(HOME_FAQ).toHaveLength(6);
     const blob = HOME_FAQ.map((item) => `${item.question} ${item.answer}`).join("\n");
-    expect(blob).toMatch(/does not query ChatGPT/);
+    expect(blob).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
+    expect(blob).toMatch(/Grok model check/);
     expect(blob).toMatch(/not mention monitoring/);
     expect(blob).toMatch(/one-time unlock/);
     expect(blob).toMatch(/full findings/);
     expect(blob).toMatch(/fix pack/);
     expect(blob).toMatch(/acceptance checks/);
-    expect(blob).toMatch(/NOT_EXECUTED/);
+    expect(blob).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(blob).not.toMatch(/@Lovable/);
     expect(blob).not.toMatch(/Cited by ChatGPT/i);
     expect(blob).not.toMatch(/ChatGPT ranking/i);
@@ -73,7 +75,8 @@ describe("on-page seo copy", () => {
     expect(PUBLIC_SITE_ORIGIN).toBe("https://findorai.com");
     expect(OG_IMAGE_URL).toBe("https://findorai.com/og-image.png");
     expect(OG_IMAGE_ALT).toMatch(/Findora AI/);
-    expect(OG_IMAGE_ALT).toMatch(/NOT_EXECUTED/);
+    expect(OG_IMAGE_ALT).toMatch(/Grok model checks/);
+    expect(OG_IMAGE_ALT).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
   });
 
   it("canonicalizes indexable paths and noindexes only shells plus the preview host", () => {

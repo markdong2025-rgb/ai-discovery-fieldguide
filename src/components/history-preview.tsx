@@ -10,8 +10,8 @@ export function HistoryPreview({ initialState = "sample" }: { initialState?: She
   return (
     <section aria-label="History" className="space-y-5">
       <div className="rounded-2xl border border-[#e7e4f4] bg-[#efeaff] px-4 py-3 text-sm text-[#4338ca]">
-        {PREVIEW_STAMP}. No TestRun history is stored. A comparable trend is not drawn. Model tests
-        stay NOT_EXECUTED.
+        {PREVIEW_STAMP}. No TestRun history is stored. A comparable trend is not drawn. This sample
+        is not a live Grok result.
       </div>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-[#1b1733]">History</h1>

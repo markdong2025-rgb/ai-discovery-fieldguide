@@ -7,10 +7,12 @@ import {
   type CheckoutStartSource,
 } from "@/lib/funnel";
 import { checkoutHref } from "@/lib/python-audit";
+import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 import { hiddenFindingCount, presentUnlockLabel } from "@/lib/report-access";
 
 export function HonestyBanner({ audit }: { audit: Audit }) {
   const website = audit.mode === "demo" ? "NOT_EXECUTED" : (audit.websiteAnalysis ?? "EXECUTED");
+  const model = audit.aiModelTests || "NOT_EXECUTED";
   return (
     <section
       className="rounded-lg border border-unverified/40 bg-unverified-soft px-4 py-3 text-sm"
@@ -24,10 +26,11 @@ export function HonestyBanner({ audit }: { audit: Audit }) {
           : " This view did not read a live website."}
       </p>
       <p className="mt-1">
-        AI model tests: <span className="font-mono">NOT_EXECUTED</span>. This is not a probability
-        that ChatGPT, Claude, Perplexity, or any other assistant will mention, cite, or recommend
-        the product.
+        Grok model check: <span className="font-mono">{model}</span>. {GROK_SCOPE_LINE} This is not
+        a probability that ChatGPT, Claude, or Perplexity will mention, cite, or recommend the
+        product.
       </p>
+      {audit.aiModelReason ? <p className="mt-1">Reason: {audit.aiModelReason}</p> : null}
       {audit.aiNote && audit.mode === "live" ? (
         <p className="mt-1 text-muted-foreground">Service note: {audit.aiNote}</p>
       ) : null}

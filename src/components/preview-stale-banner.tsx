@@ -35,7 +35,7 @@ export function PreviewStaleBanner({
       <p className="mx-auto max-w-6xl">
         <strong>PREVIEW STALE.</strong> {reason} Do not treat this app as production. Redeploy{" "}
         <span className="font-mono">wi-audit-ui-preview</span> from the current pull request before
-        sharing it. Model tests stay <span className="font-mono">NOT_EXECUTED</span>.
+        sharing it.
       </p>
     </div>
   );

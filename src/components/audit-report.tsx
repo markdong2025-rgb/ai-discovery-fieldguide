@@ -114,8 +114,8 @@ export function ActionDetails({
     return (
       <>
         <p className="mt-2 text-sm text-muted-foreground">
-          This is not a website change. AI assistant tests were not executed, so this item is not a
-          claim that any assistant recommends or does not recommend the product.
+          This is not a website change. The service sent this item as a disclosure, not as a claim
+          that any assistant recommends or does not recommend the product.
         </p>
         <p className="mt-2 text-sm">{item.recommendation}</p>
         {item.howToVerify && (
@@ -198,29 +198,43 @@ export function AiTestsNotice({
   audience,
   competitors,
   note,
+  status = "NOT_EXECUTED",
+  reason,
 }: {
   name?: string | undefined;
   category?: string | undefined;
   audience?: string | undefined;
   competitors?: string | undefined;
   note?: string | undefined;
+  status?: string | undefined;
+  reason?: string | undefined;
 }) {
   const product = name && name !== "Not found" ? name : "this product";
   const cat = category && category !== "Not determined" ? category : "tools";
   const who = audience || "small teams";
   const rival = competitors?.split(",")[0]?.trim();
+  const label =
+    status === "EXECUTED"
+      ? "Executed"
+      : status === "FAILED"
+        ? "Failed"
+        : status === "NOT_EXECUTED"
+          ? "Not executed"
+          : status;
   return (
     <section className="card border-dashed p-5">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="font-semibold">AI assistant tests</h2>
+        <h2 className="font-semibold">Grok model check</h2>
         <span className="rounded-full bg-unverified-soft px-2 py-0.5 font-mono text-[11px] text-unverified">
-          Not executed
+          {label}
         </span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        No queries were sent to ChatGPT, Claude, or Perplexity. Model tests stay NOT_EXECUTED. This
-        audit does not say that any of them recommends or does not recommend {product}.
+        Public-page audit plus a Grok model check. We do not query ChatGPT, Claude, or Perplexity
+        yet. This result does not say that ChatGPT, Claude, or Perplexity recommends or does not
+        recommend {product}.
       </p>
+      {reason ? <p className="mt-2 text-sm">Reason: {reason}</p> : null}
       {note && <p className="mt-2 text-xs text-muted-foreground">Service note: {note}</p>}
       <p className="mt-3 text-sm text-muted-foreground">
         You can test that yourself with prompts like:

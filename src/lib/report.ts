@@ -1,5 +1,6 @@
 import type { Audit, Finding } from "./audit-types";
 import { competitorZone, presentTask } from "./clarity";
+import { GROK_SCOPE_LINE } from "./honesty-copy";
 
 export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, string>) {
   const L: string[] = [];
@@ -10,7 +11,8 @@ export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, str
       : `\n> Live website analysis from the Website Intelligence service, ${new Date(a.createdAt).toUTCString()}.\n`,
   );
   if (a.slug) L.push(`> Report id: ${a.slug}\n`);
-  L.push(`> No AI assistants (ChatGPT, Claude, Perplexity) were tested.\n`);
+  L.push(`> Grok model check: ${a.aiModelTests}. ${GROK_SCOPE_LINE}\n`);
+  if (a.aiModelReason) L.push(`> Reason: ${a.aiModelReason}\n`);
   L.push(`## Pages accessed`);
   a.pages.forEach((p) =>
     L.push(`- [${p.ok ? "ok" : "fail"}] ${p.kind} — ${p.url} (${p.status ?? p.error ?? "n/a"})`),
@@ -79,7 +81,7 @@ export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, str
     );
     if (f.notExecuted)
       L.push(
-        `AI assistant tests were not executed. This is not a claim that the product is recommended or not recommended.`,
+        `This service item is a disclosure, not a claim that the product is recommended or not recommended.`,
       );
     if (f.severity) L.push(`**Severity:** ${f.severity}`);
     if (f.effort) L.push(`**Effort:** ${f.effort}`);

@@ -30,7 +30,9 @@ describe("shipped UI copy", () => {
     expect(blob).not.toMatch(/BrightLabs|Nexora|Orbit|Summit/);
     expect(blob).toMatch(/Sample Report — illustrative data/);
     expect(blob).toMatch(/DEMO/);
-    expect(blob).toMatch(/NOT_EXECUTED/);
+    expect(blob).toMatch(/Public-page audit plus Grok model checks/);
+    expect(blob).not.toMatch(/Model tests stay NOT_EXECUTED/);
+    expect(blob).not.toMatch(/does not call ChatGPT, Claude, or Perplexity/);
   });
 
   it("does not mark placeholder visibility rates as Verified", () => {

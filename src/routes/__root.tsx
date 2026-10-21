@@ -87,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Findora AI makes a brand easier to find in AI search by reading public pages. It does not call ChatGPT, Claude, or Perplexity. Model tests stay NOT_EXECUTED.",
+          "Findora AI. Public-page audit plus Grok model checks. We do not query ChatGPT, Claude, or Perplexity yet.",
       },
       { property: "og:site_name", content: "Findora AI" },
       { property: "og:type", content: "website" },

@@ -17,6 +17,7 @@ import {
   SeverityBadge,
   StatusBadge,
 } from "@/components/audit-ui";
+import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/seo";
 
 const SNAPSHOT: Status[] = ["verified", "hypothesis", "unverified"];
@@ -106,8 +107,7 @@ export function HomeIntro() {
         {BRAND_TAGLINE}
       </h1>
       <p className="mt-4 text-lg leading-relaxed text-[#5c5878]">
-        {BRAND_NAME} reads the public pages of a website and shows what a visitor can verify, plus
-        fixes you can check. It does not call ChatGPT, Claude, or Perplexity.
+        {GROK_SCOPE_LINE} {BRAND_NAME} shows what a visitor can verify, plus fixes you can check.
       </p>
       <ul
         className="mt-5 grid gap-3 text-sm text-[#3c3858] sm:grid-cols-3"
@@ -121,8 +121,8 @@ export function HomeIntro() {
         ))}
       </ul>
       <p className="mt-4 text-sm leading-relaxed text-[#5c5878]">
-        These checks are not measurements of AI recommendations. Model tests stay NOT_EXECUTED. This
-        check does not guarantee an AI recommendation, mention, or citation.
+        These checks are not measurements of AI recommendations. This check does not guarantee an AI
+        recommendation, mention, or citation. Ongoing monitoring is not live yet.
       </p>
       <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
         <a href="/aeo" className="font-medium text-[#4338ca] underline-offset-2 hover:underline">
@@ -208,7 +208,7 @@ export function CompetitiveGaps({
         <h2 className="font-semibold">Competitive gaps</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Free summary only. The full comparison table is part of the fix pack unlock. This is not a
-          share of voice or an AI mention score. Model tests stay NOT_EXECUTED.
+          share of voice or an AI mention score.
         </p>
         {summary.length === 0 ? (
           <p className="mt-3 text-sm">
@@ -233,7 +233,7 @@ export function CompetitiveGaps({
       <h2 className="font-semibold">Competitive gaps</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Shown only for competitor URLs the service successfully scanned. A gap is not a claim that
-        an AI product will recommend, mention, or cite you. Model tests stay NOT_EXECUTED.
+        an AI product will recommend, mention, or cite you.
       </p>
       {zone.kind === "empty" && <p className="mt-3 text-sm">{zone.detail}</p>}
       {zone.kind === "unavailable" && (

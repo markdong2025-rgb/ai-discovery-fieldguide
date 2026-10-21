@@ -26,13 +26,49 @@ const request = { url: "https://example.com/", email: "beta-shape-1792420048@exa
 describe("python audit adapter", () => {
   const audit = adaptPythonAudit(sample, request, "2026-10-19T14:00:00.000Z");
 
-  it("marks the run live and does not claim AI tests", () => {
+  it("marks the run live and keeps the returned Grok status", () => {
     expect(audit.mode).toBe("live");
     expect(audit.aiTestsExecuted).toBe(false);
+    expect(audit.aiModelTests).toBe("NOT_EXECUTED");
+    expect(audit.aiModelReason).toMatch(/budget/i);
     expect(audit.aiNote?.toLowerCase()).toContain("invent");
     expect(audit.websiteAnalysis).toBe("EXECUTED");
     expect(audit.reportAccess?.tier).toBe("legacy");
     expect(audit.reportAccess?.exportEnabled).toBe(true);
+  });
+
+  it("keeps EXECUTED and FAILED instead of hiding them", () => {
+    const executedPayload = structuredClone(sample) as {
+      banner: { ai_model_tests: string };
+      ai_visibility: { status: string; note?: string; reason?: string };
+    };
+    executedPayload.banner.ai_model_tests = "EXECUTED";
+    executedPayload.ai_visibility.status = "EXECUTED";
+    executedPayload.ai_visibility.note = "Grok answered.";
+    delete executedPayload.ai_visibility.reason;
+    const executed = adaptPythonAudit(executedPayload, request, "2026-10-19T14:00:00.000Z");
+    expect(executed.aiModelTests).toBe("EXECUTED");
+    expect(executed.aiTestsExecuted).toBe(true);
+    expect(executed.aiNote).toBe("Grok answered.");
+    expect(executed.aiModelReason).toBeUndefined();
+
+    const failedPayload = structuredClone(sample) as {
+      banner: { ai_model_tests: string };
+      ai_visibility: { status: string; note?: string; reason?: string };
+    };
+    failedPayload.banner.ai_model_tests = "NOT_EXECUTED";
+    failedPayload.ai_visibility.status = "FAILED";
+    failedPayload.ai_visibility.reason = "402 spending limit";
+    failedPayload.ai_visibility.note = "The call was refused.";
+    const failed = adaptPythonAudit(failedPayload, request, "2026-10-19T14:00:00.000Z");
+    expect(failed.aiModelTests).toBe("FAILED");
+    expect(failed.aiTestsExecuted).toBe(false);
+    expect(failed.aiModelReason).toBe("402 spending limit");
+    expect(failed.aiNote).toMatch(/refused/);
+    const md = toMarkdown(failed, failed.servicePlan ?? [], initialDrafts(failed));
+    expect(md).toMatch(/Grok model check: FAILED/);
+    expect(md).toMatch(/402 spending limit/);
+    expect(md).not.toMatch(/No AI assistants/);
   });
 
   it("maps inferred product name to hypothesis and unknown category to unverified", () => {
@@ -63,7 +99,9 @@ describe("python audit adapter", () => {
     const drafts = initialDrafts(audit);
     expect(drafts.faq).toMatch(/What is Example Domain/);
     const md = toMarkdown(audit, audit.servicePlan ?? [], drafts);
-    expect(md).toMatch(/No AI assistants/);
+    expect(md).toMatch(/Grok model check: NOT_EXECUTED/);
+    expect(md).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
+    expect(md).toMatch(/Paid model API budget/);
     expect(md).toMatch(/Website Intelligence Audit/);
     expect(md).toMatch(/pricing/i);
   });
@@ -286,7 +324,10 @@ describe("interpretAuditHttp", () => {
   it("adapts a 200 body", () => {
     const result = interpretAuditHttp(200, sample, request, "2026-10-19T14:00:00.000Z");
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.audit.aiTestsExecuted).toBe(false);
+    if (result.ok) {
+      expect(result.audit.aiTestsExecuted).toBe(false);
+      expect(result.audit.aiModelTests).toBe("NOT_EXECUTED");
+    }
   });
 
   it("surfaces email and unsafe-url errors", () => {
