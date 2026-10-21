@@ -408,7 +408,7 @@ export function TrackerShell() {
       <div className="flex items-center justify-between gap-3 border-b border-[#eeeaf8] bg-[#faf9ff] px-4 py-3">
         <p className="text-xs font-medium text-[#5c5878]">Illustrative product shell</p>
         <p className="rounded-full bg-[#efeaff] px-2.5 py-0.5 font-mono text-[11px] text-[#4338ca]">
-          DEMO · Coming soon
+          Coming soon
         </p>
       </div>
       <div className="grid md:grid-cols-[9.5rem_minmax(0,1fr)]">

@@ -4,7 +4,7 @@ import { HistoryPreview } from "@/components/history-preview";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
 
-const title = "History — DEMO sample — AI Discovery";
+const title = "History — Sample — AI Discovery";
 const description =
   "Preview shell. No TestRun history is stored, so a comparable trend is not drawn. This sample is not a live Grok result.";
 

@@ -248,8 +248,8 @@ export function ComparisonPage() {
           labels Observed, Inferred, and Hypothesis, and for the separate Grok check status.
         </p>
         <p>
-          A DEMO sample report is a labeled illustration. It is not a measurement of AI visibility,
-          and it is not proof that SEO, AEO, or GEO “worked.” We do not query ChatGPT, Claude, or
+          A sample report is a labeled illustration. It is not a measurement of AI visibility, and
+          it is not proof that SEO, AEO, or GEO “worked.” We do not query ChatGPT, Claude, or
           Perplexity yet, and the audit does not guarantee an AI recommendation, mention, or
           citation.
         </p>
@@ -311,8 +311,8 @@ export function MethodologyPage() {
         <p>
           No fabricated customer counts, no before-and-after recommendation claims, and no
           screenshot of an assistant we did not query. The sample report elsewhere in the product is
-          labeled DEMO and is separate from this methodology. It does not call a website, and it is
-          not a live scan.
+          labeled as a sample and is separate from this methodology. It does not call a website, and
+          it is not a live scan.
         </p>
       </Section>
     </PillarLayout>

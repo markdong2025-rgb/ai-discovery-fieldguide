@@ -4,7 +4,7 @@ import { AppShell } from "@/components/app-shell";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
 
-const title = "Action Plan — DEMO sample — AI Discovery";
+const title = "Action Plan — Sample — AI Discovery";
 const description =
   "Preview shell. Tasks are illustrative and not started. They are not the Fix Pack. This sample is not a live Grok result.";
 

@@ -28,8 +28,8 @@ describe("shipped UI copy", () => {
     expect(blob).not.toMatch(/\bsupabase\b/);
     expect(blob).not.toMatch(/teams already/i);
     expect(blob).not.toMatch(/BrightLabs|Nexora|Orbit|Summit/);
-    expect(blob).toMatch(/Sample Report — illustrative data/);
-    expect(blob).toMatch(/DEMO/);
+    expect(blob).toMatch(/Sample report · fixed illustrative dataset/);
+    expect(blob).not.toMatch(/\bDEMO\b/);
     expect(blob).toMatch(/Public-page audit plus Grok model checks/);
     expect(blob).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(blob).not.toMatch(/does not call ChatGPT, Claude, or Perplexity/);
@@ -45,7 +45,7 @@ describe("shipped UI copy", () => {
     );
     expect(sample.length).toBe(6);
     const blob = sample.map((file) => readFileSync(file, "utf8")).join("\n");
-    expect(blob).toMatch(/DEMO/);
+    expect(blob).not.toMatch(/\bDEMO\b/);
     expect(blob).toMatch(/Sample/);
     expect(blob).toMatch(/Illustrative/);
     expect(blob).not.toMatch(/Verified/);

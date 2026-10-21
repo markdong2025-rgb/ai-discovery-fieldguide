@@ -140,7 +140,7 @@ describe("results entry framing", () => {
     );
 
     const trackerText = tracker.closest("section")?.textContent ?? "";
-    expect(trackerText).toMatch(/DEMO/);
+    expect(trackerText).not.toMatch(/\bDEMO\b/);
     expect(trackerText).toMatch(/Illustrative/);
     expect(trackerText).toMatch(/Coming/);
     expect(trackerText).toMatch(/not queried/);
