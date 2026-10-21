@@ -2,6 +2,26 @@
  * Preferred public host. Indexable pages canonicalize here even when a response
  * is served from www, fly.dev, or the preview app. This wave does not 301 those hosts.
  */
+import {
+  CONTENT_UPDATED,
+  FAQ,
+  HOME_FAQ,
+  INDEXABLE_PATHS,
+  PAGES,
+  PRICING_FAQ,
+  PRODUCT_CLARITY_DEFINITION,
+  TECH_ARTICLE_ABOUT,
+  type FaqItem,
+  type IndexablePath,
+} from "@/lib/public-copy";
+
+export {
+  CONTENT_UPDATED,
+  HOME_FAQ,
+  INDEXABLE_PATHS,
+  PRODUCT_CLARITY_DEFINITION,
+} from "@/lib/public-copy";
+
 export const PUBLIC_SITE_ORIGIN = "https://findorai.com";
 
 export const BRAND_NAME = "Findora AI";
@@ -15,26 +35,13 @@ export const OG_IMAGE_PATH = "/og-image.png";
 export const OG_IMAGE_URL = `${PUBLIC_SITE_ORIGIN}${OG_IMAGE_PATH}`;
 export const OG_IMAGE_WIDTH = "1200";
 export const OG_IMAGE_HEIGHT = "630";
-export const OG_IMAGE_ALT =
-  "Findora AI. Public-page audit plus Grok model checks. We do not query ChatGPT, Claude, or Perplexity yet.";
+export const OG_IMAGE_ALT = "Findora AI — AI search visibility audit";
 
 export const SITEMAP_URL = `${PUBLIC_SITE_ORIGIN}/sitemap.xml`;
 
 export const NOINDEX_ROBOTS = "noindex, nofollow";
 
-/**
- * Intentional indexable URLs. Sitemap entries must match this list.
- * DEMO report shells stay out.
- */
-export const INDEXABLE_PATHS = [
-  "/",
-  "/pricing",
-  "/aeo",
-  "/geo",
-  "/guides/seo-vs-aeo-vs-geo",
-  "/methodology",
-  "/how-it-works",
-] as const;
+const ORG_ID = `${PUBLIC_SITE_ORIGIN}/#organization`;
 
 const NOINDEX_PATHS = new Set([
   "/results",
@@ -103,71 +110,83 @@ export function indexableHead(input: { title: string; description: string; path:
   };
 }
 
-/**
- * About 40–60 words. Public-page evidence, verifiable fixes, Grok check, no other assistants.
- */
-export const PRODUCT_CLARITY_DEFINITION =
-  "A Product Clarity Audit reads the public pages of a website and records what a visitor can verify about the product. Findings include evidence and actionable fixes you can check. The audit can include a Grok model check. It does not measure AI mentions or citations, and it does not query ChatGPT, Claude, or Perplexity yet.";
-
 export function wordCount(text: string): number {
   const words = text.trim().match(/\S+/g);
   return words ? words.length : 0;
 }
 
-export type HomeFaqItem = {
-  question: string;
-  answer: string;
-};
+export type HomeFaqItem = FaqItem;
 
-/** Visible homepage FAQ. JSON-LD must repeat these strings verbatim. */
-export const HOME_FAQ: readonly HomeFaqItem[] = [
-  {
-    question: "Do you query ChatGPT?",
-    answer:
-      "A public-page audit can include a Grok model check. We do not query ChatGPT, Claude, or Perplexity yet.",
-  },
-  {
-    question: "Is this mention monitoring?",
-    answer:
-      "No. This is not mention monitoring. It does not measure AI mentions or citations. It reads public pages and shows evidence you can verify.",
-  },
-  {
-    question: "What does the one-time unlock deliver?",
-    answer:
-      "The one-time unlock delivers the full findings, the fix pack, and acceptance checks. Suggested drafts stay marked DRAFT in this browser and are not written to your site.",
-  },
-  {
-    question: "What does the free summary include?",
-    answer:
-      "The free summary includes the checks that ran, top findings, and a short evidence quote. Full findings, the fix pack, and acceptance checks are the one-time unlock.",
-  },
-  {
-    question: "Do you guarantee an AI recommendation?",
-    answer: "No. This audit does not guarantee an AI recommendation, mention, or citation.",
-  },
-  {
-    question: "Is the fictional demo a live scan?",
-    answer:
-      "No. The fictional demo is separate from a live scan. No website is opened for that view.",
-  },
-];
+function readEnv(name: string): string {
+  if (typeof process === "undefined" || !process.env) return "";
+  return (process.env[name] ?? "").trim();
+}
 
-/** Facts only. No rating, no search action, no social profile we do not operate. */
-export function siteGraphJsonLd() {
-  const url = canonicalUrl("/");
+/** Render verification meta only when the env var is non-empty. Do not invent tokens. */
+export function verificationMeta() {
+  const tags: { name: string; content: string }[] = [];
+  const google = readEnv("GOOGLE_SITE_VERIFICATION");
+  const bing = readEnv("BING_SITE_VERIFICATION");
+  if (google) tags.push({ name: "google-site-verification", content: google });
+  if (bing) tags.push({ name: "msvalidate.01", content: bing });
+  return tags;
+}
+
+export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@graph": [
+    "@type": "Organization",
+    "@id": ORG_ID,
+    name: BRAND_NAME,
+    url: `${PUBLIC_SITE_ORIGIN}/`,
+    description:
+      "Findora AI is an AI search visibility audit. It checks a brand's public pages and runs a Grok (xAI) model check. It does not test ChatGPT, Claude, Perplexity, or Gemini.",
+    logo: OG_IMAGE_URL,
+  };
+}
+
+export function websiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${PUBLIC_SITE_ORIGIN}/#website`,
+    name: BRAND_NAME,
+    url: `${PUBLIC_SITE_ORIGIN}/`,
+    inLanguage: "en",
+    publisher: { "@id": ORG_ID },
+  };
+}
+
+export function softwareApplicationJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": `${PUBLIC_SITE_ORIGIN}/#software`,
+    name: BRAND_NAME,
+    url: `${PUBLIC_SITE_ORIGIN}/`,
+    applicationCategory: "BusinessApplication",
+    applicationSubCategory: "AI search visibility audit",
+    operatingSystem: "Web",
+    inLanguage: "en",
+    description:
+      "Audits a website's public pages for the facts AI answers need and runs a Grok (xAI) model check. Returns findings with evidence and fixes.",
+    publisher: { "@id": ORG_ID },
+    offers: [
       {
-        "@type": "WebSite",
-        name: BRAND_NAME,
-        url,
-        description: BRAND_TAGLINE,
+        "@type": "Offer",
+        name: "Free",
+        price: "0",
+        priceCurrency: "USD",
+        description: "One public-page audit with top findings and Grok replies.",
+        url: `${PUBLIC_SITE_ORIGIN}/pricing`,
       },
       {
-        "@type": "Organization",
-        name: BRAND_NAME,
-        url,
+        "@type": "Offer",
+        name: "Fix Pack",
+        price: "29.99",
+        priceCurrency: "USD",
+        description: "One-time unlock: full findings, fixes, and acceptance checks.",
+        url: `${PUBLIC_SITE_ORIGIN}/pricing`,
       },
     ],
   };
@@ -186,11 +205,11 @@ export function breadcrumbJsonLd(items: readonly { name: string; path: string }[
   };
 }
 
-export function faqPageJsonLd() {
+export function faqPageJsonLd(items: readonly FaqItem[] = HOME_FAQ) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: HOME_FAQ.map((item) => ({
+    mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: {
@@ -198,6 +217,136 @@ export function faqPageJsonLd() {
         text: item.answer,
       },
     })),
+  };
+}
+
+export function techArticleJsonLd(path: IndexablePath) {
+  const page = PAGES[path];
+  const url = canonicalUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: page.h1,
+    description: page.description,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: "en",
+    datePublished: "2026-10-21",
+    dateModified: CONTENT_UPDATED,
+    author: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+    about: [{ "@type": "Thing", name: TECH_ARTICLE_ABOUT[path] ?? page.h1 }],
+  };
+}
+
+export function howToJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "How a Findora AI audit works",
+    description: "Findora AI audits a website in four steps.",
+    step: [
+      {
+        "@type": "HowToStep",
+        position: 1,
+        name: "Enter your website",
+        text: "Enter a brand name, a public https URL, a target market, and an email for the free summary.",
+      },
+      {
+        "@type": "HowToStep",
+        position: 2,
+        name: "Run the audit",
+        text: "Findora AI reads the public pages it can reach and asks Grok (xAI) three questions about the brand.",
+      },
+      {
+        "@type": "HowToStep",
+        position: 3,
+        name: "Read the free summary",
+        text: "See the checks that ran, top findings with evidence quotes, and the Grok replies as returned.",
+      },
+      {
+        "@type": "HowToStep",
+        position: 4,
+        name: "Unlock the Fix Pack (optional)",
+        text: "Pay $29.99 once for the full findings, fixes, and acceptance checks.",
+      },
+    ],
+  };
+}
+
+export function aboutPageJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    url: `${PUBLIC_SITE_ORIGIN}/about`,
+    name: "About Findora AI",
+    about: { "@id": ORG_ID },
+  };
+}
+
+export function jsonLdForPath(path: IndexablePath): object[] {
+  const page = PAGES[path];
+  const nodes: object[] = [organizationJsonLd()];
+  if (path === "/") nodes.push(websiteJsonLd(), softwareApplicationJsonLd(), faqPageJsonLd(HOME_FAQ));
+  if (path === "/pricing") {
+    nodes.push(
+      softwareApplicationJsonLd(),
+      faqPageJsonLd(PRICING_FAQ),
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: page.crumb, path },
+      ]),
+    );
+  }
+  if (path === "/aeo" || path === "/geo" || path === "/guides/seo-vs-aeo-vs-geo" || path === "/methodology") {
+    nodes.push(
+      techArticleJsonLd(path),
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: page.crumb, path },
+      ]),
+    );
+  }
+  if (path === "/how-it-works") {
+    nodes.push(
+      howToJsonLd(),
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: page.crumb, path },
+      ]),
+    );
+  }
+  if (path === "/faq") {
+    nodes.push(
+      faqPageJsonLd(FAQ),
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: page.crumb, path },
+      ]),
+    );
+  }
+  if (path === "/about") {
+    nodes.push(
+      aboutPageJsonLd(),
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: page.crumb, path },
+      ]),
+    );
+  }
+  return nodes;
+}
+
+export function jsonLdMeta(path: IndexablePath) {
+  return jsonLdForPath(path).map((node) => ({ "script:ld+json": node }));
+}
+
+export function indexableRouteHead(path: IndexablePath) {
+  const page = PAGES[path];
+  const head = indexableHead({ title: page.title, description: page.description, path });
+  return {
+    meta: [...head.meta, ...jsonLdMeta(path)],
+    links: head.links,
   };
 }
 

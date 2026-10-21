@@ -41,7 +41,7 @@ describe("brand visibility sample shell", () => {
     render(<HomeSampleDashboard />);
     const panel = screen.getByRole("region", { name: "Brand Visibility Report" });
     const text = panel.textContent ?? "";
-    expect(text.match(/Sample report · fixed illustrative dataset/g)).toHaveLength(1);
+    expect(text.match(/Sample report · fictional brands, illustrative data/g)).toHaveLength(1);
     expect(text).not.toMatch(/\bDEMO\b/);
     expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(text).not.toMatch(/not a live recommendation test/i);

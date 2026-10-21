@@ -1,0 +1,55 @@
+import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
+import { CONTENT_UPDATED, CONTENT_UPDATED_LABEL } from "@/lib/public-copy";
+
+export const FOOTER_LINKS = [
+  { href: "/how-it-works", label: "How it works" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/about", label: "About" },
+  { href: "/aeo", label: "AEO" },
+  { href: "/geo", label: "GEO" },
+  { href: "/guides/seo-vs-aeo-vs-geo", label: "SEO vs AEO vs GEO" },
+  { href: "/methodology", label: "Methodology" },
+] as const;
+
+/** Lowercase `datetime` — the SSR renderer keeps React's `dateTime` prop camelCase, and the AEO checker matches `datetime="20xx-.."`. */
+function UpdatedTime() {
+  return (
+    <span
+      dangerouslySetInnerHTML={{
+        __html: `<time datetime="${CONTENT_UPDATED}">${CONTENT_UPDATED_LABEL}</time>`,
+      }}
+    />
+  );
+}
+
+export function UpdatedDate({ className = "mt-3 text-sm text-[#6d698c]" }: { className?: string }) {
+  return (
+    <p className={className}>
+      Last updated <UpdatedTime />
+    </p>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-16 border-t border-[#e7e4f4] py-8 text-sm text-[#6d698c]">
+      <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2">
+        {FOOTER_LINKS.map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            className="font-medium text-[#4338ca] underline-offset-2 hover:underline"
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+      <p className="mt-4">Accounts and sign-in are not available yet.</p>
+      <p className="mt-2">
+        Findora AI · findorai.com · AI search visibility audits. Last updated <UpdatedTime />.
+      </p>
+      <p className="mt-2">{GROK_SCOPE_LINE}</p>
+    </footer>
+  );
+}

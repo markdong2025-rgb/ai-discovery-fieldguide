@@ -100,9 +100,9 @@ describe("python audit adapter", () => {
     expect(drafts.faq).toMatch(/What is Example Domain/);
     const md = toMarkdown(audit, audit.servicePlan ?? [], drafts);
     expect(md).toMatch(/Grok model check: NOT_EXECUTED/);
-    expect(md).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
+    expect(md).toMatch(/does not test ChatGPT, Claude, Perplexity, or Gemini yet/);
     expect(md).toMatch(/Paid model API budget/);
-    expect(md).toMatch(/Website Intelligence Audit/);
+    expect(md).toMatch(/Findora AI audit/);
     expect(md).toMatch(/pricing/i);
   });
 

@@ -56,6 +56,8 @@ describe("App routing", () => {
       "/guides/seo-vs-aeo-vs-geo",
       "/methodology",
       "/how-it-works",
+      "/faq",
+      "/about",
     ]) {
       expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
     }

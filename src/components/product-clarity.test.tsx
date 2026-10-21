@@ -54,11 +54,11 @@ describe("home", () => {
       "href",
       "/geo",
     );
-    expect(screen.getByText(/Public-page audit plus Grok model checks/)).toBeInTheDocument();
-    expect(screen.getByText(/do not query ChatGPT, Claude, or Perplexity yet/)).toBeInTheDocument();
+    expect(screen.getByText(/Findora AI is an AI search visibility audit/)).toBeInTheDocument();
     expect(
-      screen.getByText(/does not guarantee an AI recommendation, mention, or citation/),
+      screen.getByText(/Grok only for now. ChatGPT, Claude, Perplexity, and Gemini are not tested yet/),
     ).toBeInTheDocument();
+    expect(screen.getByText(/No audit can guarantee an AI mention or citation/)).toBeInTheDocument();
     expect(screen.queryByText(/Preview demo/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/AI Discovery/)).not.toBeInTheDocument();
     expect(screen.queryByText(/SaaS/i)).not.toBeInTheDocument();

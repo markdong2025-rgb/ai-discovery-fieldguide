@@ -9,13 +9,13 @@ export const Route = createFileRoute("/plan")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
   head: () => ({
     meta: [
-      { title: "Optimization action plan — Website Intelligence Audit" },
+      { title: "Optimization action plan — Findora AI" },
       {
         name: "description",
         content:
           "One-time full-report unlock: prioritized fixes, acceptance checks, and DRAFT copy. A free summary does not include that pack.",
       },
-      { property: "og:title", content: "Optimization action plan — Website Intelligence Audit" },
+      { property: "og:title", content: "Optimization action plan — Findora AI" },
       {
         property: "og:description",
         content:

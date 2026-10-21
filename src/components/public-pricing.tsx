@@ -1,14 +1,16 @@
 import { ANALYZE_CTA } from "@/components/entry-mode";
-import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
+import { UpdatedDate } from "@/components/site-footer";
+import { PRICING_LEAD } from "@/lib/public-copy";
 import { GROWTH_STAMP, PRICING_TIERS } from "@/lib/pricing-sample";
-import { BRAND_NAME } from "@/lib/seo";
 
 export function PublicPricing({
   headingLevel = "h2",
   ctaHref = "/#check",
+  showUpdated = false,
 }: {
   headingLevel?: "h1" | "h2";
   ctaHref?: string;
+  showUpdated?: boolean;
 }) {
   const Heading = headingLevel;
   const TierHeading = headingLevel === "h1" ? "h2" : "h3";
@@ -22,11 +24,8 @@ export function PublicPricing({
         >
           Pricing
         </Heading>
-        <p className="mx-auto mt-3 max-w-2xl text-[#5c5878]">
-          {BRAND_NAME} lists three ways to start. Free is one public-page run. The middle card is
-          the one-time unlock. The third plan stays Coming because ongoing monitoring is not live.{" "}
-          {GROK_SCOPE_LINE}
-        </p>
+        <p className="mx-auto mt-3 max-w-2xl text-[#5c5878]">{PRICING_LEAD}</p>
+        {showUpdated ? <UpdatedDate className="mt-3 text-sm text-[#6d698c]" /> : null}
       </div>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {PRICING_TIERS.map((tier) => (
@@ -76,9 +75,6 @@ export function PublicPricing({
           {ANALYZE_CTA}
           <span aria-hidden="true">→</span>
         </a>
-        <p className="mt-4 text-xs text-[#6d698c]">
-          {GROK_SCOPE_LINE} Ongoing monitoring is not this check.
-        </p>
       </div>
     </section>
   );

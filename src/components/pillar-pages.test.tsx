@@ -27,7 +27,8 @@ describe("pillar pages", () => {
       for (const link of homeLinks) expect(link).toHaveAttribute("href", "/");
       const text = document.body.textContent ?? "";
       expect(text.length).toBeGreaterThan(900);
-      expect(text).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
+      expect(text).toMatch(/does not test ChatGPT, Claude, Perplexity, or Gemini yet/);
+      expect(text).toMatch(/ChatGPT, Claude, Perplexity, and Gemini are not tested yet/);
       expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
       expect(text).not.toMatch(/does not call ChatGPT/);
       expect(text).not.toMatch(/\d+(\.\d+)?%/);
@@ -46,9 +47,9 @@ describe("pillar pages", () => {
     for (const label of ["Observed", "Inferred", "Hypothesis", "Grok check status"]) {
       expect(screen.getByRole("heading", { name: label })).toBeInTheDocument();
     }
-    expect(screen.getByText(/not a visibility score/i)).toBeInTheDocument();
+    expect(screen.getByText(/is a visibility score/i)).toBeInTheDocument();
     expect(
-      screen.getAllByText(/do not query ChatGPT, Claude, or Perplexity yet/).length,
+      screen.getAllByText(/ChatGPT, Claude, Perplexity, and Gemini are not tested yet/).length,
     ).toBeGreaterThan(0);
     expect(screen.getByText(/shown as the service returned it/)).toBeInTheDocument();
   });

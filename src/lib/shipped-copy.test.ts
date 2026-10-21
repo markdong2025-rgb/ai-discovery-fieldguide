@@ -32,7 +32,7 @@ describe("shipped UI copy", () => {
     const disclosure = readFileSync(join(process.cwd(), "src/lib/sample-report.ts"), "utf8");
     expect(disclosure).toMatch(/Sample report · fixed illustrative dataset/);
     expect(blob).not.toMatch(/\bDEMO\b/);
-    expect(blob).toMatch(/Public-page audit plus Grok model checks/);
+    expect(blob).toMatch(/AI search visibility audit/);
     expect(blob).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(blob).not.toMatch(/does not call ChatGPT, Claude, or Perplexity/);
   });

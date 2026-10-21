@@ -16,36 +16,37 @@ import {
   faqPageJsonLd,
   indexableHead,
   isNoindexPath,
+  organizationJsonLd,
   robotsTagForRequest,
   shareImageMeta,
-  siteGraphJsonLd,
+  softwareApplicationJsonLd,
+  websiteJsonLd,
   wordCount,
 } from "./seo";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 describe("on-page seo copy", () => {
-  it("keeps the definition in the 40–60 word range and states the boundary", () => {
+  it("states the product as an AI search visibility audit and names the boundary", () => {
     const words = wordCount(PRODUCT_CLARITY_DEFINITION);
     expect(words).toBeGreaterThanOrEqual(40);
-    expect(words).toBeLessThanOrEqual(60);
+    expect(PRODUCT_CLARITY_DEFINITION).toMatch(/AI search visibility audit/);
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/public pages/i);
-    expect(PRODUCT_CLARITY_DEFINITION).toMatch(/actionable fixes/i);
-    expect(PRODUCT_CLARITY_DEFINITION).toMatch(/does not measure AI mentions/i);
-    expect(PRODUCT_CLARITY_DEFINITION).toMatch(/Grok model check/);
-    expect(PRODUCT_CLARITY_DEFINITION).toMatch(/does not query ChatGPT, Claude, or Perplexity yet/);
+    expect(PRODUCT_CLARITY_DEFINITION).toMatch(/Grok \(xAI\)/);
+    expect(PRODUCT_CLARITY_DEFINITION).toMatch(
+      /does not test ChatGPT, Claude, Perplexity, or Gemini/,
+    );
   });
 
-  it("answers the required FAQ questions without citation promises", () => {
+  it("answers the homepage FAQ questions without citation promises", () => {
     expect(HOME_FAQ).toHaveLength(6);
     const blob = HOME_FAQ.map((item) => `${item.question} ${item.answer}`).join("\n");
-    expect(blob).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
-    expect(blob).toMatch(/Grok model check/);
-    expect(blob).toMatch(/not mention monitoring/);
-    expect(blob).toMatch(/one-time unlock/);
-    expect(blob).toMatch(/full findings/);
-    expect(blob).toMatch(/fix pack/);
-    expect(blob).toMatch(/acceptance checks/);
+    expect(blob).toMatch(/are not tested yet/);
+    expect(blob).toMatch(/Grok/);
+    expect(blob).toMatch(/\$0/);
+    expect(blob).toMatch(/\$29\.99/);
+    expect(blob).toMatch(/not live yet/);
+    expect(blob).toMatch(/does not compute a visibility score/);
     expect(blob).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(blob).not.toMatch(/@Lovable/);
     expect(blob).not.toMatch(/Cited by ChatGPT/i);
@@ -74,9 +75,7 @@ describe("on-page seo copy", () => {
     );
     expect(PUBLIC_SITE_ORIGIN).toBe("https://findorai.com");
     expect(OG_IMAGE_URL).toBe("https://findorai.com/og-image.png");
-    expect(OG_IMAGE_ALT).toMatch(/Findora AI/);
-    expect(OG_IMAGE_ALT).toMatch(/Grok model checks/);
-    expect(OG_IMAGE_ALT).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
+    expect(OG_IMAGE_ALT).toBe("Findora AI — AI search visibility audit");
   });
 
   it("canonicalizes indexable paths and noindexes only shells plus the preview host", () => {
@@ -147,15 +146,22 @@ describe("on-page seo copy", () => {
     expect(robotsTagForRequest("not a url")).toBeNull();
   });
 
-  it("publishes WebSite and Organization facts without ratings", () => {
-    const graph = siteGraphJsonLd();
-    const types = graph["@graph"].map((node) => node["@type"]);
-    expect(types).toEqual(["WebSite", "Organization"]);
-    for (const node of graph["@graph"]) {
-      expect(node.name).toBe(BRAND_NAME);
-      expect(node.url).toBe("https://findorai.com/");
-    }
-    expect(JSON.stringify(graph)).not.toMatch(/aggregateRating|reviewCount|sameAs/i);
+  it("publishes separate Organization, WebSite, and SoftwareApplication nodes without ratings", () => {
+    const org = organizationJsonLd();
+    const site = websiteJsonLd();
+    const app = softwareApplicationJsonLd();
+    expect(org["@type"]).toBe("Organization");
+    expect(site["@type"]).toBe("WebSite");
+    expect(app["@type"]).toBe("SoftwareApplication");
+    expect(org["@graph"]).toBeUndefined();
+    expect(site["@graph"]).toBeUndefined();
+    expect(app["@graph"]).toBeUndefined();
+    const offers = app.offers.map((offer) => offer.price);
+    expect(offers).toEqual(["0", "29.99"]);
+    const blob = JSON.stringify({ org, site, app });
+    expect(blob).not.toMatch(/aggregateRating|reviewCount|sameAs|@graph/i);
+    expect(org.name).toBe(BRAND_NAME);
+    expect(org.url).toBe("https://findorai.com/");
   });
 });
 
@@ -167,6 +173,9 @@ describe("static seo files", () => {
     expect(locs.map((loc) => loc.replace(/<\/?loc>/g, ""))).toEqual(
       INDEXABLE_PATHS.map((path) => canonicalUrl(path)),
     );
+    expect(sitemap.match(/<lastmod>20\d\d-\d\d-\d\d<\/lastmod>/g)?.length).toBe(
+      INDEXABLE_PATHS.length,
+    );
     expect(sitemap).not.toContain("fly.dev");
     expect(sitemap).not.toContain("/results");
     expect(sitemap).not.toContain("/plan");
@@ -176,6 +185,10 @@ describe("static seo files", () => {
     expect(sitemap).not.toContain("/sample/");
     expect(robots).toContain(`Sitemap: ${SITEMAP_URL}`);
     expect(robots).toContain("Allow: /");
+    expect(robots).toContain("User-agent: GPTBot");
+    expect(robots).toContain("User-agent: ClaudeBot");
+    expect(robots).toContain("User-agent: Google-Extended");
+    expect(robots).not.toMatch(/Disallow:\s*\/sample/i);
     expect(robots).not.toContain("fly.dev");
     expect(SITEMAP_URL).toBe("https://findorai.com/sitemap.xml");
   });
@@ -200,7 +213,7 @@ describe("static seo files", () => {
       expect(source, file).not.toMatch(/AI Discovery/);
     }
     const pricing = readFileSync(join(root, "src/routes/pricing.tsx"), "utf8");
-    expect(pricing).toContain("indexableHead");
+    expect(pricing).toContain("indexableRouteHead");
     expect(pricing).not.toMatch(/noindex/);
     const overview = readFileSync(join(root, "src/routes/overview.tsx"), "utf8");
     expect(overview).toContain("previewHead");

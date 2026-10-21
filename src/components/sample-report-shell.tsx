@@ -605,12 +605,14 @@ export function SampleReportShell({
   heading = "h1",
   variant = "page",
   onSelectSection,
+  disclosure = SAMPLE_DISCLOSURE,
 }: {
   section: SampleSectionId;
   heading?: "h1" | "h2";
   variant?: "embedded" | "page";
   /** When set, tabs swap this shell in place and do not follow /sample/* links. */
   onSelectSection?: (section: SampleSectionId) => void;
+  disclosure?: string;
 }) {
   const page = sampleSection(section);
   const sub = heading === "h1" ? "h2" : "h3";
@@ -649,7 +651,7 @@ export function SampleReportShell({
       }
     >
       <p className="shrink-0 bg-[#efeaff] px-4 py-2 text-xs font-medium text-[#4338ca]">
-        {SAMPLE_DISCLOSURE}
+        {disclosure}
       </p>
       <div
         className={

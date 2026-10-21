@@ -4,7 +4,7 @@ import { GROK_SCOPE_LINE } from "./honesty-copy";
 
 export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, string>) {
   const L: string[] = [];
-  L.push(`# Website Intelligence Audit — ${a.origin}`);
+  L.push(`# Findora AI audit — ${a.origin}`);
   L.push(
     a.mode === "demo"
       ? `\n> DEMO DATA — fictional example, no real website was analyzed.\n`
