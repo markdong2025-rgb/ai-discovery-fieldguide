@@ -10,7 +10,7 @@
  * Do not import this module from the Upgrade CTA or the Fix Pack heading.
  */
 
-export const GROWTH_STAMP = "Coming · 待真模型";
+export const GROWTH_STAMP = "Coming · Awaiting real model";
 
 export const PRICING_TIERS = [
   {
@@ -46,7 +46,7 @@ export const PRICING_TIERS = [
     label: GROWTH_STAMP,
     button: "Coming",
     features: [
-      "Coming / 待真模型",
+      "Awaiting real model",
       "Not AI recommendation monitoring",
       "Model tests stay NOT_EXECUTED",
     ],
