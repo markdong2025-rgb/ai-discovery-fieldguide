@@ -12,7 +12,7 @@ import { checkoutHref } from "@/lib/python-audit";
 import { hiddenFindingCount, presentUnlockLabel } from "@/lib/report-access";
 
 export function HonestyBanner({ audit }: { audit: Audit }) {
-  const website = audit.mode === "demo" ? "NOT_EXECUTED" : (audit.websiteAnalysis ?? "EXECUTED");
+  const website = audit.mode === "demo" ? "NOT_EXECUTED" : audit.websiteAnalysis || "NOT_EXECUTED";
   const model = audit.aiModelTests || "NOT_EXECUTED";
   return (
     <section
@@ -24,7 +24,9 @@ export function HonestyBanner({ audit }: { audit: Audit }) {
         Website analysis: <span className="font-mono">{website}</span>.
         {website === "EXECUTED"
           ? " Public pages were read for this report."
-          : " This view did not read a live website."}
+          : website === "NOT_EXECUTED"
+            ? " This view did not read a live website."
+            : " This status is not an executed website analysis."}
       </p>
       <p className="mt-1">
         Model checks: <span className="font-mono">{model}</span>. {GROK_SCOPE_LINE}{" "}

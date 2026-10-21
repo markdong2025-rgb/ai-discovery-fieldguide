@@ -51,6 +51,8 @@ describe("results evidence", () => {
     );
     expect(screen.getByRole("heading", { name: "Model checks" })).toBeInTheDocument();
     expect(screen.getByText("Not executed")).toBeInTheDocument();
+    expect(screen.getByTestId("model-check-status")).toHaveTextContent("NOT_EXECUTED");
+    expect(screen.getByText(/not marked executed/i)).toBeInTheDocument();
     expect(screen.getByText(/does not recommend Example Domain/)).toBeInTheDocument();
     expect(screen.getByText(/Grok, Gemini, and Perplexity model checks/)).toBeInTheDocument();
     expect(screen.queryByText(/not connected yet/)).not.toBeInTheDocument();
@@ -65,6 +67,7 @@ describe("results evidence", () => {
       <AiTestsNotice name="Example Domain" status="EXECUTED" note="Grok returned an answer." />,
     );
     expect(screen.getByText("Executed")).toBeInTheDocument();
+    expect(screen.getByTestId("model-check-status")).toHaveTextContent("EXECUTED");
     expect(screen.getByText(/Grok returned an answer/)).toBeInTheDocument();
     expect(screen.queryByText("Not executed")).not.toBeInTheDocument();
     executed.unmount();
@@ -78,6 +81,8 @@ describe("results evidence", () => {
       />,
     );
     expect(screen.getByText("Failed")).toBeInTheDocument();
+    expect(screen.getByTestId("model-check-status")).toHaveTextContent("FAILED");
+    expect(screen.getByText(/not marked executed/i)).toBeInTheDocument();
     expect(screen.getByText(/402 spending limit/)).toBeInTheDocument();
     expect(screen.getByText(/xAI refused the call/)).toBeInTheDocument();
     expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
@@ -189,5 +194,15 @@ describe("demo versus live", () => {
     expect(screen.getAllByText(/402 spending limit/).length).toBeGreaterThan(0);
     expect(screen.getByText(/The model call was refused/)).toBeInTheDocument();
     expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
+  });
+
+  it("does not call a failed website analysis executed", () => {
+    const failedSite = { ...audit, websiteAnalysis: "FAILED", aiModelTests: "NOT_EXECUTED" };
+    render(<HonestyBanner audit={failedSite} />);
+    const banner = screen.getByLabelText("What this audit did");
+    expect(banner).toHaveTextContent("FAILED");
+    expect(banner).toHaveTextContent("NOT_EXECUTED");
+    expect(banner).not.toHaveTextContent("Public pages were read");
+    expect(banner).toHaveTextContent("not an executed website analysis");
   });
 });

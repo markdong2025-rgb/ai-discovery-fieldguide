@@ -5,6 +5,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { GrowthTracker } from "./growth-tracker";
 import { ResultsReport } from "./results-report";
+import { demoAudit } from "@/lib/demo-data";
 import { adaptPythonAudit } from "@/lib/python-audit";
 import type { MonitoringClient, MonitoringRunsResponse } from "@/lib/monitoring";
 
@@ -131,6 +132,7 @@ describe("growth tracker", () => {
     expect(gemini).toHaveTextContent("No raw text stored for this row.");
 
     const perplexity = within(table).getByRole("row", { name: /Perplexity/ });
+    expect(perplexity).toHaveTextContent("NOT_EXECUTED");
     expect(perplexity).toHaveTextContent("Not executed");
     expect(perplexity).toHaveTextContent("not compared");
     expect(document.body.textContent ?? "").not.toMatch(/%|Northwind|Mention Rate|ChatGPT|Claude/);
@@ -262,6 +264,7 @@ describe("growth tracker", () => {
         monitoringClient={client(filled)}
       />,
     );
+    expect(screen.getByText(/^Live report/)).toBeInTheDocument();
     const website = screen.getByRole("region", { name: "Website Audit" });
     expect(website.textContent ?? "").not.toMatch(/Latest monitoring run|Grok named the brand/);
     expect(screen.queryByText("$69.99")).not.toBeInTheDocument();
@@ -273,5 +276,24 @@ describe("growth tracker", () => {
     expect(mentions).toHaveTextContent("Scheduled mention sampling");
     expect(mentions.textContent ?? "").not.toMatch(/%|Northwind|Mention Rate|Sample report/);
     expect(mentions.querySelector('a[href*="stripe.com"]')).toBeNull();
+  });
+
+  it("keeps a demo audit on the sample label and does not load monitoring", () => {
+    const listRuns = vi.fn(async () => filled);
+    const triggerRun = vi.fn(async () => ({ status: "accepted" }));
+    render(
+      <ResultsReport
+        audit={demoAudit()}
+        apiBase="https://audit.example"
+        monitoringClient={{ listRuns, triggerRun }}
+      />,
+    );
+    expect(screen.getByText(/This sample is not a live model-check result/)).toBeInTheDocument();
+    expect(screen.queryByText(/^Live report/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Mentions/ }));
+    expect(screen.getAllByText(/Sample illustrative/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/ledgerly\.example · Sample illustrative/)).toBeInTheDocument();
+    expect(listRuns).not.toHaveBeenCalled();
+    expect(triggerRun).not.toHaveBeenCalled();
   });
 });

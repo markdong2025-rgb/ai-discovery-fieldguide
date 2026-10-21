@@ -50,8 +50,9 @@
  * HTTP 401 is a refusal. It is not an empty log.
  * HTTP 404, 405, and 501 mean the endpoint is not on this API yet.
  * The list call is followed by GET of the newest run id so a summary list
- * still shows that run's rows. The server proxy may send `X-Internal-Token`
- * when it was given a token. This module does not read that secret.
+ * still shows that run's rows. The server proxy may pass a token into these
+ * functions. This module does not read that secret, and it does not decide
+ * whether an anonymous caller may use it.
  * Engines other than Grok, Gemini, and Perplexity are omitted and never labeled.
  */
 
@@ -413,7 +414,7 @@ export async function fetchMonitoringRuns(
   apiBase: string,
   site: string,
   fetchImpl: FetchLike = globalThis.fetch,
-  token?: string,
+  token?: string | undefined,
 ): Promise<MonitoringRunsResponse> {
   let response: Response;
   try {
@@ -457,7 +458,7 @@ export async function fetchMonitoringRun(
   apiBase: string,
   runId: string,
   fetchImpl: FetchLike = globalThis.fetch,
-  token?: string,
+  token?: string | undefined,
 ): Promise<MonitoringRun> {
   let response: Response;
   try {
@@ -488,7 +489,7 @@ export async function triggerMonitoringRun(
   apiBase: string,
   site: string,
   fetchImpl: FetchLike = globalThis.fetch,
-  token?: string,
+  token?: string | undefined,
 ): Promise<MonitoringTriggerResult> {
   let response: Response;
   try {
@@ -550,7 +551,11 @@ const UNAUTHORIZED_READ =
 const UNAUTHORIZED_SAMPLE =
   "The monitoring API refused this sample (unauthorized). No new run was started.";
 
-function failureMessage(status: number, text: string, purpose: "read" | "sample" = "read"): string | null {
+function failureMessage(
+  status: number,
+  text: string,
+  purpose: "read" | "sample" = "read",
+): string | null {
   const { code, message } = readErrorParts(text);
   const token = (code ?? message ?? "").toLowerCase();
   if (status === 429 || token === "weekly_cap") {
@@ -631,7 +636,9 @@ function parseRun(value: unknown, fallbackSite: string): MonitoringRun {
 
 function parseRow(value: unknown, index: number): MonitoringRow | null {
   const record = asRecord(value);
-  const engineRaw = record ? (record["engine"] ?? record["model"] ?? record["engine_id"]) : undefined;
+  const engineRaw = record
+    ? (record["engine"] ?? record["model"] ?? record["engine_id"])
+    : undefined;
   if (!record || typeof engineRaw !== "string") return null;
   const engine = canonicalEngine(engineRaw);
   if (!engine) return null;
@@ -645,9 +652,7 @@ function parseRow(value: unknown, index: number): MonitoringRow | null {
     prompt: textField(record, "prompt") ?? textField(record, "question") ?? promptId,
     status: parseStatus(record["status"]),
     mention: parseSignal(record["mention"] ?? record["mentioned"] ?? signals?.["mention"]),
-    recommend: parseSignal(
-      record["recommend"] ?? record["recommended"] ?? signals?.["recommend"],
-    ),
+    recommend: parseSignal(record["recommend"] ?? record["recommended"] ?? signals?.["recommend"]),
     cite: parseSignal(record["cite"] ?? record["cited"] ?? signals?.["cite"]),
     raw: parseRaw(record["raw"] ?? record["reply"] ?? record["raw_reply"] ?? record["response"]),
   };

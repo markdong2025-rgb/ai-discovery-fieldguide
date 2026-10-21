@@ -255,26 +255,28 @@ export function AiTestsNotice({
   const cat = category && category !== "Not determined" ? category : "tools";
   const who = audience || "small teams";
   const rival = competitors?.split(",")[0]?.trim();
+  const token = status.trim().toUpperCase() || "NOT_EXECUTED";
   const label =
-    status === "EXECUTED"
+    token === "EXECUTED"
       ? "Executed"
-      : status === "FAILED"
+      : token === "FAILED"
         ? "Failed"
-        : status === "NOT_EXECUTED"
+        : token === "NOT_EXECUTED"
           ? "Not executed"
-          : status;
+          : token;
   return (
     <section className="card border-dashed p-5">
       <div className="flex items-start justify-between gap-3">
         <h2 className="font-semibold">Model checks</h2>
         <span className="rounded-full bg-unverified-soft px-2 py-0.5 font-mono text-[11px] text-unverified">
-          {label}
+          <span data-testid="model-check-status">{token}</span>
+          {label !== token ? <span className="sr-only"> {label}</span> : null}
         </span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        Public-page audit plus Grok, Gemini, and Perplexity model checks. The status is what the
-        service returned for the engines that ran. This result does not say that Grok, Gemini, or
-        Perplexity recommends or does not recommend {product}.
+        {token === "EXECUTED"
+          ? `Public-page audit plus Grok, Gemini, and Perplexity model checks. EXECUTED is the status the service returned for the engines that ran. This result does not say that Grok, Gemini, or Perplexity recommends or does not recommend ${product}.`
+          : `Public-page audit plus Grok, Gemini, and Perplexity model checks. Status ${token}. Those engines are not marked executed for this result. This result does not say that Grok, Gemini, or Perplexity recommends or does not recommend ${product}.`}
       </p>
       {reason ? <p className="mt-2 text-sm">Reason: {reason}</p> : null}
       {note && <p className="mt-2 text-xs text-muted-foreground">Service note: {note}</p>}

@@ -37,6 +37,19 @@ describe("python audit adapter", () => {
     expect(audit.reportAccess?.exportEnabled).toBe(true);
   });
 
+  it("marks website analysis EXECUTED only when the banner says so", () => {
+    const missing = structuredClone(sample) as { banner: Record<string, unknown> };
+    delete missing.banner["website_analysis"];
+    expect(adaptPythonAudit(missing, request, "2026-10-19T14:00:00.000Z").websiteAnalysis).toBe(
+      "NOT_EXECUTED",
+    );
+    const failed = structuredClone(sample) as { banner: Record<string, unknown> };
+    failed.banner["website_analysis"] = "FAILED";
+    expect(adaptPythonAudit(failed, request, "2026-10-19T14:00:00.000Z").websiteAnalysis).toBe(
+      "FAILED",
+    );
+  });
+
   it("keeps EXECUTED and FAILED instead of hiding them", () => {
     const executedPayload = structuredClone(sample) as {
       banner: { ai_model_tests: string };

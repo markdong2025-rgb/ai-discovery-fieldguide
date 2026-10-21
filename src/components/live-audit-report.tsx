@@ -5,7 +5,11 @@ import { ReportShell, type ReportShellTab } from "@/components/report-shell";
 import { WebsiteAuditPanel } from "@/components/website-audit-panel";
 import type { Audit } from "@/lib/audit-types";
 import type { CheckDesign } from "@/lib/check-design";
-import { LIVE_REPORT_DISCLOSURE, MODEL_REPLY_NOT_SCORE } from "@/lib/honesty-copy";
+import {
+  LIVE_REPORT_DISCLOSURE,
+  MODEL_REPLY_NOT_SCORE,
+  SAMPLE_NOT_GROK_RESULT,
+} from "@/lib/honesty-copy";
 import { monitoringSite, type MonitoringClient } from "@/lib/monitoring";
 import { isFreeReport } from "@/lib/report-access";
 
@@ -40,6 +44,7 @@ function liveMeta(audit: Audit): string {
   } catch {
     /* keep the origin string */
   }
+  if (audit.mode !== "live") return `${host} · Sample illustrative`;
   return `${host} · Public-page audit`;
 }
 
@@ -101,12 +106,16 @@ export function LiveAuditReport({
       section={section}
       title={LIVE_TITLES[section]}
       tabs={LIVE_REPORT_TABS}
-      disclosure={LIVE_REPORT_DISCLOSURE}
+      disclosure={audit.mode === "live" ? LIVE_REPORT_DISCLOSURE : SAMPLE_NOT_GROK_RESULT}
       heading={heading}
       variant="page"
       onSelectSection={setSection}
       meta={liveMeta(audit)}
-      lede={liveLede(section, free)}
+      lede={
+        audit.mode === "live"
+          ? liveLede(section, free)
+          : "Sample illustrative. Not a live audit, and not a stored monitoring run."
+      }
       tabIdPrefix="live-tab"
       panelId="live-report-panel"
       panelTestId="live-report-panel"
@@ -119,7 +128,7 @@ export function LiveAuditReport({
         />
       ) : section === "action-plan" ? (
         <ActionPlanPanel audit={audit} apiBase={apiBase} />
-      ) : isTrackerSection(section) ? (
+      ) : isTrackerSection(section) && audit.mode === "live" ? (
         <GrowthTracker
           site={monitoringSite(audit.origin)}
           apiBase={apiBase}
@@ -132,6 +141,11 @@ export function LiveAuditReport({
           }
           {...(monitoringClient ? { client: monitoringClient } : {})}
         />
+      ) : isTrackerSection(section) ? (
+        <p role="status" className="text-sm leading-relaxed text-[#5c5878]">
+          Sample illustrative. Stored monitoring runs are not loaded for this view, and this is not
+          a live audit.
+        </p>
       ) : (
         <ComingPanel label={current.label} />
       )}
