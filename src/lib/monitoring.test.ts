@@ -3,6 +3,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import {
+  decideMonitoringProxy,
+  monitoringCallerAuthenticated,
+  parseMonitoringAllowlist,
+  parseMonitoringProxyInput,
+  runGuardedMonitoring,
+} from "./monitoring-guard";
+import {
   canonicalEngine,
   createMonitoringClient,
   fetchMonitoringRuns,
@@ -296,9 +303,15 @@ describe("monitoring contract", () => {
       expect(readFileSync(path, "utf8")).not.toMatch(/process\.env\.INTERNAL_TOKEN/);
     }
     const server = readFileSync(join(dir, "monitoring.functions.ts"), "utf8");
-    expect(server).toMatch(/process\.env\.INTERNAL_TOKEN/);
+    expect(server).toMatch(/process\.env(?:\.INTERNAL_TOKEN|\["INTERNAL_TOKEN"\])/);
     expect(server).toMatch(/internalToken\(\)/);
+    expect(server).toMatch(/runGuardedMonitoring/);
+    expect(server).not.toMatch(/fetchMonitoringRuns\(/);
+    expect(server).not.toMatch(/triggerMonitoringRun\(/);
     expect(server).not.toMatch(/VITE_INTERNAL_TOKEN/);
+    const guard = readFileSync(join(dir, "monitoring-guard.ts"), "utf8");
+    expect(guard).not.toMatch(/process\.env\.INTERNAL_TOKEN/);
+    expect(guard).not.toMatch(/VITE_INTERNAL_TOKEN/);
   });
 
   it("reports an unauthorized read as a refusal, not an empty log", async () => {
@@ -439,5 +452,159 @@ describe("tracker table", () => {
     ]);
     expect(table?.rows.every((row) => row.delta === "baseline")).toBe(true);
     expect(JSON.stringify(table)).not.toMatch(/other-model|%/);
+  });
+});
+
+describe("monitoring proxy lock", () => {
+  const secret = "server-internal-secret";
+  const access = "caller-access-secret";
+
+  it("keeps the default allowlist on findorai.com and can clear it", () => {
+    expect(parseMonitoringAllowlist(undefined)).toEqual(["findorai.com"]);
+    expect(parseMonitoringAllowlist("")).toEqual([]);
+    expect(parseMonitoringAllowlist("WWW.Findorai.com, evil.example")).toEqual([
+      "www.findorai.com",
+      "evil.example",
+    ]);
+  });
+
+  it("accepts a site string and ignores a bare email", () => {
+    expect(parseMonitoringProxyInput("Findorai.com:443")).toEqual({ site: "findorai.com" });
+    expect(
+      parseMonitoringProxyInput({ site: "findorai.com", email: "founder@example.com" }),
+    ).toEqual({
+      site: "findorai.com",
+    });
+    expect(() => parseMonitoringProxyInput("https://findorai.com/path")).toThrow(/no site/i);
+  });
+
+  it("does not treat the internal token or an email as caller auth", () => {
+    expect(
+      monitoringCallerAuthenticated({
+        presented: "founder@example.com",
+        expectedAccessToken: access,
+        internalToken: secret,
+      }),
+    ).toBe(false);
+    expect(
+      monitoringCallerAuthenticated({
+        presented: secret,
+        expectedAccessToken: secret,
+        internalToken: secret,
+      }),
+    ).toBe(false);
+    expect(
+      monitoringCallerAuthenticated({
+        presented: access,
+        expectedAccessToken: access,
+        internalToken: secret,
+      }),
+    ).toBe(true);
+    expect(
+      monitoringCallerAuthenticated({
+        presented: access,
+        internalToken: secret,
+      }),
+    ).toBe(false);
+  });
+
+  it("refuses an anonymous arbitrary host before any fetch and does not attach the token", async () => {
+    const fetchImpl = vi.fn();
+    const read = await runGuardedMonitoring(
+      "read",
+      { site: "attacker.example" },
+      {
+        apiBase: "https://wi-audit-gomin-preview.fly.dev",
+        fetchImpl,
+        allowlistRaw: undefined,
+        internalToken: secret,
+      },
+    );
+    const sampleRun = await runGuardedMonitoring(
+      "sample",
+      { site: "attacker.example", accessToken: "founder@example.com" },
+      {
+        apiBase: "https://wi-audit-gomin-preview.fly.dev",
+        fetchImpl,
+        allowlistRaw: undefined,
+        internalToken: secret,
+        expectedAccessToken: access,
+      },
+    );
+    expect(read.ok).toBe(false);
+    expect(sampleRun.ok).toBe(false);
+    if (!read.ok) expect(read.message).toMatch(/allowlist/);
+    if (!sampleRun.ok) {
+      expect(sampleRun.message).toMatch(/no model quota was used/);
+      expect(sampleRun.message).not.toContain(secret);
+    }
+    expect(fetchImpl).not.toHaveBeenCalled();
+    const decision = decideMonitoringProxy({
+      site: "findorai.com",
+      purpose: "sample",
+      allowlist: ["findorai.com"],
+      callerAuthenticated: false,
+      internalToken: secret,
+    });
+    expect(decision.ok && decision.internalToken).toBeUndefined();
+  });
+
+  it("calls an allowlisted host without the internal token when the visitor is anonymous", async () => {
+    const fetchImpl = vi.fn(async (_url: string, _init?: RequestInit) => {
+      return new Response(JSON.stringify({ site: "findorai.com", runs: [] }), { status: 200 });
+    });
+    const result = await runGuardedMonitoring(
+      "read",
+      { site: "www.findorai.com" },
+      {
+        apiBase: "https://wi-audit-gomin-preview.fly.dev",
+        fetchImpl,
+        allowlistRaw: undefined,
+        internalToken: secret,
+      },
+    );
+    expect(result.ok).toBe(true);
+    expect(fetchImpl).toHaveBeenCalled();
+    const init = fetchImpl.mock.calls[0]?.[1];
+    expect(init?.headers).not.toHaveProperty("X-Internal-Token");
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toContain("site=www.findorai.com");
+  });
+
+  it("attaches the internal token only after the access token matches", async () => {
+    const fetchImpl = vi.fn(
+      async (_url: string, _init?: RequestInit) => new Response("", { status: 202 }),
+    );
+    const refused = await runGuardedMonitoring(
+      "sample",
+      { site: "other.example", accessToken: "wrong" },
+      {
+        apiBase: "https://wi-audit-gomin-preview.fly.dev",
+        fetchImpl,
+        allowlistRaw: "findorai.com",
+        internalToken: secret,
+        expectedAccessToken: access,
+      },
+    );
+    expect(refused.ok).toBe(false);
+    expect(fetchImpl).not.toHaveBeenCalled();
+
+    const allowed = await runGuardedMonitoring(
+      "sample",
+      { site: "other.example", accessToken: access },
+      {
+        apiBase: "https://wi-audit-gomin-preview.fly.dev",
+        fetchImpl,
+        allowlistRaw: "findorai.com",
+        internalToken: secret,
+        expectedAccessToken: access,
+      },
+    );
+    expect(allowed.ok).toBe(true);
+    expect(fetchImpl.mock.calls[0]?.[1]?.headers).toMatchObject({
+      "X-Internal-Token": secret,
+    });
+    const body = JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body)) as { site: string };
+    expect(body.site).toBe("other.example");
+    expect(JSON.stringify(fetchImpl.mock.calls[0]?.[1])).not.toContain(access);
   });
 });

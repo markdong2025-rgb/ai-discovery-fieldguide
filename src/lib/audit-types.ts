@@ -201,8 +201,11 @@ export interface Audit {
   slug?: string;
   /** Service note. Passed through for EXECUTED, FAILED, and NOT_EXECUTED. */
   aiNote?: string;
-  /** `banner.website_analysis` from the API. Live audits default to EXECUTED. */
-  websiteAnalysis?: "EXECUTED" | "NOT_EXECUTED";
+  /**
+   * Uppercased `banner.website_analysis`. EXECUTED only when the service
+   * sent that token. Missing stays NOT_EXECUTED. FAILED stays FAILED.
+   */
+  websiteAnalysis?: string;
   /** Free vs one-time unlock. Absent on the fictional demo. */
   reportAccess?: ReportAccess;
   /** Findings from the API, with source URL, quote, judgment, and severity. */

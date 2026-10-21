@@ -869,8 +869,8 @@ export function adaptPythonAudit(
         }
       : scan;
   audit.reportAccess = access;
-  audit.websiteAnalysis =
-    str(banner["website_analysis"])?.toUpperCase() === "NOT_EXECUTED" ? "NOT_EXECUTED" : "EXECUTED";
+  const website = str(banner["website_analysis"])?.toUpperCase();
+  audit.websiteAnalysis = website === "EXECUTED" ? "EXECUTED" : website || "NOT_EXECUTED";
   return audit;
 }
 

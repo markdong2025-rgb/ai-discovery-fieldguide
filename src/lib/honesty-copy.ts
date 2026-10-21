@@ -36,9 +36,10 @@ export type ModelTestState = {
 };
 
 /**
- * Prefer a real Grok outcome over a missing or NOT_EXECUTED banner.
- * An absent status stays NOT_EXECUTED. Unknown tokens are kept so a new
- * service state is not relabeled.
+ * FAILED stays visible when either source failed. That failure is not
+ * relabeled EXECUTED. A real EXECUTED outcome still wins over a missing or
+ * NOT_EXECUTED banner. An absent status stays NOT_EXECUTED. Unknown tokens
+ * are kept so a new service state is not relabeled.
  */
 export function modelTestState(
   bannerStatus: string | undefined,
@@ -50,8 +51,8 @@ export function modelTestState(
     .map((value) => value?.trim().toUpperCase())
     .filter((value): value is string => !!value);
   const status =
-    candidates.find((value) => value === "EXECUTED") ??
     candidates.find((value) => value === "FAILED") ??
+    candidates.find((value) => value === "EXECUTED") ??
     candidates[0] ??
     "NOT_EXECUTED";
   const state: ModelTestState = { status };

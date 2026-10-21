@@ -226,7 +226,12 @@ function GrowthTrackerView({
                       {row.engineLabel}
                     </th>
                     <td className="px-2 py-2 text-[#3c3758]">{row.prompt}</td>
-                    <td className="px-2 py-2 text-[#3c3758]">{row.statusLabel}</td>
+                    <td className="px-2 py-2 text-[#3c3758]">
+                      <span className="font-mono">{row.status}</span>
+                      {row.statusLabel !== row.status ? (
+                        <span className="sr-only"> {row.statusLabel}</span>
+                      ) : null}
+                    </td>
                     <SignalCell label={row.mention} active={focus === "mention"} />
                     <SignalCell label={row.recommend} active={focus === "recommend"} />
                     <SignalCell label={row.cite} active={focus === "cite"} />
@@ -252,8 +257,8 @@ function GrowthTrackerView({
           {triggering ? "Sending this week's sample" : "Run this week's sample"}
         </button>
         <p className="mt-2 text-xs leading-relaxed text-[#6d698c]">
-          Sends one scheduled sample for this site. It does not open checkout. It is not the
-          one-time Fix Pack.
+          Sends one scheduled sample only for an allowlisted preview site, or when a verified access
+          token is present. It does not open checkout. It is not the one-time Fix Pack.
         </p>
         {triggerNote ? (
           <p role="status" className="mt-2 text-sm text-[#3c3758]">
