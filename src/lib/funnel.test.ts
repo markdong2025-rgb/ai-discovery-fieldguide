@@ -179,6 +179,19 @@ describe("upgrade click beacon", () => {
         identity,
       ),
     ).toBe("https://checkout.example/pro");
+    expect(upgradeHref("https://wi-audit-gomin.fly.dev", "plan", "/upgrade", identity)).toBe(
+      "https://wi-audit-gomin.fly.dev/upgrade?src=plan&email=founder%40example.com&slug=rpt_1",
+    );
+    expect(
+      upgradeHref(
+        "https://wi-audit-gomin.fly.dev",
+        "results",
+        "/upgrade?src=evil&email=evil@example.com&slug=evil&coupon=save",
+        identity,
+      ),
+    ).toBe(
+      "https://wi-audit-gomin.fly.dev/upgrade?src=results&email=founder%40example.com&slug=rpt_1&coupon=save",
+    );
     expect(
       applyUpgradeIdentity("https://wi-audit-gomin.fly.dev/upgrade?src=results", identity),
     ).toBe(

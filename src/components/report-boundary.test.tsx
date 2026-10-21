@@ -229,6 +229,96 @@ describe("free sliced report", () => {
     );
   });
 
+  it("renders a gomin upgrade button when checkout.url is relative and findings are locked", async () => {
+    const sendBeacon = vi.fn(() => true);
+    vi.stubGlobal("navigator", { sendBeacon });
+    const payload = freePayload("$29.99");
+    const access = payload["report_access"] as {
+      findings_shown: number;
+      findings_total: number;
+      checkout: { url: string; label: string; note: string };
+    };
+    access.checkout.url = "/upgrade";
+    access.checkout.label = "Unlock full report ($29.99 one-time)";
+    access.checkout.note = "One-time unlock of the full report and fix pack. Not a subscription.";
+    access.findings_shown = 2;
+    access.findings_total = 5;
+    const audit = adaptPythonAudit(payload, request, now);
+
+    const results = render(<ResultsReport audit={audit} apiBase={apiBase} />);
+    expect(
+      screen.getByText(
+        "3 more findings are in the full report. That text is not in this free view.",
+      ),
+    ).toBeInTheDocument();
+    const resultsLink = screen.getByRole("link", {
+      name: "Unlock full report ($29.99 one-time)",
+    });
+    expect(resultsLink).toHaveAttribute(
+      "href",
+      `${apiBase}/upgrade?src=results&email=founder%40example.com&slug=rpt_free_1`,
+    );
+    expect(resultsLink.getAttribute("href")).toMatch(
+      /^https:\/\/wi-audit-gomin\.fly\.dev\/upgrade\?/,
+    );
+    expect(
+      screen.getByText("Opens the audit upgrade link for this report. One-time unlock."),
+    ).toBeInTheDocument();
+    fireEvent.click(resultsLink);
+    expect(sendBeacon).toHaveBeenCalledTimes(1);
+    const [url, blob] = sendBeacon.mock.calls[0] as unknown as [string, Blob];
+    expect(url).toBe(`${apiBase}/api/funnel/event`);
+    expect(JSON.parse(await readBlob(blob))).toEqual({
+      name: "checkout_start",
+      source: "results",
+      price_display: "$29.99",
+    });
+    results.unmount();
+
+    render(<PlanReport audit={audit} apiBase={apiBase} />);
+    expect(screen.getByRole("heading", { name: "Full fix pack is locked" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Unlock full report ($29.99 one-time)" }),
+    ).toHaveAttribute(
+      "href",
+      `${apiBase}/upgrade?src=plan&email=founder%40example.com&slug=rpt_free_1`,
+    );
+  });
+
+  it("still renders the upgrade button when the free view has no locked findings", () => {
+    const payload = freePayload("$29.99");
+    const access = payload["report_access"] as {
+      findings_shown: number;
+      findings_total: number;
+      checkout: { url: string; label: string };
+    };
+    access.checkout.url = "/upgrade?coupon=save";
+    access.checkout.label = "Unlock full report ($29.99 one-time)";
+    access.findings_shown = payload.findings.length;
+    access.findings_total = payload.findings.length;
+    const audit = adaptPythonAudit(payload, request, now);
+
+    const results = render(<ResultsReport audit={audit} apiBase={apiBase} />);
+    expect(screen.getByText("The full fix pack is not in this free view.")).toBeInTheDocument();
+    expect(screen.queryByText(/more finding/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Unlock full report ($29.99 one-time)" }),
+    ).toHaveAttribute(
+      "href",
+      `${apiBase}/upgrade?src=results&email=founder%40example.com&slug=rpt_free_1&coupon=save`,
+    );
+    results.unmount();
+
+    render(<PlanReport audit={audit} apiBase={apiBase} />);
+    expect(screen.getByText("The full fix pack is not in this free view.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Unlock full report ($29.99 one-time)" }),
+    ).toHaveAttribute(
+      "href",
+      `${apiBase}/upgrade?src=plan&email=founder%40example.com&slug=rpt_free_1&coupon=save`,
+    );
+  });
+
   it("shows the control price alone when that is the checkout arm", () => {
     const audit = adaptPythonAudit(freePayload("$4.99"), request, now);
     render(<ResultsReport audit={audit} apiBase={apiBase} />);

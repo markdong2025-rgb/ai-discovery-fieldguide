@@ -17,6 +17,7 @@ import type {
 } from "./audit-types";
 import { readCompetitorScan } from "./clarity";
 import { modelTestState } from "./honesty-copy";
+import { applyUpgradeIdentity, upgradeHref, type CheckoutStartSource } from "./funnel";
 import { FREE_EVIDENCE_MAX, readCheckoutOffer, readReportAccess } from "./report-access";
 
 export type UpgradeOffer = CheckoutOffer;
@@ -914,8 +915,31 @@ export function interpretAuditHttp(
   };
 }
 
-/** https checkout links only. Test-mode "#" and unset URLs stay in the message. */
-export function checkoutHref(upgrade: UpgradeOffer): string | undefined {
+/** Page identity used when a report CTA resolves a relative checkout path. */
+export interface CheckoutHrefContext {
+  apiBase: string;
+  source?: CheckoutStartSource;
+  email?: string;
+  slug?: string;
+}
+
+/**
+ * https checkout links only, unless a report CTA passes `apiBase`.
+ * A non-absolute URL such as gomin `/upgrade` then resolves like `upgradeHref`
+ * (`${apiBase}/upgrade` plus src, email, slug, and any other query on that path).
+ * Absolute non-https URLs stay unset. Without `apiBase`, test-mode "#" and
+ * relative paths stay unset so the 402 banner keeps its own fallback.
+ */
+export function checkoutHref(
+  upgrade: UpgradeOffer,
+  context?: CheckoutHrefContext,
+): string | undefined {
   if (!upgrade.configured) return undefined;
-  return /^https:\/\//i.test(upgrade.url) ? upgrade.url : undefined;
+  const identity = { email: context?.email, slug: context?.slug };
+  if (/^https:\/\//i.test(upgrade.url)) {
+    return context ? applyUpgradeIdentity(upgrade.url, identity) : upgrade.url;
+  }
+  if (!context?.apiBase) return undefined;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(upgrade.url.trim())) return undefined;
+  return upgradeHref(context.apiBase, context.source ?? "results", upgrade.url, identity);
 }

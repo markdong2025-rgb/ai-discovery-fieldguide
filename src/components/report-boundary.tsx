@@ -1,11 +1,6 @@
 import { useState } from "react";
 import type { Audit, ReportAccess } from "@/lib/audit-types";
-import {
-  applyUpgradeIdentity,
-  sendCheckoutStart,
-  sendRescanWaitlist,
-  type CheckoutStartSource,
-} from "@/lib/funnel";
+import { sendCheckoutStart, sendRescanWaitlist, type CheckoutStartSource } from "@/lib/funnel";
 import { checkoutHref } from "@/lib/python-audit";
 import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 import { hiddenFindingCount, presentUnlockLabel } from "@/lib/report-access";
@@ -52,8 +47,7 @@ export function CheckoutCta({
   slug?: string;
 }) {
   const label = presentUnlockLabel(offer?.label, offer?.priceDisplay);
-  const rawHref = offer ? checkoutHref(offer) : undefined;
-  const href = rawHref ? applyUpgradeIdentity(rawHref, { email, slug }) : undefined;
+  const href = offer ? checkoutHref(offer, { apiBase, source, email, slug }) : undefined;
   if (!href) {
     return (
       <div className="mt-4">

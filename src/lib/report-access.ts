@@ -16,8 +16,9 @@ import { buildPlan } from "./plan";
  *   `free_summary` | `sliced`, or `findings_truncated`. Paid fields are dropped.
  * unlocked — `unlocked === true` or tier `unlocked` | `paid` | `full`.
  *
- * Checkout CTA is `checkout` (or `upgrade` if checkout is absent): https `url`
- * and one `price_display`. The link is enabled when `stripe_checkout_configured`
+ * Checkout CTA is `checkout` (or `upgrade` if checkout is absent): an https
+ * `url`, or a relative path such as `/upgrade`, and one price. The link is
+ * enabled when `stripe_checkout_configured`
  * is true. A legacy `lemon_checkout_configured` flag is used only when the
  * Stripe flag is absent. Two prices or a "$/mo" string are not shown.
  * `account.pro` alone does not lock or unlock.
