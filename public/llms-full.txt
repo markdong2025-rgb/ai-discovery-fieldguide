@@ -88,7 +88,7 @@ Q: Which AI models does Findora AI test?
 A: Grok (xAI), Gemini, and Perplexity. Each audit asks those engines about your brand: what they know, which category they would place you in, and whether they would mention you.
 
 Q: How much does Findora AI cost?
-A: The first audit is free ($0). The Fix Pack is $29.99, paid once, not monthly. AI Visibility Growth ($69.99/mo) is coming. Monitoring is not live yet and its checkout is disabled.
+A: The first audit is free ($0). The Fix Pack is $29.99, paid once, not monthly. AI Visibility Growth ($69.99/mo) is scheduled mention sampling. It is coming. Monitoring is not live yet and its checkout is disabled. A one-time audit stays a one-time audit.
 
 Q: What does the $29.99 Fix Pack include?
 A: It unlocks the full report: findings, suggested fixes, and acceptance criteria listed in the report for your self-check after you edit your own pages. Findora does not re-crawl or retest after you edit. Suggested copy stays marked DRAFT; nothing is written to your site.
@@ -120,14 +120,14 @@ The one-time Fix Pack ($29.99) unlocks the full report: findings, suggested fixe
 
 ### AI Visibility Growth ($69.99/mo)
 
-AI Visibility Growth is $69.99/mo for ongoing monitoring. Coming — monitoring not live yet. Checkout is disabled. A one-shot check of Grok, Gemini, and Perplexity is not this plan.
+AI Visibility Growth is $69.99/mo for scheduled mention sampling. Coming — monitoring not live yet. Checkout is disabled. A one-shot check of Grok, Gemini, and Perplexity is not this plan. A one-time site audit stays a one-time audit.
 
 A finding quotes the public page it came from and keeps the URL, so you can open that page and check the words. Labels are Observed, Inferred, or Hypothesis. Observed is text the audit fetched. Inferred is a reading of those pages. Hypothesis is a guess the pages did not confirm. None of them is a visibility score. Replies from Grok, Gemini, and Perplexity are shown as returned, including when an engine does not know the brand. Findora AI does not turn those replies into a rank.
 
 ## FAQ
 
 Q: How much does Findora AI cost?
-A: The first audit is free ($0). The Fix Pack is $29.99, paid once, not monthly. AI Visibility Growth ($69.99/mo) is coming. Monitoring is not live yet and its checkout is disabled.
+A: The first audit is free ($0). The Fix Pack is $29.99, paid once, not monthly. AI Visibility Growth ($69.99/mo) is scheduled mention sampling. It is coming. Monitoring is not live yet and its checkout is disabled. A one-time audit stays a one-time audit.
 
 Q: What is in the free summary?
 A: The checks that ran, your top findings, and a short evidence quote for each, plus the Grok, Gemini, and Perplexity replies as returned.
@@ -316,7 +316,7 @@ Q: What pages does the audit read?
 A: Your homepage and other public pages it can reach from it, such as pricing, FAQ, about, and product pages. It does not log in, submit forms, or read pages behind a paywall.
 
 Q: How much does Findora AI cost?
-A: The first audit is free ($0). The Fix Pack is $29.99, paid once, not monthly. AI Visibility Growth ($69.99/mo) is coming. Monitoring is not live yet and its checkout is disabled.
+A: The first audit is free ($0). The Fix Pack is $29.99, paid once, not monthly. AI Visibility Growth ($69.99/mo) is scheduled mention sampling. It is coming. Monitoring is not live yet and its checkout is disabled. A one-time audit stays a one-time audit.
 
 Q: What is in the free summary?
 A: The checks that ran, your top findings, and a short evidence quote for each, plus the Grok, Gemini, and Perplexity replies as returned.

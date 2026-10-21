@@ -92,7 +92,7 @@ export const PRICING_WHAT_YOU_GET = [
   {
     name: "AI Visibility Growth",
     price: "$69.99/mo",
-    body: "AI Visibility Growth is $69.99/mo for ongoing monitoring. Coming — monitoring not live yet. Checkout is disabled. A one-shot check of Grok, Gemini, and Perplexity is not this plan.",
+    body: "AI Visibility Growth is $69.99/mo for scheduled mention sampling. Coming — monitoring not live yet. Checkout is disabled. A one-shot check of Grok, Gemini, and Perplexity is not this plan. A one-time site audit stays a one-time audit.",
   },
 ] as const;
 
@@ -131,7 +131,7 @@ export const FAQ: readonly FaqItem[] = [
     id: "q4",
     question: "How much does Findora AI cost?",
     answer:
-      "The first audit is free ($0). The Fix Pack is $29.99, paid once, not monthly. AI Visibility Growth ($69.99/mo) is coming. Monitoring is not live yet and its checkout is disabled.",
+      "The first audit is free ($0). The Fix Pack is $29.99, paid once, not monthly. AI Visibility Growth ($69.99/mo) is scheduled mention sampling. It is coming. Monitoring is not live yet and its checkout is disabled. A one-time audit stays a one-time audit.",
   },
   {
     id: "q5",

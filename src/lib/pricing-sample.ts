@@ -47,6 +47,7 @@ export const PRICING_TIERS = [
     label: GROWTH_STAMP,
     button: "Coming",
     features: [
+      "Scheduled mention sampling",
       "Monitoring not live yet",
       "Not a one-shot Grok, Gemini, and Perplexity check",
       "Checkout stays disabled",

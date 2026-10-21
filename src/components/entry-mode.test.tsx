@@ -186,7 +186,7 @@ describe("results entry framing", () => {
       "aria-selected",
       "true",
     );
-    expect(screen.getByRole("tab", { name: /Mentions/ })).toHaveTextContent("Coming");
+    expect(screen.getByRole("tab", { name: /Mentions/ })).not.toHaveTextContent("Coming");
     expect(
       screen.queryByRole("heading", { name: "AI Recommendation Tracker" }),
     ).not.toBeInTheDocument();

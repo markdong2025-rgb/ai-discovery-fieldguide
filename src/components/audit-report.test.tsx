@@ -7,6 +7,7 @@ import { ActionDetails, AiTestsNotice, FindingsPanel, PagesAccessed } from "./au
 import { ModeBanner } from "./audit-ui";
 import { HonestyBanner } from "./report-boundary";
 import { demoAudit } from "@/lib/demo-data";
+import { OBSERVED_FINDING_FIXTURE } from "@/lib/fixtures/findings-confidence.fixture";
 import { adaptPythonAudit } from "@/lib/python-audit";
 
 const sample = JSON.parse(
@@ -80,6 +81,35 @@ describe("results evidence", () => {
     expect(screen.getByText(/402 spending limit/)).toBeInTheDocument();
     expect(screen.getByText(/xAI refused the call/)).toBeInTheDocument();
     expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
+  });
+
+  it("shows Inferred and Hypothesis on stored findings and does not claim an accuracy rate", () => {
+    render(<FindingsPanel findings={audit.serviceFindings ?? []} />);
+    const badges = screen.getAllByTestId("finding-confidence").map((badge) => badge.textContent);
+    expect(badges).toContain("Inferred");
+    expect(badges).toContain("Hypothesis");
+    expect(badges).not.toContain("Observed");
+    const note = screen.getByTestId("finding-confidence-note");
+    expect(note.textContent).toMatch(/not an accuracy rate/i);
+    expect(note.textContent).not.toMatch(
+      /re-?crawl|retest|rewrite (their|your|the) site|download/i,
+    );
+    expect(screen.getByText(/Checked discovered links/)).toBeInTheDocument();
+  });
+
+  it("shows Observed for a fixture row that stored a quote and a URL", () => {
+    render(<FindingsPanel findings={[OBSERVED_FINDING_FIXTURE]} />);
+    expect(screen.getByTestId("finding-confidence")).toHaveTextContent("Observed");
+    expect(screen.getByText(/Fixture excerpt stored on the payload/)).toBeInTheDocument();
+    expect(screen.getByText(/not an accuracy rate/i)).toBeInTheDocument();
+  });
+
+  it("does not apply live confidence labels to an illustrative list", () => {
+    render(<FindingsPanel findings={[OBSERVED_FINDING_FIXTURE]} illustrative />);
+    expect(screen.queryByTestId("finding-confidence")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("finding-confidence-note")).not.toBeInTheDocument();
+    expect(screen.getByText("Verified")).toBeInTheDocument();
+    expect(screen.queryByText("Observed")).not.toBeInTheDocument();
   });
 });
 
