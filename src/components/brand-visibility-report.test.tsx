@@ -48,13 +48,12 @@ describe("brand visibility sample shell", () => {
     expect(text).not.toMatch(/Verified/);
     expect(text).not.toMatch(/BrightLabs|Nexora|Orbit|Summit/);
     expect(text).not.toMatch(/trusted by/i);
-    expect(screen.getByRole("link", { name: "Mentions" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Overview" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Mentions" })).toHaveAttribute("aria-selected", "false");
+    expect(screen.queryByRole("link", { name: "Mentions" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View full sample" })).toHaveAttribute(
       "href",
-      "/sample/mentions",
-    );
-    expect(screen.getByRole("link", { name: "Website Audit" })).toHaveAttribute(
-      "href",
-      "/sample/website-audit",
+      "/sample/overview",
     );
   });
 });

@@ -109,7 +109,7 @@ function InputPage() {
   return (
     <main id="top" className="home-canvas">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-12">
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-12">
           <div className="space-y-5">
             <HomeIntro />
             <div id="check" className="scroll-mt-24">
