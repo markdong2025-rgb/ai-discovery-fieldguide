@@ -128,7 +128,7 @@ export function EntryCheckForm({
 
   return (
     <form onSubmit={design} className="home-form card p-4 sm:p-5" noValidate>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <div>
           <label className="block text-xs font-medium text-[#5c5878]" htmlFor="brand">
             Brand name <span className="text-destructive">*</span>
@@ -185,7 +185,7 @@ export function EntryCheckForm({
         </div>
       </div>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <div>
           <label className="block text-xs font-medium text-[#5c5878]" htmlFor="notes">
             Competitors <span className="font-normal text-muted-foreground">optional</span>

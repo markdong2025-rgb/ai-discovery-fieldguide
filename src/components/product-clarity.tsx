@@ -105,7 +105,7 @@ export function HomeIntro() {
       <p className="mt-4 text-lg leading-relaxed text-[#5c5878]">{HOME_LEAD}</p>
       <p className="mt-2 text-sm leading-relaxed text-[#6d698c]">{HERO_SCOPE_LINE}</p>
       <ul
-        className="mt-5 grid gap-3 text-sm text-[#3c3858] sm:grid-cols-3"
+        className="mt-5 grid gap-3 text-sm text-[#3c3858] sm:grid-cols-3 lg:grid-cols-1"
         aria-label="What this audit does"
       >
         {WHAT_RUNS.map((item) => (
