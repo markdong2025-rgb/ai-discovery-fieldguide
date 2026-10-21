@@ -37,17 +37,24 @@ describe("brand visibility sample shell", () => {
     expect(text).not.toMatch(/Verified/);
   });
 
-  it("keeps the homepage chart labeled as illustrative data", () => {
+  it("keeps the homepage chart on the fixed sample dataset", () => {
     render(<HomeSampleDashboard />);
-    const panel = screen.getByRole("region", { name: "Sample Report — illustrative data" });
+    const panel = screen.getByRole("region", { name: "Brand Visibility Report" });
     const text = panel.textContent ?? "";
-    expect(text).toMatch(/Sample Report — illustrative data/);
-    expect(text).toMatch(/DEMO/);
-    expect(text).toMatch(/not a live Grok result/);
+    expect(text.match(/Sample report · fixed illustrative dataset/g)).toHaveLength(1);
+    expect(text).not.toMatch(/\bDEMO\b/);
     expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
-    expect(text).toMatch(/not a live recommendation test/i);
+    expect(text).not.toMatch(/not a live recommendation test/i);
     expect(text).not.toMatch(/Verified/);
     expect(text).not.toMatch(/BrightLabs|Nexora|Orbit|Summit/);
     expect(text).not.toMatch(/trusted by/i);
+    expect(screen.getByRole("link", { name: "Mentions" })).toHaveAttribute(
+      "href",
+      "/sample/mentions",
+    );
+    expect(screen.getByRole("link", { name: "Website Audit" })).toHaveAttribute(
+      "href",
+      "/sample/website-audit",
+    );
   });
 });

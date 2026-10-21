@@ -102,6 +102,15 @@ describe("on-page seo copy", () => {
     expect(isNoindexPath("/plan")).toBe(true);
     expect(isNoindexPath("/sample-report")).toBe(true);
     expect(isNoindexPath("/sample-report/")).toBe(true);
+    expect(isNoindexPath("/sample")).toBe(true);
+    expect(isNoindexPath("/sample/")).toBe(true);
+    expect(isNoindexPath("/sample/overview")).toBe(true);
+    expect(isNoindexPath("/sample/mentions")).toBe(true);
+    expect(isNoindexPath("/sample/recommendations")).toBe(true);
+    expect(isNoindexPath("/sample/citations")).toBe(true);
+    expect(isNoindexPath("/sample/competitors")).toBe(true);
+    expect(isNoindexPath("/sample/prompt-analysis")).toBe(true);
+    expect(isNoindexPath("/sample/website-audit")).toBe(true);
     expect(isNoindexPath("/results/")).toBe(true);
     for (const path of [
       "/overview",
@@ -131,6 +140,8 @@ describe("on-page seo copy", () => {
     expect(robotsTagForRequest("https://wi-audit-ui.fly.dev/")).toBeNull();
     expect(robotsTagForRequest("https://findorai.com/overview")).toBe(NOINDEX_ROBOTS);
     expect(robotsTagForRequest("https://findorai.com/sample-report")).toBe(NOINDEX_ROBOTS);
+    expect(robotsTagForRequest("https://findorai.com/sample/overview")).toBe(NOINDEX_ROBOTS);
+    expect(robotsTagForRequest("https://findorai.com/sample/website-audit")).toBe(NOINDEX_ROBOTS);
     expect(robotsTagForRequest("https://wi-audit-ui-preview.fly.dev/")).toBe(NOINDEX_ROBOTS);
     expect(robotsTagForRequest("https://wi-audit-ui-preview.fly.dev/pricing")).toBe(NOINDEX_ROBOTS);
     expect(robotsTagForRequest("not a url")).toBeNull();
@@ -162,6 +173,7 @@ describe("static seo files", () => {
     expect(sitemap).not.toContain("/overview");
     expect(sitemap).not.toContain("/account");
     expect(sitemap).not.toContain("/sample-report");
+    expect(sitemap).not.toContain("/sample/");
     expect(robots).toContain(`Sitemap: ${SITEMAP_URL}`);
     expect(robots).toContain("Allow: /");
     expect(robots).not.toContain("fly.dev");

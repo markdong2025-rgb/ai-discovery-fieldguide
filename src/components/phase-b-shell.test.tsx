@@ -22,7 +22,7 @@ describe("Phase B preview shells", () => {
     expect(OVERVIEW_KPIS).toBe(SAMPLE_RATES);
     render(<HomeSampleDashboard />);
     render(<ReportOverview />);
-    const home = screen.getByRole("region", { name: "Sample Report — illustrative data" });
+    const home = screen.getByRole("region", { name: "Brand Visibility Report" });
     const overview = screen.getByRole("region", { name: "Report Overview" });
     for (const node of [home, overview]) {
       const text = node.textContent ?? "";
@@ -30,10 +30,14 @@ describe("Phase B preview shells", () => {
       expect(text).toMatch(/28%/);
       expect(text).toMatch(/19%/);
       expect(text).toMatch(/−12%/);
-      expect(text).toMatch(/DEMO/);
       expect(text).not.toMatch(/34%/);
       expect(text).not.toMatch(/Verified/);
     }
+    const homeText = home.textContent ?? "";
+    expect(homeText.match(/Sample report · fixed illustrative dataset/g)).toHaveLength(1);
+    expect(homeText).not.toMatch(/\bDEMO\b/);
+    expect(homeText).not.toMatch(/NOT_EXECUTED/);
+    expect(overview.textContent ?? "").toMatch(/DEMO/);
   });
 
   it("stamps competitor rows and hides the gap when the shell is empty", () => {

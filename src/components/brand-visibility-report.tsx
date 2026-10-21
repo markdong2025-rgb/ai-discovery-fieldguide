@@ -59,8 +59,7 @@ export function BrandVisibilityReport({ variant = "full" }: { variant?: "full" |
             Open the sample report
           </a>
           <p className="mt-2 text-xs text-[#6d698c]">
-            Opens the DEMO shell only. It does not run a diagnosis and it does not query an
-            assistant.
+            Opens the sample report. It does not run a diagnosis.
           </p>
         </div>
       ) : (

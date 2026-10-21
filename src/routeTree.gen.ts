@@ -30,6 +30,14 @@ import { Route as ResultsRouteImport } from './routes/results'
 import { Route as SampleReportRouteImport } from './routes/sample-report'
 import { Route as WebsiteAuditRouteImport } from './routes/website-audit'
 import { Route as GuidesSeoVsAeoVsGeoRouteImport } from './routes/guides/seo-vs-aeo-vs-geo'
+import { Route as SampleIndexRouteImport } from './routes/sample/index'
+import { Route as SampleCitationsRouteImport } from './routes/sample/citations'
+import { Route as SampleCompetitorsRouteImport } from './routes/sample/competitors'
+import { Route as SampleMentionsRouteImport } from './routes/sample/mentions'
+import { Route as SampleOverviewRouteImport } from './routes/sample/overview'
+import { Route as SamplePromptAnalysisRouteImport } from './routes/sample/prompt-analysis'
+import { Route as SampleRecommendationsRouteImport } from './routes/sample/recommendations'
+import { Route as SampleWebsiteAuditRouteImport } from './routes/sample/website-audit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -136,6 +144,46 @@ const GuidesSeoVsAeoVsGeoRoute = GuidesSeoVsAeoVsGeoRouteImport.update({
   path: '/guides/seo-vs-aeo-vs-geo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SampleIndexRoute = SampleIndexRouteImport.update({
+  id: '/sample/',
+  path: '/sample/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SampleCitationsRoute = SampleCitationsRouteImport.update({
+  id: '/sample/citations',
+  path: '/sample/citations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SampleCompetitorsRoute = SampleCompetitorsRouteImport.update({
+  id: '/sample/competitors',
+  path: '/sample/competitors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SampleMentionsRoute = SampleMentionsRouteImport.update({
+  id: '/sample/mentions',
+  path: '/sample/mentions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SampleOverviewRoute = SampleOverviewRouteImport.update({
+  id: '/sample/overview',
+  path: '/sample/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SamplePromptAnalysisRoute = SamplePromptAnalysisRouteImport.update({
+  id: '/sample/prompt-analysis',
+  path: '/sample/prompt-analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SampleRecommendationsRoute = SampleRecommendationsRouteImport.update({
+  id: '/sample/recommendations',
+  path: '/sample/recommendations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SampleWebsiteAuditRoute = SampleWebsiteAuditRouteImport.update({
+  id: '/sample/website-audit',
+  path: '/sample/website-audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -159,6 +207,14 @@ export interface FileRoutesByFullPath {
   '/sample-report': typeof SampleReportRoute
   '/website-audit': typeof WebsiteAuditRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
+  '/sample/citations': typeof SampleCitationsRoute
+  '/sample/competitors': typeof SampleCompetitorsRoute
+  '/sample/mentions': typeof SampleMentionsRoute
+  '/sample/overview': typeof SampleOverviewRoute
+  '/sample/prompt-analysis': typeof SamplePromptAnalysisRoute
+  '/sample/recommendations': typeof SampleRecommendationsRoute
+  '/sample/website-audit': typeof SampleWebsiteAuditRoute
+  '/sample/': typeof SampleIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -182,6 +238,14 @@ export interface FileRoutesByTo {
   '/sample-report': typeof SampleReportRoute
   '/website-audit': typeof WebsiteAuditRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
+  '/sample/citations': typeof SampleCitationsRoute
+  '/sample/competitors': typeof SampleCompetitorsRoute
+  '/sample/mentions': typeof SampleMentionsRoute
+  '/sample/overview': typeof SampleOverviewRoute
+  '/sample/prompt-analysis': typeof SamplePromptAnalysisRoute
+  '/sample/recommendations': typeof SampleRecommendationsRoute
+  '/sample/website-audit': typeof SampleWebsiteAuditRoute
+  '/sample': typeof SampleIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -206,6 +270,14 @@ export interface FileRoutesById {
   '/sample-report': typeof SampleReportRoute
   '/website-audit': typeof WebsiteAuditRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
+  '/sample/citations': typeof SampleCitationsRoute
+  '/sample/competitors': typeof SampleCompetitorsRoute
+  '/sample/mentions': typeof SampleMentionsRoute
+  '/sample/overview': typeof SampleOverviewRoute
+  '/sample/prompt-analysis': typeof SamplePromptAnalysisRoute
+  '/sample/recommendations': typeof SampleRecommendationsRoute
+  '/sample/website-audit': typeof SampleWebsiteAuditRoute
+  '/sample/': typeof SampleIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -231,6 +303,14 @@ export interface FileRouteTypes {
     | '/sample-report'
     | '/website-audit'
     | '/guides/seo-vs-aeo-vs-geo'
+    | '/sample/citations'
+    | '/sample/competitors'
+    | '/sample/mentions'
+    | '/sample/overview'
+    | '/sample/prompt-analysis'
+    | '/sample/recommendations'
+    | '/sample/website-audit'
+    | '/sample/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -254,6 +334,14 @@ export interface FileRouteTypes {
     | '/sample-report'
     | '/website-audit'
     | '/guides/seo-vs-aeo-vs-geo'
+    | '/sample/citations'
+    | '/sample/competitors'
+    | '/sample/mentions'
+    | '/sample/overview'
+    | '/sample/prompt-analysis'
+    | '/sample/recommendations'
+    | '/sample/website-audit'
+    | '/sample'
   id:
     | '__root__'
     | '/'
@@ -277,6 +365,14 @@ export interface FileRouteTypes {
     | '/sample-report'
     | '/website-audit'
     | '/guides/seo-vs-aeo-vs-geo'
+    | '/sample/citations'
+    | '/sample/competitors'
+    | '/sample/mentions'
+    | '/sample/overview'
+    | '/sample/prompt-analysis'
+    | '/sample/recommendations'
+    | '/sample/website-audit'
+    | '/sample/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -301,6 +397,14 @@ export interface RootRouteChildren {
   SampleReportRoute: typeof SampleReportRoute
   WebsiteAuditRoute: typeof WebsiteAuditRoute
   GuidesSeoVsAeoVsGeoRoute: typeof GuidesSeoVsAeoVsGeoRoute
+  SampleCitationsRoute: typeof SampleCitationsRoute
+  SampleCompetitorsRoute: typeof SampleCompetitorsRoute
+  SampleMentionsRoute: typeof SampleMentionsRoute
+  SampleOverviewRoute: typeof SampleOverviewRoute
+  SamplePromptAnalysisRoute: typeof SamplePromptAnalysisRoute
+  SampleRecommendationsRoute: typeof SampleRecommendationsRoute
+  SampleWebsiteAuditRoute: typeof SampleWebsiteAuditRoute
+  SampleIndexRoute: typeof SampleIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -452,6 +556,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesSeoVsAeoVsGeoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sample/': {
+      id: '/sample/'
+      path: '/sample'
+      fullPath: '/sample/'
+      preLoaderRoute: typeof SampleIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sample/citations': {
+      id: '/sample/citations'
+      path: '/sample/citations'
+      fullPath: '/sample/citations'
+      preLoaderRoute: typeof SampleCitationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sample/competitors': {
+      id: '/sample/competitors'
+      path: '/sample/competitors'
+      fullPath: '/sample/competitors'
+      preLoaderRoute: typeof SampleCompetitorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sample/mentions': {
+      id: '/sample/mentions'
+      path: '/sample/mentions'
+      fullPath: '/sample/mentions'
+      preLoaderRoute: typeof SampleMentionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sample/overview': {
+      id: '/sample/overview'
+      path: '/sample/overview'
+      fullPath: '/sample/overview'
+      preLoaderRoute: typeof SampleOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sample/prompt-analysis': {
+      id: '/sample/prompt-analysis'
+      path: '/sample/prompt-analysis'
+      fullPath: '/sample/prompt-analysis'
+      preLoaderRoute: typeof SamplePromptAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sample/recommendations': {
+      id: '/sample/recommendations'
+      path: '/sample/recommendations'
+      fullPath: '/sample/recommendations'
+      preLoaderRoute: typeof SampleRecommendationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sample/website-audit': {
+      id: '/sample/website-audit'
+      path: '/sample/website-audit'
+      fullPath: '/sample/website-audit'
+      preLoaderRoute: typeof SampleWebsiteAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -477,6 +637,14 @@ const rootRouteChildren: RootRouteChildren = {
   SampleReportRoute: SampleReportRoute,
   WebsiteAuditRoute: WebsiteAuditRoute,
   GuidesSeoVsAeoVsGeoRoute: GuidesSeoVsAeoVsGeoRoute,
+  SampleCitationsRoute: SampleCitationsRoute,
+  SampleCompetitorsRoute: SampleCompetitorsRoute,
+  SampleMentionsRoute: SampleMentionsRoute,
+  SampleOverviewRoute: SampleOverviewRoute,
+  SamplePromptAnalysisRoute: SamplePromptAnalysisRoute,
+  SampleRecommendationsRoute: SampleRecommendationsRoute,
+  SampleWebsiteAuditRoute: SampleWebsiteAuditRoute,
+  SampleIndexRoute: SampleIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

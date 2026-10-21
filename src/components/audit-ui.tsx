@@ -111,9 +111,9 @@ export function ModeBanner({ audit }: { audit: Audit }) {
         className="rounded-lg border border-demo/30 bg-demo-soft px-4 py-3 text-sm text-demo"
         role="status"
       >
-        <strong>DEMO ONLY.</strong> <strong>Fictional demo.</strong> “Ledgerly” is not a real
-        company. No website was scanned for this view, and this demo is not a live audit. Grok model
-        check: <span className="font-mono">{model}</span>.
+        <strong>Fictional example.</strong> “Ledgerly” is not a real company. No website was scanned
+        for this view, and this view is not a live audit. Grok model check:{" "}
+        <span className="font-mono">{model}</span>.
       </div>
     );
   return (

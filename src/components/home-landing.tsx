@@ -66,16 +66,15 @@ export function SampleReportCard({ onDemo }: { onDemo: () => void }) {
     <section id="reports" className="mt-10 scroll-mt-24" aria-labelledby="sample-card-heading">
       <div className="grid items-center gap-4 rounded-3xl border border-[#e7e4f4] bg-white p-6 shadow-sm lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div>
-          <p className="text-xs font-medium text-[#4338ca]">Sample · DEMO ONLY</p>
           <h2
             id="sample-card-heading"
-            className="mt-2 text-2xl font-semibold tracking-tight text-[#1b1733]"
+            className="text-2xl font-semibold tracking-tight text-[#1b1733]"
           >
             See how it works
           </h2>
           <p className="mt-2 max-w-xl text-sm text-[#5c5878]">
-            Opens the existing fictional demo on the results page. Sample only. It is not a live
-            Grok result, and it is separate from a public-page diagnosis.
+            Opens the existing fictional results view. It is not a live Grok result, and it is
+            separate from a public-page diagnosis.
           </p>
           <button type="button" className="btn btn-outline mt-4" onClick={onDemo}>
             View sample report
@@ -83,11 +82,8 @@ export function SampleReportCard({ onDemo }: { onDemo: () => void }) {
           </button>
         </div>
         <div className="rounded-2xl border border-[#eeeaf8] bg-[#faf9ff] p-3" aria-hidden="true">
-          <p className="text-[10px] font-semibold text-[#4338ca]">
-            Sample Report — illustrative data
-          </p>
-          <p className="mt-2 text-xs font-medium text-[#1b1733]">Brand Visibility Report</p>
-          <p className="mt-1 text-[11px] text-[#6d698c]">DEMO shell preview. Not a measurement.</p>
+          <p className="text-xs font-medium text-[#1b1733]">Brand Visibility Report</p>
+          <p className="mt-1 text-[11px] text-[#6d698c]">Fixed illustration on the results view.</p>
         </div>
       </div>
     </section>
