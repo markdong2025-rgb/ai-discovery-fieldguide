@@ -4,14 +4,14 @@ import { SampleSiteGuidance } from "@/components/sample-site-guidance";
 import { tryAddCompetitorUrl } from "@/lib/audit-input";
 import type { CheckDesign, CheckDesignDraft } from "@/lib/check-design";
 import { MARKETS, readEntryForm } from "@/lib/check-design";
+import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 
 export const ANALYZE_CTA = "Analyze My AI Visibility";
 
 export const CTA_PATH_NOTE =
-  "This designs the check, then opens the public-page diagnostic module. It does not analyze AI answers. Model tests stay NOT_EXECUTED.";
+  "This designs the check, then opens the public-page diagnostic module. The diagnosis can include a Grok model check. We do not query ChatGPT, Claude, or Perplexity yet.";
 
-export const HONESTY_STRIP =
-  "We analyze your public pages. This check does not call ChatGPT, Claude, or Perplexity. Live AI recommendation monitoring is not running. Model tests stay NOT_EXECUTED.";
+export const HONESTY_STRIP = `${GROK_SCOPE_LINE} Ongoing monitoring is not live yet.`;
 
 export function HonestyStrip() {
   return (
@@ -224,7 +224,6 @@ export function EntryCheckForm({
             />
             <p className="mt-1.5 text-xs text-muted-foreground">
               Optional public https URLs, up to 3. Sent as competitor_urls. Not an AI mention score.
-              Model tests stay NOT_EXECUTED.
             </p>
           </div>
         ) : null}
@@ -267,9 +266,8 @@ export function CheckPlanCard({
         Your check design
       </h2>
       <p className="mt-3 text-sm text-muted-foreground">
-        This card designs the check for {design.brandName}. It has not queried ChatGPT, Gemini, or
-        Perplexity. Model tests stay NOT_EXECUTED. It does not say whether the brand was
-        recommended.
+        This card designs the check for {design.brandName}. It has not run a Grok check. We do not
+        query ChatGPT, Claude, or Perplexity yet. It does not say whether the brand was recommended.
       </p>
       <dl className="mt-4 space-y-3 text-sm">
         <div>
@@ -310,8 +308,10 @@ export function CheckPlanCard({
           </dd>
         </div>
         <div>
-          <dt className="font-medium">Live model mention sampling</dt>
-          <dd className="mt-1 text-muted-foreground">Coming. Not part of this check.</dd>
+          <dt className="font-medium">Ongoing monitoring</dt>
+          <dd className="mt-1 text-muted-foreground">
+            Coming — monitoring not live yet. Not part of this check.
+          </dd>
         </div>
       </dl>
       <button type="button" className="btn btn-home mt-6 w-full" onClick={onRun} disabled={busy}>
@@ -325,8 +325,8 @@ export function CheckPlanCard({
         )}
       </button>
       <p className="mt-3 text-xs text-muted-foreground">
-        Run public-page diagnosis reads public pages. It still does not run a live AI recommendation
-        test.
+        Run public-page diagnosis reads public pages and can include a Grok model check. It is not
+        ongoing recommendation monitoring.
       </p>
       <button type="button" className="btn btn-outline mt-4" onClick={onEdit} disabled={busy}>
         Edit check design
@@ -345,12 +345,13 @@ export function DiagnosisLead({ design }: { design?: CheckDesign }) {
         Website Intelligence Audit diagnostic module. The gap in this diagnosis is public-page
         clarity, structure, and evidence. Those are reasons a visitor may find the product hard to
         understand. This is not a mention share, and it is not a count of AI recommendations.
-        Technical signals are not a guarantee of ranking or citation. Model tests stay NOT_EXECUTED.
+        Technical signals are not a guarantee of ranking or citation. A Grok model check is reported
+        as the service returned it. We do not query ChatGPT, Claude, or Perplexity yet.
       </p>
       {design ? (
         <p className="mt-2 text-sm text-muted-foreground">
-          Check design for {design.brandName}. Market context: {design.market}. Live model mention
-          sampling: Coming.
+          Check design for {design.brandName}. Market context: {design.market}. Ongoing monitoring:
+          Coming — monitoring not live yet.
         </p>
       ) : null}
     </section>
@@ -372,7 +373,7 @@ export function FixPackModule({
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           The unlock is the fix pack: full findings, steps, and acceptance checks. It does not buy a
-          mention, citation, or recommendation. Model tests stay NOT_EXECUTED.
+          mention, citation, recommendation, or ongoing monitoring.
         </p>
       </div>
       {children}
@@ -444,8 +445,8 @@ export function TrackerShell() {
             Illustrative. No simulated AI recommendation performance.
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Live recommendation tracking is not running. This shell is not for sale. Nothing here
-            was queried. Model tests stay NOT_EXECUTED.
+            Illustrative shell. Ongoing monitoring is not live yet. Nothing in this shell was
+            queried. A one-shot Grok check is separate and is not shown here.
           </p>
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {TRACKER_MODELS.map((model) => (

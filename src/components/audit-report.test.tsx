@@ -5,6 +5,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ActionDetails, AiTestsNotice, FindingsPanel, PagesAccessed } from "./audit-report";
 import { ModeBanner } from "./audit-ui";
+import { HonestyBanner } from "./report-boundary";
 import { demoAudit } from "@/lib/demo-data";
 import { adaptPythonAudit } from "@/lib/python-audit";
 
@@ -38,16 +39,46 @@ describe("results evidence", () => {
     expect(screen.queryByText(/ChatGPT recommends/i)).not.toBeInTheDocument();
   });
 
-  it("states that assistant tests were not executed", () => {
-    render(<AiTestsNotice name="Example Domain" note={audit.aiNote} />);
+  it("shows the fixture Grok check as not executed and keeps the service note", () => {
+    render(
+      <AiTestsNotice
+        name="Example Domain"
+        note={audit.aiNote}
+        status={audit.aiModelTests}
+        reason={audit.aiModelReason}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Grok model check" })).toBeInTheDocument();
     expect(screen.getByText("Not executed")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        /does not say that any of them recommends or does not recommend Example Domain/,
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/does not recommend Example Domain/)).toBeInTheDocument();
+    expect(screen.getByText(/do not query ChatGPT, Claude, or Perplexity yet/)).toBeInTheDocument();
     expect(screen.getByText(/do not invent model answers/i)).toBeInTheDocument();
+    expect(screen.getByText(/Paid model API budget/)).toBeInTheDocument();
+    expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
     expect(screen.queryByText(/recommended by ChatGPT/i)).not.toBeInTheDocument();
+  });
+
+  it("shows an executed Grok check and a failed check with its reason", () => {
+    const executed = render(
+      <AiTestsNotice name="Example Domain" status="EXECUTED" note="Grok returned an answer." />,
+    );
+    expect(screen.getByText("Executed")).toBeInTheDocument();
+    expect(screen.getByText(/Grok returned an answer/)).toBeInTheDocument();
+    expect(screen.queryByText("Not executed")).not.toBeInTheDocument();
+    executed.unmount();
+
+    render(
+      <AiTestsNotice
+        name="Example Domain"
+        status="FAILED"
+        reason="402 spending limit"
+        note="xAI refused the call."
+      />,
+    );
+    expect(screen.getByText("Failed")).toBeInTheDocument();
+    expect(screen.getByText(/402 spending limit/)).toBeInTheDocument();
+    expect(screen.getByText(/xAI refused the call/)).toBeInTheDocument();
+    expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
   });
 });
 
@@ -87,9 +118,43 @@ describe("demo versus live", () => {
     expect(screen.queryByText(/Live analysis/)).not.toBeInTheDocument();
   });
 
-  it("labels a service audit as live and not executed for assistants", () => {
+  it("labels a service audit as live and shows the returned Grok status", () => {
     render(<ModeBanner audit={audit} />);
     expect(screen.getByText(/Live analysis/)).toBeInTheDocument();
-    expect(screen.getByText(/were not executed/i)).toBeInTheDocument();
+    expect(screen.getByText(/Grok model check/)).toBeInTheDocument();
+    expect(screen.getByText("NOT_EXECUTED")).toBeInTheDocument();
+    expect(screen.getByText(/Paid model API budget/)).toBeInTheDocument();
+    expect(screen.queryByText(/were not executed/i)).not.toBeInTheDocument();
+  });
+
+  it("does not hide EXECUTED or FAILED behind a not-executed wall", () => {
+    const executed = { ...audit, aiModelTests: "EXECUTED", aiModelReason: undefined, aiNote: "ok" };
+    const executedView = render(
+      <>
+        <ModeBanner audit={executed} />
+        <HonestyBanner audit={executed} />
+      </>,
+    );
+    expect(screen.getAllByText("EXECUTED").length).toBeGreaterThan(0);
+    expect(screen.queryByText("NOT_EXECUTED")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
+    executedView.unmount();
+
+    const failed = {
+      ...audit,
+      aiModelTests: "FAILED",
+      aiModelReason: "402 spending limit",
+      aiNote: "The model call was refused.",
+    };
+    render(
+      <>
+        <ModeBanner audit={failed} />
+        <HonestyBanner audit={failed} />
+      </>,
+    );
+    expect(screen.getAllByText("FAILED").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/402 spending limit/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/The model call was refused/)).toBeInTheDocument();
+    expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
   });
 });

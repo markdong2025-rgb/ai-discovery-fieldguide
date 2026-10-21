@@ -13,7 +13,7 @@ export function ActionPlan({ initialState = "sample" }: { initialState?: ShellSt
     <section aria-label="Action Plan" className="space-y-5">
       <div className="rounded-2xl border border-[#e7e4f4] bg-[#efeaff] px-4 py-3 text-sm text-[#4338ca]">
         {PREVIEW_STAMP}. These tasks are not the Fix Pack and they are not the Overview recommended
-        actions. Nothing here is completed. Model tests stay NOT_EXECUTED.
+        actions. Nothing here is completed. This sample is not a live Grok result.
       </div>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-[#1b1733]">Action Plan</h1>

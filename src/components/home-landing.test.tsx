@@ -14,10 +14,13 @@ describe("homepage peel", () => {
       </>,
     );
     expect(screen.getByRole("heading", { name: "Real AI Answers" })).toBeInTheDocument();
-    expect(screen.getByText("Planned · unavailable")).toBeInTheDocument();
+    expect(screen.getByText("Grok check · not a feed")).toBeInTheDocument();
     expect(screen.getByText("Available · public pages")).toBeInTheDocument();
     expect(screen.getByText("Available · fix pack")).toBeInTheDocument();
-    expect(screen.getAllByText(/NOT_EXECUTED/).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/do not query ChatGPT, Claude, or Perplexity yet/).length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "View sample report" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Analyze My AI Visibility" })).toHaveAttribute(
       "href",

@@ -513,6 +513,7 @@ export function buildAudit(
     checks,
     faqQuestions,
     aiTestsExecuted: false,
+    aiModelTests: "NOT_EXECUTED",
   };
 }
 

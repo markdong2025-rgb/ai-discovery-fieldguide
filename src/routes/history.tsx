@@ -6,7 +6,7 @@ import { NOINDEX_ROBOTS } from "@/lib/seo";
 
 const title = "History — DEMO sample — AI Discovery";
 const description =
-  "Preview shell. No TestRun history is stored, so a comparable trend is not drawn. Model tests stay NOT_EXECUTED.";
+  "Preview shell. No TestRun history is stored, so a comparable trend is not drawn. This sample is not a live Grok result.";
 
 export const Route = createFileRoute("/history")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),

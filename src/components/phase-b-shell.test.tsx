@@ -94,6 +94,7 @@ describe("Phase B preview shells", () => {
       checks: [],
       faqQuestions: [],
       aiTestsExecuted: false,
+      aiModelTests: "NOT_EXECUTED",
       serviceFindings: [
         {
           id: "f1",

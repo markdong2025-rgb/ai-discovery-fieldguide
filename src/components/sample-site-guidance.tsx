@@ -18,7 +18,7 @@ export function SampleSiteGuidance({
       <div className="mt-3 text-xs text-muted-foreground" aria-label="Try a real product site">
         <p>
           Placeholder hosts such as example.com produce a thin summary. These examples are not saved
-          results. Choosing one only fills the URL. Model tests stay NOT_EXECUTED.
+          results. Choosing one only fills the URL. It does not run a scan.
         </p>
         {onUse ? (
           <div className="mt-2 flex flex-wrap gap-2">
@@ -79,8 +79,8 @@ export function SampleSiteGuidance({
       </ul>
       <p className="mt-2 text-xs text-muted-foreground">
         {onUse
-          ? "Choosing an example only fills the URL. It does not run a scan. Model tests stay NOT_EXECUTED."
-          : "Opening an example does not load a result for it. Start a new check and paste the URL. Model tests stay NOT_EXECUTED."}
+          ? "Choosing an example only fills the URL. It does not run a scan."
+          : "Opening an example does not load a result for it. Start a new check and paste the URL."}
       </p>
     </div>
   );

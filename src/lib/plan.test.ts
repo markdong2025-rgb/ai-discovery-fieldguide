@@ -19,7 +19,7 @@ describe("action plan priorities", () => {
   });
   it("does not treat a clearer audience as an AI recommendation", () => {
     const why = plan.find((f) => f.id === "audience")?.why ?? "";
-    expect(why).toMatch(/NOT_EXECUTED/);
+    expect(why).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
     expect(why).not.toMatch(/helps you be recommended/i);
   });
   it("stays a labeled local demo with no service plan", () => {

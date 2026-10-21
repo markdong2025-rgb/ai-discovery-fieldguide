@@ -54,8 +54,8 @@ describe("home", () => {
       "href",
       "/geo",
     );
-    expect(screen.getByText(/NOT_EXECUTED/)).toBeInTheDocument();
-    expect(screen.getByText(/does not call ChatGPT, Claude, or Perplexity/)).toBeInTheDocument();
+    expect(screen.getByText(/Public-page audit plus Grok model checks/)).toBeInTheDocument();
+    expect(screen.getByText(/do not query ChatGPT, Claude, or Perplexity yet/)).toBeInTheDocument();
     expect(
       screen.getByText(/does not guarantee an AI recommendation, mention, or citation/),
     ).toBeInTheDocument();

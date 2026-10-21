@@ -18,12 +18,13 @@ describe("Phase C pricing assumptions", () => {
     expect(text).toMatch(/one-time/);
     expect(text).toMatch(/\$69\.99/);
     expect(text).toMatch(/AI Visibility Growth/);
-    expect(text).toMatch(/Coming · Awaiting real model/);
-    expect(text).toMatch(/Awaiting real model/);
+    expect(text).toMatch(/Coming — monitoring not live yet/);
+    expect(text).toMatch(/Monitoring not live yet/);
     expect(text).not.toMatch(/\p{Script=Han}/u);
-    expect(text).toMatch(/NOT_EXECUTED/);
+    expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(text).toMatch(/Checkout is disabled/);
-    expect(text).toMatch(/does not call ChatGPT, Claude, or Perplexity/);
+    expect(text).toMatch(/do not query ChatGPT, Claude, or Perplexity yet/);
+    expect(text).toMatch(/Grok/);
     expect(text).not.toMatch(/live checkout remains \$9\.99/i);
     expect(text).not.toMatch(/observation window/i);
     expect(text).not.toMatch(/not the live charge/i);

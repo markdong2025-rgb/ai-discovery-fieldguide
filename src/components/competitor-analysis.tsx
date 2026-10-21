@@ -14,7 +14,7 @@ export function CompetitorAnalysis({ initialState = "sample" }: { initialState?:
     <section aria-label="Competitor Analysis" className="space-y-5">
       <div className="rounded-2xl border border-[#e7e4f4] bg-[#efeaff] px-4 py-3 text-sm text-[#4338ca]">
         {PREVIEW_STAMP}. Competitor names on the homepage check stay notes. This page does not scan
-        them. Model tests stay NOT_EXECUTED.
+        them. This sample is not a live Grok result.
       </div>
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-[#1b1733]">

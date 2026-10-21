@@ -3,6 +3,7 @@ import { Star } from "lucide-react";
 import { useState } from "react";
 import type { Audit, Evidence, Priority, Status } from "@/lib/audit-types";
 import { PreviewEnvBadge } from "@/components/preview-env-badge";
+import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
   verified: { label: "Verified", cls: "bg-verified-soft text-verified" },
@@ -103,6 +104,7 @@ export function PassBadge({ pass }: { pass: boolean | null }) {
 }
 
 export function ModeBanner({ audit }: { audit: Audit }) {
+  const model = audit.aiModelTests || "NOT_EXECUTED";
   if (audit.mode === "demo")
     return (
       <div
@@ -110,8 +112,8 @@ export function ModeBanner({ audit }: { audit: Audit }) {
         role="status"
       >
         <strong>DEMO ONLY.</strong> <strong>Fictional demo.</strong> “Ledgerly” is not a real
-        company. No website was scanned for this view, and this demo is not a live audit. AI model
-        tests: <span className="font-mono">NOT_EXECUTED</span>.
+        company. No website was scanned for this view, and this demo is not a live audit. Grok model
+        check: <span className="font-mono">{model}</span>.
       </div>
     );
   return (
@@ -119,8 +121,9 @@ export function ModeBanner({ audit }: { audit: Audit }) {
       <strong>Live analysis.</strong> The Website Intelligence service opened{" "}
       {audit.pages.filter((p) => p.ok).length} URL
       {audit.pages.filter((p) => p.ok).length === 1 ? "" : "s"} on {audit.origin} (
-      {new Date(audit.createdAt).toLocaleString()}). AI assistant tests were not executed. AI model
-      tests: <span className="font-mono">NOT_EXECUTED</span>.
+      {new Date(audit.createdAt).toLocaleString()}). Grok model check:{" "}
+      <span className="font-mono">{model}</span>. {GROK_SCOPE_LINE}
+      {audit.aiModelReason ? <> Reason: {audit.aiModelReason}</> : null}
     </div>
   );
 }

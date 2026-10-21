@@ -4,13 +4,14 @@
  * Free $0 is one free run, enforced by the audit service.
  * Fix Pack $29.99 is the live one-time charge. The report unlock button
  * still shows the single price the audit API returns.
- * AI Visibility Growth $69.99/mo stays Coming until model tests exist.
- * It is not monitoring, and its checkout stays disabled.
+ * AI Visibility Growth $69.99/mo stays Coming.
+ * Ongoing monitoring is not live. A one-shot Grok check is separate.
+ * Checkout stays disabled.
  *
  * Do not import this module from the Upgrade CTA or the Fix Pack heading.
  */
 
-export const GROWTH_STAMP = "Coming · Awaiting real model";
+export const GROWTH_STAMP = "Coming — monitoring not live yet";
 
 export const PRICING_TIERS = [
   {
@@ -45,11 +46,7 @@ export const PRICING_TIERS = [
     kind: "coming",
     label: GROWTH_STAMP,
     button: "Coming",
-    features: [
-      "Awaiting real model",
-      "Not AI recommendation monitoring",
-      "Model tests stay NOT_EXECUTED",
-    ],
+    features: ["Monitoring not live yet", "Not a one-shot Grok check", "Checkout stays disabled"],
   },
 ] as const;
 
