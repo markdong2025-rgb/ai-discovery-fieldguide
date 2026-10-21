@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Shield, Sparkles, Zap } from "lucide-react";
 import { HomeSampleDashboard } from "@/components/home-sample-dashboard";
 import { PublicPricing } from "@/components/public-pricing";
@@ -43,6 +44,18 @@ export function HomeBenefits() {
         })}
       </ul>
     </section>
+  );
+}
+
+/** First screen: copy left, check form right from `lg`. Sample stays outside this row. */
+export function HomeFirstScreen({ copy, check }: { copy: ReactNode; check: ReactNode }) {
+  return (
+    <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12" data-home-hero="">
+      <div className="min-w-0">{copy}</div>
+      <div id="check" className="min-w-0 scroll-mt-24">
+        {check}
+      </div>
+    </div>
   );
 }
 

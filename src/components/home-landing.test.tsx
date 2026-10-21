@@ -1,8 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   HomeBenefits,
   HomeClose,
+  HomeFirstScreen,
   HomeFooter,
   HomeSampleSection,
   SampleReportCard,
@@ -27,6 +30,45 @@ describe("sample apart from the audit CTA", () => {
     expect(sample).toHaveTextContent(/Layout preview — not a live audit/);
     expect(sample.textContent ?? "").not.toMatch(/\p{Script=Han}/u);
     expect(sample.textContent ?? "").not.toMatch(/\$9\.99|\$29\.99|\$69\.99/);
+  });
+});
+
+describe("homepage first screen", () => {
+  it("splits copy and the check at lg and keeps the sample below", () => {
+    render(
+      <>
+        <HomeFirstScreen
+          copy={<h1>Make Your Brand Easier to Find in AI Search</h1>}
+          check={<button type="button">Run My Free Audit</button>}
+        />
+        <HomeSampleSection />
+      </>,
+    );
+    const hero = document.querySelector("[data-home-hero]");
+    const heading = screen.getByRole("heading", {
+      name: "Make Your Brand Easier to Find in AI Search",
+    });
+    const cta = screen.getByRole("button", { name: "Run My Free Audit" });
+    const sample = screen.getByRole("region", { name: "Illustrative sample" });
+    expect(hero).not.toBeNull();
+    expect(hero?.className).toMatch(/lg:grid-cols-2/);
+    expect(hero?.className).not.toMatch(/max-w-3xl/);
+    expect(hero?.contains(heading)).toBe(true);
+    expect(hero?.contains(cta)).toBe(true);
+    expect(hero?.contains(sample)).toBe(false);
+    expect(heading.compareDocumentPosition(cta) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(hero!.compareDocumentPosition(sample) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    const source = readFileSync(join(process.cwd(), "src/routes/index.tsx"), "utf8");
+    expect(source).toMatch(/max-w-7xl/);
+    expect(source).not.toMatch(/max-w-3xl/);
+    expect(source).toMatch(/<HomeFirstScreen[\s\S]*\/>\s*<HomeSampleSection/);
+    const landing = readFileSync(join(process.cwd(), "src/components/home-landing.tsx"), "utf8");
+    expect(landing).toMatch(/layout="below"/);
+    expect(landing).not.toMatch(/layout="aside"/);
   });
 });
 

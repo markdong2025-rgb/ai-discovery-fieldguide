@@ -11,6 +11,7 @@ import {
 import {
   HomeBenefits,
   HomeClose,
+  HomeFirstScreen,
   HomeFooter,
   HomeSampleSection,
   SampleReportCard,
@@ -96,36 +97,38 @@ function InputPage() {
   return (
     <main id="top" className="home-canvas">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="mx-auto max-w-3xl space-y-5">
-          <HomeIntro />
-          <div id="check" className="scroll-mt-24">
-            {phase === "designed" && design ? (
-              <CheckPlanCard
-                design={design}
-                busy={loading}
-                stage={auditStageLabel(stage)}
-                onRun={runDiagnosis}
-                onEdit={() => {
-                  if (!loading) setPhase("edit");
-                }}
-              />
-            ) : (
-              <EntryCheckForm busy={loading} initial={design} onDesign={handleDesign} />
-            )}
-          </div>
-          {error ? <JourneyError message={error} /> : null}
-          {upgrade && (
-            <FreeExhaustedBanner
-              apiBase={auditApiBase()}
-              message={upgrade.message}
-              note={upgrade.note}
-              label={upgrade.label}
-              {...(payHref ? { checkoutUrl: payHref } : {})}
-              {...(upgrade.priceDisplay ? { priceDisplay: upgrade.priceDisplay } : {})}
-              {...(design?.email ? { sessionEmail: design.email } : {})}
-            />
-          )}
-        </div>
+        <HomeFirstScreen
+          copy={<HomeIntro />}
+          check={
+            <>
+              {phase === "designed" && design ? (
+                <CheckPlanCard
+                  design={design}
+                  busy={loading}
+                  stage={auditStageLabel(stage)}
+                  onRun={runDiagnosis}
+                  onEdit={() => {
+                    if (!loading) setPhase("edit");
+                  }}
+                />
+              ) : (
+                <EntryCheckForm busy={loading} initial={design} onDesign={handleDesign} />
+              )}
+              {error ? <JourneyError message={error} /> : null}
+              {upgrade && (
+                <FreeExhaustedBanner
+                  apiBase={auditApiBase()}
+                  message={upgrade.message}
+                  note={upgrade.note}
+                  label={upgrade.label}
+                  {...(payHref ? { checkoutUrl: payHref } : {})}
+                  {...(upgrade.priceDisplay ? { priceDisplay: upgrade.priceDisplay } : {})}
+                  {...(design?.email ? { sessionEmail: design.email } : {})}
+                />
+              )}
+            </>
+          }
+        />
         <HomeSampleSection />
         <HomeBenefits />
         <SampleReportCard onDemo={loadDemo} />

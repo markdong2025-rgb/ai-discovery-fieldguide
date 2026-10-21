@@ -44,7 +44,7 @@ describe("home", () => {
     expect(screen.getByText("Read public pages on a URL you submit")).toBeInTheDocument();
     expect(screen.getByText("Show evidence you can open and check")).toBeInTheDocument();
     expect(
-      screen.getByText("List fixes and acceptance checks in the Fix Pack"),
+      screen.getByText("Unlock the full report: suggested fixes and acceptance criteria"),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Answer engine optimization" })).toHaveAttribute(
       "href",

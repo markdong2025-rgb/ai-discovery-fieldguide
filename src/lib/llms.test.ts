@@ -33,6 +33,18 @@ describe("llms and sitemap generation", () => {
     expect(readFileSync(join(root, "public/llms.txt"), "utf8")).toBe(llms);
     expect(readFileSync(join(root, "public/llms-full.txt"), "utf8")).toBe(full);
     expect(readFileSync(join(root, "public/sitemap.xml"), "utf8")).toBe(renderSitemapXml());
+    expect(full).not.toMatch(/turns findings into page changes/);
+    expect(full).not.toMatch(/acceptance checks you can run to confirm the fix/);
+    expect(full).not.toMatch(/Fix pack and acceptance checks/);
+    expect(full).not.toMatch(/full findings, fixes, and acceptance checks/);
+    expect(full).toMatch(/unlocks the full report/);
+    expect(full).toMatch(/acceptance criteria listed in the report/);
+    expect(full).toMatch(/does not re-crawl or retest after you edit/);
+    expect(full).toMatch(/nothing is written to your site/);
+    expect(full).toMatch(/\$29\.99/);
+    expect(full).toMatch(/\$69\.99/);
+    expect(full).toMatch(/not live yet/);
+    expect(full).not.toMatch(/ChatGPT|Claude/);
   });
 
   it("serves an IndexNow key file whose body is the key", () => {

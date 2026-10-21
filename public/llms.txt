@@ -9,7 +9,7 @@ Key facts:
 - What runs today: a public-page audit and Grok, Gemini, and Perplexity model checks.
 - Model checks today: Grok, Gemini, and Perplexity.
 - Not provided: visibility scores, rankings, mention rates, citation rates, or ongoing monitoring.
-- Pricing: Free $0 (one audit). Fix Pack $29.99 one-time (full findings, fixes, acceptance checks). AI Visibility Growth $69.99/month is coming; monitoring is not live yet and checkout is disabled.
+- Pricing: Free $0 (one audit). Fix Pack $29.99 one-time unlocks the full report (findings, suggested fixes, and acceptance criteria). AI Visibility Growth $69.99/month is coming; monitoring is not live yet and checkout is disabled.
 - Findings are labeled Observed, Inferred, or Hypothesis.
 - The sample report at /sample uses fictional brands (Northwind, Harbor, Keel) and illustrative numbers. It is not Findora AI data and not a live result.
 

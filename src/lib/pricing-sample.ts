@@ -34,7 +34,7 @@ export const PRICING_TIERS = [
     button: "Run the audit",
     features: [
       "Full findings",
-      "Fix pack and acceptance checks",
+      "Full findings · suggested fixes · acceptance criteria",
       "One-time unlock, not a monthly plan",
     ],
   },
