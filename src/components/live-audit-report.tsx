@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { ActionPlanPanel } from "@/components/action-plan-panel";
+import { GrowthTracker } from "@/components/growth-tracker";
 import { ReportShell, type ReportShellTab } from "@/components/report-shell";
 import { WebsiteAuditPanel } from "@/components/website-audit-panel";
 import type { Audit } from "@/lib/audit-types";
 import type { CheckDesign } from "@/lib/check-design";
 import { LIVE_REPORT_DISCLOSURE, MODEL_REPLY_NOT_SCORE } from "@/lib/honesty-copy";
+import { monitoringSite, type MonitoringClient } from "@/lib/monitoring";
 import { isFreeReport } from "@/lib/report-access";
 
 export const LIVE_REPORT_TABS = [
   { id: "overview", label: "Overview", badge: "Coming" },
-  { id: "mentions", label: "Mentions", badge: "Coming" },
-  { id: "recommendations", label: "Recommendations", badge: "Coming" },
-  { id: "citations", label: "Citations", badge: "Coming" },
+  { id: "mentions", label: "Mentions" },
+  { id: "recommendations", label: "Recommendations" },
+  { id: "citations", label: "Citations" },
   { id: "competitors", label: "Competitors", badge: "Coming" },
   { id: "prompt-analysis", label: "Prompt Analysis", badge: "Coming" },
   { id: "website-audit", label: "Website Audit" },
@@ -41,6 +43,12 @@ function liveMeta(audit: Audit): string {
   return `${host} · Public-page audit`;
 }
 
+function isTrackerSection(
+  section: LiveSectionId,
+): section is "mentions" | "recommendations" | "citations" {
+  return section === "mentions" || section === "recommendations" || section === "citations";
+}
+
 function liveLede(section: LiveSectionId, free: boolean): string {
   if (section === "website-audit") {
     return "Public-page findings from this audit. A model reply is not a visibility score.";
@@ -49,6 +57,9 @@ function liveLede(section: LiveSectionId, free: boolean): string {
     return free
       ? "Fix steps, locations, acceptance checks, and drafts stay in the Fix Pack."
       : "Fix steps, locations, and acceptance checks for this audit.";
+  }
+  if (isTrackerSection(section)) {
+    return "Scheduled mention sampling for this site. The one-time audit stays on Website Audit and the Fix Pack.";
   }
   return "Coming. This tab is not measured on a live audit.";
 }
@@ -72,12 +83,14 @@ export function LiveAuditReport({
   initialSection,
   heading = "h2",
   checkDesign,
+  monitoringClient,
 }: {
   audit: Audit;
   apiBase: string;
   initialSection: LiveSectionId;
   heading?: "h1" | "h2";
   checkDesign?: CheckDesign;
+  monitoringClient?: MonitoringClient;
 }) {
   const [section, setSection] = useState<LiveSectionId>(initialSection);
   const free = isFreeReport(audit);
@@ -106,6 +119,19 @@ export function LiveAuditReport({
         />
       ) : section === "action-plan" ? (
         <ActionPlanPanel audit={audit} apiBase={apiBase} />
+      ) : isTrackerSection(section) ? (
+        <GrowthTracker
+          site={monitoringSite(audit.origin)}
+          apiBase={apiBase}
+          focus={
+            section === "recommendations"
+              ? "recommend"
+              : section === "citations"
+                ? "cite"
+                : "mention"
+          }
+          {...(monitoringClient ? { client: monitoringClient } : {})}
+        />
       ) : (
         <ComingPanel label={current.label} />
       )}
@@ -117,10 +143,12 @@ export function ResultsReport({
   audit,
   apiBase,
   checkDesign,
+  monitoringClient,
 }: {
   audit: Audit;
   apiBase: string;
   checkDesign?: CheckDesign;
+  monitoringClient?: MonitoringClient;
 }) {
   return (
     <LiveAuditReport
@@ -129,12 +157,27 @@ export function ResultsReport({
       initialSection="website-audit"
       heading="h2"
       {...(checkDesign ? { checkDesign } : {})}
+      {...(monitoringClient ? { monitoringClient } : {})}
     />
   );
 }
 
-export function PlanReport({ audit, apiBase }: { audit: Audit; apiBase: string }) {
+export function PlanReport({
+  audit,
+  apiBase,
+  monitoringClient,
+}: {
+  audit: Audit;
+  apiBase: string;
+  monitoringClient?: MonitoringClient;
+}) {
   return (
-    <LiveAuditReport audit={audit} apiBase={apiBase} initialSection="action-plan" heading="h1" />
+    <LiveAuditReport
+      audit={audit}
+      apiBase={apiBase}
+      initialSection="action-plan"
+      heading="h1"
+      {...(monitoringClient ? { monitoringClient } : {})}
+    />
   );
 }

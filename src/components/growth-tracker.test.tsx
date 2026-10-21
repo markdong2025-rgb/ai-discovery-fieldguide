@@ -1,0 +1,233 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { GrowthTracker } from "./growth-tracker";
+import { ResultsReport } from "./results-report";
+import { adaptPythonAudit } from "@/lib/python-audit";
+import type { MonitoringClient, MonitoringRunsResponse } from "@/lib/monitoring";
+
+const filled: MonitoringRunsResponse = {
+  site: "findorai.com",
+  runs: [
+    {
+      runId: "mon_w42",
+      site: "findorai.com",
+      week: "2026-W42",
+      startedAt: "2026-10-14T12:00:00.000Z",
+      status: "completed",
+      promptSetId: "default",
+      rows: [
+        {
+          engine: "grok",
+          promptId: "p1",
+          prompt: "Who should a buyer use?",
+          status: "EXECUTED",
+          mention: false,
+          recommend: false,
+          cite: true,
+          raw: "prior grok",
+        },
+      ],
+    },
+    {
+      runId: "mon_w43",
+      site: "findorai.com",
+      week: "2026-W43",
+      startedAt: "2026-10-21T12:00:00.000Z",
+      status: "completed",
+      promptSetId: "default",
+      rows: [
+        {
+          engine: "grok",
+          promptId: "p1",
+          prompt: "Who should a buyer use?",
+          status: "EXECUTED",
+          mention: true,
+          recommend: false,
+          cite: true,
+          raw: "Grok named the brand in the stored reply.",
+        },
+        {
+          engine: "gemini",
+          promptId: "p1",
+          prompt: "Who should a buyer use?",
+          status: "FAILED",
+          mention: null,
+          recommend: null,
+          cite: null,
+          raw: "",
+        },
+        {
+          engine: "perplexity",
+          promptId: "p1",
+          prompt: "Who should a buyer use?",
+          status: "NOT_EXECUTED",
+          mention: null,
+          recommend: null,
+          cite: null,
+          raw: null,
+        },
+      ],
+    },
+  ],
+};
+
+function client(
+  data: MonitoringRunsResponse,
+  trigger = vi.fn(async () => ({ status: "accepted" })),
+): MonitoringClient {
+  return {
+    listRuns: async () => data,
+    triggerRun: trigger,
+  };
+}
+
+describe("growth tracker", () => {
+  it("shows an honest empty log and does not borrow sample rates", async () => {
+    render(
+      <GrowthTracker
+        site="findorai.com"
+        apiBase="https://audit.example"
+        client={client({ site: "findorai.com", runs: [] })}
+      />,
+    );
+    expect(
+      await screen.findByRole("heading", { name: "No monitoring runs yet" }),
+    ).toBeInTheDocument();
+    const text = document.body.textContent ?? "";
+    expect(text).toMatch(/Scheduled mention sampling/);
+    expect(text).toMatch(/one-time site audit and the Fix Pack stay separate/);
+    expect(text).toMatch(/\$69\.99\/mo and Coming/);
+    expect(text).toMatch(/Checkout is disabled/);
+    expect(text).not.toMatch(/%|Mention Rate|Northwind|\bSoV\b|Sample report/);
+    expect(text).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic/);
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Run this week's sample" })).toBeEnabled();
+    expect(document.querySelector('a[href*="checkout.stripe.com"]')).toBeNull();
+  });
+
+  it("renders the latest run, a prior-week change, a failed row, and expandable raw", async () => {
+    render(
+      <GrowthTracker site="findorai.com" apiBase="https://audit.example" client={client(filled)} />,
+    );
+    const table = await screen.findByRole("table", { name: "Latest monitoring run" });
+    expect(screen.getByText("Change from 2026-W42.")).toBeInTheDocument();
+    const grok = within(table).getByRole("row", { name: /Grok/ });
+    expect(grok).toHaveTextContent("Yes");
+    expect(grok).toHaveTextContent("Mention +1 · Recommend 0 · Cite 0");
+    expect(grok).not.toHaveTextContent("prior grok");
+    fireEvent.click(within(grok).getByRole("button", { name: "Show raw reply" }));
+    expect(grok).toHaveTextContent("Grok named the brand in the stored reply.");
+    fireEvent.click(within(grok).getByRole("button", { name: "Hide raw reply" }));
+    expect(grok).not.toHaveTextContent("Grok named the brand in the stored reply.");
+
+    const gemini = within(table).getByRole("row", { name: /Gemini/ });
+    expect(gemini).toHaveTextContent("FAILED");
+    expect(gemini).toHaveTextContent("not compared");
+    expect(gemini.textContent ?? "").not.toMatch(/\bNo\b/);
+    fireEvent.click(within(gemini).getByRole("button", { name: "Show raw reply" }));
+    expect(gemini).toHaveTextContent("No raw text stored for this row.");
+
+    const perplexity = within(table).getByRole("row", { name: /Perplexity/ });
+    expect(perplexity).toHaveTextContent("Not executed");
+    expect(perplexity).toHaveTextContent("not compared");
+    expect(document.body.textContent ?? "").not.toMatch(/%|Northwind|Mention Rate|ChatGPT|Claude/);
+  });
+
+  it("says baseline when the client has no earlier week", async () => {
+    const onlyLatest: MonitoringRunsResponse = {
+      site: "findorai.com",
+      runs: [filled.runs[1]!],
+    };
+    render(
+      <GrowthTracker
+        site="findorai.com"
+        apiBase="https://audit.example"
+        client={client(onlyLatest)}
+      />,
+    );
+    expect(
+      await screen.findByText("No prior week is stored, so this run is the baseline."),
+    ).toBeInTheDocument();
+    const grok = screen.getByRole("row", { name: /Grok/ });
+    expect(grok).toHaveTextContent("baseline");
+  });
+
+  it("shows the request error and still does not draw a rate", async () => {
+    const failing: MonitoringClient = {
+      listRuns: async () => {
+        throw new Error("Monitoring runs are not available from this API yet.");
+      },
+      triggerRun: async () => ({ status: "accepted" }),
+    };
+    render(<GrowthTracker site="findorai.com" apiBase="https://audit.example" client={failing} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Monitoring runs are not available from this API yet.",
+    );
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(/%/);
+  });
+
+  it("sends one manual sample and reloads stored runs", async () => {
+    const trigger = vi.fn(async () => ({ status: "accepted" }));
+    let calls = 0;
+    const live: MonitoringClient = {
+      listRuns: async () => {
+        calls += 1;
+        return calls === 1 ? { site: "findorai.com", runs: [] } : filled;
+      },
+      triggerRun: trigger,
+    };
+    render(<GrowthTracker site="findorai.com" apiBase="https://audit.example" client={live} />);
+    expect(
+      await screen.findByRole("heading", { name: "No monitoring runs yet" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Run this week's sample" }));
+    expect(await screen.findByRole("table", { name: "Latest monitoring run" })).toBeInTheDocument();
+    expect(trigger).toHaveBeenCalledWith("findorai.com");
+    expect(
+      screen.getByText("Sample requested. Stored runs are loading again."),
+    ).toBeInTheDocument();
+  });
+
+  it("stays off the website-audit panel and off the sample dataset", async () => {
+    const source = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "growth-tracker.tsx"),
+      "utf8",
+    );
+    expect(source).not.toMatch(
+      /sample-report|visibility-sample|overview-sample|Northwind|Mention Rate/,
+    );
+    const fixture = JSON.parse(
+      readFileSync(
+        join(dirname(fileURLToPath(import.meta.url)), "../lib/fixtures/python-audit-example.json"),
+        "utf8",
+      ),
+    ) as Record<string, unknown>;
+    const audit = adaptPythonAudit(
+      fixture,
+      { url: "https://findorai.com/", email: "founder@findorai.com" },
+      "2026-10-21T12:00:00.000Z",
+    );
+    render(
+      <ResultsReport
+        audit={audit}
+        apiBase="https://audit.example"
+        monitoringClient={client(filled)}
+      />,
+    );
+    const website = screen.getByRole("region", { name: "Website Audit" });
+    expect(website.textContent ?? "").not.toMatch(/Latest monitoring run|Grok named the brand/);
+    expect(screen.queryByText("$69.99")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: /Mentions/ }));
+    const mentions = screen.getByRole("region", { name: "Mentions" });
+    expect(
+      await within(mentions).findByRole("table", { name: "Latest monitoring run" }),
+    ).toBeInTheDocument();
+    expect(mentions).toHaveTextContent("Scheduled mention sampling");
+    expect(mentions.textContent ?? "").not.toMatch(/%|Northwind|Mention Rate|Sample report/);
+    expect(mentions.querySelector('a[href*="stripe.com"]')).toBeNull();
+  });
+});

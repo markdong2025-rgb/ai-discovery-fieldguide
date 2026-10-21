@@ -123,7 +123,7 @@ describe("report shell narrow layout", () => {
     expect(pane?.className).toContain("@container/report-pane");
     const text = screen.getByRole("region", { name: "Website Audit" }).textContent ?? "";
     expect(text).not.toMatch(/Northwind|Mention Rate|\bSoV\b|42%/);
-    expect(screen.getByRole("tab", { name: /Mentions/ })).toHaveTextContent("Coming");
+    expect(screen.getByRole("tab", { name: /Mentions/ })).not.toHaveTextContent("Coming");
     expect(screen.getByRole("tab", { name: "Website Audit" })).not.toHaveTextContent("Coming");
     expect(screen.getByRole("tab", { name: "Action Plan" })).not.toHaveTextContent("Coming");
     expect(

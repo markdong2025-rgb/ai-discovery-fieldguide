@@ -34,7 +34,9 @@ describe("entry check", () => {
     expect(screen.getByLabelText("What this check does")).toHaveTextContent(
       "Grok, Gemini, and Perplexity",
     );
-    expect(screen.getByLabelText("What this check does")).not.toHaveTextContent("not connected yet");
+    expect(screen.getByLabelText("What this check does")).not.toHaveTextContent(
+      "not connected yet",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Email for the free summary" }));
     const guidance = screen.getByLabelText("Try a real product site");
     expect(guidance).toHaveTextContent("example.com");
@@ -132,7 +134,7 @@ describe("results entry framing", () => {
       "aria-selected",
       "true",
     );
-    expect(screen.getByRole("tab", { name: /Mentions/ })).toHaveTextContent("Coming");
+    expect(screen.getByRole("tab", { name: /Mentions/ })).not.toHaveTextContent("Coming");
     expect(
       screen.queryByRole("heading", { name: "AI Recommendation Tracker" }),
     ).not.toBeInTheDocument();
