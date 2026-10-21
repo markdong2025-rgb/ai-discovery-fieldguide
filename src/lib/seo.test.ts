@@ -35,7 +35,9 @@ describe("on-page seo copy", () => {
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/public pages/i);
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/Grok \(xAI\)/);
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/Grok \(xAI\), Gemini, and Perplexity/);
-    expect(PRODUCT_CLARITY_DEFINITION).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic|not connected yet/);
+    expect(PRODUCT_CLARITY_DEFINITION).not.toMatch(
+      /ChatGPT|Claude|OpenAI|Anthropic|not connected yet/,
+    );
   });
 
   it("answers the homepage FAQ questions without citation promises", () => {
@@ -249,7 +251,10 @@ describe("static seo files", () => {
     const overview = readFileSync(join(root, "src/routes/overview.tsx"), "utf8");
     expect(overview).toContain("previewHead");
     const sample = readFileSync(join(root, "src/routes/sample-report.tsx"), "utf8");
-    expect(sample).toContain("noindexMeta");
+    expect(sample).toContain("sampleIndexHead");
+    const sampleHead = readFileSync(join(root, "src/lib/sample-report.ts"), "utf8");
+    expect(sampleHead).toContain("noindexMeta");
+    expect(sampleHead).toContain("Illustrative sample — not a live audit");
   });
 
   it("ships a 1200×630 PNG and drops the Lovable twitter handle from the shell", () => {

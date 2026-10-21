@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import {
   canonicalEngine,
@@ -5,6 +8,7 @@ import {
   fetchMonitoringRuns,
   isoWeekKey,
   fetchMonitoringRun,
+  monitoringAuthHeaders,
   monitoringRunUrl,
   monitoringRunsUrl,
   monitoringTriggerBody,
@@ -226,6 +230,75 @@ describe("monitoring contract", () => {
     );
     expect(listed.runs[0]?.rows).toHaveLength(9);
     expect(fetchMonitoringRun).toBeTypeOf("function");
+  });
+
+  it("sends the preview token only on the server call that was given one", async () => {
+    const runId = "mon-findorai_com-20261021135932-d9ca";
+    const fetchImpl = vi.fn(async (input: string) => {
+      if (String(input).endsWith(`/${runId}`)) {
+        return new Response(
+          JSON.stringify({
+            run_id: runId,
+            site: "findorai.com",
+            status: "EXECUTED",
+            rows: [
+              {
+                engine: "grok",
+                prompt_id: "p1",
+                status: "EXECUTED",
+                mention: true,
+                recommend: false,
+                cite: false,
+                raw: "stored",
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify({ site: "findorai.com", runs: [{ run_id: runId, status: "EXECUTED" }] }),
+        { status: 200 },
+      );
+    });
+    await fetchMonitoringRuns(
+      "https://wi-audit-gomin-preview.fly.dev",
+      "findorai.com",
+      fetchImpl,
+      "preview-token",
+    );
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    for (const call of fetchImpl.mock.calls) {
+      expect(call[1]?.headers).toMatchObject({ "X-Internal-Token": "preview-token" });
+    }
+  });
+
+  it("leaves the token header off when the secret is missing and still reports 401", async () => {
+    expect(monitoringAuthHeaders({ Accept: "application/json" }, "  ")).toEqual({
+      Accept: "application/json",
+    });
+    const fetchImpl = vi.fn(
+      async () => new Response(JSON.stringify({ error: "unauthorized" }), { status: 401 }),
+    );
+    await expect(
+      fetchMonitoringRuns("https://wi-audit-gomin-preview.fly.dev", "findorai.com", fetchImpl),
+    ).rejects.toThrow(/refused this request \(unauthorized\)/);
+    expect(fetchImpl.mock.calls[0]?.[1]?.headers).not.toHaveProperty("X-Internal-Token");
+  });
+
+  it("reads INTERNAL_TOKEN only in the server function", () => {
+    const dir = dirname(fileURLToPath(import.meta.url));
+    const clientSources = [
+      join(dir, "monitoring.ts"),
+      join(dir, "../components/growth-tracker.tsx"),
+    ];
+    for (const path of clientSources) {
+      expect(readFileSync(path, "utf8")).not.toMatch(/process\.env\.INTERNAL_TOKEN/);
+    }
+    const server = readFileSync(join(dir, "monitoring.functions.ts"), "utf8");
+    expect(server).toMatch(/process\.env\.INTERNAL_TOKEN/);
+    expect(server).toMatch(/internalToken\(\)/);
+    expect(server).not.toMatch(/VITE_INTERNAL_TOKEN/);
   });
 
   it("reports an unauthorized read as a refusal, not an empty log", async () => {

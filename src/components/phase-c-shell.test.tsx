@@ -46,7 +46,7 @@ describe("Phase C pricing assumptions", () => {
       "/#check",
     );
     expect(screen.getByRole("link", { name: "Run the audit" })).toHaveAttribute("href", "/#check");
-    expect(screen.getByRole("link", { name: "Run my free audit" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Run My Free Audit" })).toHaveAttribute(
       "href",
       "/#check",
     );

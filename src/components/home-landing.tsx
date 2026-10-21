@@ -1,4 +1,5 @@
 import { Shield, Sparkles, Zap } from "lucide-react";
+import { HomeSampleDashboard } from "@/components/home-sample-dashboard";
 import { PublicPricing } from "@/components/public-pricing";
 import { SiteFooter } from "@/components/site-footer";
 import { BENEFITS_INTRO, BENEFITS, SAMPLE_CARD_BODY, SAMPLE_CARD_TITLE } from "@/lib/public-copy";
@@ -41,6 +42,30 @@ export function HomeBenefits() {
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+export function HomeSampleSection() {
+  return (
+    <section
+      className="mt-16 border-t border-[#e7e4f4] pt-10"
+      aria-labelledby="illustrative-sample-heading"
+      data-sample-apart=""
+    >
+      <h2
+        id="illustrative-sample-heading"
+        className="text-2xl font-semibold tracking-tight text-[#1b1733]"
+      >
+        Illustrative sample
+      </h2>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5c5878]">
+        These percentages sit apart from Run My Free Audit. They are not what that audit returns,
+        not a share of voice, and not monitoring.
+      </p>
+      <div className="mt-6">
+        <HomeSampleDashboard layout="below" />
+      </div>
     </section>
   );
 }

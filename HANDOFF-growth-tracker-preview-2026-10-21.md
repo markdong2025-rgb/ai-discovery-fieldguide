@@ -23,13 +23,13 @@ The sample report, including its illustrative percentages, is unchanged and is n
 
 ## API contract
 
-The preview API is live at `https://wi-audit-gomin-preview.fly.dev` (health `0.2.13-growth-monitor`, `MONITORING_ENABLED` on, price arm `$29.99`). `fly.toml` for `wi-audit-ui-preview` sets `WI_API_BASE_URL` to that host. The production UI app is unchanged. The browser calls a same-origin server function. That function calls `WI_API_BASE_URL`. Shapes live in `src/lib/monitoring.ts`.
+This tip stacks Journey/Sample `9ad2d8af4bd3bdffd533f8d80fe96aa391fde590` with the tracker. The preview API is live at `https://wi-audit-gomin-preview.fly.dev` (health `0.2.13-growth-monitor`, `MONITORING_ENABLED` on, price arm `$29.99`). `fly.toml` for `wi-audit-ui-preview` sets `WI_API_BASE_URL` to that host. The production UI app is unchanged. Shapes live in `src/lib/monitoring.ts`.
+
+The browser calls a same-origin server function. That function calls `WI_API_BASE_URL` and, when the Fly secret `INTERNAL_TOKEN` is set on `wi-audit-ui-preview`, sends `X-Internal-Token` with that value. The token is not in `fly.toml`, not in client JavaScript, and not returned to the browser. Parent sets the secret to the same value as gomin-preview. If the secret is missing or blank, the header is omitted and a 401 stays the refusal sentence. That is not an empty log and it is not invented rows.
 
 `GET {apiBase}/api/monitoring/runs?site={host}` then `GET {apiBase}/api/monitoring/runs/{run_id}` for the newest run, so a summary list still shows that run's rows.
 
-A public read of `GET /api/monitoring/runs?site=findorai.com` and `GET /api/monitoring/runs/mon-findorai_com-20261021135932-d9ca` on 2026-10-21 returned HTTP 401 `{"error":"unauthorized"}`, including from the preview UI origin. OpenAPI lists optional `X-Internal-Token`, and the preview CORS allow-list does not include that header. The tracker shows the refusal sentence. It does not draw an empty log and it does not invent the nine rows.
-
-When the same endpoints return the stored run, the table is one row per stored row. The sample id `mon-findorai_com-20261021135932-d9ca` is one EXECUTED batch. Nine stored rows (three prompts by Grok, Gemini, and Perplexity) render as nine table rows, ordered Grok, then Gemini, then Perplexity. The id's timestamp is 2026-10-21 13:59:32 UTC, ISO week 2026-W43. With no earlier week, the change column is baseline. Mention, recommend, and cite are the stored labels. Raw text expands on the row.
+Once `INTERNAL_TOKEN` is set, Mentions for findorai.com loads run `mon-findorai_com-20261021135932-d9ca`. The table is one row per stored row: nine rows, three prompts each for Grok, then Gemini, then Perplexity. The id's timestamp is 2026-10-21 13:59:32 UTC, ISO week 2026-W43. With no earlier week, the change column is baseline. Mention, recommend, and cite are the stored labels. Raw text expands on the row. Sample illustrative percentages stay on the sample report and are not on this tab.
 
 `GET {apiBase}/api/monitoring/runs?site={host}`
 
@@ -77,7 +77,7 @@ HTTP 404, 405, and 501 render “Monitoring runs are not available from this API
 
 ## Checks
 
-`vitest run` passed (184 tests before the last export cleanup; re-run on the final commit). New cases cover the URL and POST body, engine allowlist, failed rows, baseline versus prior week, empty state, expandable raw, and the live report keeping sample rates off Website Audit until Mentions is opened.
+`vitest run`: 38 files, 197 tests passed. Cases cover the URL and POST body, the `X-Internal-Token` header only when a token is passed, a missing secret staying a 401 refusal, the nine-row sample run, engine allowlist, failed rows, baseline versus prior week, empty state, expandable raw, and the live report keeping sample rates off Website Audit until Mentions is opened. A production client build does not contain `INTERNAL_TOKEN` or the token value.
 
 ## Out of scope
 

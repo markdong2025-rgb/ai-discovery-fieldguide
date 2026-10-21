@@ -6,12 +6,56 @@ import type { CheckDesign, CheckDesignDraft } from "@/lib/check-design";
 import { MARKETS, readEntryForm } from "@/lib/check-design";
 import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 
-export const ANALYZE_CTA = "Run my free audit";
+export const ANALYZE_CTA = "Run My Free Audit";
 
 export const CTA_PATH_NOTE =
-  "We read the public pages at your URL and ask Grok, Gemini, and Perplexity about your brand. Free, no credit card.";
+  "Public-page audit plus Grok, Gemini, and Perplexity (about 3 prompts each). Not a visibility score and not ongoing monitoring. Free, no credit card.";
+
+export const AUDIT_PROGRESS_STAGES = [
+  "Reading public pages",
+  "Asking Grok, Gemini, and Perplexity",
+  "Collecting site findings",
+  "Preparing your results",
+] as const;
+
+export function auditStageLabel(index: number): string {
+  const safe = Math.min(Math.max(index, 0), AUDIT_PROGRESS_STAGES.length - 1);
+  return `${AUDIT_PROGRESS_STAGES[safe]}…`;
+}
 
 export const HONESTY_STRIP = `${GROK_SCOPE_LINE} Ongoing monitoring is not live yet.`;
+
+export function AuditProgress({ active }: { active?: string }) {
+  const current = AUDIT_PROGRESS_STAGES.findIndex((label) => active?.startsWith(label));
+  return (
+    <ol aria-label="Audit progress" role="status" className="mt-4 space-y-1 text-sm">
+      {AUDIT_PROGRESS_STAGES.map((label, index) => (
+        <li key={label} aria-current={index === current ? "step" : undefined}>
+          <span className={index === current ? "font-medium" : "text-muted-foreground"}>
+            {index < current ? "Done. " : index === current ? "Now. " : "Next. "}
+            {label}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function JourneyError({ message }: { message: string }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+    >
+      <p className="font-medium">The audit did not finish</p>
+      <p className="mt-1">{message}</p>
+      <p className="mt-1">
+        No new site findings were saved from this attempt. A model-check failure on a finished audit
+        still keeps the public-page findings.
+      </p>
+    </div>
+  );
+}
 
 export function HonestyStrip() {
   return (
@@ -319,15 +363,16 @@ export function CheckPlanCard({
         {busy ? (
           <>
             <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent motion-reduce:animate-none" />
-            {stage}
+            Running
           </>
         ) : (
-          "Run public-page diagnosis"
+          ANALYZE_CTA
         )}
       </button>
+      {busy ? <AuditProgress active={stage} /> : null}
       <p className="mt-3 text-xs text-muted-foreground">
-        Run public-page diagnosis reads public pages and can include Grok, Gemini, and Perplexity
-        model checks. It is not ongoing recommendation monitoring.
+        {ANALYZE_CTA} reads public pages and asks Grok, Gemini, and Perplexity (about 3 prompts
+        each). It is not ongoing monitoring.
       </p>
       <button type="button" className="btn btn-outline mt-4" onClick={onEdit} disabled={busy}>
         Edit check design

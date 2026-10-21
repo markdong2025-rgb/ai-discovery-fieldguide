@@ -1,6 +1,34 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { HomeBenefits, HomeClose, HomeFooter, SampleReportCard } from "./home-landing";
+import {
+  HomeBenefits,
+  HomeClose,
+  HomeFooter,
+  HomeSampleSection,
+  SampleReportCard,
+} from "./home-landing";
+
+describe("sample apart from the audit CTA", () => {
+  it("places illustrative percentages outside the run-audit control", () => {
+    render(
+      <>
+        <button type="button">Run My Free Audit</button>
+        <HomeSampleSection />
+      </>,
+    );
+    const cta = screen.getByRole("button", { name: "Run My Free Audit" });
+    const sample = screen.getByRole("region", { name: "Illustrative sample" });
+    expect(sample.contains(cta)).toBe(false);
+    expect(cta.compareDocumentPosition(sample) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(sample).toHaveTextContent(/not a share of voice/);
+    expect(sample).toHaveTextContent(/not monitoring/);
+    expect(sample).toHaveTextContent(/Layout preview — not a live audit/);
+    expect(sample.textContent ?? "").not.toMatch(/\p{Script=Han}/u);
+    expect(sample.textContent ?? "").not.toMatch(/\$9\.99|\$29\.99|\$69\.99/);
+  });
+});
 
 describe("homepage peel", () => {
   it("marks unverified AI answers as unavailable and keeps the public-page audit", () => {
@@ -24,7 +52,7 @@ describe("homepage peel", () => {
     );
     expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "View sample report" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Run my free audit" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Run My Free Audit" })).toHaveAttribute(
       "href",
       "#check",
     );

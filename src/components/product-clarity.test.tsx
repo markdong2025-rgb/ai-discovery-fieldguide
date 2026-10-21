@@ -57,7 +57,7 @@ describe("home", () => {
     expect(screen.getByText(/Findora AI is an AI search visibility audit/)).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Public-page audit plus Grok, Gemini, and Perplexity model checks/,
+        /One-time public-page audit plus model replies from Grok, Gemini, and Perplexity — not an ongoing visibility score/,
       ),
     ).toBeInTheDocument();
     expect(document.body.textContent ?? "").not.toMatch(

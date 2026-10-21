@@ -50,8 +50,9 @@
  * HTTP 401 is a refusal. It is not an empty log.
  * HTTP 404, 405, and 501 mean the endpoint is not on this API yet.
  * The list call is followed by GET of the newest run id so a summary list
- * still shows that run's rows. Engines other than Grok, Gemini, and
- * Perplexity are omitted and never labeled.
+ * still shows that run's rows. The server proxy may send `X-Internal-Token`
+ * when it was given a token. This module does not read that secret.
+ * Engines other than Grok, Gemini, and Perplexity are omitted and never labeled.
  */
 
 import { normalizeApiBase } from "./api-base";
@@ -149,6 +150,16 @@ export function monitoringRunUrl(apiBase: string, runId: string): string {
 
 export function monitoringTriggerUrl(apiBase: string): string {
   return `${normalizeApiBase(apiBase)}/api/monitoring/runs`;
+}
+
+/** Adds the preview token header only when a non-empty token was passed in. */
+export function monitoringAuthHeaders(
+  base: Record<string, string>,
+  token?: string,
+): Record<string, string> {
+  const trimmed = token?.trim() ?? "";
+  if (!trimmed) return base;
+  return { ...base, "X-Internal-Token": trimmed };
 }
 
 export function monitoringTriggerBody(site: string): {
@@ -402,12 +413,13 @@ export async function fetchMonitoringRuns(
   apiBase: string,
   site: string,
   fetchImpl: FetchLike = globalThis.fetch,
+  token?: string,
 ): Promise<MonitoringRunsResponse> {
   let response: Response;
   try {
     response = await fetchImpl(monitoringRunsUrl(apiBase, site), {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers: monitoringAuthHeaders({ Accept: "application/json" }, token),
     });
   } catch {
     throw new MonitoringRequestError(0, "Monitoring runs could not be loaded.");
@@ -429,7 +441,7 @@ export async function fetchMonitoringRuns(
   const { latest } = selectLatestAndPrior(listed.runs);
   if (!latest) return listed;
   try {
-    const detail = await fetchMonitoringRun(apiBase, latest.runId, fetchImpl);
+    const detail = await fetchMonitoringRun(apiBase, latest.runId, fetchImpl, token);
     if (detail.rows.length === 0 && latest.rows.length > 0) return listed;
     return {
       site: listed.site || detail.site,
@@ -445,12 +457,13 @@ export async function fetchMonitoringRun(
   apiBase: string,
   runId: string,
   fetchImpl: FetchLike = globalThis.fetch,
+  token?: string,
 ): Promise<MonitoringRun> {
   let response: Response;
   try {
     response = await fetchImpl(monitoringRunUrl(apiBase, runId), {
       method: "GET",
-      headers: { Accept: "application/json" },
+      headers: monitoringAuthHeaders({ Accept: "application/json" }, token),
     });
   } catch {
     throw new MonitoringRequestError(0, "Monitoring runs could not be loaded.");
@@ -475,12 +488,16 @@ export async function triggerMonitoringRun(
   apiBase: string,
   site: string,
   fetchImpl: FetchLike = globalThis.fetch,
+  token?: string,
 ): Promise<MonitoringTriggerResult> {
   let response: Response;
   try {
     response = await fetchImpl(monitoringTriggerUrl(apiBase), {
       method: "POST",
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      headers: monitoringAuthHeaders(
+        { Accept: "application/json", "Content-Type": "application/json" },
+        token,
+      ),
       body: JSON.stringify(monitoringTriggerBody(site)),
     });
   } catch {

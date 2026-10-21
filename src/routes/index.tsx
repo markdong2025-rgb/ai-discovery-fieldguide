@@ -1,9 +1,20 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { CheckPlanCard, EntryCheckForm } from "@/components/entry-mode";
-import { HomeBenefits, HomeClose, HomeFooter, SampleReportCard } from "@/components/home-landing";
-import { HomeSampleDashboard } from "@/components/home-sample-dashboard";
+import {
+  CheckPlanCard,
+  EntryCheckForm,
+  JourneyError,
+  auditStageLabel,
+  AUDIT_PROGRESS_STAGES,
+} from "@/components/entry-mode";
+import {
+  HomeBenefits,
+  HomeClose,
+  HomeFooter,
+  HomeSampleSection,
+  SampleReportCard,
+} from "@/components/home-landing";
 import { HomeDefinition, HomeFaq } from "@/components/home-seo";
 import { HomeIntro } from "@/components/product-clarity";
 import { FreeExhaustedBanner } from "@/components/upgrade-cta";
@@ -26,13 +37,6 @@ export const Route = createFileRoute("/")({
   head: () => indexableRouteHead("/"),
   component: InputPage,
 });
-
-const STAGES = [
-  "Contacting the audit service…",
-  "Reading public pages…",
-  "Extracting findings…",
-  "Preparing your results…",
-];
 
 function InputPage() {
   const nav = useNavigate();
@@ -63,7 +67,10 @@ function InputPage() {
     setUpgrade(null);
     setLoading(true);
     setStage(0);
-    const timer = setInterval(() => setStage((s) => Math.min(s + 1, STAGES.length - 1)), 2200);
+    const timer = setInterval(
+      () => setStage((s) => Math.min(s + 1, AUDIT_PROGRESS_STAGES.length - 1)),
+      2200,
+    );
     try {
       // Public-page diagnosis only. Industry stays on the check design.
       const result = await audit({ data: diagnosisRequest(design) });
@@ -89,46 +96,37 @@ function InputPage() {
   return (
     <main id="top" className="home-canvas">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="grid items-start gap-10 lg:grid-cols-2 lg:items-stretch lg:gap-12">
-          <div className="space-y-5">
-            <HomeIntro />
-            <div id="check" className="scroll-mt-24">
-              {phase === "designed" && design ? (
-                <CheckPlanCard
-                  design={design}
-                  busy={loading}
-                  stage={STAGES[stage] ?? "Reading public pages…"}
-                  onRun={runDiagnosis}
-                  onEdit={() => {
-                    if (!loading) setPhase("edit");
-                  }}
-                />
-              ) : (
-                <EntryCheckForm busy={loading} initial={design} onDesign={handleDesign} />
-              )}
-            </div>
-            {error && (
-              <div
-                role="alert"
-                className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
-              >
-                {error}
-              </div>
-            )}
-            {upgrade && (
-              <FreeExhaustedBanner
-                apiBase={auditApiBase()}
-                message={upgrade.message}
-                note={upgrade.note}
-                label={upgrade.label}
-                {...(payHref ? { checkoutUrl: payHref } : {})}
-                {...(upgrade.priceDisplay ? { priceDisplay: upgrade.priceDisplay } : {})}
-                {...(design?.email ? { sessionEmail: design.email } : {})}
+        <div className="mx-auto max-w-3xl space-y-5">
+          <HomeIntro />
+          <div id="check" className="scroll-mt-24">
+            {phase === "designed" && design ? (
+              <CheckPlanCard
+                design={design}
+                busy={loading}
+                stage={auditStageLabel(stage)}
+                onRun={runDiagnosis}
+                onEdit={() => {
+                  if (!loading) setPhase("edit");
+                }}
               />
+            ) : (
+              <EntryCheckForm busy={loading} initial={design} onDesign={handleDesign} />
             )}
           </div>
-          <HomeSampleDashboard />
+          {error ? <JourneyError message={error} /> : null}
+          {upgrade && (
+            <FreeExhaustedBanner
+              apiBase={auditApiBase()}
+              message={upgrade.message}
+              note={upgrade.note}
+              label={upgrade.label}
+              {...(payHref ? { checkoutUrl: payHref } : {})}
+              {...(upgrade.priceDisplay ? { priceDisplay: upgrade.priceDisplay } : {})}
+              {...(design?.email ? { sessionEmail: design.email } : {})}
+            />
+          )}
         </div>
+        <HomeSampleSection />
         <HomeBenefits />
         <SampleReportCard onDemo={loadDemo} />
         <HomeClose />

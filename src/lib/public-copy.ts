@@ -29,7 +29,8 @@ export function pageUrl(path: IndexablePath): string {
   return path === "/" ? `${APEX}/` : `${APEX}${path}`;
 }
 
-export const HERO_SCOPE_LINE = "Public-page audit plus Grok, Gemini, and Perplexity model checks.";
+export const HERO_SCOPE_LINE =
+  "One-time public-page audit plus model replies from Grok, Gemini, and Perplexity — not an ongoing visibility score.";
 
 export const HOME_LEAD =
   "Findora AI is an AI search visibility audit. It checks your public pages for the facts AI answers need and asks Grok, Gemini, and Perplexity about your brand, then gives you fixes you can verify.";
