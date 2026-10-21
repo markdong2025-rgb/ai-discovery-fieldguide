@@ -10,12 +10,15 @@
 
 import {
   fetchMonitoringRuns,
+  MonitoringRequestError,
   triggerMonitoringRun,
   type MonitoringRunsResponse,
   type MonitoringTriggerResult,
 } from "./monitoring";
+import { type SpendBreakerCode } from "./spend-breaker";
 
-export type MonitoringCall<T> = { ok: true; data: T } | { ok: false; message: string };
+export type MonitoringCall<T> =
+  { ok: true; data: T } | { ok: false; message: string; code?: SpendBreakerCode };
 
 export type MonitoringPurpose = "read" | "sample";
 
@@ -195,14 +198,15 @@ export async function runGuardedMonitoring(
       ),
     };
   } catch (error) {
-    return {
-      ok: false,
-      message:
-        error instanceof Error
-          ? error.message
-          : purpose === "sample"
-            ? "The monitoring sample could not be sent."
-            : "Monitoring runs could not be loaded.",
-    };
+    const message =
+      error instanceof Error
+        ? error.message
+        : purpose === "sample"
+          ? "The monitoring sample could not be sent."
+          : "Monitoring runs could not be loaded.";
+    if (error instanceof MonitoringRequestError && error.code === "spend_breaker") {
+      return { ok: false, message, code: "spend_breaker" };
+    }
+    return { ok: false, message };
   }
 }

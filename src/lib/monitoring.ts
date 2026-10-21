@@ -47,6 +47,8 @@
  *
  * POST 200/202 may return `{ "run_id", "status" }` or an empty body.
  * POST 429 with `weekly_cap` means this week's batch is already stored.
+ * POST 429 with `spend_breaker` means today's model budget is exhausted.
+ * No run is inserted. It is not a stored row and not an engine failure.
  * HTTP 401 is a refusal. It is not an empty log.
  * HTTP 404, 405, and 501 mean the endpoint is not on this API yet.
  * The list call is followed by GET of the newest run id so a summary list
@@ -57,6 +59,7 @@
  */
 
 import { normalizeApiBase } from "./api-base";
+import { isSpendBreakerPayload, SPEND_BREAKER_EN } from "./spend-breaker";
 
 export const MONITORING_ENGINES = ["grok", "gemini", "perplexity"] as const;
 
@@ -112,11 +115,13 @@ export class MonitoringContractError extends Error {
 
 export class MonitoringRequestError extends Error {
   readonly status: number;
+  readonly code?: string;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = "MonitoringRequestError";
     this.status = status;
+    if (code) this.code = code;
   }
 }
 
@@ -432,12 +437,7 @@ export async function fetchMonitoringRuns(
       "Monitoring runs are not available from this API yet.",
     );
   }
-  if (!response.ok) {
-    throw new MonitoringRequestError(
-      response.status,
-      failureMessage(response.status, text) ?? `Monitoring runs returned HTTP ${response.status}.`,
-    );
-  }
+  if (!response.ok) throw monitoringHttpError(response.status, text, "read");
   const listed = parseMonitoringRuns(parseJson(text), site);
   const { latest } = selectLatestAndPrior(listed.runs);
   if (!latest) return listed;
@@ -476,12 +476,7 @@ export async function fetchMonitoringRun(
       "Monitoring runs are not available from this API yet.",
     );
   }
-  if (!response.ok) {
-    throw new MonitoringRequestError(
-      response.status,
-      failureMessage(response.status, text) ?? `Monitoring runs returned HTTP ${response.status}.`,
-    );
-  }
+  if (!response.ok) throw monitoringHttpError(response.status, text, "read");
   return parseMonitoringRun(parseJson(text));
 }
 
@@ -511,13 +506,7 @@ export async function triggerMonitoringRun(
       "Monitoring runs are not available from this API yet.",
     );
   }
-  if (!response.ok) {
-    throw new MonitoringRequestError(
-      response.status,
-      failureMessage(response.status, text, "sample") ??
-        `Monitoring sample returned HTTP ${response.status}.`,
-    );
-  }
+  if (!response.ok) throw monitoringHttpError(response.status, text, "sample");
   if (!text.trim()) return { status: "accepted" };
   try {
     const body = JSON.parse(text) as Record<string, unknown>;
@@ -551,6 +540,31 @@ const UNAUTHORIZED_READ =
 const UNAUTHORIZED_SAMPLE =
   "The monitoring API refused this sample (unauthorized). No new run was started.";
 
+function monitoringHttpError(
+  status: number,
+  text: string,
+  purpose: "read" | "sample",
+): MonitoringRequestError {
+  const parsed = parseErrorBody(text);
+  if (isSpendBreakerPayload(status, parsed)) {
+    return new MonitoringRequestError(status, SPEND_BREAKER_EN, "spend_breaker");
+  }
+  const fallback =
+    purpose === "sample"
+      ? `Monitoring sample returned HTTP ${status}.`
+      : `Monitoring runs returned HTTP ${status}.`;
+  return new MonitoringRequestError(status, failureMessage(status, text, purpose) ?? fallback);
+}
+
+function parseErrorBody(text: string): unknown {
+  if (!text.trim()) return null;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+}
+
 function failureMessage(
   status: number,
   text: string,
@@ -558,6 +572,7 @@ function failureMessage(
 ): string | null {
   const { code, message } = readErrorParts(text);
   const token = (code ?? message ?? "").toLowerCase();
+  if (status === 429 && code === "spend_breaker") return SPEND_BREAKER_EN;
   if (status === 429 || token === "weekly_cap") {
     if (message && message.toLowerCase() !== "weekly_cap") return message;
     return WEEKLY_CAP_MESSAGE;
