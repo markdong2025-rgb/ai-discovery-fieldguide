@@ -56,6 +56,10 @@ describe("homepage peel", () => {
     expect(screen.queryByText(/Preview demo/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/AI Discovery/)).not.toBeInTheDocument();
     expect(screen.getByText(/Accounts and sign-in are not available yet/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "contact@findorai.com" })).toHaveAttribute(
+      "href",
+      "mailto:contact@findorai.com",
+    );
     expect(screen.getByText(/AI search visibility audits/)).toBeInTheDocument();
     expect(screen.queryByText(/Website Intelligence Audit/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Product Clarity Audit/)).not.toBeInTheDocument();

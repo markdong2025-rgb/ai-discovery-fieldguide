@@ -22,6 +22,9 @@ export type IndexablePath = (typeof INDEXABLE_PATHS)[number];
 
 export const APEX = "https://findorai.com";
 
+/** Official public contact address. Do not add other emails or sameAs profiles. */
+export const CONTACT_EMAIL = "contact@findorai.com";
+
 export function pageUrl(path: IndexablePath): string {
   return path === "/" ? `${APEX}/` : `${APEX}${path}`;
 }
@@ -203,6 +206,7 @@ export const ABOUT_LEAD =
 export const ABOUT_FACTS = [
   { term: "Name", detail: "Findora AI" },
   { term: "Website", detail: "https://findorai.com" },
+  { term: "Contact", detail: CONTACT_EMAIL },
   {
     term: "What it is",
     detail: "an AI search visibility audit for brands (AEO and GEO)",
@@ -624,6 +628,7 @@ export function renderLlmsTxt(): string {
 
 Key facts:
 - Name: Findora AI. Website: https://findorai.com. Language: English.
+- Contact: ${CONTACT_EMAIL}
 - Category: AI search visibility audit (answer engine optimization and generative engine optimization).
 - What runs today: a public-page audit and a Grok (xAI) model check.
 - Not tested: ChatGPT, Claude, Perplexity, and Gemini are not queried or monitored.

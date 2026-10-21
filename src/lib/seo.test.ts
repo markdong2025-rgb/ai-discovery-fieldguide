@@ -16,6 +16,7 @@ import {
   faqPageJsonLd,
   indexableHead,
   isNoindexPath,
+  jsonLdForPath,
   organizationJsonLd,
   robotsTagForRequest,
   shareImageMeta,
@@ -162,6 +163,35 @@ describe("on-page seo copy", () => {
     expect(blob).not.toMatch(/aggregateRating|reviewCount|sameAs|@graph/i);
     expect(org.name).toBe(BRAND_NAME);
     expect(org.url).toBe("https://findorai.com/");
+    expect(org.email).toBe("contact@findorai.com");
+    expect(org.contactPoint).toEqual({
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: "contact@findorai.com",
+    });
+    expect(org).not.toHaveProperty("sameAs");
+    expect(org).not.toHaveProperty("telephone");
+  });
+
+  it("parses top-level JSON-LD nodes and keeps the contact email off sameAs", () => {
+    for (const path of INDEXABLE_PATHS) {
+      const nodes = jsonLdForPath(path);
+      expect(nodes.length).toBeGreaterThan(0);
+      for (const node of nodes) {
+        const parsed = JSON.parse(JSON.stringify(node)) as Record<string, unknown>;
+        expect(parsed["@context"]).toBe("https://schema.org");
+        expect(parsed["@graph"]).toBeUndefined();
+        expect(JSON.stringify(parsed)).not.toMatch(/sameAs|markdong@/i);
+        if (parsed["@type"] === "Organization") {
+          expect(parsed.email).toBe("contact@findorai.com");
+          expect(parsed.contactPoint).toEqual({
+            "@type": "ContactPoint",
+            contactType: "customer support",
+            email: "contact@findorai.com",
+          });
+        }
+      }
+    }
   });
 });
 
