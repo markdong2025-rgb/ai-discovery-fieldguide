@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import type { MonitoringClient } from "@/lib/monitoring";
 import { describe, expect, it } from "vitest";
 import { FindingsPanel } from "./audit-report";
 import { PlanReport } from "./plan-report";
@@ -51,11 +52,7 @@ describe("free findings cap", () => {
       row(`F-${index}`, title),
     );
     render(
-      <FindingsPanel
-        findings={findings}
-        variant="free"
-        moreLine="+2 more in Fix Pack · $29.99"
-      />,
+      <FindingsPanel findings={findings} variant="free" moreLine="+2 more in Fix Pack · $29.99" />,
     );
     const list = screen.getByTestId("findings-list");
     expect(within(list).getAllByRole("listitem")).toHaveLength(3);
@@ -107,7 +104,9 @@ describe("free findings cap", () => {
     render(<ResultsReport audit={audit} apiBase={apiBase} />);
     expect(screen.queryByTestId("fix-pack-more")).not.toBeInTheDocument();
     expect(screen.getByText("4 actionable tasks are in the Fix Pack.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Unlock the full report — $29.99" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Unlock the full report — $29.99" }),
+    ).toBeInTheDocument();
     expect(within(screen.getByTestId("findings-list")).getAllByRole("listitem")).toHaveLength(2);
   });
 
@@ -140,7 +139,7 @@ describe("free findings cap", () => {
 });
 
 describe("live report shell", () => {
-  it("uses the sample tab shell, lights Website Audit and Action Plan, and leaves the rest Coming", () => {
+  it("uses the sample tab shell, lights Website Audit and Action Plan, and leaves the rest Coming", async () => {
     const payload = structuredClone(sample) as Record<string, unknown> & {
       findings: Array<Record<string, unknown>>;
     };
@@ -152,7 +151,11 @@ describe("live report shell", () => {
     payload["report_access"] = access();
     payload["slug"] = "rpt_cap";
     const audit = adaptPythonAudit(payload, request, now);
-    render(<ResultsReport audit={audit} apiBase={apiBase} />);
+    const monitoringClient: MonitoringClient = {
+      listRuns: async () => ({ site: "example.com", runs: [] }),
+      triggerRun: async () => ({ status: "accepted" }),
+    };
+    render(<ResultsReport audit={audit} apiBase={apiBase} monitoringClient={monitoringClient} />);
 
     const shell = screen.getByRole("region", { name: "Website Audit" });
     expect(shell).toHaveAttribute("data-section", "website-audit");
@@ -168,9 +171,7 @@ describe("live report shell", () => {
     );
     expect(screen.getByText("HTTPS failed for the audited host")).toBeInTheDocument();
     expect(screen.getByText("+2 more in Fix Pack · $29.99")).toBeInTheDocument();
-    expect(
-      screen.queryByText("No JSON-LD blocks parsed on audited pages"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("No JSON-LD blocks parsed on audited pages")).not.toBeInTheDocument();
     expect(shell.textContent ?? "").not.toMatch(/Mention Rate|42%|Northwind|\bSoV\b/);
     expect(screen.getAllByText(/Model replies are not a visibility score/).length).toBeGreaterThan(
       0,
@@ -180,9 +181,16 @@ describe("live report shell", () => {
     fireEvent.click(screen.getByRole("tab", { name: /Mentions/ }));
     const mentions = screen.getByRole("region", { name: "Mentions" });
     expect(mentions).toHaveAttribute("data-section", "mentions");
-    expect(mentions).toHaveTextContent("Coming");
-    expect(mentions.textContent ?? "").not.toMatch(/%|Mention Rate|Northwind|\bSoV\b/);
+    expect(
+      await within(mentions).findByRole("heading", { name: "No monitoring runs yet" }),
+    ).toBeInTheDocument();
+    expect(mentions).toHaveTextContent("Scheduled mention sampling");
+    expect(mentions.textContent ?? "").not.toMatch(
+      /%|Mention Rate|Northwind|\bSoV\b|Sample report/,
+    );
     expect(mentions).toHaveTextContent("Model replies are not a visibility score.");
+    expect(screen.getByRole("button", { name: "Run this week's sample" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Coming" })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", { name: "Action Plan" }));
     expect(screen.getByRole("heading", { name: "Full fix pack is locked" })).toBeInTheDocument();
@@ -209,9 +217,12 @@ describe("live report shell", () => {
     payload["report_access"] = access({ findings_locked_count: 0, findings_total: 2 });
     const audit = adaptPythonAudit(payload, request, now);
     render(<PlanReport audit={audit} apiBase={apiBase} />);
-    expect(screen.getByRole("tab", { name: "Action Plan" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Action Plan" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     expect(screen.getByRole("heading", { name: "Action Plan" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Full fix pack is locked" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Mentions/ })).toHaveTextContent("Coming");
+    expect(screen.getByRole("tab", { name: /Mentions/ })).not.toHaveTextContent("Coming");
   });
 });

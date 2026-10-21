@@ -13,6 +13,7 @@ describe("pricing sample constants", () => {
     expect(PRICING_TIERS.map((tier) => tier.name)).not.toContain("Growth");
     expect(GROWTH_STAMP).toBe("Coming — monitoring not live yet");
     const coming = PRICING_TIERS.find((tier) => tier.id === "growth");
+    expect(coming?.features).toContain("Scheduled mention sampling");
     expect(coming?.features).toContain("Monitoring not live yet");
     expect(coming?.features).toContain("Not a one-shot Grok, Gemini, and Perplexity check");
     expect(coming?.label).toBe("Coming — monitoring not live yet");
