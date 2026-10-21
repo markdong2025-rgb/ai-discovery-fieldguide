@@ -1,5 +1,6 @@
 import type { Audit, Finding } from "./audit-types";
 import { competitorZone, presentTask } from "./clarity";
+import { toReportFindings } from "./findings-schema";
 import { ENGINES_THAT_RAN, GROK_SCOPE_LINE } from "./honesty-copy";
 
 export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, string>) {
@@ -25,13 +26,20 @@ export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, str
   if (a.serviceFindings?.length) {
     L.push(`\n## Findings`);
     L.push(
-      `Priority is the action-pack value when an action cites the finding. Severity is the service severity_level. They are not converted into each other.`,
+      `Priority is the action-pack value when an action cites the finding. Severity is the service severity_level. They are not converted into each other. Confidence is Observed, Inferred, or Hypothesis from stored evidence. It is not an accuracy rate.`,
     );
+    const labeled =
+      a.mode === "live"
+        ? toReportFindings(a.serviceFindings)
+        : toReportFindings(a.serviceFindings, { illustrative: true });
+    const byId = new Map(labeled.map((row) => [row.id, row]));
     a.serviceFindings.forEach((f) => {
+      const report = byId.get(f.id);
+      const confidence = report && !report.illustrative ? report.confidence : "";
       const tags = [
         f.priority ?? "no action priority",
         f.severity ? `severity ${f.severity}` : "",
-        f.basis,
+        confidence || f.basis,
       ]
         .filter(Boolean)
         .join(" · ");
@@ -39,6 +47,13 @@ export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, str
       if (f.judgment) L.push(f.judgment);
       if (f.quote) L.push(`> ${f.quote}`);
       f.evidence.forEach((e) => L.push(`- Source: ${e.url}`));
+      if (report && !report.illustrative) {
+        for (const ref of report.evidence) {
+          if (ref.kind === "engine_reply" && ref.engineReplyId) {
+            L.push(`- Engine reply: ${ref.engineReplyId}${ref.engine ? ` (${ref.engine})` : ""}`);
+          }
+        }
+      }
     });
   }
   L.push(`\n## Checks`);

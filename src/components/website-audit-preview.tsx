@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { StatusBadge } from "@/components/audit-ui";
+import { ConfidenceBadge, StatusBadge } from "@/components/audit-ui";
+import { STORED_FINDINGS_NOT_SAMPLE, toReportFinding } from "@/lib/findings-schema";
 import { ShellStateSwitch, type ShellState } from "@/components/shell-state";
 import { useAudit } from "@/lib/audit-store";
 import { AUDIT_SAMPLE_SCORE, AUDIT_SAMPLE_SIGNALS } from "@/lib/audit-sample";
@@ -17,9 +18,7 @@ export function WebsiteAuditPreview({ initialState = "sample" }: { initialState?
         not shown here. This sample is not a live model-check result.
       </div>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#1b1733]">
-          Findora AI audit
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#1b1733]">Findora AI audit</h1>
         <p className="mt-1 max-w-3xl text-sm text-[#6d698c]">
           Technical signals such as robots, schema, and llms.txt are not a guarantee of
           recommendation or citation. The illustrative score is not a Brand Visibility KPI.
@@ -116,14 +115,22 @@ function BrowserDiagnosis() {
           <p className="mt-2 text-sm text-[#3c3758]">
             These rows are findings already stored by the existing audit. They are not the
             illustrative score. They are not Brand Visibility rates.
+            {audit?.mode === "live" ? ` ${STORED_FINDINGS_NOT_SAMPLE}` : ""}
           </p>
           <ul className="mt-3 space-y-2">
-            {findings.slice(0, 5).map((finding) => (
-              <li key={finding.id} className="flex flex-wrap items-center gap-2 text-sm">
-                <StatusBadge s={finding.basis} />
-                <span>{finding.title}</span>
-              </li>
-            ))}
+            {findings.slice(0, 5).map((finding) => {
+              const report = audit?.mode === "live" ? toReportFinding(finding) : undefined;
+              return (
+                <li key={finding.id} className="flex flex-wrap items-center gap-2 text-sm">
+                  {report && !report.illustrative ? (
+                    <ConfidenceBadge confidence={report.confidence} />
+                  ) : (
+                    <StatusBadge s={finding.basis} />
+                  )}
+                  <span>{finding.title}</span>
+                </li>
+              );
+            })}
           </ul>
         </>
       )}
