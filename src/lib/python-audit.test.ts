@@ -321,6 +321,61 @@ describe("interpretAuditHttp", () => {
     ).toBeUndefined();
   });
 
+  it("resolves a relative /upgrade against apiBase and leaves the 402 gate unchanged", () => {
+    const offer = {
+      configured: true,
+      url: "/upgrade",
+      label: "Unlock full report ($29.99 one-time)",
+      note: "",
+    };
+    expect(checkoutHref(offer)).toBeUndefined();
+    expect(
+      checkoutHref(offer, {
+        apiBase: "https://wi-audit-gomin.fly.dev",
+        source: "results",
+        email: "founder@example.com",
+        slug: "rpt_free_1",
+      }),
+    ).toBe(
+      "https://wi-audit-gomin.fly.dev/upgrade?src=results&email=founder%40example.com&slug=rpt_free_1",
+    );
+    expect(
+      checkoutHref(
+        { ...offer, url: "/upgrade?coupon=save" },
+        {
+          apiBase: "https://wi-audit-gomin.fly.dev/",
+          source: "plan",
+          email: "founder@example.com",
+          slug: "rpt_free_1",
+        },
+      ),
+    ).toBe(
+      "https://wi-audit-gomin.fly.dev/upgrade?src=plan&email=founder%40example.com&slug=rpt_free_1&coupon=save",
+    );
+    expect(
+      checkoutHref(
+        { ...offer, url: "http://checkout.example/pro" },
+        { apiBase: "https://wi-audit-gomin.fly.dev", source: "results" },
+      ),
+    ).toBeUndefined();
+    expect(
+      checkoutHref(
+        {
+          configured: true,
+          url: "https://checkout.stripe.com/c/pay/cs_test",
+          label: "Unlock",
+          note: "",
+        },
+        {
+          apiBase: "https://wi-audit-gomin.fly.dev",
+          source: "plan",
+          email: "founder@example.com",
+          slug: "rpt_free_1",
+        },
+      ),
+    ).toBe("https://checkout.stripe.com/c/pay/cs_test");
+  });
+
   it("adapts a 200 body", () => {
     const result = interpretAuditHttp(200, sample, request, "2026-10-19T14:00:00.000Z");
     expect(result.ok).toBe(true);

@@ -56,6 +56,15 @@ describe("sample report shell", () => {
     );
   });
 
+  it("contrasts the live report on the sample overview", () => {
+    render(<SampleReportShell section="overview" />);
+    expect(
+      screen.getByText(
+        "Live audits emphasize Website Audit and the Fix Pack; mention rates need multi-model tracking (Coming).",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("keeps overview KPI copy inside equal-height cards", () => {
     render(<SampleReportShell section="overview" />);
     const cards = ["Mention Rate", "Recommendation Rate", "Citation Rate", "Competitor Gap"].map(

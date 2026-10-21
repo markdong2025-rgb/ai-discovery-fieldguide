@@ -11,6 +11,10 @@ import { NOINDEX_ROBOTS, noindexMeta } from "@/lib/seo";
 
 export const SAMPLE_DISCLOSURE = "Sample report · fixed illustrative dataset";
 
+/** First screen of the sample. Contrasts the live report without copying live data in. */
+export const SAMPLE_LIVE_CONTRAST =
+  "Live audits emphasize Website Audit and the Fix Pack; mention rates need multi-model tracking (Coming).";
+
 export const SAMPLE_ASSISTANTS = ["ChatGPT", "Claude", "Perplexity", "Gemini"] as const;
 export type SampleAssistant = (typeof SAMPLE_ASSISTANTS)[number];
 

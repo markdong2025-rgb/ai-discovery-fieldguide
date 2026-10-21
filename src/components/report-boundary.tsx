@@ -1,13 +1,9 @@
 import { useState } from "react";
 import type { Audit, ReportAccess } from "@/lib/audit-types";
-import {
-  applyUpgradeIdentity,
-  sendCheckoutStart,
-  sendRescanWaitlist,
-  type CheckoutStartSource,
-} from "@/lib/funnel";
+import { actionsLockedLine } from "@/lib/free-findings";
+import { sendCheckoutStart, sendRescanWaitlist, type CheckoutStartSource } from "@/lib/funnel";
+import { MODEL_REPLY_NOT_SCORE, GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 import { checkoutHref } from "@/lib/python-audit";
-import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 import { hiddenFindingCount, presentUnlockLabel } from "@/lib/report-access";
 
 export function HonestyBanner({ audit }: { audit: Audit }) {
@@ -28,7 +24,7 @@ export function HonestyBanner({ audit }: { audit: Audit }) {
       <p className="mt-1">
         Grok model check: <span className="font-mono">{model}</span>. {GROK_SCOPE_LINE} This is not
         a probability that ChatGPT, Claude, or Perplexity will mention, cite, or recommend the
-        product.
+        product. {MODEL_REPLY_NOT_SCORE}
       </p>
       {audit.aiModelReason ? <p className="mt-1">Reason: {audit.aiModelReason}</p> : null}
       {audit.aiNote && audit.mode === "live" ? (
@@ -52,8 +48,14 @@ export function CheckoutCta({
   slug?: string;
 }) {
   const label = presentUnlockLabel(offer?.label, offer?.priceDisplay);
-  const rawHref = offer ? checkoutHref(offer) : undefined;
-  const href = rawHref ? applyUpgradeIdentity(rawHref, { email, slug }) : undefined;
+  const href = offer
+    ? checkoutHref(offer, {
+        apiBase,
+        source,
+        ...(email ? { email } : {}),
+        ...(slug ? { slug } : {}),
+      })
+    : undefined;
   if (!href) {
     return (
       <div className="mt-4">
@@ -165,19 +167,34 @@ const LOCKED_PACK = [
 export function LockedReport({
   access,
   shownFindings,
+  moreLine,
 }: {
   access: ReportAccess;
+  /** Findings present on this free payload, before the on-page cap. */
   shownFindings: number;
+  /** "+N more in Fix Pack" when this card is the only place the line can sit. */
+  moreLine?: string;
 }) {
   const hidden = hiddenFindingCount(access, shownFindings);
+  const hiddenLine =
+    hidden === undefined
+      ? "The full fix pack is not in this free view."
+      : `${hidden} more finding${hidden === 1 ? "" : "s"} ${hidden === 1 ? "is" : "are"} in the full report. That text is not in this free view.`;
   return (
     <section className="card border-dashed p-5" aria-label="Locked full report">
       <h2 className="font-semibold">Full report is locked</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{hiddenLine}</p>
       <p className="mt-1 text-sm text-muted-foreground">
-        {hidden === undefined
-          ? "The full fix pack is not in this free view."
-          : `${hidden} more finding${hidden === 1 ? "" : "s"} ${hidden === 1 ? "is" : "are"} in the full report. That text is not in this free view.`}
+        {actionsLockedLine(access.actionsLockedCount)}
       </p>
+      {access.actionsLockedNote ? (
+        <p className="mt-1 text-sm text-muted-foreground">{access.actionsLockedNote}</p>
+      ) : null}
+      {moreLine ? (
+        <p className="mt-2 text-sm font-medium" data-testid="fix-pack-more">
+          {moreLine}
+        </p>
+      ) : null}
       <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
         {LOCKED_PACK.map((item) => (
           <li key={item}>{item}</li>

@@ -1,5 +1,5 @@
 import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
-import { CONTENT_UPDATED, CONTENT_UPDATED_LABEL } from "@/lib/public-copy";
+import { CONTACT_EMAIL, CONTENT_UPDATED, CONTENT_UPDATED_LABEL } from "@/lib/public-copy";
 
 export const FOOTER_LINKS = [
   { href: "/how-it-works", label: "How it works" },
@@ -48,6 +48,15 @@ export function SiteFooter() {
       <p className="mt-4">Accounts and sign-in are not available yet.</p>
       <p className="mt-2">
         Findora AI · findorai.com · AI search visibility audits. Last updated <UpdatedTime />.
+      </p>
+      <p className="mt-2">
+        Contact:{" "}
+        <a
+          href={`mailto:${CONTACT_EMAIL}`}
+          className="font-medium text-[#4338ca] underline-offset-2 hover:underline"
+        >
+          {CONTACT_EMAIL}
+        </a>
       </p>
       <p className="mt-2">{GROK_SCOPE_LINE}</p>
     </footer>

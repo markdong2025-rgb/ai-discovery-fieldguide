@@ -121,34 +121,32 @@ describe("results entry framing", () => {
 
     const diagnosis = screen.getByRole("heading", { name: "Why there’s a gap" });
     const fixPack = screen.getByRole("heading", { name: "AI Marketing Actions — Fix Pack $9.99" });
-    const tracker = screen.getByRole("heading", { name: "AI Recommendation Tracker" });
     expect(diagnosis.compareDocumentPosition(fixPack) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    expect(fixPack.compareDocumentPosition(tracker) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
     expect(screen.getAllByText(/not a mention share/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/No simulated AI recommendation performance/)).toBeInTheDocument();
-    expect(screen.getByText("No live samples yet.")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Notify me when live tracking ships" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Website Audit" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: /Mentions/ })).toHaveTextContent("Coming");
+    expect(screen.queryByRole("heading", { name: "AI Recommendation Tracker" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Mention Rate")).not.toBeInTheDocument();
+    expect(screen.getAllByText(/Model replies are not a visibility score/).length).toBeGreaterThan(
+      0,
+    );
     expect(screen.getByRole("link", { name: "Unlock the full report — $9.99" })).toHaveAttribute(
       "href",
       "https://checkout.example/unlock",
     );
 
-    const trackerText = tracker.closest("section")?.textContent ?? "";
-    expect(trackerText).not.toMatch(/\bDEMO\b/);
-    expect(trackerText).toMatch(/Illustrative/);
-    expect(trackerText).toMatch(/Coming/);
-    expect(trackerText).toMatch(/not queried/);
-    expect(trackerText).not.toMatch(/Recommended/);
-    expect(trackerText).not.toMatch(/0\s*\/\s*3/);
-    expect(trackerText).not.toMatch(/2\s*\/\s*3/);
-    expect(trackerText).not.toMatch(/\b\d+\s*\/\s*\d+\b/);
-    expect(trackerText).not.toMatch(/Before/);
-    expect(trackerText).not.toMatch(/After/);
+    const live = screen.getByRole("region", { name: "Website Audit" });
+    const liveText = live.textContent ?? "";
+    expect(liveText).not.toMatch(/\bDEMO\b/);
+    expect(liveText).not.toMatch(/Mention Rate/);
+    expect(liveText).not.toMatch(/42%/);
+    expect(liveText).not.toMatch(/Northwind/);
+    expect(liveText).not.toMatch(/Before/);
+    expect(liveText).not.toMatch(/After/);
   });
 });

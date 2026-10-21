@@ -11,7 +11,7 @@ export const Route = createFileRoute("/about")({
   component: AboutPage,
 });
 
-function AboutPage() {
+export function AboutPage() {
   return (
     <main className="home-canvas">
       <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
@@ -32,9 +32,9 @@ function AboutPage() {
             <div key={fact.term}>
               <dt className="font-semibold text-[#1b1733]">{fact.term}</dt>
               <dd className="mt-1">
-                {fact.term === "Website" ? (
+                {fact.term === "Website" || fact.term === "Contact" ? (
                   <a
-                    href={fact.detail}
+                    href={fact.term === "Contact" ? `mailto:${fact.detail}` : fact.detail}
                     className="font-medium text-[#4338ca] underline-offset-2 hover:underline"
                   >
                     {fact.detail}

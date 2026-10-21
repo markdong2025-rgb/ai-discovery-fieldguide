@@ -71,10 +71,41 @@ function upgradeParams(source: string, identity?: UpgradeIdentity): URLSearchPar
 
 export function upgradeFallbackUrl(
   apiBase: string,
-  source: UpgradeClickSource,
+  source: CheckoutStartSource,
   identity?: UpgradeIdentity,
 ): string {
   return `${normalizeApiBase(apiBase)}/upgrade?${upgradeParams(source, identity).toString()}`;
+}
+
+/** Query keys the page owns. A relative checkout URL must not replace them. */
+const OWNED_UPGRADE_PARAMS = new Set(["src", "email", "slug"]);
+
+/**
+ * Extra query pairs on a relative checkout path such as `/upgrade?coupon=save`.
+ * Absolute URLs are ignored here. `src`, `email`, and `slug` stay with the page.
+ */
+function relativeUpgradeQuery(checkoutUrl: string | undefined): URLSearchParams | undefined {
+  if (!checkoutUrl) return undefined;
+  const trimmed = checkoutUrl.trim();
+  if (!trimmed || /^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return undefined;
+  try {
+    return new URL(trimmed, "https://upgrade.invalid").searchParams;
+  } catch {
+    return undefined;
+  }
+}
+
+function withRelativeUpgradeQuery(fallback: string, checkoutUrl: string | undefined): string {
+  const extra = relativeUpgradeQuery(checkoutUrl);
+  if (!extra) return fallback;
+  const url = new URL(fallback);
+  let added = false;
+  for (const [key, value] of extra) {
+    if (OWNED_UPGRADE_PARAMS.has(key) || url.searchParams.has(key)) continue;
+    url.searchParams.append(key, value);
+    added = true;
+  }
+  return added ? url.toString() : fallback;
 }
 
 /**
@@ -97,17 +128,21 @@ export function applyUpgradeIdentity(url: string, identity?: UpgradeIdentity): s
   return parsed.toString();
 }
 
-/** Configured https checkout, or the API GET that can record the click. */
+/**
+ * Configured https checkout, or the API GET that can record the click.
+ * A relative path such as gomin `/upgrade` uses that GET. Extra query params on
+ * the relative path are kept. `src`, email, and slug still come from the page.
+ */
 export function upgradeHref(
   apiBase: string,
-  source: UpgradeClickSource,
+  source: CheckoutStartSource,
   checkoutUrl?: string,
   identity?: UpgradeIdentity,
 ): string {
   if (checkoutUrl && /^https:\/\//i.test(checkoutUrl)) {
     return applyUpgradeIdentity(checkoutUrl, identity);
   }
-  return upgradeFallbackUrl(apiBase, source, identity);
+  return withRelativeUpgradeQuery(upgradeFallbackUrl(apiBase, source, identity), checkoutUrl);
 }
 
 export function upgradeClickEvent(

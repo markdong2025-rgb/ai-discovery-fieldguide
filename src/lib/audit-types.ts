@@ -119,6 +119,11 @@ export interface ServiceFinding {
   evidence: Evidence[];
   /** Action-pack priority for an action that cites this finding. Omitted when none does. */
   priority?: Priority;
+  /**
+   * Blocking, safety, unreachable, or HTTPS/fetch-failure findings.
+   * These stay on the free list and are not counted against the free cap.
+   */
+  alwaysFree?: boolean;
 }
 
 export interface Audit {
@@ -180,6 +185,15 @@ export interface ReportAccess {
   exportEnabled: boolean;
   findingsShown?: number;
   findingsTotal?: number;
+  /** `findings_locked_count` or `locked_count` from the audit API. */
+  findingsLockedCount?: number;
+  /**
+   * Locked task count. Prefers `actions_locked.count`, then
+   * `actions_locked_count`, then a numeric `actions_locked`.
+   */
+  actionsLockedCount?: number;
+  /** `actions_locked.note` from the audit API. */
+  actionsLockedNote?: string;
   checkout?: CheckoutOffer;
   comparison: UnlockComparisonRow[];
 }

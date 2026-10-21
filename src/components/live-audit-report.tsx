@@ -1,0 +1,140 @@
+import { useState } from "react";
+import { ActionPlanPanel } from "@/components/action-plan-panel";
+import { ReportShell, type ReportShellTab } from "@/components/report-shell";
+import { WebsiteAuditPanel } from "@/components/website-audit-panel";
+import type { Audit } from "@/lib/audit-types";
+import type { CheckDesign } from "@/lib/check-design";
+import { LIVE_REPORT_DISCLOSURE, MODEL_REPLY_NOT_SCORE } from "@/lib/honesty-copy";
+import { isFreeReport } from "@/lib/report-access";
+
+export const LIVE_REPORT_TABS = [
+  { id: "overview", label: "Overview", badge: "Coming" },
+  { id: "mentions", label: "Mentions", badge: "Coming" },
+  { id: "recommendations", label: "Recommendations", badge: "Coming" },
+  { id: "citations", label: "Citations", badge: "Coming" },
+  { id: "competitors", label: "Competitors", badge: "Coming" },
+  { id: "prompt-analysis", label: "Prompt Analysis", badge: "Coming" },
+  { id: "website-audit", label: "Website Audit" },
+  { id: "action-plan", label: "Action Plan" },
+] as const satisfies readonly ReportShellTab<string>[];
+
+export type LiveSectionId = (typeof LIVE_REPORT_TABS)[number]["id"];
+
+const LIVE_TITLES: Record<LiveSectionId, string> = {
+  overview: "Overview",
+  mentions: "Mentions",
+  recommendations: "Recommendations",
+  citations: "Citations",
+  competitors: "Competitors",
+  "prompt-analysis": "Prompt Analysis",
+  "website-audit": "Website Audit",
+  "action-plan": "Action Plan",
+};
+
+function liveMeta(audit: Audit): string {
+  let host = audit.origin;
+  try {
+    host = new URL(audit.origin).host;
+  } catch {
+    /* keep the origin string */
+  }
+  return `${host} · Public-page audit`;
+}
+
+function liveLede(section: LiveSectionId, free: boolean): string {
+  if (section === "website-audit") {
+    return "Public-page findings from this audit. A model reply is not a visibility score.";
+  }
+  if (section === "action-plan") {
+    return free
+      ? "Fix steps, locations, acceptance checks, and drafts stay in the Fix Pack."
+      : "Fix steps, locations, and acceptance checks for this audit.";
+  }
+  return "Coming. This tab is not measured on a live audit.";
+}
+
+function ComingPanel({ label }: { label: string }) {
+  return (
+    <div className="rounded-xl border border-dashed border-[#e6e3f5] p-4">
+      <p className="text-sm font-medium text-[#1b1733]">Coming</p>
+      <p className="mt-2 text-sm leading-relaxed text-[#5c5878]">
+        {label} is not part of this live report. Live audits emphasize Website Audit and the Fix
+        Pack. How often assistants name, recommend, or cite a brand needs multi-model tracking.
+      </p>
+      <p className="mt-2 text-sm leading-relaxed text-[#5c5878]">{MODEL_REPLY_NOT_SCORE}</p>
+    </div>
+  );
+}
+
+export function LiveAuditReport({
+  audit,
+  apiBase,
+  initialSection,
+  heading = "h2",
+  checkDesign,
+}: {
+  audit: Audit;
+  apiBase: string;
+  initialSection: LiveSectionId;
+  heading?: "h1" | "h2";
+  checkDesign?: CheckDesign;
+}) {
+  const [section, setSection] = useState<LiveSectionId>(initialSection);
+  const free = isFreeReport(audit);
+  const current = LIVE_REPORT_TABS.find((item) => item.id === section) ?? LIVE_REPORT_TABS[6];
+
+  return (
+    <ReportShell
+      section={section}
+      title={LIVE_TITLES[section]}
+      tabs={LIVE_REPORT_TABS}
+      disclosure={LIVE_REPORT_DISCLOSURE}
+      heading={heading}
+      variant="page"
+      onSelectSection={setSection}
+      meta={liveMeta(audit)}
+      lede={liveLede(section, free)}
+      tabIdPrefix="live-tab"
+      panelId="live-report-panel"
+      panelTestId="live-report-panel"
+    >
+      {section === "website-audit" ? (
+        <WebsiteAuditPanel
+          audit={audit}
+          apiBase={apiBase}
+          {...(checkDesign ? { checkDesign } : {})}
+        />
+      ) : section === "action-plan" ? (
+        <ActionPlanPanel audit={audit} apiBase={apiBase} />
+      ) : (
+        <ComingPanel label={current.label} />
+      )}
+    </ReportShell>
+  );
+}
+
+export function ResultsReport({
+  audit,
+  apiBase,
+  checkDesign,
+}: {
+  audit: Audit;
+  apiBase: string;
+  checkDesign?: CheckDesign;
+}) {
+  return (
+    <LiveAuditReport
+      audit={audit}
+      apiBase={apiBase}
+      initialSection="website-audit"
+      heading="h2"
+      {...(checkDesign ? { checkDesign } : {})}
+    />
+  );
+}
+
+export function PlanReport({ audit, apiBase }: { audit: Audit; apiBase: string }) {
+  return (
+    <LiveAuditReport audit={audit} apiBase={apiBase} initialSection="action-plan" heading="h1" />
+  );
+}
