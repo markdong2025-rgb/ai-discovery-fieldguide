@@ -16,7 +16,7 @@ export const Route = createFileRoute("/results")({
       {
         name: "description",
         content:
-          "Product snapshot, website findings with evidence, and the free versus full-report boundary. A Grok model check is shown as the service returned it.",
+          "Product snapshot, website findings with evidence, and the free versus full-report boundary. Grok, Gemini, and Perplexity model checks are shown as the service returned them.",
       },
       { property: "og:title", content: "Audit results — Findora AI" },
       {
@@ -60,9 +60,10 @@ function ResultsPage() {
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">{name}</h1>
           <p className="font-mono text-xs text-muted-foreground">{audit.origin}</p>
           <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-            The gap is public-page clarity, structure, and evidence. It is not a mention share. A
-            Grok model check is reported with this diagnosis. ChatGPT, Claude, Perplexity, and
-            Gemini are not tested yet.
+            The gap is public-page clarity, structure, and evidence. It is not a mention share.
+            Grok, Gemini, and Perplexity model checks are reported with this diagnosis as the
+            service returned them for the engines that ran. ChatGPT and Claude are not connected
+            yet.
           </p>
         </div>
         <Link to="/plan" className="btn btn-primary">

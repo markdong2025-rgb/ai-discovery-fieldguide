@@ -1,13 +1,13 @@
 # Findora AI
 
-> Findora AI (https://findorai.com) is an AI search visibility audit for brands. It reads the public pages of a website you submit, checks whether they clearly state what you sell, who it is for, and what it costs, and asks Grok (xAI) three questions about the brand. It returns findings with evidence quotes and fixes you can check.
+> Findora AI (https://findorai.com) is an AI search visibility audit for brands. It reads the public pages of a website you submit, checks whether they clearly state what you sell, who it is for, and what it costs, and asks Grok, Gemini, and Perplexity about the brand. It returns findings with evidence quotes and fixes you can check.
 
 Key facts:
 - Name: Findora AI. Website: https://findorai.com. Language: English.
 - Contact: contact@findorai.com
 - Category: AI search visibility audit (answer engine optimization and generative engine optimization).
-- What runs today: a public-page audit and a Grok (xAI) model check.
-- Not tested: ChatGPT, Claude, Perplexity, and Gemini are not queried or monitored.
+- What runs today: a public-page audit and Grok, Gemini, and Perplexity model checks.
+- Not connected: ChatGPT and Claude are not queried or monitored.
 - Not provided: visibility scores, rankings, mention rates, citation rates, or ongoing monitoring.
 - Pricing: Free $0 (one audit). Fix Pack $29.99 one-time (full findings, fixes, acceptance checks). AI Visibility Growth $69.99/month is coming; monitoring is not live yet and checkout is disabled.
 - Findings are labeled Observed, Inferred, or Hypothesis.

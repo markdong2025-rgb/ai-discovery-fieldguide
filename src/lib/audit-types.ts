@@ -136,11 +136,12 @@ export interface Audit {
   fields: Field[];
   checks: Check[];
   faqQuestions: string[];
-  /** True only when this run's Grok model check status is EXECUTED. */
+  /** True only when this run's model-check status is EXECUTED. */
   aiTestsExecuted: boolean;
   /**
-   * Grok model check status from the service: EXECUTED, FAILED, NOT_EXECUTED,
-   * or another token the service sent. Demo stays NOT_EXECUTED.
+   * Model-check status from the service: EXECUTED, FAILED, NOT_EXECUTED,
+   * or another token the service sent. One token for the engines that ran.
+   * Demo stays NOT_EXECUTED.
    */
   aiModelTests: string;
   /** Service reason for FAILED or NOT_EXECUTED, shown as returned. */

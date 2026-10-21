@@ -51,7 +51,7 @@ describe("Phase A report shell", () => {
     expect(text).toMatch(/DEMO/);
     expect(text).toMatch(/Sample/);
     expect(text).toMatch(/Illustrative/);
-    expect(text).toMatch(/not a live Grok result/);
+    expect(text).toMatch(/not a live model-check result/);
     expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(text).toMatch(/42%/);
     expect(text).toMatch(/28%/);
@@ -100,7 +100,7 @@ describe("Phase A report shell", () => {
     expect(screen.getByRole("heading", { name: "Raw answer" })).toBeInTheDocument();
     expect(text).toMatch(/Collection method: none/);
     expect(text).toMatch(/AnswerAnalysis/);
-    expect(text).toMatch(/not a live Grok result/);
+    expect(text).toMatch(/not a live model-check result/);
     expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(text).toMatch(/were not queried/);
     expect(text).not.toMatch(/Verified/);

@@ -32,7 +32,7 @@ describe("entry check", () => {
     );
     expect(screen.getByLabelText("What this check does")).toHaveTextContent(HONESTY_STRIP);
     expect(screen.getByLabelText("What this check does")).toHaveTextContent(
-      "does not test ChatGPT, Claude, Perplexity, or Gemini yet",
+      "ChatGPT and Claude are not connected yet",
     );
     fireEvent.click(screen.getByRole("button", { name: "Email for the free summary" }));
     const guidance = screen.getByLabelText("Try a real product site");
@@ -43,7 +43,9 @@ describe("entry check", () => {
     expect(screen.getByLabelText(/Website URL/)).toHaveValue("https://cal.com");
     expect(
       screen.getByRole("button", { name: "Run my free audit" }).closest("form"),
-    ).toHaveTextContent("We read the public pages at your URL and ask Grok (xAI) about your brand");
+    ).toHaveTextContent(
+      "We read the public pages at your URL and ask Grok, Gemini, and Perplexity about your brand",
+    );
     expect(
       screen.getByRole("button", { name: "Run my free audit" }).closest("form"),
     ).toHaveTextContent("Free, no credit card");
@@ -130,7 +132,9 @@ describe("results entry framing", () => {
       "true",
     );
     expect(screen.getByRole("tab", { name: /Mentions/ })).toHaveTextContent("Coming");
-    expect(screen.queryByRole("heading", { name: "AI Recommendation Tracker" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "AI Recommendation Tracker" }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText("Mention Rate")).not.toBeInTheDocument();
     expect(screen.getAllByText(/Model replies are not a visibility score/).length).toBeGreaterThan(
       0,

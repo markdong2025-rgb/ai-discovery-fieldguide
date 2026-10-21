@@ -24,7 +24,7 @@ export function BrandVisibilityReport({ variant = "full" }: { variant?: "full" |
       className="overflow-hidden rounded-3xl border border-[#e7e4f4] bg-white shadow-[0_24px_60px_-40px_rgba(67,56,202,0.35)]"
     >
       <div className="bg-[#efeaff] px-4 py-2 text-xs font-medium text-[#4338ca] sm:px-6">
-        {STAMP}. These rates were not measured. This sample is not a live Grok result.
+        {STAMP}. These rates were not measured. This sample is not a live model-check result.
       </div>
       <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-5 sm:px-6">
         <div>

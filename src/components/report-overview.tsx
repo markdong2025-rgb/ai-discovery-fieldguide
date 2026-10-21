@@ -21,7 +21,7 @@ export function ReportOverview({ initialState = "sample" }: { initialState?: She
   return (
     <section aria-label="Report Overview" className="space-y-5">
       <div className="rounded-2xl border border-[#e7e4f4] bg-[#efeaff] px-4 py-3 text-sm text-[#4338ca]">
-        {PREVIEW_STAMP}. These figures were not measured. This sample is not a live Grok result. The
+        {PREVIEW_STAMP}. These figures were not measured. This sample is not a live model-check result. The
         homepage sample card uses this same illustrative set.
       </div>
 

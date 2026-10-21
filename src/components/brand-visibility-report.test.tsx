@@ -11,7 +11,7 @@ describe("brand visibility sample shell", () => {
     expect(text).toMatch(/DEMO/);
     expect(text).toMatch(/Sample/);
     expect(text).toMatch(/Illustrative/);
-    expect(text).toMatch(/not a live Grok result/);
+    expect(text).toMatch(/not a live model-check result/);
     expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(text).toMatch(/42%/);
     expect(text).toMatch(/28%/);

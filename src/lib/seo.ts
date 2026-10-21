@@ -147,7 +147,7 @@ export function organizationJsonLd() {
       email: CONTACT_EMAIL,
     },
     description:
-      "Findora AI is an AI search visibility audit. It checks a brand's public pages and runs a Grok (xAI) model check. It does not test ChatGPT, Claude, Perplexity, or Gemini.",
+      "Findora AI is an AI search visibility audit. It checks a brand's public pages and runs Grok, Gemini, and Perplexity model checks. ChatGPT and Claude are not connected yet.",
     logo: OG_IMAGE_URL,
   };
 }
@@ -176,7 +176,7 @@ export function softwareApplicationJsonLd() {
     operatingSystem: "Web",
     inLanguage: "en",
     description:
-      "Audits a website's public pages for the facts AI answers need and runs a Grok (xAI) model check. Returns findings with evidence and fixes.",
+      "Audits a website's public pages for the facts AI answers need and runs Grok, Gemini, and Perplexity model checks. Returns findings with evidence and fixes.",
     publisher: { "@id": ORG_ID },
     offers: [
       {
@@ -184,7 +184,8 @@ export function softwareApplicationJsonLd() {
         name: "Free",
         price: "0",
         priceCurrency: "USD",
-        description: "One public-page audit with top findings and Grok replies.",
+        description:
+          "One public-page audit with top findings and Grok, Gemini, and Perplexity replies.",
         url: `${PUBLIC_SITE_ORIGIN}/pricing`,
       },
       {
@@ -263,13 +264,13 @@ export function howToJsonLd() {
         "@type": "HowToStep",
         position: 2,
         name: "Run the audit",
-        text: "Findora AI reads the public pages it can reach and asks Grok (xAI) three questions about the brand.",
+        text: "Findora AI reads the public pages it can reach and asks Grok, Gemini, and Perplexity about the brand.",
       },
       {
         "@type": "HowToStep",
         position: 3,
         name: "Read the free summary",
-        text: "See the checks that ran, top findings with evidence quotes, and the Grok replies as returned.",
+        text: "See the checks that ran, top findings with evidence quotes, and the Grok, Gemini, and Perplexity replies as returned.",
       },
       {
         "@type": "HowToStep",
@@ -294,7 +295,8 @@ export function aboutPageJsonLd() {
 export function jsonLdForPath(path: IndexablePath): object[] {
   const page = PAGES[path];
   const nodes: object[] = [organizationJsonLd()];
-  if (path === "/") nodes.push(websiteJsonLd(), softwareApplicationJsonLd(), faqPageJsonLd(HOME_FAQ));
+  if (path === "/")
+    nodes.push(websiteJsonLd(), softwareApplicationJsonLd(), faqPageJsonLd(HOME_FAQ));
   if (path === "/pricing") {
     nodes.push(
       softwareApplicationJsonLd(),
@@ -305,7 +307,12 @@ export function jsonLdForPath(path: IndexablePath): object[] {
       ]),
     );
   }
-  if (path === "/aeo" || path === "/geo" || path === "/guides/seo-vs-aeo-vs-geo" || path === "/methodology") {
+  if (
+    path === "/aeo" ||
+    path === "/geo" ||
+    path === "/guides/seo-vs-aeo-vs-geo" ||
+    path === "/methodology"
+  ) {
     nodes.push(
       techArticleJsonLd(path),
       breadcrumbJsonLd([

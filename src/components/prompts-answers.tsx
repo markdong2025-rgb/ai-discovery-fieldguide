@@ -14,7 +14,7 @@ export function PromptsAnswers({ initialState = "sample" }: { initialState?: She
     <section aria-label="Prompts and Answers" className="space-y-5">
       <div className="rounded-2xl border border-[#e7e4f4] bg-[#efeaff] px-4 py-3 text-sm text-[#4338ca]">
         {PREVIEW_STAMP}. Engine names are labels on the sample rows. Those engines were not queried.
-        This sample is not a live Grok result.
+        This sample is not a live model-check result.
       </div>
 
       <div>

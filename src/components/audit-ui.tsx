@@ -3,7 +3,7 @@ import { Star } from "lucide-react";
 import { useState } from "react";
 import type { Audit, Evidence, Priority, Status } from "@/lib/audit-types";
 import { PreviewEnvBadge } from "@/components/preview-env-badge";
-import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
+import { ENGINES_THAT_RAN, GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 
 const STATUS: Record<Status, { label: string; cls: string }> = {
   verified: { label: "Verified", cls: "bg-verified-soft text-verified" },
@@ -112,17 +112,16 @@ export function ModeBanner({ audit }: { audit: Audit }) {
         role="status"
       >
         <strong>Fictional example.</strong> “Ledgerly” is not a real company. No website was scanned
-        for this view, and this view is not a live audit. Grok model check:{" "}
+        for this view, and this view is not a live audit. Model checks:{" "}
         <span className="font-mono">{model}</span>.
       </div>
     );
   return (
     <div className="rounded-lg border border-verified/30 bg-verified-soft px-4 py-3 text-sm text-verified">
-      <strong>Live analysis.</strong> Findora AI opened{" "}
-      {audit.pages.filter((p) => p.ok).length} URL
+      <strong>Live analysis.</strong> Findora AI opened {audit.pages.filter((p) => p.ok).length} URL
       {audit.pages.filter((p) => p.ok).length === 1 ? "" : "s"} on {audit.origin} (
-      {new Date(audit.createdAt).toLocaleString()}). Grok model check:{" "}
-      <span className="font-mono">{model}</span>. {GROK_SCOPE_LINE}
+      {new Date(audit.createdAt).toLocaleString()}). Model checks:{" "}
+      <span className="font-mono">{model}</span>. {GROK_SCOPE_LINE} {ENGINES_THAT_RAN}
       {audit.aiModelReason ? <> Reason: {audit.aiModelReason}</> : null}
     </div>
   );

@@ -30,10 +30,10 @@ export function pageUrl(path: IndexablePath): string {
 }
 
 export const HERO_SCOPE_LINE =
-  "Grok only for now. ChatGPT, Claude, Perplexity, and Gemini are not tested yet.";
+  "Public-page audit plus Grok, Gemini, and Perplexity model checks. ChatGPT and Claude are not connected yet.";
 
 export const HOME_LEAD =
-  "Findora AI is an AI search visibility audit. It checks your public pages for the facts AI answers need and asks Grok (xAI) what it knows about your brand, then gives you fixes you can verify.";
+  "Findora AI is an AI search visibility audit. It checks your public pages for the facts AI answers need and asks Grok, Gemini, and Perplexity about your brand, then gives you fixes you can verify.";
 
 export const HOME_BULLETS = [
   "Read public pages on a URL you submit",
@@ -45,13 +45,13 @@ export const HOME_LIMITS =
   "This is a one-time audit, not a measure of how often AI recommends you. No audit can guarantee an AI mention or citation. Ongoing monitoring is coming, not live yet.";
 
 export const BENEFITS_INTRO =
-  "Today Findora AI does two things: a public-page audit and a Grok (xAI) model check. Ongoing monitoring is not live yet. Our answer engine notes and generative engine notes explain the limits.";
+  "Today Findora AI does two things: a public-page audit and Grok, Gemini, and Perplexity model checks. Ongoing monitoring is not live yet. Our answer engine notes and generative engine notes explain the limits.";
 
 export const BENEFITS = [
   {
-    title: "Grok model check",
-    status: "Live · Grok (xAI) only",
-    body: "Each audit asks Grok three questions about your brand: what it knows, which category it would place you in, and whether it would mention you. Replies are shown as returned, not as a score.",
+    title: "Grok, Gemini, and Perplexity",
+    status: "Live · model checks",
+    body: "Each audit asks Grok, Gemini, and Perplexity about your brand: what they know, which category they would place you in, and whether they would mention you. Replies are shown as returned, not as a score. ChatGPT and Claude are not connected yet.",
   },
   {
     title: "Evidence-based",
@@ -73,7 +73,7 @@ export const HOME_SAMPLE_DISCLOSURE = "Sample report · fictional brands, illust
 
 export const DEFINITION_HEADING = "What is Findora AI?";
 export const PRODUCT_CLARITY_DEFINITION =
-  "Findora AI is an AI search visibility audit for brands. It reads the public pages of a website you submit, records whether they clearly state what you sell, who it's for, and what it costs, and asks Grok (xAI) what it knows about the brand. Each finding comes with evidence and a fix you can check. It does not test ChatGPT, Claude, Perplexity, or Gemini, and it does not monitor AI answers over time.";
+  "Findora AI is an AI search visibility audit for brands. It reads the public pages of a website you submit, records whether they clearly state what you sell, who it's for, and what it costs, and asks Grok (xAI), Gemini, and Perplexity what they know about the brand. Each finding comes with evidence and a fix you can check. ChatGPT and Claude are not connected yet, and it does not monitor AI answers over time.";
 
 export const PRICING_LEAD =
   "Findora AI has two live options and one coming plan. Free: one audit with top findings. Fix Pack: $29.99 one-time for full findings, fixes, and acceptance checks. AI Visibility Growth: $69.99/mo ongoing monitoring, coming and not live yet.";
@@ -82,7 +82,7 @@ export const PRICING_WHAT_YOU_GET = [
   {
     name: "Free",
     price: "$0",
-    body: "One audit with top findings. You see the checks that ran, your top findings, and a short evidence quote for each, plus the Grok replies as returned.",
+    body: "One audit with top findings. You see the checks that ran, your top findings, and a short evidence quote for each, plus the Grok, Gemini, and Perplexity replies as returned.",
   },
   {
     name: "Fix Pack",
@@ -92,12 +92,12 @@ export const PRICING_WHAT_YOU_GET = [
   {
     name: "AI Visibility Growth",
     price: "$69.99/mo",
-    body: "AI Visibility Growth is $69.99/mo for ongoing monitoring. Coming — monitoring not live yet. Checkout is disabled. A one-shot Grok check is not this plan.",
+    body: "AI Visibility Growth is $69.99/mo for ongoing monitoring. Coming — monitoring not live yet. Checkout is disabled. A one-shot check of Grok, Gemini, and Perplexity is not this plan.",
   },
 ] as const;
 
 export const PRICING_FINDING_NOTE =
-  "A finding quotes the public page it came from and keeps the URL, so you can open that page and check the words. Labels are Observed, Inferred, or Hypothesis. Observed is text the audit fetched. Inferred is a reading of those pages. Hypothesis is a guess the pages did not confirm. None of them is a visibility score. Grok replies are shown as returned, including when Grok does not know the brand. Findora AI does not turn those replies into a rank.";
+  "A finding quotes the public page it came from and keeps the URL, so you can open that page and check the words. Labels are Observed, Inferred, or Hypothesis. Observed is text the audit fetched. Inferred is a reading of those pages. Hypothesis is a guess the pages did not confirm. None of them is a visibility score. Replies from Grok, Gemini, and Perplexity are shown as returned, including when an engine does not know the brand. Findora AI does not turn those replies into a rank.";
 
 export type FaqLink = { href: string; label: string };
 
@@ -113,13 +113,13 @@ export const FAQ: readonly FaqItem[] = [
     id: "q1",
     question: "What is Findora AI?",
     answer:
-      "Findora AI (findorai.com) is an AI search visibility audit. It reads the public pages at a URL you submit, checks whether they clearly state what you sell, who it is for, and what it costs, and asks Grok (xAI) what it knows about your brand. You get findings with evidence and fixes you can check.",
+      "Findora AI (findorai.com) is an AI search visibility audit. It reads the public pages at a URL you submit, checks whether they clearly state what you sell, who it is for, and what it costs, and asks Grok (xAI), Gemini, and Perplexity what they know about your brand. You get findings with evidence and fixes you can check.",
   },
   {
     id: "q2",
     question: "Which AI models does Findora AI test?",
     answer:
-      "Only Grok, made by xAI. Each audit asks Grok three questions about your brand: what it knows, which category it would place you in, and whether it would mention you. ChatGPT, Claude, Perplexity, and Gemini are not tested yet.",
+      "Grok (xAI), Gemini, and Perplexity. Each audit asks those engines about your brand: what they know, which category they would place you in, and whether they would mention you. ChatGPT and Claude are not connected yet.",
   },
   {
     id: "q3",
@@ -137,7 +137,7 @@ export const FAQ: readonly FaqItem[] = [
     id: "q5",
     question: "What is in the free summary?",
     answer:
-      "The checks that ran, your top findings, and a short evidence quote for each, plus the Grok replies as returned.",
+      "The checks that ran, your top findings, and a short evidence quote for each, plus the Grok, Gemini, and Perplexity replies as returned.",
   },
   {
     id: "q6",
@@ -201,7 +201,7 @@ export const FAQ_LEAD =
   "Short answers about what Findora AI checks, what it costs, and what it does not do.";
 
 export const ABOUT_LEAD =
-  "Findora AI is an AI search visibility audit that checks whether a brand's public pages give AI answers the facts they need, and asks Grok (xAI) what it knows about the brand.";
+  "Findora AI is an AI search visibility audit that checks whether a brand's public pages give AI answers the facts they need, and asks Grok, Gemini, and Perplexity what they know about the brand.";
 
 export const ABOUT_FACTS = [
   { term: "Name", detail: "Findora AI" },
@@ -214,12 +214,12 @@ export const ABOUT_FACTS = [
   {
     term: "What it checks today",
     detail:
-      "public pages you submit (titles, descriptions, headings, pricing, FAQ, structured data, proof claims) and a Grok (xAI) model check with three questions",
+      "public pages you submit (titles, descriptions, headings, pricing, FAQ, structured data, proof claims) and Grok, Gemini, and Perplexity model checks",
   },
   {
     term: "What it does not do",
     detail:
-      "test ChatGPT, Claude, Perplexity, or Gemini; monitor AI answers over time; compute a visibility score or rank; edit your website",
+      "connect ChatGPT or Claude; monitor AI answers over time; compute a visibility score or rank; edit your website",
   },
   {
     term: "Pricing",
@@ -252,14 +252,14 @@ export type PageMeta = {
   crumb: string;
 };
 
-const NOT_TESTED = "ChatGPT, Claude, Perplexity, and Gemini are not tested yet.";
+const NOT_TESTED = "ChatGPT and Claude are not connected yet.";
 
 export const PAGES: Record<IndexablePath, PageMeta> = {
   "/": {
     path: "/",
     title: "Findora AI — AI Search Visibility Audit for Brands",
     description:
-      "Findora AI is an AI search visibility audit. It checks your public pages for the facts AI answers need and asks Grok what it knows about your brand.",
+      "Findora AI is an AI search visibility audit. It checks your public pages for the facts AI answers need and asks Grok, Gemini, and Perplexity about your brand.",
     h1: "Make Your Brand Easier to Find in AI Search",
     lead: HOME_LEAD,
     crumb: "Home",
@@ -304,7 +304,7 @@ export const PAGES: Record<IndexablePath, PageMeta> = {
     path: "/methodology",
     title: "Audit Methodology: How Findings Are Labeled — Findora AI",
     description:
-      "How Findora AI labels every finding as Observed, Inferred, or Hypothesis, how the Grok (xAI) check is reported, and what the audit refuses to publish.",
+      "How Findora AI labels findings Observed, Inferred, or Hypothesis, how Grok, Gemini, and Perplexity checks are reported, and what the audit refuses to publish.",
     h1: "Findora AI audit methodology: how every finding is labeled",
     lead: "Every Findora AI finding is labeled Observed, Inferred, or Hypothesis, so you know what was seen on a page and what is a guess. None of them is a visibility score.",
     crumb: "Methodology",
@@ -313,16 +313,16 @@ export const PAGES: Record<IndexablePath, PageMeta> = {
     path: "/how-it-works",
     title: "How the Findora AI Audit Works — Findora AI",
     description:
-      "How a Findora AI audit works: enter your URL, we read your public pages and ask Grok about your brand, then you get evidence-backed findings and fixes.",
+      "How a Findora AI audit works: enter a URL, read the public pages, ask Grok, Gemini, and Perplexity, then get evidence-backed findings and fixes.",
     h1: "How a Findora AI audit runs",
-    lead: "Findora AI audits a website in four steps: you enter a URL, it reads the public pages and asks Grok (xAI) about the brand, you get a free summary, and you can unlock the full fixes for $29.99.",
+    lead: "Findora AI audits a website in four steps: you enter a URL, it reads the public pages and asks Grok, Gemini, and Perplexity about the brand, you get a free summary, and you can unlock the full fixes for $29.99.",
     crumb: "How it works",
   },
   "/faq": {
     path: "/faq",
-    title: "Findora AI FAQ — Pricing, Grok Checks, and Limits",
+    title: "Findora AI FAQ — Pricing, Model Checks, and Limits",
     description:
-      "Answers about Findora AI: what the audit checks, which AI model it tests (Grok only), pricing ($0 and $29.99), what it does not do, and how fixes work.",
+      "Answers about Findora AI: what the audit checks, models tested (Grok, Gemini, and Perplexity), pricing ($0 and $29.99), limits, and how fixes work.",
     h1: "Findora AI FAQ",
     lead: FAQ_LEAD,
     crumb: "FAQ",
@@ -393,8 +393,8 @@ export const AEO_SECTIONS: readonly ArticleSection[] = [
   {
     heading: "What this page does not measure",
     paragraphs: [
-      "Findora AI does not measure how often an assistant mentions, recommends, or cites a brand. It is not mention monitoring and it is not multi-model recommendation monitoring. No recommendation rate, citation rate, or mention rate is produced. A Grok model check is a separate result and is shown as the service returned it. The audit does not guarantee an AI recommendation, mention, or citation.",
-      `The sample charts elsewhere in the product use fictional brands. They are not evidence for this page. AI Visibility Growth stays Coming — monitoring not live yet — and its checkout is disabled. Ongoing monitoring is not a one-shot Grok check. ${NOT_TESTED}`,
+      "Findora AI does not measure how often an assistant mentions, recommends, or cites a brand. It is not mention monitoring and it is not multi-model recommendation monitoring. No recommendation rate, citation rate, or mention rate is produced. Grok, Gemini, and Perplexity model checks are a separate result and are shown as the service returned them. The audit does not guarantee an AI recommendation, mention, or citation.",
+      `The sample charts elsewhere in the product use fictional brands. They are not evidence for this page. AI Visibility Growth stays Coming — monitoring not live yet — and its checkout is disabled. Ongoing monitoring is not a one-shot check of Grok, Gemini, and Perplexity. ${NOT_TESTED}`,
     ],
   },
   {
@@ -425,7 +425,7 @@ export const GEO_SECTIONS: readonly ArticleSection[] = [
     heading: "What we will not invent",
     paragraphs: [
       `There is no citation leaderboard and no share of voice on this page. There is no customer story, because we are not publishing one. ${NOT_TESTED} The audit does not guarantee an AI recommendation, mention, or citation.`,
-      "AI Visibility Growth is listed at $69.99/mo and marked Coming — monitoring not live yet. Checkout for that plan is disabled. A one-shot Grok check is not a monitored citation rate. The way to start today is the public-page audit, then the methodology labels that explain each finding.",
+      "AI Visibility Growth is listed at $69.99/mo and marked Coming — monitoring not live yet. Checkout for that plan is disabled. A one-shot check of Grok, Gemini, and Perplexity is not a monitored citation rate. The way to start today is the public-page audit, then the methodology labels that explain each finding.",
     ],
   },
   {
@@ -468,7 +468,7 @@ export const COMPARISON_SECTIONS: readonly ArticleSection[] = [
           "GEO",
           "Could a generative answer quote a fact and point back to this page?",
           "A concrete sentence and a stable URL a person can open. Not a claim that a model already cited it.",
-          `Generative citations are not measured. A Grok model check is not a citation rate. ${NOT_TESTED}`,
+          `Generative citations are not measured. Grok, Gemini, and Perplexity model checks are not a citation rate. ${NOT_TESTED}`,
         ],
       ],
     },
@@ -476,7 +476,7 @@ export const COMPARISON_SECTIONS: readonly ArticleSection[] = [
   {
     heading: "How to use this comparison",
     paragraphs: [
-      "If a page cannot be understood from its own text, classic SEO and any later answer-engine work both stall. Start with the public-page audit. Read the methodology page for the labels Observed, Inferred, and Hypothesis, and for the separate Grok check status.",
+      "If a page cannot be understood from its own text, classic SEO and any later answer-engine work both stall. Start with the public-page audit. Read the methodology page for the labels Observed, Inferred, and Hypothesis, and for the separate model check status.",
       `A sample report is a labeled illustration on fictional brands. It is not a measurement of AI visibility, and it is not proof that SEO, AEO, or GEO worked. ${NOT_TESTED} The audit does not guarantee an AI recommendation, mention, or citation.`,
     ],
   },
@@ -499,7 +499,7 @@ export const METHODOLOGY_SECTIONS: readonly ArticleSection[] = [
   {
     heading: "Inferred",
     paragraphs: [
-      "Inferred means a reading of pages the audit fetched. Competitive-gap rows can carry the service label Inference. Inference is not a measurement of what ChatGPT, Claude, Perplexity, or Gemini would answer. It is an interpretation of the public text, and the report says so. A gap is not a share of voice.",
+      "Inferred means a reading of pages the audit fetched. Competitive-gap rows can carry the service label Inference. Inference is not a measurement of what Grok, Gemini, Perplexity, ChatGPT, or Claude would answer. It is an interpretation of the public text, and the report says so. A gap is not a share of voice.",
     ],
   },
   {
@@ -509,10 +509,10 @@ export const METHODOLOGY_SECTIONS: readonly ArticleSection[] = [
     ],
   },
   {
-    heading: "Grok check status",
+    heading: "Model check status",
     paragraphs: [
-      `A Grok model check is shown as the service returned it, including a failure and its reason, such as a spending limit. ${NOT_TESTED} Mention monitoring and recommendation monitoring are not live. When a check did not run, no rate was calculated. An empty result is not shown as zero, and it is not a recommendation.`,
-      "The product is not multi-model recommendation monitoring. AI Visibility Growth remains Coming — monitoring not live yet — and checkout for that plan stays disabled. A one-shot Grok check is not that monitoring plan.",
+      `Grok, Gemini, and Perplexity model checks are shown as the service returned them, including a failure and its reason, such as a spending limit. The status is for the engines that ran. ${NOT_TESTED} Mention monitoring and recommendation monitoring are not live. When a check did not run, no rate was calculated. An empty result is not shown as zero, and it is not a recommendation.`,
+      "The product is not multi-model recommendation monitoring. AI Visibility Growth remains Coming — monitoring not live yet — and checkout for that plan stays disabled. A one-shot check of Grok, Gemini, and Perplexity is not that monitoring plan.",
     ],
   },
   {
@@ -541,24 +541,24 @@ export const HOW_IT_WORKS_SECTIONS: readonly ArticleSection[] = [
     heading: "The run, in order",
     ordered: [
       "Enter your website. Enter a brand name, a public https URL, a target market, and an email for the free summary. Add up to three competitor URLs only if you want those sites compared. A name without a URL is not scanned.",
-      "Run the audit. Findora AI fetches the public pages it can reach, asks Grok three questions about the brand, and extracts findings.",
-      "Read the free summary. See the checks that ran, top findings with evidence quotes, and the Grok replies as returned. It is a public-page audit, not a mention report.",
+      "Run the audit. Findora AI fetches the public pages it can reach, asks Grok, Gemini, and Perplexity about the brand, and extracts findings.",
+      "Read the free summary. See the checks that ran, top findings with evidence quotes, and the replies from the engines that ran. It is a public-page audit, not a mention report.",
       "Unlock the Fix Pack (optional). Pay $29.99 once for the full findings, fixes, and acceptance checks. Suggested drafts stay DRAFT in the browser and are not written to your site.",
     ],
     paragraphs: [
-      "AI Visibility Growth is listed at $69.99/mo and marked Coming — monitoring not live yet. Checkout for that plan is disabled. It is not one of the four audit steps, and it is not a one-shot Grok check.",
+      "AI Visibility Growth is listed at $69.99/mo and marked Coming — monitoring not live yet. Checkout for that plan is disabled. It is not one of the four audit steps, and it is not a one-shot check of Grok, Gemini, and Perplexity.",
     ],
   },
   {
     heading: "What the result is",
     paragraphs: [
-      "You leave with evidence you can open and fixes you can check on your own site. Labels on the methodology page tell you whether a line was observed, inferred, or still a hypothesis. A Grok model check is shown separately, as returned. The audit does not guarantee an AI recommendation, mention, or citation.",
+      "You leave with evidence you can open and fixes you can check on your own site. Labels on the methodology page tell you whether a line was observed, inferred, or still a hypothesis. Grok, Gemini, and Perplexity model checks are shown separately, as returned. The audit does not guarantee an AI recommendation, mention, or citation.",
     ],
   },
   {
     heading: "What the result is not",
     paragraphs: [
-      `It is not a transcript of ChatGPT, Claude, Perplexity, or Gemini. It is not mention monitoring. It is not a leaderboard. A sample shell in this app is an illustration and does not replace the audit. ${NOT_TESTED} If you want the check, start it from the homepage. If you want the labels first, read the methodology.`,
+      `It is not a transcript of ChatGPT or Claude, and it is not a claim that Grok, Gemini, or Perplexity recommended the brand. It is not mention monitoring. It is not a leaderboard. A sample shell in this app is an illustration and does not replace the audit. ${NOT_TESTED} If you want the check, start it from the homepage. If you want the labels first, read the methodology.`,
     ],
   },
 ];
@@ -568,14 +568,14 @@ export const ABOUT_SECTIONS: readonly ArticleSection[] = [
     heading: "How we label findings",
     paragraphs: [
       "Findora AI labels every finding Observed, Inferred, or Hypothesis. Observed means the audit quoted a sentence from a public page and kept the URL, so you can open that page and see the same words. Inferred means a reading of pages the audit fetched, such as a gap between your page and a competitor page you asked us to open. Hypothesis means a suggested explanation the fetched pages did not confirm. None of these labels is a visibility score, a rank, a mention rate, or a citation rate. The methodology page explains how each label is used and what the audit refuses to publish.",
-      "The Grok (xAI) model check is separate from those labels. Each audit asks Grok three questions: what it knows about the brand, which category it would place the brand in, and whether it would mention the brand. The replies are shown as returned. A reply is not a score, and a missing reply is not shown as zero.",
+      "Grok, Gemini, and Perplexity model checks are separate from those labels. Each audit asks those engines what they know about the brand, which category they would place the brand in, and whether they would mention the brand. The replies are shown as returned. A reply is not a score, and a missing reply is not shown as zero. ChatGPT and Claude are not connected yet.",
     ],
   },
   {
     heading: "Why we publish our limits",
     paragraphs: [
-      "Findora AI publishes its limits because an audit is only useful if you can tell what was checked. Today the product does two things: it reads public pages you submit, and it asks Grok what it knows. It does not test ChatGPT, Claude, Perplexity, or Gemini. It does not watch AI answers over time. Ongoing monitoring is planned as AI Visibility Growth at $69.99 per month, and that plan is coming with checkout disabled because monitoring is not live yet.",
-      "The free audit costs $0 and returns the checks that ran, top findings with a short evidence quote, and the Grok replies. The Fix Pack costs $29.99 once and adds the full findings, a fix for each one, and acceptance checks. Suggested copy stays marked DRAFT. Findora AI does not write changes to your site and does not guarantee that an AI product will recommend, mention, or cite your brand.",
+      "Findora AI publishes its limits because an audit is only useful if you can tell what was checked. Today the product does two things: it reads public pages you submit, and it asks Grok, Gemini, and Perplexity what they know. ChatGPT and Claude are not connected yet. It does not watch AI answers over time. Ongoing monitoring is planned as AI Visibility Growth at $69.99 per month, and that plan is coming with checkout disabled because monitoring is not live yet.",
+      "The free audit costs $0 and returns the checks that ran, top findings with a short evidence quote, and the replies from Grok, Gemini, and Perplexity. The Fix Pack costs $29.99 once and adds the full findings, a fix for each one, and acceptance checks. Suggested copy stays marked DRAFT. Findora AI does not write changes to your site and does not guarantee that an AI product will recommend, mention, or cite your brand.",
       "The sample report uses fictional brands (Northwind, Harbor, and Keel) and illustrative numbers to show the layout. It is not a live result and it is not Findora AI data about a real company. Pages under /sample stay out of the sitemap and stay marked noindex so a sample chart is not mistaken for a measurement.",
     ],
   },
@@ -624,14 +624,14 @@ function sectionMarkdown(section: ArticleSection): string {
 export function renderLlmsTxt(): string {
   return `# Findora AI
 
-> Findora AI (https://findorai.com) is an AI search visibility audit for brands. It reads the public pages of a website you submit, checks whether they clearly state what you sell, who it is for, and what it costs, and asks Grok (xAI) three questions about the brand. It returns findings with evidence quotes and fixes you can check.
+> Findora AI (https://findorai.com) is an AI search visibility audit for brands. It reads the public pages of a website you submit, checks whether they clearly state what you sell, who it is for, and what it costs, and asks Grok, Gemini, and Perplexity about the brand. It returns findings with evidence quotes and fixes you can check.
 
 Key facts:
 - Name: Findora AI. Website: https://findorai.com. Language: English.
 - Contact: ${CONTACT_EMAIL}
 - Category: AI search visibility audit (answer engine optimization and generative engine optimization).
-- What runs today: a public-page audit and a Grok (xAI) model check.
-- Not tested: ChatGPT, Claude, Perplexity, and Gemini are not queried or monitored.
+- What runs today: a public-page audit and Grok, Gemini, and Perplexity model checks.
+- Not connected: ChatGPT and Claude are not queried or monitored.
 - Not provided: visibility scores, rankings, mention rates, citation rates, or ongoing monitoring.
 - Pricing: Free $0 (one audit). Fix Pack $29.99 one-time (full findings, fixes, acceptance checks). AI Visibility Growth $69.99/month is coming; monitoring is not live yet and checkout is disabled.
 - Findings are labeled Observed, Inferred, or Hypothesis.
@@ -706,7 +706,8 @@ export function renderLlmsFull(): string {
 
 export function renderSitemapXml(): string {
   const urls = INDEXABLE_PATHS.map(
-    (path) => `  <url>\n    <loc>${pageUrl(path)}</loc>\n    <lastmod>${CONTENT_UPDATED}</lastmod>\n  </url>`,
+    (path) =>
+      `  <url>\n    <loc>${pageUrl(path)}</loc>\n    <lastmod>${CONTENT_UPDATED}</lastmod>\n  </url>`,
   ).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }

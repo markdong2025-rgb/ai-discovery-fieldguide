@@ -66,7 +66,9 @@ describe("python audit adapter", () => {
     expect(failed.aiModelReason).toBe("402 spending limit");
     expect(failed.aiNote).toMatch(/refused/);
     const md = toMarkdown(failed, failed.servicePlan ?? [], initialDrafts(failed));
-    expect(md).toMatch(/Grok model check: FAILED/);
+    expect(md).toMatch(/Model checks: FAILED/);
+    expect(md).toMatch(/Grok, Gemini, and Perplexity/);
+    expect(md).toMatch(/ChatGPT and Claude are not connected yet/);
     expect(md).toMatch(/402 spending limit/);
     expect(md).not.toMatch(/No AI assistants/);
   });
@@ -99,8 +101,8 @@ describe("python audit adapter", () => {
     const drafts = initialDrafts(audit);
     expect(drafts.faq).toMatch(/What is Example Domain/);
     const md = toMarkdown(audit, audit.servicePlan ?? [], drafts);
-    expect(md).toMatch(/Grok model check: NOT_EXECUTED/);
-    expect(md).toMatch(/does not test ChatGPT, Claude, Perplexity, or Gemini yet/);
+    expect(md).toMatch(/Model checks: NOT_EXECUTED/);
+    expect(md).toMatch(/ChatGPT and Claude are not connected yet/);
     expect(md).toMatch(/Paid model API budget/);
     expect(md).toMatch(/Findora AI audit/);
     expect(md).toMatch(/pricing/i);

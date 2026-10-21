@@ -4,7 +4,7 @@ Build a functional MVP prototype for an AI Visibility Audit tool.
 
 Target users: anyone with a public website who wants that product understood and discovered. The audit does not guarantee an AI recommendation, mention, or citation.
 
-Live audits call the Python FastAPI service on Fly.io. Set the server env var `WI_API_BASE_URL` (default `https://wi-audit-gomin.fly.dev`). See [Website Intelligence API](#website-intelligence-api). A live audit can include a Grok model check. ChatGPT, Claude, and Perplexity are not queried yet.
+Live audits call the Python FastAPI service on Fly.io. Set the server env var `WI_API_BASE_URL` (default `https://wi-audit-gomin.fly.dev`). See [Website Intelligence API](#website-intelligence-api). A live audit can include Grok, Gemini, and Perplexity model checks. ChatGPT and Claude are not connected yet.
 
 The product must have three main screens:
 
@@ -46,7 +46,7 @@ Technical requirements:
 - Build a working interactive prototype, not just a static landing page.
 - Separate demo mode from real analysis mode.
 - Do not claim real website analysis has occurred unless the website was actually accessed and analyzed.
-- Do not claim that ChatGPT, Claude, or Perplexity has been tested unless an actual test was executed.
+- Do not claim that ChatGPT or Claude has been tested. Grok, Gemini, and Perplexity checks are shown as the service returned them.
 - Keep the architecture simple and suitable for a non-technical founder.
 - Do not add authentication, payment processing, subscriptions, or automatic website publishing in this first iteration. Checkout is a link to the audit API's one-time Stripe Checkout URL. This app does not charge a card or sell a monthly plan.
 
@@ -100,7 +100,7 @@ Clicking the 402 control sends `POST /api/funnel/event` with `{ "name": "upgrade
 
 A 200 audit without `report_access` stays the current full payload (legacy). `report_access.unlocked: false` (or `findings_truncated`) is the free slice: top findings and short quotes render, and impact, fix steps, drafts, and Markdown/JSON export are dropped even if the body still contains them. `report_access.unlocked: true` shows that pack. `account.pro` alone does not lock or unlock.
 
-Demo mode never calls the API. A live audit can include a Grok model check. ChatGPT, Claude, and Perplexity are not queried yet.
+Demo mode never calls the API. A live audit can include Grok, Gemini, and Perplexity model checks. ChatGPT and Claude are not connected yet.
 
 ### Fly preview (this UI only)
 

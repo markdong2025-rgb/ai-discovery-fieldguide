@@ -1,6 +1,6 @@
 import type { Audit, Finding } from "./audit-types";
 import { competitorZone, presentTask } from "./clarity";
-import { GROK_SCOPE_LINE } from "./honesty-copy";
+import { ENGINES_THAT_RAN, GROK_SCOPE_LINE } from "./honesty-copy";
 
 export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, string>) {
   const L: string[] = [];
@@ -11,7 +11,7 @@ export function toMarkdown(a: Audit, plan: Finding[], drafts: Record<string, str
       : `\n> Live website analysis from the Website Intelligence service, ${new Date(a.createdAt).toUTCString()}.\n`,
   );
   if (a.slug) L.push(`> Report id: ${a.slug}\n`);
-  L.push(`> Grok model check: ${a.aiModelTests}. ${GROK_SCOPE_LINE}\n`);
+  L.push(`> Model checks: ${a.aiModelTests}. ${GROK_SCOPE_LINE} ${ENGINES_THAT_RAN}\n`);
   if (a.aiModelReason) L.push(`> Reason: ${a.aiModelReason}\n`);
   L.push(`## Pages accessed`);
   a.pages.forEach((p) =>

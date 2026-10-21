@@ -24,7 +24,7 @@ Frontend status for the Website Intelligence Audit UI. Setup and API request det
 - Priority summary is counts by P0–P3 and severity. There is no 0–100 AI score
 - Marking a task done stores “done by you”. That status is not Verified. Verified still requires a rescan this UI does not run
 - Suggested drafts are labeled as not written to the site
-- A Grok model check is shown as EXECUTED, FAILED, or NOT_EXECUTED. ChatGPT, Claude, and Perplexity are not queried yet. The copy does not guarantee a recommendation, mention, or citation
+- Grok, Gemini, and Perplexity model checks are shown as EXECUTED, FAILED, or NOT_EXECUTED for the engines that ran. ChatGPT and Claude are not connected yet. The copy does not guarantee a recommendation, mention, or citation
 - Demo mode remains the local Ledgerly fixture, banner “Fictional demo”, and it does not call the API
 - A probe `POST` with `competitor_urls` and `http://127.0.0.1` returned HTTP 400 `UnsafeURLError` and did not reject the extra field. No free audit was spent
 
@@ -33,7 +33,7 @@ Frontend status for the Website Intelligence Audit UI. Setup and API request det
 - Production `wi-audit-gomin` does not return `competitor_scans` or `competitive_gaps` yet. A live run that sends `competitor_urls` shows the unavailable state until `0.3.0-competitor-urls` is deployed
 - The client does not invent the 8 dimensions. Rows appear only when `competitive_gaps` is in the response, in the service’s dimension order
 - Rescan verification is not implemented. There is no path that sets a task to Verified
-- Grok model checks can return EXECUTED, FAILED, or NOT_EXECUTED. Ongoing monitoring is not live. Growth checkout stays disabled
+- Grok, Gemini, and Perplexity model checks can return EXECUTED, FAILED, or NOT_EXECUTED. Ongoing monitoring is not live. Growth checkout stays disabled
 - One free completed audit per email. This app does not collect payment
 - Page excerpts are capped at 600 characters and finding quotes at 1,200
 

@@ -10,7 +10,7 @@
  */
 
 export const PROMPT_COLLECTION_METHOD =
-  "Collection method: none. This table is a local sample shell. Prompt, TestRun, and AnswerAnalysis are not available in this UI. No request was sent. This sample is not a live Grok result.";
+  "Collection method: none. This table is a local sample shell. Prompt, TestRun, and AnswerAnalysis are not available in this UI. No request was sent. This sample is not a live model-check result.";
 
 export const PROMPT_ROWS = [
   {

@@ -56,9 +56,13 @@ describe("home", () => {
     );
     expect(screen.getByText(/Findora AI is an AI search visibility audit/)).toBeInTheDocument();
     expect(
-      screen.getByText(/Grok only for now. ChatGPT, Claude, Perplexity, and Gemini are not tested yet/),
+      screen.getByText(
+        /Public-page audit plus Grok, Gemini, and Perplexity model checks. ChatGPT and Claude are not connected yet/,
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByText(/No audit can guarantee an AI mention or citation/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/No audit can guarantee an AI mention or citation/),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/Preview demo/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/AI Discovery/)).not.toBeInTheDocument();
     expect(screen.queryByText(/SaaS/i)).not.toBeInTheDocument();

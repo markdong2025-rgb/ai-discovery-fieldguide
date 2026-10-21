@@ -50,7 +50,11 @@ export const DEFAULT_UNLOCK_COMPARISON: UnlockComparisonRow[] = [
   { item: "Top findings", free: true, paid: true },
   { item: "Short evidence (a URL and a short quote)", free: true, paid: true },
   { item: "A priority label such as High or Medium", free: true, paid: true },
-  { item: "Grok model check status, shown as returned", free: true, paid: true },
+  {
+    item: "Grok, Gemini, and Perplexity model check status, shown as returned",
+    free: true,
+    paid: true,
+  },
   { item: "Full finding list", free: false, paid: true },
   { item: "Full evidence and business impact", free: false, paid: true },
   { item: "Step-by-step changes", free: false, paid: true },
