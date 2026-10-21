@@ -16,7 +16,7 @@ function sampleSectionFromHash(hash: string): SampleSectionId | null {
  * column — intro plus the form card — sets the row height. The shell
  * fills that height and scrolls inside. The form card is not stretched.
  */
-export function HomeSampleDashboard() {
+export function HomeSampleDashboard({ layout = "aside" }: { layout?: "aside" | "below" }) {
   const [section, setSection] = useState<SampleSectionId>("overview");
 
   useEffect(() => {
@@ -30,14 +30,15 @@ export function HomeSampleDashboard() {
     window.history.replaceState(window.history.state, "", next);
   }
 
+  const aside = layout === "aside";
   return (
     <div
-      className="relative min-w-0 lg:overflow-hidden"
+      className={aside ? "relative min-w-0 lg:overflow-hidden" : "relative min-w-0"}
       data-hero-sample=""
       data-nosnippet=""
       aria-label="Sample report with fictional brands"
     >
-      <div className="lg:absolute lg:inset-0 lg:flex lg:min-h-0 lg:flex-col">
+      <div className={aside ? "lg:absolute lg:inset-0 lg:flex lg:min-h-0 lg:flex-col" : "min-w-0"}>
         <SampleReportShell
           section={section}
           heading="h2"

@@ -24,6 +24,10 @@ export const ENGINES_THAT_RAN = "The status is what the service returned for the
 
 export const GROWTH_MONITORING_STAMP = "Coming — monitoring not live yet";
 
+/** Shown when a finished audit's model checks did not execute. Findings stay on the page. */
+export const FINDINGS_KEPT_WHEN_MODELS_FAIL =
+  "Site audit findings are kept. A model-check failure does not remove them.";
+
 export type ModelTestState = {
   /** Service token, uppercased. EXECUTED, FAILED, NOT_EXECUTED, or another token the service sent. */
   status: string;

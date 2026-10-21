@@ -30,7 +30,7 @@ export function pageUrl(path: IndexablePath): string {
 }
 
 export const HERO_SCOPE_LINE =
-  "Public-page audit plus Grok, Gemini, and Perplexity model checks.";
+  "One-time public-page audit plus model replies from Grok, Gemini, and Perplexity — not an ongoing visibility score.";
 
 export const HOME_LEAD =
   "Findora AI is an AI search visibility audit. It checks your public pages for the facts AI answers need and asks Grok, Gemini, and Perplexity about your brand, then gives you fixes you can verify.";
@@ -218,8 +218,7 @@ export const ABOUT_FACTS = [
   },
   {
     term: "What it does not do",
-    detail:
-      "monitor AI answers over time; compute a visibility score or rank; edit your website",
+    detail: "monitor AI answers over time; compute a visibility score or rank; edit your website",
   },
   {
     term: "Pricing",

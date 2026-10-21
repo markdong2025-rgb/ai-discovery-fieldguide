@@ -5,6 +5,7 @@ import { SAMPLE_RATES } from "@/lib/sample-rates";
 import {
   SAMPLE_ASSISTANTS,
   SAMPLE_BRANDS,
+  SAMPLE_META_DESCRIPTION,
   SAMPLE_NAV,
   auditScore,
   brandTotals,
@@ -12,8 +13,10 @@ import {
   mentionBars,
   overviewActions,
   overviewInsights,
+  sampleIndexHead,
   sampleKpis,
   sampleReport,
+  sampleRouteHead,
 } from "@/lib/sample-report";
 
 const root = process.cwd();
@@ -21,6 +24,30 @@ const root = process.cwd();
 function source(path: string) {
   return readFileSync(join(root, path), "utf8");
 }
+
+describe("sample meta", () => {
+  it("says illustrative and not a live audit on every sample head", () => {
+    const heads = [
+      sampleIndexHead().head(),
+      ...SAMPLE_NAV.map((item) => sampleRouteHead(item.label).head()),
+    ];
+    for (const head of heads) {
+      const description = head.meta.find((tag) => "name" in tag && tag.name === "description");
+      const og = head.meta.find((tag) => "property" in tag && tag.property === "og:description");
+      expect(description && "content" in description ? description.content : "").toMatch(
+        /Illustrative sample — not a live audit/,
+      );
+      expect(og && "content" in og ? og.content : "").toMatch(/not a live audit/);
+      expect(og && "content" in og ? og.content : "").toMatch(/[Ii]llustrative/);
+      expect(description && "content" in description ? description.content : "").not.toMatch(
+        /100 answers/,
+      );
+      expect(JSON.stringify(head)).not.toMatch(/ChatGPT|Claude/);
+      expect(JSON.stringify(head)).not.toMatch(/\p{Script=Han}/u);
+    }
+    expect(SAMPLE_META_DESCRIPTION).toMatch(/not monitoring/);
+  });
+});
 
 describe("sampleReport fixture", () => {
   it("keeps one coherent set of counts, rates, gap, groups, and citations", () => {
@@ -97,9 +124,9 @@ describe("sampleReport fixture", () => {
     expect(overviewActions()[2]?.detail).toContain("3 answers");
 
     const bars = mentionBars();
-    expect(
-      bars.find((group) => group.assistant === "Grok")?.bars.map((bar) => bar.height),
-    ).toEqual([56, 32, 24]);
+    expect(bars.find((group) => group.assistant === "Grok")?.bars.map((bar) => bar.height)).toEqual(
+      [56, 32, 24],
+    );
     const gemini = bars.find((group) => group.assistant === "Gemini");
     expect(gemini?.bars.find((bar) => bar.id === "northwind")?.height).toBe(32);
     expect(gemini?.bars.find((bar) => bar.id === "harbor")?.height).toBe(40);

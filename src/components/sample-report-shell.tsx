@@ -6,6 +6,7 @@ import {
   SAMPLE_DISCLOSURE,
   SAMPLE_LIVE_CONTRAST,
   SAMPLE_NAV,
+  SAMPLE_TAB_FOOTNOTE,
   auditScore,
   brandTotals,
   chartSummary,
@@ -235,6 +236,9 @@ function KpiGrid({ sub }: { sub: "h2" | "h3" }) {
   const kpis = sampleKpis();
   return (
     <div className="@container min-w-0">
+      <p className="mb-2 text-[11px] font-medium leading-snug text-[#6d698c]">
+        Illustration only. Not a live share of voice.
+      </p>
       <div className="grid auto-rows-fr grid-cols-2 items-stretch gap-2 @min-[36rem]:grid-cols-4">
         {kpis.map((kpi) => (
           <KpiCard key={kpi.id} kpi={kpi} sub={sub} />
@@ -287,8 +291,8 @@ function MentionChart({ sub, compact = false }: { sub: "h2" | "h3"; compact?: bo
         ))}
       </div>
       <p className="mt-2 text-[11px] leading-relaxed text-[#6d698c]">
-        Mention rate by assistant, out of {sampleReport.perAssistant} answers each. {chartSummary()}
-        .
+        Illustration only, out of {sampleReport.perAssistant} designed answers each. A live audit
+        asks about 3 prompts per engine and does not return these rates. {chartSummary()}.
       </p>
     </div>
   );
@@ -519,8 +523,8 @@ function CompetitorsBody({ sub }: { sub: "h2" | "h3" }) {
       <MentionChart sub={sub} />
       <p className="text-sm leading-relaxed text-[#5c5878]">
         On Gemini, Harbor is named in {geminiLead.harbor.mentions} of {sampleReport.perAssistant}{" "}
-        answers and Northwind in {geminiLead.northwind.mentions} of {sampleReport.perAssistant}. That
-        is the assistant where Harbor leads.
+        answers and Northwind in {geminiLead.northwind.mentions} of {sampleReport.perAssistant}.
+        That is the assistant where Harbor leads.
       </p>
     </div>
   );
@@ -738,6 +742,7 @@ export function SampleReportShell({
       {...(onSelectSection ? { onSelectSection } : {})}
       meta={sampleMetaLine()}
       lede={sectionLede(section)}
+      navFootnote={SAMPLE_TAB_FOOTNOTE}
       sampleLayout={inline ? "inline" : variant}
       tabIdPrefix="sample-tab"
       {...(inline ? { panelId: "sample-panel" } : {})}
