@@ -18,6 +18,8 @@ import type { MonitoringRunsResponse, MonitoringTriggerResult } from "./monitori
  * an allowlisted site, does not get that header. Manual samples for any
  * other host are refused before a request is sent.
  * A bare email is not an access token.
+ * HTTP 429 `spend_breaker` is returned as `{ ok: false, code: "spend_breaker" }`.
+ * No run is inserted. Any other 429 stays the weekly-cap or API message.
  */
 function internalToken(): string | undefined {
   const value = process.env["INTERNAL_TOKEN"];

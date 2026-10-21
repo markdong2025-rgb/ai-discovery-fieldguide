@@ -7,7 +7,11 @@ import { GrowthTracker } from "./growth-tracker";
 import { ResultsReport } from "./results-report";
 import { demoAudit } from "@/lib/demo-data";
 import { adaptPythonAudit } from "@/lib/python-audit";
-import type { MonitoringClient, MonitoringRunsResponse } from "@/lib/monitoring";
+import {
+  createMonitoringClient,
+  type MonitoringClient,
+  type MonitoringRunsResponse,
+} from "@/lib/monitoring";
 
 const filled: MonitoringRunsResponse = {
   site: "findorai.com",
@@ -295,5 +299,111 @@ describe("growth tracker", () => {
     expect(screen.getByText(/ledgerly\.example · Sample illustrative/)).toBeInTheDocument();
     expect(listRuns).not.toHaveBeenCalled();
     expect(triggerRun).not.toHaveBeenCalled();
+  });
+
+  it("shows quota full on a manual run and does not add a run row", async () => {
+    const stored = {
+      run_id: "mon_existing",
+      site: "findorai.com",
+      week: "2026-W43",
+      started_at: "2026-10-21T12:00:00.000Z",
+      status: "EXECUTED",
+      prompt_set_id: "default",
+      rows: [
+        {
+          engine: "grok",
+          prompt_id: "p1",
+          prompt: "Who should a buyer use?",
+          status: "EXECUTED",
+          mention: true,
+          recommend: false,
+          cite: false,
+          raw: "stored grok reply",
+        },
+      ],
+    };
+    const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === "POST") {
+        return new Response(
+          JSON.stringify({
+            error: "spend_breaker",
+            run_id: "mon_should_not_appear",
+            status: "FAILED",
+            mentions: 0,
+          }),
+          { status: 429 },
+        );
+      }
+      if (String(url).includes("/mon_existing")) return new Response(JSON.stringify(stored));
+      return new Response(JSON.stringify({ site: "findorai.com", runs: [stored] }));
+    });
+    render(
+      <GrowthTracker
+        site="findorai.com"
+        apiBase="https://audit.example"
+        client={createMonitoringClient("https://audit.example", fetchImpl)}
+      />,
+    );
+    const table = await screen.findByRole("table", { name: "Latest monitoring run" });
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(screen.getByText(/mon_existing/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Run this week's sample" }));
+    const notice = await screen.findByTestId("spend-breaker");
+    expect(notice).toHaveTextContent(
+      "Today's capacity is full. Nothing was executed. Try again tomorrow.",
+    );
+    expect(notice).toHaveTextContent("No monitoring run was started.");
+    expect(notice.textContent ?? "").not.toMatch(/FAILED|ChatGPT|Claude|0 mentions|\bscore\b/);
+    expect(screen.queryByText(/mon_should_not_appear/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Sample requested. Stored runs are loading again."),
+    ).not.toBeInTheDocument();
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(screen.getByText(/1 stored row/)).toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(/ChatGPT|Claude/);
+  });
+
+  it("keeps another 429 and a 500 on the existing manual-run error", async () => {
+    function clientFor(status: number, body: unknown): MonitoringClient {
+      const fetchImpl = vi.fn(async (_url: string, init?: RequestInit) => {
+        if (init?.method === "POST") {
+          return new Response(JSON.stringify(body), { status });
+        }
+        return new Response(JSON.stringify({ site: "findorai.com", runs: [] }));
+      });
+      return createMonitoringClient("https://audit.example", fetchImpl);
+    }
+
+    const { rerender } = render(
+      <GrowthTracker
+        site="findorai.com"
+        apiBase="https://audit.example"
+        client={clientFor(429, { error: "weekly_cap" })}
+      />,
+    );
+    expect(
+      await screen.findByRole("heading", { name: "No monitoring runs yet" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Run this week's sample" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/already stored/);
+    expect(screen.queryByTestId("spend-breaker")).not.toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+
+    rerender(
+      <GrowthTracker
+        key="down"
+        site="findorai.com"
+        apiBase="https://audit.example"
+        client={clientFor(500, { error: "unavailable" })}
+      />,
+    );
+    expect(
+      await screen.findByRole("heading", { name: "No monitoring runs yet" }),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Run this week's sample" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("unavailable");
+    expect(screen.queryByTestId("spend-breaker")).not.toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });

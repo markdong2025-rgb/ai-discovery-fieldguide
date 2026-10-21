@@ -1,13 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
-import {
-  CheckPlanCard,
-  EntryCheckForm,
-  JourneyError,
-  auditStageLabel,
-  AUDIT_PROGRESS_STAGES,
-} from "@/components/entry-mode";
+import { LiveFreeAuditFlow } from "@/components/free-audit-flow";
 import {
   HomeBenefits,
   HomeClose,
@@ -18,20 +10,8 @@ import {
 } from "@/components/home-landing";
 import { HomeDefinition, HomeFaq } from "@/components/home-seo";
 import { HomeIntro } from "@/components/product-clarity";
-import { FreeExhaustedBanner } from "@/components/upgrade-cta";
-import { runAudit } from "@/lib/audit.functions";
 import { saveAccessToken, saveAudit } from "@/lib/audit-store";
-import {
-  diagnosisRequest,
-  saveCheckDesign,
-  toCheckDesign,
-  type CheckDesign,
-  type CheckDesignDraft,
-} from "@/lib/check-design";
 import { demoAudit } from "@/lib/demo-data";
-import { sendCheckDesignStart, sendCheckPlanView } from "@/lib/funnel";
-import { auditApiBase } from "@/lib/api-base";
-import { checkoutHref, type UpgradeOffer } from "@/lib/python-audit";
 import { indexableRouteHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
@@ -41,54 +21,6 @@ export const Route = createFileRoute("/")({
 
 function InputPage() {
   const nav = useNavigate();
-  const audit = useServerFn(runAudit);
-  const [phase, setPhase] = useState<"edit" | "designed">("edit");
-  const [design, setDesign] = useState<CheckDesign | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [stage, setStage] = useState(0);
-  const [error, setError] = useState<string | null>(null);
-  const [upgrade, setUpgrade] = useState<(UpgradeOffer & { message: string }) | null>(null);
-  const payHref = upgrade ? checkoutHref(upgrade) : undefined;
-
-  function handleDesign(draft: CheckDesignDraft) {
-    const next = toCheckDesign(draft);
-    saveCheckDesign(next);
-    setDesign(next);
-    setPhase("designed");
-    setError(null);
-    setUpgrade(null);
-    const apiBase = auditApiBase();
-    sendCheckDesignStart(apiBase);
-    sendCheckPlanView(apiBase);
-  }
-
-  async function runDiagnosis() {
-    if (!design || loading) return;
-    setError(null);
-    setUpgrade(null);
-    setLoading(true);
-    setStage(0);
-    const timer = setInterval(
-      () => setStage((s) => Math.min(s + 1, AUDIT_PROGRESS_STAGES.length - 1)),
-      2200,
-    );
-    try {
-      // Public-page diagnosis only. Industry stays on the check design.
-      const result = await audit({ data: diagnosisRequest(design) });
-      if (!result.ok) {
-        setUpgrade({ message: result.message, ...result.upgrade });
-        return;
-      }
-      saveAudit(result.audit);
-      if (result.accessToken) saveAccessToken(result.accessToken);
-      nav({ to: "/results" });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "The audit failed. No analysis was performed.");
-    } finally {
-      clearInterval(timer);
-      setLoading(false);
-    }
-  }
 
   function loadDemo() {
     saveAudit(demoAudit());
@@ -101,33 +33,13 @@ function InputPage() {
         <HomeFirstScreen
           copy={<HomeIntro />}
           check={
-            <>
-              {phase === "designed" && design ? (
-                <CheckPlanCard
-                  design={design}
-                  busy={loading}
-                  stage={auditStageLabel(stage)}
-                  onRun={runDiagnosis}
-                  onEdit={() => {
-                    if (!loading) setPhase("edit");
-                  }}
-                />
-              ) : (
-                <EntryCheckForm busy={loading} initial={design} onDesign={handleDesign} />
-              )}
-              {error ? <JourneyError message={error} /> : null}
-              {upgrade && (
-                <FreeExhaustedBanner
-                  apiBase={auditApiBase()}
-                  message={upgrade.message}
-                  note={upgrade.note}
-                  label={upgrade.label}
-                  {...(payHref ? { checkoutUrl: payHref } : {})}
-                  {...(upgrade.priceDisplay ? { priceDisplay: upgrade.priceDisplay } : {})}
-                  {...(design?.email ? { sessionEmail: design.email } : {})}
-                />
-              )}
-            </>
+            <LiveFreeAuditFlow
+              onFinished={(result) => {
+                saveAudit(result.audit);
+                if (result.accessToken) saveAccessToken(result.accessToken);
+                nav({ to: "/results" });
+              }}
+            />
           }
         />
         <HomeSampleSection />

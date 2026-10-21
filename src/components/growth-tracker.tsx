@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { SpendBreakerNotice } from "@/components/spend-breaker-notice";
 import { MODEL_REPLY_NOT_SCORE } from "@/lib/honesty-copy";
 import { listMonitoringRuns, triggerMonitoringSample } from "@/lib/monitoring.functions";
 import {
   formatStamp,
+  MonitoringRequestError,
   trackerTable,
   type MonitoringClient,
   type MonitoringRunsResponse,
   type TrackerTable,
 } from "@/lib/monitoring";
+import { isSpendBreakerError } from "@/lib/spend-breaker";
 
 export type TrackerFocus = "mention" | "recommend" | "cite";
 
@@ -64,12 +67,12 @@ function LiveGrowthTracker({
     () => ({
       listRuns: (value) =>
         listRef.current({ data: value }).then((result) => {
-          if (!result.ok) throw new Error(result.message);
+          if (!result.ok) throw monitoringCallError(result.message, result.code);
           return result.data;
         }),
       triggerRun: (value) =>
         triggerRef.current({ data: value }).then((result) => {
-          if (!result.ok) throw new Error(result.message);
+          if (!result.ok) throw monitoringCallError(result.message, result.code);
           return result.data;
         }),
     }),
@@ -93,10 +96,12 @@ function GrowthTrackerView({
   const [phase, setPhase] = useState<
     | { status: "loading" }
     | { status: "error"; message: string }
+    | { status: "quota" }
     | { status: "ready"; table: TrackerTable | null }
   >({ status: "loading" });
   const [triggerNote, setTriggerNote] = useState<string | null>(null);
   const [triggerError, setTriggerError] = useState<string | null>(null);
+  const [triggerQuota, setTriggerQuota] = useState(false);
   const [triggering, setTriggering] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -117,6 +122,10 @@ function GrowthTrackerView({
       })
       .catch((error: unknown) => {
         if (cancelled) return;
+        if (isSpendBreakerError(error)) {
+          setPhase({ status: "quota" });
+          return;
+        }
         setPhase({
           status: "error",
           message: error instanceof Error ? error.message : "Monitoring runs could not be loaded.",
@@ -132,14 +141,19 @@ function GrowthTrackerView({
     setTriggering(true);
     setTriggerError(null);
     setTriggerNote(null);
+    setTriggerQuota(false);
     try {
       await client.triggerRun(site);
       setTriggerNote("Sample requested. Stored runs are loading again.");
       setReloadKey((value) => value + 1);
     } catch (error: unknown) {
-      setTriggerError(
-        error instanceof Error ? error.message : "The monitoring sample could not be sent.",
-      );
+      if (isSpendBreakerError(error)) {
+        setTriggerQuota(true);
+      } else {
+        setTriggerError(
+          error instanceof Error ? error.message : "The monitoring sample could not be sent.",
+        );
+      }
     } finally {
       setTriggering(false);
     }
@@ -167,6 +181,8 @@ function GrowthTrackerView({
           {phase.message}
         </p>
       ) : null}
+
+      {phase.status === "quota" ? <SpendBreakerNotice scope="monitoring" /> : null}
 
       {phase.status === "ready" && phase.table == null ? (
         <div role="status" className="rounded-xl border border-dashed border-[#e6e3f5] p-4">
@@ -265,6 +281,11 @@ function GrowthTrackerView({
             {triggerNote}
           </p>
         ) : null}
+        {triggerQuota ? (
+          <div className="mt-2">
+            <SpendBreakerNotice scope="monitoring" />
+          </div>
+        ) : null}
         {triggerError ? (
           <p role="alert" className="mt-2 text-sm text-[#3c3758]">
             {triggerError}
@@ -299,6 +320,11 @@ function RunFrame({ table, children }: { table: TrackerTable; children: ReactNod
       {children}
     </section>
   );
+}
+
+function monitoringCallError(message: string, code?: string): Error {
+  if (code === "spend_breaker") return new MonitoringRequestError(429, message, code);
+  return new Error(message);
 }
 
 function SignalHead({ label, active }: { label: string; active: boolean }) {

@@ -9,6 +9,7 @@ import {
   parseMonitoringProxyInput,
   runGuardedMonitoring,
 } from "./monitoring-guard";
+import { runMonitoringProxy } from "./monitoring.functions";
 import {
   canonicalEngine,
   createMonitoringClient,
@@ -346,6 +347,45 @@ describe("monitoring contract", () => {
     ).rejects.toThrow(/refused this sample \(unauthorized\)/);
   });
 
+  it("treats spend_breaker as today's capacity and does not accept a run id", async () => {
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            error: "spend_breaker",
+            run_id: "mon_should_not_stick",
+            status: "FAILED",
+            mentions: 0,
+          }),
+          { status: 429 },
+        ),
+    );
+    await expect(
+      triggerMonitoringRun("https://wi-audit-gomin-preview.fly.dev", "findorai.com", fetchImpl),
+    ).rejects.toMatchObject({
+      name: "MonitoringRequestError",
+      status: 429,
+      code: "spend_breaker",
+      message: "Today's capacity is full. Nothing was executed. Try again tomorrow.",
+    });
+    await expect(
+      fetchMonitoringRuns("https://wi-audit-gomin-preview.fly.dev", "findorai.com", fetchImpl),
+    ).rejects.toMatchObject({ code: "spend_breaker" });
+  });
+
+  it("keeps another 429 and a 500 on the existing monitoring error", async () => {
+    const weekly = vi.fn(
+      async () => new Response(JSON.stringify({ error: "weekly_cap" }), { status: 429 }),
+    );
+    await expect(
+      triggerMonitoringRun("https://wi-audit-gomin-preview.fly.dev", "findorai.com", weekly),
+    ).rejects.toThrow(/already stored/);
+    const down = vi.fn(async () => new Response("nope", { status: 500 }));
+    await expect(
+      triggerMonitoringRun("https://wi-audit-gomin-preview.fly.dev", "findorai.com", down),
+    ).rejects.toThrow(/Monitoring sample returned HTTP 500/);
+  });
+
   it("states the weekly cap when the API only sends that code", async () => {
     const fetchImpl = vi.fn(
       async () => new Response(JSON.stringify({ error: "weekly_cap" }), { status: 429 }),
@@ -606,5 +646,69 @@ describe("monitoring proxy lock", () => {
     const body = JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body)) as { site: string };
     expect(body.site).toBe("other.example");
     expect(JSON.stringify(fetchImpl.mock.calls[0]?.[1])).not.toContain(access);
+  });
+
+  it("returns spend_breaker from the server proxy and does not invent a run", async () => {
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ error: "spend_breaker", run_id: "mon_nope" }), {
+          status: 429,
+        }),
+    );
+    const guarded = await runGuardedMonitoring(
+      "sample",
+      { site: "findorai.com" },
+      {
+        apiBase: "https://wi-audit-gomin-preview.fly.dev",
+        fetchImpl,
+        allowlistRaw: undefined,
+        internalToken: secret,
+      },
+    );
+    expect(guarded.ok).toBe(false);
+    if (guarded.ok || guarded.code !== "spend_breaker") throw new Error("expected spend_breaker");
+    expect(guarded.message).toMatch(/Nothing was executed/);
+    expect(JSON.stringify(guarded)).not.toContain("mon_nope");
+
+    const proxied = await runMonitoringProxy("sample", { site: "findorai.com" }, fetchImpl);
+    expect(proxied.ok).toBe(false);
+    if (proxied.ok || proxied.code !== "spend_breaker") throw new Error("expected spend_breaker");
+    expect(proxied).not.toHaveProperty("data");
+  });
+
+  it("keeps a non-breaker 429 and a 500 as the existing proxy error", async () => {
+    const options = {
+      apiBase: "https://wi-audit-gomin-preview.fly.dev",
+      allowlistRaw: undefined,
+      internalToken: secret,
+    };
+    const weekly = await runGuardedMonitoring(
+      "sample",
+      { site: "findorai.com" },
+      {
+        ...options,
+        fetchImpl: async () =>
+          new Response(JSON.stringify({ error: "weekly_cap" }), { status: 429 }),
+      },
+    );
+    expect(weekly.ok).toBe(false);
+    if (!weekly.ok) {
+      expect(weekly.code).toBeUndefined();
+      expect(weekly.message).toMatch(/already stored/);
+    }
+    const down = await runGuardedMonitoring(
+      "sample",
+      { site: "findorai.com" },
+      {
+        ...options,
+        fetchImpl: async () =>
+          new Response(JSON.stringify({ error: "unavailable" }), { status: 500 }),
+      },
+    );
+    expect(down.ok).toBe(false);
+    if (!down.ok) {
+      expect(down.code).toBeUndefined();
+      expect(down.message).toBe("unavailable");
+    }
   });
 });
