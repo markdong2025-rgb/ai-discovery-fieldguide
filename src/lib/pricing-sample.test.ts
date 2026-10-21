@@ -17,6 +17,10 @@ describe("pricing sample constants", () => {
     expect(coming?.features).toContain("Not a one-shot Grok, Gemini, and Perplexity check");
     expect(coming?.label).toBe("Coming — monitoring not live yet");
     expect(coming?.button).toBe("Coming");
+    const fixPack = PRICING_TIERS.find((tier) => tier.id === "fix-pack");
+    expect(fixPack?.features).toContain("Full findings · suggested fixes · acceptance criteria");
+    expect(fixPack?.features.join("\n")).not.toMatch(/Fix pack and acceptance checks/);
+    expect(fixPack?.price).toBe("$29.99");
     expect(existsSync(join(process.cwd(), "src/lib/observation-window.ts"))).toBe(false);
     const source = readFileSync(join(process.cwd(), "src/lib/pricing-sample.ts"), "utf8");
     expect(source).not.toMatch(/\$70|\$79|Starter|\/ month/);

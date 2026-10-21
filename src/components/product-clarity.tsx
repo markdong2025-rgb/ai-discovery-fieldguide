@@ -17,7 +17,7 @@ import {
   SeverityBadge,
   StatusBadge,
 } from "@/components/audit-ui";
-import { HERO_SCOPE_LINE, HOME_LEAD, HOME_LIMITS } from "@/lib/public-copy";
+import { HERO_SCOPE_LINE, HOME_BULLETS, HOME_LEAD, HOME_LIMITS } from "@/lib/public-copy";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/seo";
 
 const SNAPSHOT: Status[] = ["verified", "hypothesis", "unverified"];
@@ -91,11 +91,7 @@ export function CompetitorUrlField({
   );
 }
 
-const WHAT_RUNS = [
-  "Read public pages on a URL you submit",
-  "Show evidence you can open and check",
-  "List fixes and acceptance checks in the Fix Pack",
-] as const;
+const WHAT_RUNS = HOME_BULLETS;
 
 export function HomeIntro() {
   return (
