@@ -103,8 +103,8 @@ export function ReportShell<T extends string>({
       {...(sampleLayout ? { "data-sample-layout": sampleLayout } : {})}
       className={
         embedded
-          ? "flex flex-col overflow-hidden rounded-3xl border border-[#e6e3f5] bg-white shadow-[0_30px_80px_-42px_rgba(67,56,202,0.45)] lg:h-full lg:min-h-0"
-          : "overflow-hidden rounded-3xl border border-[#e6e3f5] bg-white shadow-[0_30px_80px_-42px_rgba(67,56,202,0.45)]"
+          ? "flex min-w-0 max-w-full flex-col overflow-hidden rounded-3xl border border-[#e6e3f5] bg-white shadow-[0_30px_80px_-42px_rgba(67,56,202,0.45)] lg:h-full lg:min-h-0"
+          : "min-w-0 max-w-full overflow-hidden rounded-3xl border border-[#e6e3f5] bg-white shadow-[0_30px_80px_-42px_rgba(67,56,202,0.45)]"
       }
     >
       <p className="shrink-0 bg-[#efeaff] px-4 py-2 text-xs font-medium text-[#4338ca]">
@@ -113,11 +113,11 @@ export function ReportShell<T extends string>({
       <div
         className={
           embedded
-            ? "grid md:grid-cols-[11rem_minmax(0,1fr)] lg:min-h-0 lg:flex-1"
-            : "grid md:grid-cols-[11rem_minmax(0,1fr)]"
+            ? "grid min-w-0 max-w-full md:grid-cols-[11rem_minmax(0,1fr)] lg:min-h-0 lg:flex-1"
+            : "grid min-w-0 max-w-full md:grid-cols-[11rem_minmax(0,1fr)]"
         }
       >
-        <div className="border-b border-[#eeeaf8] bg-[#fcfbff] p-3 md:overflow-y-auto md:border-b-0 md:border-r">
+        <div className="min-w-0 border-b border-[#eeeaf8] bg-[#fcfbff] p-3 md:overflow-y-auto md:border-b-0 md:border-r">
           <p className="flex items-center gap-1.5 px-2 text-xs font-semibold text-[#1b1733]">
             <span className="text-[#5347f5]" aria-hidden="true">
               ✦
@@ -147,10 +147,7 @@ export function ReportShell<T extends string>({
                       onClick={() => onSelectSection(item.id)}
                       className={tabClass(current)}
                     >
-                      <TabLabel
-                        label={item.label}
-                        {...(item.badge ? { badge: item.badge } : {})}
-                      />
+                      <TabLabel label={item.label} {...(item.badge ? { badge: item.badge } : {})} />
                     </button>
                   );
                 })}
@@ -178,23 +175,36 @@ export function ReportShell<T extends string>({
             )}
           </nav>
         </div>
-        <div className={embedded ? "flex flex-col p-4 lg:min-h-0" : "space-y-4 p-4 sm:p-6"}>
-          <header className={embedded ? "shrink-0" : undefined}>
-            <div className="flex items-start justify-between gap-3">
-              <Heading level={heading} className={titleClass}>
+        <div
+          data-report-pane=""
+          className={
+            embedded
+              ? "@container/report-pane flex min-w-0 max-w-full flex-col break-words px-4 py-4 lg:min-h-0"
+              : "@container/report-pane min-w-0 max-w-full space-y-4 break-words px-4 py-4 sm:px-6 sm:py-6"
+          }
+        >
+          <header className={embedded ? "min-w-0 shrink-0" : "min-w-0"}>
+            <div className="flex min-w-0 items-start justify-between gap-3">
+              <Heading level={heading} className={`${titleClass} min-w-0 break-words`}>
                 {title}
               </Heading>
               {headerAside}
             </div>
-            {meta ? <p className="mt-1 text-xs text-[#6d698c]">{meta}</p> : null}
-            {lede ? <p className="mt-2 text-sm leading-relaxed text-[#5c5878]">{lede}</p> : null}
+            {meta ? <p className="mt-1 break-words text-xs text-[#6d698c]">{meta}</p> : null}
+            {lede ? (
+              <p className="mt-2 break-words text-sm leading-relaxed text-[#5c5878]">{lede}</p>
+            ) : null}
           </header>
           <div
             id={panelId}
             role={buttons ? "tabpanel" : undefined}
             aria-labelledby={buttons ? `${tabIdPrefix}-${section}` : undefined}
             data-testid={panelTestId}
-            className={embedded ? "mt-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto" : undefined}
+            className={
+              embedded
+                ? "mt-3 min-w-0 max-w-full lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
+                : "min-w-0 max-w-full"
+            }
           >
             {children}
           </div>

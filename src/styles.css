@@ -168,6 +168,32 @@
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-ring) 18%, transparent);
   }
 }
+/*
+ * Prompt detail rows are a card list when the report pane is narrow
+ * (phones at 390 and 430, and any pane that itself is ≤430px wide).
+ * Wider panes keep the table. Cards stay hidden until one of these matches,
+ * so a desktop sample page does not lose the table.
+ */
+.report-prompt-cards {
+  display: none;
+}
+@media (max-width: 430px) {
+  .report-prompt-cards {
+    display: block;
+  }
+  .report-prompt-table {
+    display: none;
+  }
+}
+@container report-pane (max-width: 430px) {
+  .report-prompt-cards {
+    display: block;
+  }
+  .report-prompt-table {
+    display: none;
+  }
+}
+
 @utility eyebrow {
   font-family: var(--font-mono);
   font-size: 0.7rem;
