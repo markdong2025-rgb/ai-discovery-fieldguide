@@ -10,12 +10,19 @@ import {
 } from "@/components/audit-ui";
 import { TaskCard } from "@/components/product-clarity";
 import { LockedReport, RescanWaitlist, UnlockComparison } from "@/components/report-boundary";
-import { loadDrafts, loadTaskProgress, saveDrafts, saveTaskProgress } from "@/lib/audit-store";
+import {
+  accessTokenForSlug,
+  loadDrafts,
+  loadTaskProgress,
+  saveDrafts,
+  saveTaskProgress,
+} from "@/lib/audit-store";
 import type { Audit, TaskProgress } from "@/lib/audit-types";
 import { freeCapState } from "@/lib/free-findings";
 import { initialDrafts } from "@/lib/plan";
 import { download, toMarkdown } from "@/lib/report";
 import { canExportReport, isFreeReport, planItems } from "@/lib/report-access";
+import { exportRouteMissing, fetchReportExport, ReportHttpError } from "@/lib/report-hydrate";
 
 /** Live Action Plan tab. Locked Fix Pack, or the unlocked steps. No sample rates. */
 export function ActionPlanPanel({ audit, apiBase }: { audit: Audit; apiBase: string }) {
@@ -81,6 +88,45 @@ function UnlockedPlan({ audit, apiBase }: { audit: Audit; apiBase: string }) {
     toast.success(label);
   };
   const host = new URL(audit.origin).hostname;
+  const localExport = (format: "json" | "md") => {
+    if (format === "json") {
+      download(
+        `website-intelligence-${host}.json`,
+        JSON.stringify({ audit, plan, drafts }, null, 2),
+        "application/json",
+      );
+      return;
+    }
+    download(`website-intelligence-${host}.md`, md());
+  };
+  const exportFile = async (format: "json" | "md") => {
+    const token = audit.mode === "live" && audit.slug ? accessTokenForSlug(audit.slug) : undefined;
+    if (token && audit.slug) {
+      try {
+        const file = await fetchReportExport(apiBase, {
+          slug: audit.slug,
+          format,
+          accessToken: token,
+        });
+        const name =
+          format === "json"
+            ? `website-intelligence-${host}.json`
+            : `website-intelligence-${host}.md`;
+        download(name, file.body, file.contentType);
+        return;
+      } catch (caught) {
+        if (caught instanceof ReportHttpError && exportRouteMissing(caught.status)) {
+          localExport(format);
+          return;
+        }
+        toast.error(
+          caught instanceof Error ? caught.message : "Export was refused. No file was saved.",
+        );
+        return;
+      }
+    }
+    localExport(format);
+  };
   const fixes = plan.filter((item) => !item.notExecuted);
   const disclosures = plan.filter((item) => item.notExecuted);
   const used = new Set(fixes.map((item) => item.draft).filter(Boolean));
@@ -111,22 +157,10 @@ function UnlockedPlan({ audit, apiBase }: { audit: Audit; apiBase: string }) {
             >
               Copy report
             </button>
-            <button
-              className="btn btn-outline"
-              onClick={() =>
-                download(
-                  `website-intelligence-${host}.json`,
-                  JSON.stringify({ audit, plan, drafts }, null, 2),
-                  "application/json",
-                )
-              }
-            >
+            <button className="btn btn-outline" onClick={() => void exportFile("json")}>
               Export JSON
             </button>
-            <button
-              className="btn btn-primary"
-              onClick={() => download(`website-intelligence-${host}.md`, md())}
-            >
+            <button className="btn btn-primary" onClick={() => void exportFile("md")}>
               Export Markdown
             </button>
           </div>
