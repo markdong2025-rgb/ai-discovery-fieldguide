@@ -7,6 +7,12 @@
 export const GROK_SCOPE_LINE =
   "Findora AI runs a public-page audit and a Grok (xAI) model check. It does not test ChatGPT, Claude, Perplexity, or Gemini yet.";
 
+/** A Grok reply is evidence of that reply. It is not a visibility score. */
+export const MODEL_REPLY_NOT_SCORE = "Model replies are not a visibility score.";
+
+/** Top bar on a live report. Same slot as the sample disclosure, different claim. */
+export const LIVE_REPORT_DISCLOSURE = `Live report. ${MODEL_REPLY_NOT_SCORE}`;
+
 /** Sample shells are illustrations. They are not the live Grok result for a paid audit. */
 export const SAMPLE_NOT_GROK_RESULT = "This sample is not a live Grok result.";
 

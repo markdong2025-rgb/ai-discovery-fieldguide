@@ -39,5 +39,9 @@ function PlanRoute() {
     ) : null;
   }
   if (!audit) return <EmptyState {...(error ? { detail: error } : {})} />;
-  return <PlanReport audit={audit} apiBase={auditApiBase()} />;
+  return (
+    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <PlanReport audit={audit} apiBase={auditApiBase()} />
+    </main>
+  );
 }

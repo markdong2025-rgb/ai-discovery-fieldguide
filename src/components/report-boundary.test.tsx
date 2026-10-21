@@ -167,9 +167,10 @@ describe("free sliced report", () => {
     );
     expect(screen.getByRole("table", { name: "Free report and full report" })).toBeInTheDocument();
     expect(screen.getByText("Operator sign-off")).toBeInTheDocument();
+    expect(screen.getByText("+3 more in Fix Pack · $9.99")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "3 more findings are in the full report. That text is not in this free view.",
+        "Action steps, locations, acceptance checks, and drafts stay in the Fix Pack.",
       ),
     ).toBeInTheDocument();
     expect(screen.getByText(/Free summary line only/)).toBeInTheDocument();

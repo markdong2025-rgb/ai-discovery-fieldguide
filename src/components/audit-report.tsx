@@ -1,4 +1,5 @@
 import type { Check, Finding, PageResult, ServiceFinding } from "@/lib/audit-types";
+import { selectFreeFindings } from "@/lib/free-findings";
 import { orderedServiceFindings } from "@/lib/python-audit";
 import {
   EvidenceList,
@@ -54,13 +55,16 @@ export function PagesAccessed({ pages }: { pages: PageResult[] }) {
 export function FindingsPanel({
   findings,
   variant = "full",
+  moreLine,
 }: {
   findings: ServiceFinding[];
   variant?: "free" | "full";
+  /** "+N more in Fix Pack · $price" under a free list. Omitted when nothing is locked. */
+  moreLine?: string;
 }) {
-  const rows = orderedServiceFindings(findings);
-  if (!rows.length) return null;
   const free = variant === "free";
+  const rows = free ? selectFreeFindings(findings) : orderedServiceFindings(findings);
+  if (!rows.length && !moreLine) return null;
   return (
     <section className="space-y-3">
       <div>
@@ -76,7 +80,8 @@ export function FindingsPanel({
           </div>
         )}
       </div>
-      <ol className="space-y-3">
+      {rows.length > 0 ? (
+      <ol className="space-y-3" data-testid="findings-list">
         {rows.map((f) => (
           <li key={f.id} className="card p-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -99,6 +104,12 @@ export function FindingsPanel({
           </li>
         ))}
       </ol>
+      ) : null}
+      {moreLine ? (
+        <p className="text-sm font-medium" data-testid="fix-pack-more">
+          {moreLine}
+        </p>
+      ) : null}
     </section>
   );
 }

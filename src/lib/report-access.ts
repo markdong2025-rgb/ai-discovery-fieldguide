@@ -85,6 +85,26 @@ function num(v: unknown): number | undefined {
   return Math.floor(v);
 }
 
+/**
+ * `actions_locked` is either a boolean or `{ count, note }` on 0.2.11-free-cap.
+ * A number is only a count and does not by itself mark the report truncated.
+ */
+function readActionsLocked(value: unknown): { locked: boolean; count?: number; note?: string } {
+  if (value === true) return { locked: true };
+  if (typeof value === "number") {
+    const count = num(value);
+    return count === undefined ? { locked: false } : { locked: false, count };
+  }
+  if (!isRecord(value)) return { locked: false };
+  const count = num(value["count"]);
+  const note = str(value["note"]);
+  return {
+    locked: true,
+    ...(count !== undefined ? { count } : {}),
+    ...(note ? { note } : {}),
+  };
+}
+
 /** One dollar price. A pair, or a monthly price, is not a checkout arm. */
 export function singlePriceDisplay(raw: unknown): string | undefined {
   if (
@@ -201,7 +221,8 @@ function detectTier(
   const truncated =
     body["findings_truncated"] === true ||
     block?.["truncated"] === true ||
-    block?.["actions_locked"] === true;
+    readActionsLocked(block?.["actions_locked"]).locked ||
+    readActionsLocked(body["actions_locked"]).locked;
   const hasSignal =
     unlockedFlag !== undefined ||
     tierRaw !== "" ||
@@ -243,6 +264,19 @@ export function readReportAccess(payload: unknown): ReportAccess {
     readCheckoutOffer(payload["upgrade"], payload);
   const findingsShown = num(block?.["findings_shown"] ?? payload["findings_shown"]);
   const findingsTotal = num(block?.["findings_total"] ?? payload["findings_total"]);
+  const findingsLockedCount = num(
+    block?.["findings_locked_count"] ??
+      block?.["locked_count"] ??
+      payload["findings_locked_count"] ??
+      payload["locked_count"],
+  );
+  const blockActions = readActionsLocked(block?.["actions_locked"]);
+  const bodyActions = readActionsLocked(payload["actions_locked"]);
+  const actionsLockedCount =
+    blockActions.count ??
+    bodyActions.count ??
+    num(block?.["actions_locked_count"] ?? payload["actions_locked_count"]);
+  const actionsLockedNote = blockActions.note ?? bodyActions.note;
   const access: ReportAccess = {
     tier,
     exportEnabled: tier === "free" ? false : apiExport !== false,
@@ -250,6 +284,9 @@ export function readReportAccess(payload: unknown): ReportAccess {
   };
   if (findingsShown !== undefined) access.findingsShown = findingsShown;
   if (findingsTotal !== undefined) access.findingsTotal = findingsTotal;
+  if (findingsLockedCount !== undefined) access.findingsLockedCount = findingsLockedCount;
+  if (actionsLockedCount !== undefined) access.actionsLockedCount = actionsLockedCount;
+  if (actionsLockedNote) access.actionsLockedNote = actionsLockedNote;
   if (checkout) access.checkout = checkout;
   return access;
 }
