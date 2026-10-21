@@ -23,13 +23,35 @@ describe("homepage peel", () => {
       "href",
       "#check",
     );
+    expect(screen.getByRole("link", { name: "Run a free audit" })).toHaveAttribute(
+      "href",
+      "#check",
+    );
+    expect(screen.getByRole("link", { name: "Run the audit" })).toHaveAttribute("href", "#check");
+    expect(screen.getByRole("button", { name: "Coming" })).toBeDisabled();
+    expect(screen.getByText(/\$0/)).toBeInTheDocument();
     expect(screen.getByText(/\$29\.99/)).toBeInTheDocument();
+    expect(screen.getByText(/\$69\.99/)).toBeInTheDocument();
     expect(screen.getByText(/AI Visibility Growth/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing");
+    expect(screen.getByRole("link", { name: "AEO" })).toHaveAttribute("href", "/aeo");
+    expect(screen.getByRole("link", { name: "GEO" })).toHaveAttribute("href", "/geo");
+    expect(screen.getByRole("link", { name: "Methodology" })).toHaveAttribute(
+      "href",
+      "/methodology",
+    );
+    expect(screen.getByRole("link", { name: "How it works" })).toHaveAttribute(
+      "href",
+      "/how-it-works",
+    );
     expect(screen.queryByText(/\$9\.99/)).not.toBeInTheDocument();
     expect(screen.queryByText(/live checkout remains/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/observation window/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/audit API/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Preview demo/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/AI Discovery/)).not.toBeInTheDocument();
     expect(screen.getByText(/Sign in is not available/)).toBeInTheDocument();
+    expect(screen.getByText(/Findora AI is the product name/)).toBeInTheDocument();
     expect(
       screen.getByText(/Website Intelligence Audit remains the diagnostic module/),
     ).toBeInTheDocument();

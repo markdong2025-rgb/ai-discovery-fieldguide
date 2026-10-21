@@ -20,30 +20,29 @@ import { demoAudit } from "@/lib/demo-data";
 import { sendCheckDesignStart, sendCheckPlanView } from "@/lib/funnel";
 import { auditApiBase } from "@/lib/api-base";
 import { checkoutHref, type UpgradeOffer } from "@/lib/python-audit";
-import { faqPageJsonLd } from "@/lib/seo";
+import {
+  BRAND_NAME,
+  BRAND_TAGLINE,
+  faqPageJsonLd,
+  indexableHead,
+  siteGraphJsonLd,
+} from "@/lib/seo";
+
+const homeSeo = indexableHead({
+  path: "/",
+  title: `${BRAND_TAGLINE} — ${BRAND_NAME}`,
+  description:
+    "Findora AI reads the public pages of a website and shows evidence and fixes you can verify. It does not call ChatGPT, Claude, or Perplexity. Model tests stay NOT_EXECUTED.",
+});
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      {
-        title: "Is AI Recommending Your Brand? — AI Discovery",
-      },
-      {
-        name: "description",
-        content:
-          "Preview demo. The goal is to track how AI assistants mention, recommend, and cite a brand. This page runs a public-page diagnosis. It does not call ChatGPT, Claude, or Perplexity. Model tests stay NOT_EXECUTED.",
-      },
-      {
-        property: "og:title",
-        content: "Is AI Recommending Your Brand? — AI Discovery",
-      },
-      {
-        property: "og:description",
-        content:
-          "Public-page evidence and a fix pack. AI assistant tests are not executed. Model tests stay NOT_EXECUTED.",
-      },
+      ...homeSeo.meta,
       { "script:ld+json": faqPageJsonLd() },
+      { "script:ld+json": siteGraphJsonLd() },
     ],
+    links: homeSeo.links,
   }),
   component: InputPage,
 });
@@ -86,7 +85,7 @@ function InputPage() {
     setStage(0);
     const timer = setInterval(() => setStage((s) => Math.min(s + 1, STAGES.length - 1)), 2200);
     try {
-      // Preview DEMO path: public-page diagnosis only. Industry stays on the check design.
+      // Public-page diagnosis only. Industry stays on the check design.
       const result = await audit({ data: diagnosisRequest(design) });
       if (!result.ok) {
         setUpgrade({ message: result.message, ...result.upgrade });

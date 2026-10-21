@@ -1,22 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PricingAssumption } from "@/components/pricing-assumption";
-import { previewHead } from "@/lib/report-nav";
-import { NOINDEX_ROBOTS } from "@/lib/seo";
+import { PublicPricing } from "@/components/public-pricing";
+import { BRAND_NAME, indexableHead } from "@/lib/seo";
 
-const title = "Pricing — AI Discovery";
-const description =
-  "Free is $0 for 1 free run. Fix Pack is $29.99 one-time. AI Visibility Growth is $69.99 and Coming. Checkout on these cards is disabled.";
+const pricingSeo = indexableHead({
+  path: "/pricing",
+  title: `Pricing — ${BRAND_NAME}`,
+  description:
+    "Free is $0 for 1 free run. Fix Pack is $29.99 one-time. AI Visibility Growth is $69.99 and Coming, with checkout disabled. Model tests stay NOT_EXECUTED.",
+});
 
 export const Route = createFileRoute("/pricing")({
-  headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
-  head: () => previewHead(title, description),
+  head: () => ({
+    meta: pricingSeo.meta,
+    links: pricingSeo.links,
+  }),
   component: PricingPage,
 });
 
 function PricingPage() {
   return (
-    <main>
-      <PricingAssumption />
+    <main className="home-canvas">
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+        <PublicPricing headingLevel="h1" ctaHref="/#check" />
+      </div>
     </main>
   );
 }

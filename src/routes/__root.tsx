@@ -83,12 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "AI Discovery" },
+      { title: "Findora AI" },
       {
         name: "description",
         content:
-          "AI Discovery Preview. The diagnostic module is a Website Intelligence Audit of public pages. AI assistant tests are not executed.",
+          "Findora AI makes a brand easier to find in AI search by reading public pages. It does not call ChatGPT, Claude, or Perplexity. Model tests stay NOT_EXECUTED.",
       },
+      { property: "og:site_name", content: "Findora AI" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       ...shareImageMeta(),

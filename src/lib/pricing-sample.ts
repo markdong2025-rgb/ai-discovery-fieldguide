@@ -20,8 +20,8 @@ export const PRICING_TIERS = [
     cadence: "",
     kind: "free",
     label: "1 free run",
-    button: "No checkout",
-    features: ["1 free run", "The audit service enforces that run", "Public-page summary"],
+    button: "Run a free audit",
+    features: ["1 free run", "Public-page summary", "Top findings with a short evidence quote"],
   },
   {
     id: "fix-pack",
@@ -30,11 +30,11 @@ export const PRICING_TIERS = [
     cadence: "one-time",
     kind: "one-time",
     label: "One-time",
-    button: "One-time",
+    button: "Run the audit",
     features: [
-      "Live one-time charge",
+      "Full findings",
+      "Fix pack and acceptance checks",
       "One-time unlock, not a monthly plan",
-      "The listed price is the live charge",
     ],
   },
   {
@@ -47,7 +47,7 @@ export const PRICING_TIERS = [
     button: "Coming",
     features: [
       "Coming / 待真模型",
-      "AI monitoring is not available",
+      "Not AI recommendation monitoring",
       "Model tests stay NOT_EXECUTED",
     ],
   },

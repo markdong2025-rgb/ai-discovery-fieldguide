@@ -50,7 +50,7 @@ export function HomeSampleDashboard() {
             <span className="text-[#5347f5]" aria-hidden="true">
               ✦
             </span>
-            AI Discovery
+            Findora AI
           </p>
           <ul className="mt-2 space-y-0.5">
             {SIDEBAR.map((label) => (

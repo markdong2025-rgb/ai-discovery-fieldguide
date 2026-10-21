@@ -1,16 +1,40 @@
-/** Public host for the funnel window. Do not point this at a custom domain. */
-export const PUBLIC_SITE_ORIGIN = "https://wi-audit-ui.fly.dev";
+/**
+ * Preferred public host. Indexable pages canonicalize here even when a response
+ * is served from www, fly.dev, or the preview app. This wave does not 301 those hosts.
+ */
+export const PUBLIC_SITE_ORIGIN = "https://findorai.com";
+
+export const BRAND_NAME = "Findora AI";
+
+export const BRAND_TAGLINE = "Make Your Brand Easier to Find in AI Search";
+
+/** Fly preview app. Production `wi-audit-ui.fly.dev` is not this host. */
+const PREVIEW_DEPLOY_HOST = "wi-audit-ui-preview.fly.dev";
 
 export const OG_IMAGE_PATH = "/og-image.png";
 export const OG_IMAGE_URL = `${PUBLIC_SITE_ORIGIN}${OG_IMAGE_PATH}`;
 export const OG_IMAGE_WIDTH = "1200";
 export const OG_IMAGE_HEIGHT = "630";
 export const OG_IMAGE_ALT =
-  "Product Clarity Audit. Public-page evidence and actionable fixes you can verify.";
+  "Findora AI. Public-page evidence and actionable fixes you can verify. Model tests stay NOT_EXECUTED.";
 
 export const SITEMAP_URL = `${PUBLIC_SITE_ORIGIN}/sitemap.xml`;
 
 export const NOINDEX_ROBOTS = "noindex, nofollow";
+
+/**
+ * Intentional indexable URLs. Sitemap entries must match this list.
+ * DEMO report shells stay out.
+ */
+export const INDEXABLE_PATHS = [
+  "/",
+  "/pricing",
+  "/aeo",
+  "/geo",
+  "/guides/seo-vs-aeo-vs-geo",
+  "/methodology",
+  "/how-it-works",
+] as const;
 
 const NOINDEX_PATHS = new Set([
   "/results",
@@ -26,14 +50,56 @@ const NOINDEX_PATHS = new Set([
   "/website-audit",
   "/action-plan",
   "/history",
-  "/pricing",
   "/account",
 ]);
 
-/** Session pages are thin and must not be indexed. The homepage stays indexable. */
+/** Session and DEMO shell pages are thin and must not be indexed. */
 export function isNoindexPath(pathname: string): boolean {
   const trimmed = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   return NOINDEX_PATHS.has(trimmed);
+}
+
+export function canonicalUrl(path: string): string {
+  const withSlash = path.startsWith("/") ? path : `/${path}`;
+  const trimmed = withSlash.length > 1 ? withSlash.replace(/\/+$/, "") : withSlash;
+  if (trimmed === "/") return `${PUBLIC_SITE_ORIGIN}/`;
+  return `${PUBLIC_SITE_ORIGIN}${trimmed}`;
+}
+
+export function isPreviewDeployHost(hostname: string | null | undefined): boolean {
+  const host = (hostname ?? "").trim().toLowerCase().replace(/:\d+$/, "");
+  return host === PREVIEW_DEPLOY_HOST;
+}
+
+/**
+ * Preview deploys send noindex on every path so an unreleased host is not a
+ * candidate document. Production hosts stay indexable on INDEXABLE_PATHS and
+ * rely on rel=canonical to https://findorai.com. www and fly.dev are not 301'd here.
+ */
+export function robotsTagForRequest(requestUrl: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(requestUrl);
+  } catch {
+    return null;
+  }
+  if (isPreviewDeployHost(url.hostname) || isNoindexPath(url.pathname)) return NOINDEX_ROBOTS;
+  return null;
+}
+
+export function indexableHead(input: { title: string; description: string; path: string }) {
+  const url = canonicalUrl(input.path);
+  return {
+    meta: [
+      { title: input.title },
+      { name: "description", content: input.description },
+      { property: "og:title", content: input.title },
+      { property: "og:description", content: input.description },
+      { property: "og:url", content: url },
+      { property: "og:site_name", content: BRAND_NAME },
+    ],
+    links: [{ rel: "canonical", href: url }],
+  };
 }
 
 /**
@@ -85,6 +151,40 @@ export const HOME_FAQ: readonly HomeFaqItem[] = [
       "No. The fictional demo is separate from a live scan. No website is opened for that view.",
   },
 ];
+
+/** Facts only. No rating, no search action, no social profile we do not operate. */
+export function siteGraphJsonLd() {
+  const url = canonicalUrl("/");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: BRAND_NAME,
+        url,
+        description: BRAND_TAGLINE,
+      },
+      {
+        "@type": "Organization",
+        name: BRAND_NAME,
+        url,
+      },
+    ],
+  };
+}
+
+export function breadcrumbJsonLd(items: readonly { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: canonicalUrl(item.path),
+    })),
+  };
+}
 
 export function faqPageJsonLd() {
   return {

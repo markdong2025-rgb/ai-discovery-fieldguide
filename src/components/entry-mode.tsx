@@ -8,10 +8,10 @@ import { MARKETS, readEntryForm } from "@/lib/check-design";
 export const ANALYZE_CTA = "Analyze My AI Visibility";
 
 export const CTA_PATH_NOTE =
-  "Preview DEMO path. This designs the check, then opens the public-page diagnostic module. It does not analyze AI answers. Model tests stay NOT_EXECUTED.";
+  "This designs the check, then opens the public-page diagnostic module. It does not analyze AI answers. Model tests stay NOT_EXECUTED.";
 
 export const HONESTY_STRIP =
-  "Preview demo. We analyze your public pages. This check does not call ChatGPT, Gemini, or Perplexity. Live AI recommendation monitoring is not running. Model tests stay NOT_EXECUTED.";
+  "We analyze your public pages. This check does not call ChatGPT, Claude, or Perplexity. Live AI recommendation monitoring is not running. Model tests stay NOT_EXECUTED.";
 
 export function HonestyStrip() {
   return (
