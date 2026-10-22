@@ -389,13 +389,30 @@ export function CustomerPanel({
         className="mt-8 rounded-3xl border border-[#e7e4f4] bg-white p-5"
       >
         <h2 className="text-lg font-semibold text-[#1b1733]">Free Top-3 audit</h2>
-        <p className="mt-2 text-sm text-[#5c5878]">
-          One free Top-3 audit per account. The server enforces that cap and the daily spend
-          breaker. No credit card. Not a Growth trial.
-        </p>
-        <a href="/welcome" className="btn btn-home mt-4 px-5 py-2.5">
-          Run your free audit
-        </a>
+        {first ? (
+          <>
+            <p className="mt-2 text-sm text-[#5c5878]">
+              Your free Top-3 audit is used. Open the report, or unlock the Fix Pack on that report.
+              The server still enforces the one-audit cap and the daily spend breaker.
+            </p>
+            <a
+              href={`/results?slug=${encodeURIComponent(first.slug)}`}
+              className="btn btn-home mt-4 px-5 py-2.5"
+            >
+              Open your report
+            </a>
+          </>
+        ) : (
+          <>
+            <p className="mt-2 text-sm text-[#5c5878]">
+              One free Top-3 audit per account. The server enforces that cap and the daily spend
+              breaker. No credit card. Not a Growth trial.
+            </p>
+            <a href="/welcome" className="btn btn-home mt-4 px-5 py-2.5">
+              Run your free audit
+            </a>
+          </>
+        )}
       </section>
 
       <section

@@ -67,7 +67,7 @@ describe("customer route view", () => {
     expect(screen.queryByRole("heading", { name: "Control panel" })).not.toBeInTheDocument();
     unmount();
 
-    render(
+    const panel = render(
       <CustomerRouteView
         destination={{ to: "panel" }}
         email="old@example.com"
@@ -84,5 +84,43 @@ describe("customer route view", () => {
     expect(screen.getByRole("button", { name: "Growth checkout · Coming" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Monitoring · Coming" })).toBeDisabled();
     expect(document.querySelector('a[href*="checkout.stripe.com"]')).toBeNull();
+    expect(screen.queryByRole("link", { name: "Run your free audit" })).not.toBeInTheDocument();
+    expect(screen.getByText(/free Top-3 audit is used/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open your report" })).toHaveAttribute(
+      "href",
+      "/results?slug=rpt_live",
+    );
+    panel.unmount();
+
+    render(
+      <CustomerRouteView
+        destination={{ to: "panel" }}
+        email="new@example.com"
+        session={SESSION}
+        runs={{ ok: true, runs: [] }}
+        browserRuns={[{ slug: "rpt_browser", kind: "live", url: "https://northwind.example" }]}
+      />,
+    );
+    expect(screen.queryByRole("link", { name: "Run your free audit" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open your report" })).toHaveAttribute(
+      "href",
+      "/results?slug=rpt_browser",
+    );
+  });
+
+  it("offers the free audit before one has been used", () => {
+    render(
+      <CustomerRouteView
+        destination={{ to: "panel" }}
+        email="new@example.com"
+        session={SESSION}
+        runs={{ ok: true, runs: [] }}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Run your free audit" })).toHaveAttribute(
+      "href",
+      "/welcome",
+    );
+    expect(screen.queryByText(/free Top-3 audit is used/)).not.toBeInTheDocument();
   });
 });

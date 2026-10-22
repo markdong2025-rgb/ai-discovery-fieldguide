@@ -58,6 +58,11 @@ describe("access tokens", () => {
       expiresAt: "2026-11-21T00:00:00.000Z",
     };
     expect(selectAccessToken({ report, account }, "rpt_other", NOW)).toBe(ACCOUNT_TOKEN);
+    // A magic-link session token is not a report token. The report token for that slug wins.
+    const session = { ...account, purpose: "session" as const };
+    expect(selectAccessToken({ report, account: session }, "rpt_1", NOW)).toBe(REPORT_TOKEN);
+    expect(selectAccessToken({ report, account: session }, "rpt_other", NOW)).toBeUndefined();
+    expect(selectAccessToken({ account: session }, "rpt_1", NOW)).toBeUndefined();
     expect(selectAccessToken({ report }, "rpt_1", NOW)).toBe(REPORT_TOKEN);
     expect(selectAccessToken({ report }, "rpt_other", NOW)).toBeUndefined();
     expect(
