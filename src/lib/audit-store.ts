@@ -68,7 +68,7 @@ export function readAccessFile(now = Date.now()): AccessFile {
 export function saveAccessToken(access: StoredAccessToken, now = Date.now()) {
   if (!accessStillValid(access, now)) return;
   const file = readAccessFile(now);
-  if (access.purpose === "account") file.account = access;
+  if (access.purpose === "account" || access.purpose === "session") file.account = access;
   else file.report = access;
   sessionStorage.setItem(ACCESS, JSON.stringify(file));
 }
