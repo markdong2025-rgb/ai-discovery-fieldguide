@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   Clock,
@@ -139,10 +140,73 @@ const ILLUSTRATION_TABS = [
   "Website Audit",
 ] as const;
 
+/** Once per browser session. A later visit in the same session stays on the final figures. */
+export const HOME_SAMPLE_MOTION_KEY = "aiva:home-sample-motion";
+
+function sampleMotionPlayed(): boolean {
+  try {
+    return sessionStorage.getItem(HOME_SAMPLE_MOTION_KEY) === "played";
+  } catch {
+    return false;
+  }
+}
+
+function rememberSampleMotion(): void {
+  try {
+    sessionStorage.setItem(HOME_SAMPLE_MOTION_KEY, "played");
+  } catch {
+    /* sessionStorage can be unavailable */
+  }
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 function SampleConsole() {
   const kpis = sampleKpis();
   const bars = mentionBars();
   const insights = overviewInsights();
+  const numbersRef = useRef<HTMLUListElement>(null);
+  const barsRef = useRef<HTMLDivElement>(null);
+  const [playNumbers, setPlayNumbers] = useState(false);
+  const [playBars, setPlayBars] = useState(false);
+
+  useEffect(() => {
+    const numbers = numbersRef.current;
+    const chart = barsRef.current;
+    if (!numbers || !chart || sampleMotionPlayed() || prefersReducedMotion()) return;
+    if (typeof IntersectionObserver !== "function") return;
+
+    let numbersDone = false;
+    let barsDone = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          if (entry.target === numbers && !numbersDone) {
+            numbersDone = true;
+            setPlayNumbers(true);
+            rememberSampleMotion();
+          }
+          if (entry.target === chart && !barsDone) {
+            barsDone = true;
+            setPlayBars(true);
+            rememberSampleMotion();
+          }
+        }
+        if (numbersDone && barsDone) observer.disconnect();
+      },
+      { threshold: 0, rootMargin: "0px 0px -20% 0px" },
+    );
+    observer.observe(numbers);
+    observer.observe(chart);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
       data-sample-screen="home"
@@ -197,7 +261,7 @@ function SampleConsole() {
             <li className="px-3 py-2 text-[#8b87a6]">Settings · Coming</li>
           </ul>
         </aside>
-        <div className="sample-panel-in min-w-0 p-4 sm:p-6" data-sample-motion="panel">
+        <div className="min-w-0 p-4 sm:p-6" data-sample-motion="panel">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="text-lg font-semibold text-[#14132b]">Brand Visibility Report</h3>
@@ -208,7 +272,11 @@ function SampleConsole() {
             </div>
             <p className="text-xs text-[#6d698c]">Sample · illustrative</p>
           </div>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <ul
+            ref={numbersRef}
+            data-sample-numbers={playNumbers ? "play" : "idle"}
+            className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+          >
             {kpis.map((kpi, index) => (
               <li
                 key={kpi.id}
@@ -224,7 +292,11 @@ function SampleConsole() {
             ))}
           </ul>
           <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-            <div className="rounded-2xl border border-[#f0eef8] p-4">
+            <div
+              ref={barsRef}
+              data-sample-bars={playBars ? "play" : "idle"}
+              className="rounded-2xl border border-[#f0eef8] p-4"
+            >
               <p className="text-sm font-semibold text-[#14132b]">Brand vs. competitors</p>
               <p className="mt-1 text-[11px] text-[#6d698c]">
                 Fixed illustration. Not a share of voice and not a trend.
