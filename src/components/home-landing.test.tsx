@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { HERO_SELL_POINTS, HERO_SUBHEAD } from "@/lib/hero-sell";
 import { MarketingHome } from "./home-landing";
 
-const FAKE_LOGOS = /SaaSify|Nimble|PixelForge|CloudWave|Shiphops|BrightLabs|Nexora|Orbit|Summit/;
+const FAKE_LOGOS =
+  /SaaSify|Nimble|PixelForge|Astrolytics|CloudWave|BrightApps|Shiphops|BrightLabs|Nexora|Orbit|Summit/;
 
 describe("home visual CTAs", () => {
   it("leads with Start free trial and View sample", () => {
@@ -37,6 +38,8 @@ describe("home visual CTAs", () => {
     expect(heroText).not.toMatch(/Check sample/);
     expect(heroText).toMatch(/View sample/);
     expect(heroText).toMatch(/Start free trial/);
+    expect(heroText).not.toMatch(/From Visibility to Growth/);
+    expect(heroText).not.toMatch(/Get a complete view of your brand/);
     for (const point of HERO_SELL_POINTS) {
       expect(heroText).toContain(point.title);
       expect(heroText).toContain(point.body);
@@ -59,6 +62,12 @@ describe("home visual honesty", () => {
     const text = document.body.textContent ?? "";
     expect(text).toMatch(/Sample · illustrative/);
     expect(text).toMatch(/SAMPLE · ILLUSTRATIVE/);
+    expect(text).toMatch(
+      /Get a complete view of your brand.s presence in AI search, with clear metrics, competitive benchmarks and actionable recommendations/,
+    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: "From Visibility to Growth" }),
+    ).toBeInTheDocument();
     expect(text).toMatch(/Grok/);
     expect(text).toMatch(/Gemini/);
     expect(text).toMatch(/Perplexity/);
@@ -68,10 +77,11 @@ describe("home visual honesty", () => {
     expect(text).not.toMatch(FAKE_LOGOS);
     expect(text).not.toMatch(/trusted by/i);
     expect(text).not.toMatch(/REAL DATA/i);
+    expect(text).not.toMatch(/REAL INSIGHTS/i);
     expect(text).not.toMatch(/techcrunch/i);
     expect(text).not.toMatch(/Visibility Score\s*72/i);
     expect(text).not.toMatch(/\b72\s*\/\s*100\b/);
-    expect(text).not.toMatch(/\+\d+%/);
+    expect(text).not.toMatch(/guarantee[sd]?\s+traffic/i);
     expect(text).not.toMatch(/real-time|real time/i);
     expect(text).toMatch(/track how often your brand is mentioned/i);
     expect(text).not.toMatch(/does not track/i);
@@ -89,10 +99,77 @@ describe("home visual honesty", () => {
     expect(screen.getAllByText(/\$69\.99/).length).toBeGreaterThan(0);
     const screenNode = document.querySelector("[data-sample-screen='home']");
     expect(screenNode).not.toBeNull();
-    expect(screenNode?.textContent ?? "").toMatch(/Illustrative sample data — not a live audit/);
+    const screenText = screenNode?.textContent ?? "";
+    expect(screenText).toMatch(/Illustrative sample data — not a live audit/);
+    expect(screenText).toMatch(/Sample · illustrative/);
+    expect(screenText).toMatch(/Not your completed audit/);
+    expect(screenText).toMatch(/Illustrative chrome/);
+    expect(screenText).toMatch(/Mention Rate/);
+    expect(screenText).toMatch(/Recommendation Rate/);
+    expect(screenText).toMatch(/Citation Rate/);
+    expect(screenText).toMatch(/Competitor Gap/);
+    expect(screenText).toMatch(/42%/);
+    expect(screenText).toMatch(/28%/);
+    expect(screenText).toMatch(/19%/);
+    expect(screenText).toMatch(/-12%/);
+    expect(screenText).toMatch(/\+12%/);
+    expect(screenText).toMatch(/\+8%/);
+    expect(screenText).toMatch(/\+6%/);
+    expect(screenText).not.toMatch(/ChatGPT|Claude/);
+    expect(screenText).not.toMatch(/REAL DATA/i);
+    expect(screenText).not.toMatch(FAKE_LOGOS);
+    expect(screenText).not.toMatch(/trusted by/i);
+    const outside = text.replace(screenText, "");
+    expect(outside).not.toMatch(/\+\d+%/);
     expect(screenNode?.querySelector("[data-sample-motion='panel']")).not.toBeNull();
-    expect(screenNode?.querySelector(".sample-bar-in")).not.toBeNull();
-    expect(screenNode?.querySelector("[aria-current='page']")?.textContent).toBe("Overview");
+    const bars = screenNode?.querySelectorAll(".sample-bar-in") ?? [];
+    expect(bars.length).toBe(9);
+    expect(bars[0]?.className ?? "").not.toContain("w-2.5");
+    const heightOf = (name: string) =>
+      Number(screenNode?.querySelector(`[data-bar="${name}"]`)?.getAttribute("data-px"));
+    expect(heightOf("Gemini-brand")).toBeGreaterThan(heightOf("Grok-brand"));
+    expect(heightOf("Grok-brand")).toBeGreaterThan(heightOf("Grok-harbor"));
+    expect(heightOf("Grok-harbor")).toBeGreaterThan(heightOf("Grok-keel"));
+    expect(heightOf("Perplexity-keel")).toBeLessThan(heightOf("Perplexity-harbor"));
+    expect(screenNode?.querySelector('[data-bar="Grok-brand"]')).toHaveAttribute(
+      "data-value",
+      "32",
+    );
+    expect(screenNode?.querySelector('[data-bar="Gemini-brand"]')).toHaveAttribute(
+      "data-value",
+      "38",
+    );
+    expect(screenNode?.querySelector('[data-bar="Perplexity-keel"]')).toHaveAttribute(
+      "data-value",
+      "16",
+    );
+    expect(screenNode?.querySelector('[data-bar="Grok-brand"]')).toHaveAttribute(
+      "data-color",
+      "#6d5efc",
+    );
+    expect(screenNode?.querySelector('[data-bar="Grok-harbor"]')).toHaveAttribute(
+      "data-color",
+      "#3dcec0",
+    );
+    expect(screenNode?.querySelector('[data-bar="Grok-keel"]')).toHaveAttribute(
+      "data-color",
+      "#f0a04c",
+    );
+    for (const name of ["Grok", "Gemini", "Perplexity"]) {
+      expect(screenNode?.querySelector(`[data-assistant="${name}"]`)).not.toBeNull();
+    }
+    expect(screenNode?.querySelector("[data-kpi='gap']")?.className).toContain("bg-[#fff5f2]");
+    expect(screenNode?.querySelector("[aria-current='page']")?.textContent).toMatch(/Overview/);
+    const growth = screenNode?.querySelectorAll("[data-illustrative-chrome='growth-engine']") ?? [];
+    expect(growth.length).toBe(2);
+    for (const node of growth) {
+      expect(node.tagName).toBe("SPAN");
+      expect(node.textContent ?? "").toMatch(/Coming/);
+    }
+    const sampleLinks = screenNode?.querySelectorAll("a") ?? [];
+    expect(sampleLinks.length).toBe(1);
+    expect(sampleLinks[0]?.textContent ?? "").toMatch(/View recommendations/);
+    expect(sampleLinks[0]).toHaveAttribute("href", "/login?next=%2Fsample%2Foverview");
     for (const label of [
       "Mentions",
       "Recommendations",
@@ -101,14 +178,21 @@ describe("home visual honesty", () => {
       "Prompt Analysis",
       "Website Audit",
     ]) {
-      expect(screenNode?.querySelector(`[data-inert-tab="${label}"]`)).not.toBeNull();
+      const tab = screenNode?.querySelector(`[data-inert-tab="${label}"]`);
+      expect(tab).not.toBeNull();
+      expect(tab?.tagName).toBe("SPAN");
       expect(screen.queryByRole("link", { name: label })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: label })).not.toBeInTheDocument();
     }
     const viewSamples = screen.getAllByRole("link", { name: "View sample" });
-    expect(viewSamples.length).toBeGreaterThanOrEqual(2);
+    expect(viewSamples.length).toBeGreaterThanOrEqual(1);
     for (const link of viewSamples) {
       expect(link).toHaveAttribute("href", "/login?next=%2Fsample%2Foverview");
     }
+    expect(screen.getByRole("link", { name: "View recommendations" })).toHaveAttribute(
+      "href",
+      "/login?next=%2Fsample%2Foverview",
+    );
     expect(screen.getByRole("link", { name: "Sample report" })).toHaveAttribute(
       "href",
       "/login?next=%2Fsample%2Foverview",
