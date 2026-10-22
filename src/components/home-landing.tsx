@@ -1,14 +1,29 @@
 import {
   ArrowDown,
   BarChart3,
+  Bell,
+  Calendar,
+  ChevronDown,
+  ChevronRight,
   Clock,
   FileSearch,
+  Globe,
+  Home,
+  LayoutGrid,
+  Lightbulb,
+  Link2,
   ListChecks,
+  MessageSquare,
   MessagesSquare,
+  Rocket,
   Search,
+  Settings,
   Sparkles,
   Star,
   Target,
+  TrendingDown,
+  TrendingUp,
+  Users,
   Zap,
 } from "lucide-react";
 import { FaqList } from "@/components/faq-list";
@@ -18,13 +33,6 @@ import { HERO_BADGE, HERO_SELL_POINTS, HERO_SUBHEAD } from "@/lib/hero-sell";
 import { CONTACT_EMAIL, HOME_FAQ } from "@/lib/public-copy";
 import { LOGIN_PATH } from "@/lib/login-path";
 import { sampleSignInHref } from "@/lib/sample-access";
-import {
-  SAMPLE_BRANDS,
-  mentionBars,
-  overviewInsights,
-  sampleKpis,
-  sampleReport,
-} from "@/lib/sample-report";
 
 const START_HREF = LOGIN_PATH;
 
@@ -120,150 +128,390 @@ function EngineStrip({ label }: { label: string }) {
 }
 
 const ILLUSTRATION_TABS = [
-  "Mentions",
-  "Recommendations",
-  "Citations",
-  "Competitors",
-  "Prompt Analysis",
-  "Website Audit",
+  { label: "Mentions", icon: MessageSquare },
+  { label: "Recommendations", icon: LayoutGrid },
+  { label: "Citations", icon: Link2 },
+  { label: "Competitors", icon: Users },
+  { label: "Prompt Analysis", icon: BarChart3 },
+  { label: "Website Audit", icon: Globe },
 ] as const;
 
+/** Plot tops out at 60%, matching the visual axis. Heights stay proportional to the printed rates. */
+const BAR_PLOT_PX = 136;
+
+const BAR_SERIES = [
+  { id: "brand", name: "Your brand", color: "#6d5efc" },
+  { id: "harbor", name: "Harbor", color: "#3dcec0" },
+  { id: "keel", name: "Keel", color: "#f0a04c" },
+] as const;
+
+const BAR_GROUPS = [
+  { assistant: "Grok", values: [32, 28, 21] },
+  { assistant: "Gemini", values: [38, 31, 24] },
+  { assistant: "Perplexity", values: [26, 22, 16] },
+] as const;
+
+const SAMPLE_KPIS = [
+  {
+    id: "mention",
+    label: "Mention Rate",
+    value: "42%",
+    delta: "+12%",
+    direction: "up",
+    detail: "42 of 100 answers mention your brand",
+    icon: Calendar,
+  },
+  {
+    id: "recommendation",
+    label: "Recommendation Rate",
+    value: "28%",
+    delta: "+8%",
+    direction: "up",
+    detail: "28 of 100 answers recommend your brand",
+    icon: Bell,
+  },
+  {
+    id: "citation",
+    label: "Citation Rate",
+    value: "19%",
+    delta: "+6%",
+    direction: "up",
+    detail: "19 of 100 answers cite your website or product",
+    icon: Link2,
+  },
+  {
+    id: "gap",
+    label: "Competitor Gap",
+    value: "-12%",
+    delta: "+8%",
+    direction: "down",
+    detail: "You're 30% behind top competitor (42%)",
+    icon: Users,
+  },
+] as const;
+
+const SAMPLE_INSIGHTS = [
+  {
+    title: "You're mentioned in 42% of 100 answers.",
+    body: "Good visibility in this illustration. The 60% line is a layout marker, not a promise of traffic.",
+  },
+  {
+    title: "Competitor Harbor is ahead by 12%.",
+    body: "In this sample the lead shows up on key prompts.",
+  },
+  {
+    title: "Top mentions come from product comparison and use cases.",
+    body: "Those are the scenes where this illustration's mentions cluster.",
+  },
+] as const;
+
+function barPx(value: number) {
+  return Math.round((value / 60) * BAR_PLOT_PX);
+}
+
 function SampleConsole() {
-  const kpis = sampleKpis();
-  const bars = mentionBars();
-  const insights = overviewInsights();
   return (
     <div
       data-sample-screen="home"
-      className="overflow-hidden rounded-[28px] border border-[#e6e2f6] bg-white shadow-[0_30px_80px_-40px_rgba(70,50,160,0.45)]"
+      data-nosnippet=""
+      aria-label="Illustrative sample dashboard"
+      className="overflow-hidden rounded-[28px] border border-[#e6e8f0] bg-white text-left shadow-[0_28px_70px_-36px_rgba(45,40,80,0.35),0_10px_28px_-22px_rgba(45,40,80,0.18)]"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-[#f0eef8] px-4 py-3 sm:px-5">
-        <p className="text-sm font-semibold text-[#14132b]">Brand Visibility Report</p>
-        <p className="rounded-full bg-[#efeaff] px-3 py-1 text-[11px] font-semibold text-[#5347f5]">
-          Sample · illustrative
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f0eef5] px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+          <span className="font-medium text-[#16132b]">My workspace</span>
+          <span
+            data-illustrative-chrome="growth-engine"
+            className="inline-flex cursor-default items-center gap-1.5 text-[#8b87a6]"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-[#6d4dff]" aria-hidden="true" />
+            Growth Engine
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-[#a39eb8]">
+              Coming
+            </span>
+          </span>
+        </div>
+        <span
+          className="inline-flex cursor-default items-center gap-2 rounded-lg border border-[#e6e4f0] bg-white px-3 py-1.5 text-xs font-medium text-[#3c3758]"
+          aria-label="Illustrative window, Oct 1, 2026 to Oct 31, 2026"
+        >
+          <Calendar className="h-3.5 w-3.5 text-[#8b87a6]" aria-hidden="true" />
+          Oct 1, 2026 – Oct 31, 2026
+          <ChevronDown className="h-3.5 w-3.5 text-[#8b87a6]" aria-hidden="true" />
+        </span>
       </div>
       <div className="grid lg:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className="border-b border-[#f0eef8] bg-[#fcfbff] p-4 lg:border-b-0 lg:border-r">
-          <p className="flex items-center gap-2 text-sm font-semibold text-[#14132b]">
+        <aside className="border-b border-[#f0eef6] bg-white p-4 lg:border-b-0 lg:border-r lg:p-5">
+          <p className="flex items-center gap-2 text-sm font-semibold text-[#16132b]">
             <Star className="h-4 w-4 fill-[#6d4dff] text-[#6d4dff]" aria-hidden="true" />
             Findora AI
           </p>
-          <ul className="mt-4 space-y-1 text-sm" aria-label="Illustration tabs">
-            <li>
+          <ul
+            className="mt-4 flex gap-1 overflow-x-auto text-sm lg:flex-col lg:overflow-visible"
+            aria-label="Illustration tabs"
+          >
+            <li className="shrink-0 lg:shrink">
               <span
                 aria-current="page"
-                className="block rounded-lg bg-[#efeaff] px-3 py-2 font-medium text-[#4338ca]"
+                className="flex items-center gap-2.5 whitespace-nowrap rounded-xl bg-[#efeaff] px-3 py-2 font-medium text-[#5b45f0]"
               >
+                <Home className="h-4 w-4" aria-hidden="true" />
                 Overview
               </span>
             </li>
-            {ILLUSTRATION_TABS.map((label) => (
-              <li key={label}>
-                <span
-                  aria-disabled="true"
-                  data-inert-tab={label}
-                  className="block cursor-default rounded-lg px-3 py-2 text-[#5c5878]"
-                >
-                  {label}
+            {ILLUSTRATION_TABS.map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <li key={tab.label} className="shrink-0 lg:shrink">
+                  <span
+                    aria-disabled="true"
+                    data-inert-tab={tab.label}
+                    className="flex cursor-default items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2 text-[#6a6684]"
+                  >
+                    <Icon className="h-4 w-4 text-[#a39eb8]" aria-hidden="true" />
+                    {tab.label}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-4 border-t border-[#f3f1f8] pt-4">
+            <div className="flex items-center justify-between gap-2 px-3">
+              <p className="text-[11px] font-semibold text-[#8b87a6]">My workspace</p>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="rounded-full bg-[#6d4dff] px-2 py-0.5 text-[10px] font-semibold leading-none text-white">
+                  Pro
                 </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-5 px-3 text-[11px] font-semibold tracking-wide text-[#8b87a6]">
-            AFTER SIGN-IN
-          </p>
-          <ul className="mt-2 space-y-1 text-sm">
-            <li>
-              <a
-                href={START_HREF}
-                className="block rounded-lg px-3 py-2 text-[#5c5878] hover:bg-white"
-              >
-                My workspace
-              </a>
-            </li>
-            <li className="px-3 py-2 text-[#8b87a6]">Growth Engine · Coming</li>
-            <li className="px-3 py-2 text-[#8b87a6]">Settings · Coming</li>
-          </ul>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[#a39eb8]">
+                  Coming
+                </span>
+              </span>
+            </div>
+            <span
+              data-illustrative-chrome="growth-engine"
+              className="mt-2 flex cursor-default items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm text-[#6a6684]"
+            >
+              <span>Growth Engine</span>
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[#a39eb8]">
+                Coming
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </span>
+            <span className="flex cursor-default items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm text-[#6a6684]">
+              <span className="inline-flex items-center gap-2">
+                <Settings className="h-4 w-4 text-[#a39eb8]" aria-hidden="true" />
+                Settings
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#a39eb8]">
+                Coming
+              </span>
+            </span>
+          </div>
         </aside>
         <div className="sample-panel-in min-w-0 p-4 sm:p-6" data-sample-motion="panel">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-semibold text-[#14132b]">Brand Visibility Report</h3>
-              <p className="mt-1 text-xs text-[#6d698c]">
-                Fictional brands · illustration dated {sampleReport.dated}. Illustrative sample data
-                — not a live audit.
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-xl">
+              <h3 className="text-xl font-semibold tracking-tight text-[#16132b]">
+                Brand Visibility Report
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-[#6d698c]">
+                Track how often your brand is mentioned in AI answers, and find new opportunities to
+                increase your visibility and drive growth.
+              </p>
+              <p className="mt-2 text-[11px] leading-relaxed text-[#8b87a6]">
+                Sample · illustrative. Illustrative sample data — not a live audit. Not your
+                completed audit.
               </p>
             </div>
-            <p className="text-xs text-[#6d698c]">Sample · illustrative</p>
+            <div className="sm:text-right">
+              <p className="text-xs text-[#8b87a6]">
+                Latest audit
+                <span className="ml-2 inline-flex items-center gap-1 font-semibold text-[#1f9d55]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" aria-hidden="true" />
+                  Completed
+                </span>
+              </p>
+              <p className="mt-1 text-xs text-[#6d698c]">October 31, 2026 · 10:24 AM</p>
+              <p className="mt-0.5 text-[10px] text-[#a09cb8]">Illustrative chrome</p>
+            </div>
           </div>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {kpis.map((kpi, index) => (
-              <li
-                key={kpi.id}
-                className="sample-number-in rounded-2xl border border-[#f0eef8] bg-[#fcfbff] px-3 py-3"
-                style={{ animationDelay: `${index * 70}ms` }}
-              >
-                <p className="text-[11px] font-medium text-[#6d698c]">{kpi.label}</p>
-                <p className="mt-1 text-2xl font-semibold tracking-tight text-[#14132b]">
-                  {kpi.value}
-                </p>
-                <p className="mt-1 text-[11px] leading-snug text-[#6d698c]">{kpi.detail}</p>
-              </li>
-            ))}
+            {SAMPLE_KPIS.map((kpi, index) => {
+              const Icon = kpi.icon;
+              const gap = kpi.id === "gap";
+              return (
+                <li
+                  key={kpi.id}
+                  data-kpi={kpi.id}
+                  data-delta={kpi.delta}
+                  className={
+                    gap
+                      ? "sample-number-in rounded-2xl border border-[#ffd5cc] bg-[#fff5f2] px-4 py-3.5"
+                      : "sample-number-in rounded-2xl border border-[#eeeaf5] bg-white px-4 py-3.5 shadow-[0_8px_24px_-20px_rgba(40,30,80,0.45)]"
+                  }
+                  style={{ animationDelay: `${index * 70}ms` }}
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={
+                        gap
+                          ? "grid h-7 w-7 place-items-center rounded-lg bg-[#ffe4dc] text-[#e36a5d]"
+                          : "grid h-7 w-7 place-items-center rounded-lg bg-[#efeaff] text-[#6d4dff]"
+                      }
+                    >
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <p className="text-xs font-medium text-[#6d698c]">{kpi.label}</p>
+                  </div>
+                  <p className="mt-3 flex items-baseline gap-2">
+                    <span
+                      className={
+                        gap
+                          ? "text-3xl font-semibold tracking-tight text-[#ef6d5e]"
+                          : "text-3xl font-semibold tracking-tight text-[#16132b]"
+                      }
+                    >
+                      {kpi.value}
+                    </span>
+                    <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#16a34a]">
+                      {kpi.direction === "down" ? (
+                        <TrendingDown className="h-3.5 w-3.5 text-[#e36a5d]" aria-hidden="true" />
+                      ) : (
+                        <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      {kpi.delta}
+                    </span>
+                  </p>
+                  <p className="mt-1.5 text-[11px] leading-snug text-[#8b87a6]">{kpi.detail}</p>
+                </li>
+              );
+            })}
           </ul>
-          <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-            <div className="rounded-2xl border border-[#f0eef8] p-4">
-              <p className="text-sm font-semibold text-[#14132b]">Brand vs. competitors</p>
-              <p className="mt-1 text-[11px] text-[#6d698c]">
-                Fixed illustration. Not a share of voice and not a trend.
+          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(240px,0.85fr)]">
+            <div className="rounded-2xl border border-[#eeeaf5] p-4">
+              <p className="text-sm font-semibold text-[#16132b]">Brand vs. competitors</p>
+              <p className="sr-only">
+                Fixed illustration. Not a live share of voice and not your audit.
               </p>
-              <ul className="mt-3 flex flex-wrap gap-3 text-[11px] text-[#5c5878]">
-                {SAMPLE_BRANDS.map((brand) => (
-                  <li key={brand.id} className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full" style={{ background: brand.color }} />
-                    {brand.name}
+              <ul className="mt-3 flex flex-wrap gap-4 text-xs text-[#5c5878]">
+                {BAR_SERIES.map((series) => (
+                  <li key={series.id} className="flex items-center gap-1.5">
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: series.color }}
+                    />
+                    {series.name}
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 flex items-end justify-between gap-3">
-                {bars.map((group) => (
-                  <div key={group.assistant} className="flex flex-1 flex-col items-center gap-2">
-                    <div className="flex h-28 items-end gap-1">
-                      {group.bars.map((bar, index) => (
-                        <span
-                          key={bar.id}
-                          className="sample-bar-in inline-block w-2.5 rounded-t-md"
-                          style={{
-                            height: `${Math.max(bar.height, 8)}%`,
-                            background: bar.color,
-                            animationDelay: `${120 + index * 40}ms`,
-                          }}
-                          title={`${group.assistant} ${bar.name} ${bar.count} of ${sampleReport.perAssistant}`}
-                        />
+              <div
+                className="mt-4 grid grid-cols-[2rem_minmax(0,1fr)] gap-2"
+                role="img"
+                aria-label="Illustrative bars. Grok: your brand 32%, Harbor 28%, Keel 21%. Gemini: your brand 38%, Harbor 31%, Keel 24%. Perplexity: your brand 26%, Harbor 22%, Keel 16%. Not a live measurement."
+              >
+                <div
+                  className="flex flex-col justify-between text-[10px] leading-none text-[#b0adc2]"
+                  style={{ height: BAR_PLOT_PX }}
+                >
+                  <span>60%</span>
+                  <span>40%</span>
+                  <span>20%</span>
+                  <span>0%</span>
+                </div>
+                <div>
+                  <div className="relative" style={{ height: BAR_PLOT_PX }}>
+                    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
+                      <div className="border-t border-[#f2f0f7]" />
+                      <div className="border-t border-[#f2f0f7]" />
+                      <div className="border-t border-[#f2f0f7]" />
+                      <div className="border-t border-[#ebe8f2]" />
+                    </div>
+                    <div className="relative grid h-full grid-cols-3 items-end">
+                      {BAR_GROUPS.map((group) => (
+                        <div
+                          key={group.assistant}
+                          data-assistant={group.assistant}
+                          className="flex items-end justify-center gap-1 sm:gap-1.5"
+                        >
+                          {group.values.map((value, index) => {
+                            const series = BAR_SERIES[index];
+                            if (!series) return null;
+                            return (
+                              <span
+                                key={series.id}
+                                className="flex w-3 flex-col items-center sm:w-5 md:w-[22px]"
+                              >
+                                <span className="mb-1 text-[9px] font-medium leading-none text-[#9a96b0] sm:text-[10px]">
+                                  {value}%
+                                </span>
+                                <span
+                                  data-bar={`${group.assistant}-${series.id}`}
+                                  data-value={value}
+                                  data-series={series.id}
+                                  data-color={series.color}
+                                  data-px={barPx(value)}
+                                  className="sample-bar-in block w-full rounded-t-[5px]"
+                                  style={{
+                                    height: `${barPx(value)}px`,
+                                    backgroundColor: series.color,
+                                    animationDelay: `${80 + index * 50}ms`,
+                                  }}
+                                  title={`${group.assistant} ${series.name} ${value}% in this illustration`}
+                                />
+                              </span>
+                            );
+                          })}
+                        </div>
                       ))}
                     </div>
-                    <p className="text-[11px] font-medium text-[#5c5878]">{group.assistant}</p>
                   </div>
-                ))}
+                  <div className="mt-2 grid grid-cols-3 text-center text-xs font-medium text-[#5c5878]">
+                    {BAR_GROUPS.map((group) => (
+                      <span key={group.assistant}>{group.assistant}</span>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="rounded-2xl border border-[#f0eef8] p-4">
-              <p className="text-sm font-semibold text-[#14132b]">Top insights</p>
-              <ul className="mt-3 space-y-3 text-sm leading-relaxed text-[#3c3758]">
-                {insights.map((line) => (
-                  <li key={line}>{line}</li>
+            <div className="rounded-2xl border border-[#eeeaf5] p-4">
+              <div className="flex items-center gap-2">
+                <Lightbulb className="h-4 w-4 text-[#6d4dff]" aria-hidden="true" />
+                <p className="text-sm font-semibold text-[#16132b]">Top insights</p>
+              </div>
+              <ol className="mt-4 space-y-4">
+                {SAMPLE_INSIGHTS.map((item, index) => (
+                  <li key={item.title} className="flex items-start gap-3">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#efeaff] text-xs font-semibold text-[#5b45f0]">
+                      {index + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold leading-snug text-[#1c1833]">
+                        {item.title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[#8b87a6]">{item.body}</p>
+                    </div>
+                    <ChevronRight
+                      className="mt-1 h-4 w-4 shrink-0 text-[#d0cce0]"
+                      aria-hidden="true"
+                    />
+                  </li>
                 ))}
-              </ul>
+              </ol>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f6f4ff] px-4 py-3">
-            <p className="text-sm text-[#3c3758]">
-              Illustrative next step. A live audit lists findings you can check. This bar is not a
-              monitored action plan.
-            </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f3eeff] px-4 py-3.5">
+            <div className="flex min-w-0 items-start gap-3">
+              <Rocket className="mt-0.5 h-5 w-5 shrink-0 text-[#6d4dff]" aria-hidden="true" />
+              <div>
+                <p className="text-sm font-semibold text-[#1c1833]">Next step</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-[#6a6684]">
+                  Apply the sample recommendations in this illustration. Not a promise of traffic.
+                </p>
+              </div>
+            </div>
             <SampleEntryLink className="btn btn-home shrink-0 px-4 py-2 text-sm">
-              View sample
+              View recommendations
+              <span aria-hidden="true">→</span>
             </SampleEntryLink>
           </div>
         </div>
@@ -461,24 +709,28 @@ export function MarketingHome() {
 
         <section
           id="workspace"
+          data-home-second-screen=""
           aria-labelledby="workspace-heading"
-          className="mx-auto max-w-6xl scroll-mt-8 px-4 py-12 sm:px-6"
+          className="home-second-screen scroll-mt-8 px-4 py-16 sm:px-6 sm:py-20"
         >
-          <p className="text-center text-[11px] font-semibold tracking-[0.18em] text-[#8b87a6]">
-            SAMPLE · ILLUSTRATIVE
-          </p>
-          <h2
-            id="workspace-heading"
-            className="mt-3 text-center text-4xl font-semibold tracking-tight text-[#14132b]"
-          >
-            From Visibility to Growth
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-[#5c5878]">
-            A layout preview of the customer control panel. These figures are a fixed illustration
-            on fictional brands. They are not a live audit and not a visibility score.
-          </p>
-          <div className="mt-8">
-            <SampleConsole />
+          <div className="mx-auto max-w-6xl text-center">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-[#efe8ff] px-3 py-1 text-xs font-semibold tracking-wide text-[#5b45f0]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              SAMPLE · ILLUSTRATIVE
+            </p>
+            <h2
+              id="workspace-heading"
+              className="mt-4 text-4xl font-bold tracking-tight text-[#14132b] sm:text-5xl"
+            >
+              From Visibility to Growth
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#5c5878] sm:text-lg">
+              Get a complete view of your brand’s presence in AI search, with clear metrics,
+              competitive benchmarks and actionable recommendations.
+            </p>
+            <div className="mt-10">
+              <SampleConsole />
+            </div>
           </div>
         </section>
 

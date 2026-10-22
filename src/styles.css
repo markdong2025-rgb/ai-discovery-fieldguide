@@ -161,6 +161,20 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
 }
+/* Second screen only. Cool gray wash behind the sample card. Does not paint the hero. */
+.home-second-screen {
+  background:
+    radial-gradient(720px 240px at 50% 28%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(
+      180deg,
+      rgba(238, 241, 246, 0) 0%,
+      #eef1f6 56px,
+      #e9edf3 42%,
+      #eef1f6 88%,
+      rgba(238, 241, 246, 0) 100%
+    );
+}
+
 @media (max-width: 640px) {
   .home-hero-wash {
     height: 1280px;
