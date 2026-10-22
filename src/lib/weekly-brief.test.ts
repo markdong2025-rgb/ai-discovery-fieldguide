@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { growthClientFromTransport } from "./growth-client";
 import { assertGrowthPath } from "./growth-stepb";
-import { formatServerDelta, parseWeeklyBrief } from "./weekly-brief";
+import { formatServerDelta, normalizeWeeklyBriefPayload, parseWeeklyBrief } from "./weekly-brief";
 
 const side = (
   numerator: number | null,
@@ -153,6 +153,148 @@ describe("weekly growth brief contract", () => {
     expect(brief?.retestSuggestions).toEqual({ status: "insufficient_data" });
     expect(brief?.topTasks.status).toBe("insufficient_data");
     expect(JSON.stringify(brief)).not.toMatch(/ChatGPT|Claude|OpenAI|openai|"numerator":1/);
+  });
+
+  it("lifts nested rates from gomin 0.2.27 onto the flat brief keys", () => {
+    const nested = {
+      window: { start: "2026-10-15T12:00:00Z", end: "2026-10-22T12:00:00Z" },
+      query_set_version_id: "qsv-findora-2",
+      query_set_version_no: 2,
+      rates: {
+        mention_rate: {
+          status: "ok",
+          delta: 0.1667,
+          rate: 0.6667,
+          current: {
+            numerator: 8,
+            denominator: 12,
+            sample_size: 12,
+            provider: "all",
+            window: { start: "2026-10-15T12:00:00Z", end: "2026-10-22T12:00:00Z" },
+          },
+          prior: {
+            numerator: 6,
+            denominator: 12,
+            sample_size: 12,
+            provider: "aggregate",
+            query_set_version: "qsv-findora-1",
+            window: { label: "2026-10-08T12:00:00Z/2026-10-15T12:00:00Z" },
+          },
+        },
+        recommendation_rate: {
+          status: "insufficient_data",
+          delta: null,
+          current: {
+            numerator: 0,
+            denominator: 0,
+            sample_size: 2,
+            provider: "grok",
+            window: "2026-10-15T12:00:00Z/2026-10-22T12:00:00Z",
+          },
+          prior: {
+            numerator: 0,
+            denominator: 8,
+            sample_size: 4,
+            provider: "grok",
+            query_set_version: "qsv-findora-1",
+            window: { start: "2026-10-08T12:00:00Z", end: "2026-10-15T12:00:00Z" },
+          },
+        },
+        citation_coverage: {
+          status: "ok",
+          delta: 0.0833,
+          provider: "chatgpt",
+          current: side(1, 12, 12, "perplexity", "qsv-findora-2", "current-window"),
+          prior: side(0, 12, 12, "perplexity", "qsv-findora-1", "prior-window"),
+        },
+      },
+      new_citations: { count: 1 },
+      unpublished_action_tasks: { count: 2 },
+      suggested_retests: { count: null },
+      top_action_tasks: {
+        tasks: [
+          { task_id: "at-block", status: "blocked", recommended_action: "Waiting on a URL." },
+          {
+            task_id: "at-pub",
+            status: "published",
+            recommended_action: "Publish the comparison page.",
+          },
+          { task_id: "at-ver", status: "verified", recommended_action: "Already verified." },
+          { task_id: "at-plan", status: "planned", recommended_action: "Add the FAQ." },
+          { task_id: "at-prog", status: "in_progress", recommended_action: "Draft the page." },
+        ],
+      },
+    };
+    const brief = parseWeeklyBrief(nested);
+    expect(brief?.asOf).toBe("2026-10-22T12:00:00Z");
+    expect(brief?.versionNo).toBe(2);
+    expect(brief?.querySetVersion).toBe("qsv-findora-2");
+    const mention = brief?.deltas.find((delta) => delta.id === "mention");
+    expect(mention?.delta).toBe(0.1667);
+    expect(mention?.current).toMatchObject({
+      numerator: 8,
+      denominator: 12,
+      sampleSize: 12,
+      providersLabel: "all providers",
+      querySetVersion: "qsv-findora-2",
+      window: "2026-10-15T12:00:00Z → 2026-10-22T12:00:00Z",
+    });
+    expect(mention?.prior).toMatchObject({
+      numerator: 6,
+      providersLabel: "all providers",
+      querySetVersion: "qsv-findora-1",
+      window: "2026-10-08T12:00:00Z/2026-10-15T12:00:00Z",
+    });
+    const recommendation = brief?.deltas.find((delta) => delta.id === "recommendation");
+    expect(recommendation?.delta).toBeNull();
+    expect(recommendation?.current.numerator).toBeNull();
+    expect(recommendation?.current.sampleSize).toBe(2);
+    expect(recommendation?.prior.numerator).toBeNull();
+    expect(recommendation?.prior.window).toBe("2026-10-08T12:00:00Z → 2026-10-15T12:00:00Z");
+    const citation = brief?.deltas.find((delta) => delta.id === "citation");
+    expect(citation?.delta).toBeNull();
+    expect(citation?.current.provider).toBeNull();
+    expect(citation?.current.numerator).toBeNull();
+    expect(brief?.omittedProviders).toBeGreaterThan(0);
+    expect(brief?.newCitations).toEqual({ status: "ok", value: 1 });
+    expect(brief?.unpublishedTasks).toEqual({ status: "ok", value: 2 });
+    expect(brief?.retestSuggestions).toEqual({ status: "insufficient_data" });
+    expect(brief?.topTasks.tasks.map((task) => task.taskId)).toEqual([
+      "at-prog",
+      "at-plan",
+      "at-block",
+    ]);
+    expect(JSON.stringify(brief)).not.toMatch(/chatgpt|ChatGPT|Claude|OpenAI|0\.6667/i);
+
+    const shortCitations = parseWeeklyBrief({
+      query_set_version_id: "qsv-short",
+      rates: {
+        mention_rate: {
+          provider: "chatgpt",
+          delta: 0.25,
+          current: side(1, 4, 4, "Claude", "qsv-a", "current"),
+          prior: side(2, 4, 4, "openai", "qsv-a", "prior"),
+        },
+      },
+      new_citations: { count: null },
+    });
+    expect(shortCitations?.newCitations).toEqual({ status: "insufficient_data" });
+    expect(shortCitations?.deltas.find((delta) => delta.id === "mention")?.delta).toBeNull();
+    expect(JSON.stringify(shortCitations)).not.toMatch(/chatgpt|ChatGPT|Claude|OpenAI|openai/i);
+
+    const flatWins = parseWeeklyBrief({
+      as_of: "2026-10-01T00:00:00Z",
+      rates: {
+        mention_rate: {
+          delta: 0.9,
+          current: side(8, 12, 12, "grok", "nested", "current"),
+          prior: side(1, 12, 12, "grok", "nested", "prior"),
+        },
+      },
+    });
+    expect(flatWins?.asOf).toBe("2026-10-01T00:00:00Z");
+    expect(flatWins?.deltas.find((delta) => delta.id === "mention")?.delta).toBeNull();
+    expect(normalizeWeeklyBriefPayload(loadedBody)).toBe(loadedBody);
   });
 
   it("reads the preview route with no query and does not write when it is missing", async () => {

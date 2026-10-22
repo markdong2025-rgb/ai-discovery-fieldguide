@@ -18,6 +18,11 @@
  * `suggested_retest_count` is a count. Top tasks are `top_tasks`, at most 3,
  * ordered in progress, then planned, then blocked. Published and verified
  * stay off that list.
+ * Live gomin 0.2.27 nests the three rates under `rates.*`, and the counts
+ * under `new_citations.count`, `unpublished_action_tasks.count`,
+ * `suggested_retests.count`, and `top_action_tasks.tasks`.
+ * `normalizeWeeklyBriefPayload` lifts that shape onto the flat keys before
+ * parsing. A body that already carries any flat key is left as sent.
  * A 404 or 501 means the route is not on this API yet. Nothing is written.
  */
 
@@ -109,8 +114,71 @@ const BRIEF_KEYS = [
   "top_tasks",
 ];
 
-export function parseWeeklyBrief(body: unknown): WeeklyBrief | null {
+/**
+ * Preview-only. Lifts gomin 0.2.27 nested `rates.*` onto the flat brief keys.
+ * Returns the original body when it is not a record, or when any flat key
+ * is already present, so a flat brief is not rewritten.
+ */
+export function normalizeWeeklyBriefPayload(body: unknown): unknown {
   const root = asRecord(body);
+  if (!root || BRIEF_KEYS.some((key) => key in root)) return body;
+  const rates = asRecord(root["rates"]) ?? {};
+  const newCitations = asRecord(root["new_citations"]);
+  const unpublished = asRecord(root["unpublished_action_tasks"]);
+  const retests = asRecord(root["suggested_retests"]);
+  const top = asRecord(root["top_action_tasks"]);
+  const window = asRecord(root["window"]);
+  const asOf =
+    field(root, "as_of") ||
+    (window && typeof window["end"] === "string" ? String(window["end"]) : null);
+  const querySetVersion = field(root, "query_set_version") || field(root, "query_set_version_id");
+  const versionNo = finiteCount(root["version_no"] ?? root["query_set_version_no"]);
+  return {
+    ...root,
+    as_of: asOf,
+    version_no: versionNo,
+    query_set_version: querySetVersion,
+    mention_rate: liftNestedRate(rates["mention_rate"], querySetVersion),
+    recommendation_rate: liftNestedRate(rates["recommendation_rate"], querySetVersion),
+    citation_coverage: liftNestedRate(rates["citation_coverage"], querySetVersion),
+    new_citation_count: newCitations ? newCitations["count"] : root["new_citation_count"],
+    unpublished_task_count: unpublished ? unpublished["count"] : root["unpublished_task_count"],
+    suggested_retest_count: retests ? retests["count"] : root["suggested_retest_count"],
+    top_tasks: top && Array.isArray(top["tasks"]) ? top["tasks"] : root["top_tasks"],
+  };
+}
+
+function liftNestedRate(node: unknown, querySetVersion: string | null): unknown {
+  const record = asRecord(node);
+  if (!record) return node;
+  const next: Record<string, unknown> = { ...record };
+  for (const side of ["current", "prior"] as const) {
+    const raw = asRecord(record[side]);
+    if (!raw) continue;
+    next[side] = {
+      ...raw,
+      window: nestedWindowLabel(raw["window"]),
+      query_set_version: raw["query_set_version"] ?? querySetVersion,
+    };
+  }
+  return next;
+}
+
+function nestedWindowLabel(window: unknown): string | null {
+  if (typeof window === "string") return window;
+  const record = asRecord(window);
+  if (!record) return null;
+  const label = record["label"];
+  const start = record["start"];
+  const end = record["end"];
+  return (
+    (typeof label === "string" && label) ||
+    (typeof start === "string" && typeof end === "string" ? `${start} → ${end}` : null)
+  );
+}
+
+export function parseWeeklyBrief(body: unknown): WeeklyBrief | null {
+  const root = asRecord(normalizeWeeklyBriefPayload(body));
   if (!root || !BRIEF_KEYS.some((key) => key in root)) return null;
   const querySetVersion = field(root, "query_set_version");
   let omittedProviders = 0;
