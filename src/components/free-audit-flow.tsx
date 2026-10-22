@@ -11,6 +11,8 @@ import { SpendBreakerNotice } from "@/components/spend-breaker-notice";
 import { FreeExhaustedBanner } from "@/components/upgrade-cta";
 import { auditApiBase } from "@/lib/api-base";
 import { runAudit } from "@/lib/audit.functions";
+import { cleanAccessToken } from "@/lib/access-token";
+import { SESSION_REQUIRED } from "@/lib/customer-session";
 import {
   diagnosisRequest,
   saveCheckDesign,
@@ -118,12 +120,23 @@ export function FreeAuditFlow({
   );
 }
 
-/** Homepage wiring. The server function is the only production caller of POST /api/audit. */
+/** Signed-in audit. A missing token never calls POST /api/audit. */
 export function LiveFreeAuditFlow({
   onFinished,
+  accessToken,
 }: {
   onFinished: (result: Extract<AuditServiceResult, { ok: true }>) => void;
+  accessToken?: string;
 }) {
   const audit = useServerFn(runAudit);
-  return <FreeAuditFlow run={(data) => audit({ data })} onFinished={onFinished} />;
+  return (
+    <FreeAuditFlow
+      run={async (data) => {
+        const token = cleanAccessToken(accessToken);
+        if (!token) throw new Error(SESSION_REQUIRED);
+        return audit({ data: { ...data, accessToken: token } });
+      }}
+      onFinished={onFinished}
+    />
+  );
 }

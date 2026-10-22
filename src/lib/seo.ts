@@ -59,6 +59,9 @@ const NOINDEX_PATHS = new Set([
   "/action-plan",
   "/history",
   "/account",
+  "/start",
+  "/welcome",
+  "/panel",
 ]);
 
 /** Session, sample report, and preview shell pages are thin and must not be indexed. */

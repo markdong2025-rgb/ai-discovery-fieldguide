@@ -45,7 +45,10 @@ export function SiteFooter() {
           </a>
         ))}
       </nav>
-      <p className="mt-4">Accounts and sign-in are not available yet.</p>
+      <p className="mt-4">
+        Log in and Start free trial use the same sign-in gate. An email in the address bar is not a
+        login.
+      </p>
       <p className="mt-2">
         Findora AI · findorai.com · AI search visibility audits. Last updated <UpdatedTime />.
       </p>

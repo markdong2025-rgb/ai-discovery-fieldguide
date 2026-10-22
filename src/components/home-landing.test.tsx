@@ -1,145 +1,66 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import {
-  HomeBenefits,
-  HomeClose,
-  HomeFirstScreen,
-  HomeFooter,
-  HomeSampleSection,
-  SampleReportCard,
-} from "./home-landing";
+import { describe, expect, it } from "vitest";
+import { MarketingHome } from "./home-landing";
 
-describe("sample apart from the audit CTA", () => {
-  it("places illustrative percentages outside the run-audit control", () => {
-    render(
-      <>
-        <button type="button">Run My Free Audit</button>
-        <HomeSampleSection />
-      </>,
+const FAKE_LOGOS = /SaaSify|Nimble|PixelForge|CloudWave|Shiphops|BrightLabs|Nexora|Orbit|Summit/;
+
+describe("home visual CTAs", () => {
+  it("leads with Start free trial and Check sample", () => {
+    render(<MarketingHome />);
+    const trials = screen.getAllByRole("link", { name: "Start free trial" });
+    expect(trials.length).toBeGreaterThan(0);
+    for (const link of trials) expect(link).toHaveAttribute("href", "/start");
+    expect(screen.getByRole("link", { name: "Check sample" })).toHaveAttribute(
+      "href",
+      "/sample/overview",
     );
-    const cta = screen.getByRole("button", { name: "Run My Free Audit" });
-    const sample = screen.getByRole("region", { name: "Illustrative sample" });
-    expect(sample.contains(cta)).toBe(false);
-    expect(cta.compareDocumentPosition(sample) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(sample).toHaveTextContent(/not a share of voice/);
-    expect(sample).toHaveTextContent(/not monitoring/);
-    expect(sample).toHaveTextContent(/Layout preview — not a live audit/);
-    expect(sample.textContent ?? "").not.toMatch(/\p{Script=Han}/u);
-    expect(sample.textContent ?? "").not.toMatch(/\$9\.99|\$29\.99|\$69\.99/);
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/start");
+    expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/start");
+    const text = document.body.textContent ?? "";
+    expect(text).toMatch(/No credit card required/);
+    expect(text).toMatch(/1 free Top-3 audit/);
+    expect(text).toMatch(/Not a Growth trial/);
+    expect(text).not.toMatch(/Cancel anytime/i);
+    expect(screen.queryByRole("link", { name: /Watch demo/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Watch demo/i })).not.toBeInTheDocument();
+    expect(text).not.toMatch(/Watch demo/i);
   });
 });
 
-describe("homepage first screen", () => {
-  it("splits copy and the check at lg and keeps the sample below", () => {
-    render(
-      <>
-        <HomeFirstScreen
-          copy={<h1>Make Your Brand Easier to Find in AI Search</h1>}
-          check={<button type="button">Run My Free Audit</button>}
-        />
-        <HomeSampleSection />
-      </>,
-    );
-    const hero = document.querySelector("[data-home-hero]");
-    const heading = screen.getByRole("heading", {
-      name: "Make Your Brand Easier to Find in AI Search",
-    });
-    const cta = screen.getByRole("button", { name: "Run My Free Audit" });
-    const sample = screen.getByRole("region", { name: "Illustrative sample" });
-    expect(hero).not.toBeNull();
-    expect(hero?.className).toMatch(/lg:grid-cols-2/);
-    expect(hero?.className).not.toMatch(/max-w-3xl/);
-    expect(hero?.contains(heading)).toBe(true);
-    expect(hero?.contains(cta)).toBe(true);
-    expect(hero?.contains(sample)).toBe(false);
-    expect(heading.compareDocumentPosition(cta) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(hero!.compareDocumentPosition(sample) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    const source = readFileSync(join(process.cwd(), "src/routes/index.tsx"), "utf8");
-    expect(source).toMatch(/max-w-7xl/);
-    expect(source).not.toMatch(/max-w-3xl/);
-    expect(source).toMatch(/<HomeFirstScreen[\s\S]*\/>\s*<HomeSampleSection/);
-    const landing = readFileSync(join(process.cwd(), "src/components/home-landing.tsx"), "utf8");
-    expect(landing).toMatch(/layout="below"/);
-    expect(landing).not.toMatch(/layout="aside"/);
-  });
-});
-
-describe("homepage peel", () => {
-  it("marks unverified AI answers as unavailable and keeps the public-page audit", () => {
-    const onDemo = vi.fn();
-    render(
-      <>
-        <HomeBenefits />
-        <SampleReportCard onDemo={onDemo} />
-        <HomeClose />
-        <HomeFooter />
-      </>,
-    );
-    expect(
-      screen.getByRole("heading", { name: "Grok, Gemini, and Perplexity" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Live · model checks")).toBeInTheDocument();
-    expect(screen.getByText("Live · public pages")).toBeInTheDocument();
-    expect(screen.getByText("Live · Fix Pack")).toBeInTheDocument();
-    expect(document.body.textContent ?? "").not.toMatch(
-      /ChatGPT|Claude|OpenAI|Anthropic|not connected yet/,
-    );
-    expect(screen.queryByText(/Model tests stay NOT_EXECUTED/)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "View sample report" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Run My Free Audit" })).toHaveAttribute(
-      "href",
-      "#check",
-    );
-    expect(screen.getByRole("link", { name: "Run a free audit" })).toHaveAttribute(
-      "href",
-      "#check",
-    );
-    expect(screen.getByRole("link", { name: "Run the audit" })).toHaveAttribute("href", "#check");
+describe("home visual honesty", () => {
+  it("drops fake logos, other engines, trend arrows, and a visibility score", () => {
+    render(<MarketingHome />);
+    const text = document.body.textContent ?? "";
+    expect(text).toMatch(/Sample · illustrative/);
+    expect(text).toMatch(/SAMPLE · ILLUSTRATIVE/);
+    expect(text).toMatch(/Grok/);
+    expect(text).toMatch(/Gemini/);
+    expect(text).toMatch(/Perplexity/);
+    expect(text).toMatch(/No visibility score/);
+    expect(text).not.toMatch(/Watch demo/i);
+    expect(text).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic/);
+    expect(text).not.toMatch(FAKE_LOGOS);
+    expect(text).not.toMatch(/trusted by/i);
+    expect(text).not.toMatch(/REAL DATA/i);
+    expect(text).not.toMatch(/techcrunch/i);
+    expect(text).not.toMatch(/Visibility Score\s*72/i);
+    expect(text).not.toMatch(/\b72\s*\/\s*100\b/);
+    expect(text).not.toMatch(/\+\d+%/);
+    expect(text).not.toMatch(/real-time|real time/i);
+    expect(text).not.toMatch(/track how often/i);
+    expect(text).toMatch(/Coming/);
     expect(screen.getByRole("button", { name: "Coming" })).toBeDisabled();
+    expect(screen.queryByRole("link", { name: "Blog" })).not.toBeInTheDocument();
+    expect(document.querySelector('a[href*="checkout.stripe.com"]')).toBeNull();
+    expect(document.querySelector('a[href*="/upgrade"]')).toBeNull();
     expect(screen.getAllByText(/\$0/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/\$29\.99/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/\$69\.99/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/AI Visibility Growth/).length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing");
-    expect(screen.getByRole("link", { name: "AEO" })).toHaveAttribute("href", "/aeo");
-    expect(screen.getByRole("link", { name: "GEO" })).toHaveAttribute("href", "/geo");
-    expect(screen.getByRole("link", { name: "Methodology" })).toHaveAttribute(
-      "href",
-      "/methodology",
-    );
-    expect(screen.getByRole("link", { name: "How it works" })).toHaveAttribute(
-      "href",
-      "/how-it-works",
-    );
-    expect(screen.getByRole("link", { name: "FAQ" })).toHaveAttribute("href", "/faq");
-    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "/about");
-    expect(screen.queryByText(/\$9\.99/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/live checkout remains/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/observation window/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/audit API/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Preview demo/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/AI Discovery/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Accounts and sign-in are not available yet/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "contact@findorai.com" })).toHaveAttribute(
-      "href",
-      "mailto:contact@findorai.com",
-    );
-    expect(screen.getByText(/AI search visibility audits/)).toBeInTheDocument();
-    expect(screen.queryByText(/Website Intelligence Audit/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Product Clarity Audit/)).not.toBeInTheDocument();
-
-    const text = document.body.textContent ?? "";
-    expect(text).not.toMatch(/trusted by/i);
-    expect(text).not.toMatch(/BrightLabs|Nexora|Orbit|Summit/);
-    expect(text).not.toMatch(/1000\s*\+/);
-    expect(text).not.toMatch(/\b[0-9]\s*\/\s*[0-9]\b/);
+    const source = readFileSync(join(process.cwd(), "src/routes/index.tsx"), "utf8");
+    expect(source).toMatch(/MarketingHome/);
+    expect(source).not.toMatch(/LiveFreeAuditFlow/);
+    expect(source).not.toMatch(/Watch demo/);
   });
 });
