@@ -6,6 +6,8 @@ import { type GrowthClient } from "@/lib/growth-client";
 import {
   VOLUME_UNKNOWN,
   evidenceBadge,
+  honestReadMessage,
+  versionIdWithRun,
   type GrowthProject,
   type GrowthRun,
   type MetricsReport,
@@ -55,7 +57,9 @@ function GrowthVisibilityView({ client }: { client: GrowthClient }) {
         ]);
         if (cancelled) return;
         setData({ project, versions, runs, error: null });
-        setVersionId((current) => current || versions[versions.length - 1]?.versionId || "");
+        const preferred =
+          versionIdWithRun(versions, runs) ?? versions[versions.length - 1]?.versionId ?? "";
+        setVersionId((current) => current || preferred);
       } catch (error) {
         if (!cancelled) {
           setData({
@@ -110,6 +114,11 @@ function GrowthVisibilityView({ client }: { client: GrowthClient }) {
       setMetrics(null);
       return;
     }
+    if (versionRuns.length === 0) {
+      setMetrics(null);
+      setMetricsError(null);
+      return;
+    }
     let cancelled = false;
     setMetricsError(null);
     void client
@@ -120,13 +129,16 @@ function GrowthVisibilityView({ client }: { client: GrowthClient }) {
       .catch((error: unknown) => {
         if (!cancelled) {
           setMetrics(null);
-          setMetricsError(error instanceof Error ? error.message : "Metrics could not be loaded.");
+          const raw = error instanceof Error ? error.message : "";
+          setMetricsError(
+            honestReadMessage(raw, "Metrics were not returned for this run. This is not 0%."),
+          );
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [client, data?.project, version]);
+  }, [client, data?.project, version, versionRuns.length]);
 
   async function onRun() {
     if (!data?.project || !version || busy) return;
@@ -177,11 +189,17 @@ function GrowthVisibilityView({ client }: { client: GrowthClient }) {
               value={version.versionId}
               onChange={(event) => setVersionId(event.target.value)}
             >
-              {data?.versions.map((item) => (
-                <option key={item.versionId} value={item.versionId}>
-                  v{item.versionNo} · {item.questionCount} questions · {item.versionId}
-                </option>
-              ))}
+              {data?.versions.map((item) => {
+                const stored = (data?.runs ?? []).some(
+                  (run) => run.versionId === item.versionId || run.versionNo === item.versionNo,
+                );
+                return (
+                  <option key={item.versionId} value={item.versionId}>
+                    v{item.versionNo} · {item.questionCount} questions · {stored ? "run stored" : "no run yet"} ·{" "}
+                    {item.versionId}
+                  </option>
+                );
+              })}
             </select>
           </label>
           <p className="text-sm text-[#5c5878]">
@@ -208,6 +226,11 @@ function GrowthVisibilityView({ client }: { client: GrowthClient }) {
               </li>
             ))}
           </ul>
+          {versionRuns.length === 0 ? (
+            <p role="status" className="text-sm">
+              No run is stored for this QuerySet version. The three metrics stay unread. This is not 0%.
+            </p>
+          ) : null}
           {metricsError ? (
             isSpendBreakerError(errorWithCode(metricsError)) ? (
               <SpendBreakerNotice scope="monitoring" />

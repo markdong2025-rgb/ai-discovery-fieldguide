@@ -122,7 +122,7 @@ export function growthClientFromTransport(
         await transport({
           method: "GET",
           path: projectPath(projectId, "/metrics"),
-          query: { version: String(versionNo), query_set_version_id: versionId },
+          query: { version_no: String(versionNo), query_set_version_id: versionId },
         }),
       );
       const parsed = parseMetrics(body);

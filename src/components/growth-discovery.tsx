@@ -8,7 +8,9 @@ import {
   NO_SITE_EDIT,
   VOLUME_UNKNOWN,
   evidenceBadge,
+  honestReadMessage,
   type GrowthQuestion,
+  type QuerySetVersion,
 } from "@/lib/growth-stepb";
 import { isSpendBreakerError } from "@/lib/spend-breaker";
 
@@ -47,9 +49,30 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
           return;
         }
         setProjectId(project.projectId);
-        await loadSuggestions(client, project.projectId, false, cancelled, setRows, setParseFailed, setError);
+        const stored = await storedQuestions(client, project.projectId);
+        if (cancelled) return;
+        if (stored.length > 0) {
+          setParseFailed(null);
+          setError(null);
+          setRows(stored.map((question) => ({ ...question, keep: true })));
+          return;
+        }
+        const slug = liveAuditSlug();
+        if (!slug) {
+          setRows([]);
+          setError(null);
+          return;
+        }
+        await loadSuggestions(client, project.projectId, slug, false, cancelled, setRows, setParseFailed, setError);
       } catch (caught) {
-        if (!cancelled) setError(caught instanceof Error ? caught.message : "Discovery could not be loaded.");
+        if (!cancelled) {
+        setError(
+          honestReadMessage(
+            caught instanceof Error ? caught.message : "",
+            "Prompt Discovery could not be loaded. No question list was invented.",
+          ),
+        );
+      }
       }
     })();
     return () => {
@@ -66,9 +89,24 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
       setProjectId(project.projectId);
       setMissingProject(false);
       setNote(`Project ${project.projectId} is stored. The website was not edited.`);
-      await loadSuggestions(client, project.projectId, false, false, setRows, setParseFailed, setError);
+      const stored = await storedQuestions(client, project.projectId);
+      if (stored.length > 0) {
+        setRows(stored.map((question) => ({ ...question, keep: true })));
+      } else {
+        const slug = liveAuditSlug();
+        if (slug) {
+          await loadSuggestions(client, project.projectId, slug, false, false, setRows, setParseFailed, setError);
+        } else {
+          setRows([]);
+        }
+      }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "The project was not created.");
+      setError(
+        honestReadMessage(
+          caught instanceof Error ? caught.message : "",
+          "The project was not created.",
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -76,13 +114,23 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
 
   async function onModel() {
     if (!projectId) return;
+    const slug = liveAuditSlug();
+    if (!slug) {
+      setError("Model suggestions need an unlocked audit slug. No suggestion request was sent.");
+      return;
+    }
     setBusy(true);
     setError(null);
     setParseFailed(null);
     try {
-      await loadSuggestions(client, projectId, true, false, setRows, setParseFailed, setError);
+      await loadSuggestions(client, projectId, slug, true, false, setRows, setParseFailed, setError);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Model suggestions were not loaded.");
+      setError(
+        honestReadMessage(
+          caught instanceof Error ? caught.message : "",
+          "Model suggestions were not loaded. This is not 0 suggestions.",
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -137,7 +185,7 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
           <SpendBreakerNotice scope="monitoring" />
         ) : (
           <p role="alert">
-            {error}
+            {honestReadMessage(error, "Prompt Discovery could not be loaded. No question list was invented.")}
             {!projectId && !missingProject
               ? " Prompt Discovery was not loaded. Create project stays closed until the server returns a project."
               : ""}
@@ -146,8 +194,8 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
       ) : null}
       {note ? <p role="status">{note}</p> : null}
       {parseFailed ? <ParseFailedNotice detail={parseFailed} /> : null}
-      {rows && rows.length === 0 && !parseFailed ? (
-        <p role="status">No suggestions were returned. This review does not invent questions.</p>
+      {rows && rows.length === 0 && !parseFailed && !error ? (
+        <p role="status">No questions are stored for this project. This review does not invent questions.</p>
       ) : null}
       {rows && rows.length > 0 ? (
         <>
@@ -213,16 +261,32 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
   );
 }
 
+function liveAuditSlug(): string | undefined {
+  const audit = readCachedAudit();
+  if (audit?.mode !== "live") return undefined;
+  const slug = audit.slug?.trim();
+  return slug || undefined;
+}
+
+async function storedQuestions(client: GrowthClient, projectId: string): Promise<GrowthQuestion[]> {
+  const versions = await client.querySets(projectId);
+  const latest = [...versions].sort((a, b) => a.versionNo - b.versionNo).at(-1);
+  if (!latest) return [];
+  if (latest.questions.length > 0) return latest.questions.slice(0, 20);
+  const detail: QuerySetVersion = await client.querySet(projectId, latest.versionNo);
+  return detail.questions.slice(0, 20);
+}
+
 async function loadSuggestions(
   client: GrowthClient,
   projectId: string,
+  slug: string,
   includeModel: boolean,
   cancelled: boolean,
   setRows: (rows: Row[]) => void,
   setParseFailed: (detail: string | null) => void,
   setError: (message: string | null) => void,
 ) {
-  const slug = readCachedAudit()?.mode === "live" ? readCachedAudit()?.slug : undefined;
   const result = await client.suggestions(projectId, slug, includeModel);
   if (cancelled) return;
   if (result.kind === "parse_failed") {

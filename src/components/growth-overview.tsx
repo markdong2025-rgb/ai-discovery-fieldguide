@@ -7,8 +7,10 @@ import {
   NO_SITE_EDIT,
   PUBLISHED_NOT_VERIFIED,
   VERIFIED_NOT_VISIBILITY,
+  isNegativeControl,
   latestVerified,
   nextActions,
+  priorityLabel,
   quotaCopy,
   topOpportunity,
   type ActionTask,
@@ -116,12 +118,16 @@ function GrowthOverviewView({ client }: { client: GrowthClient }) {
           <Empty>This slot was not read. A failed project request is not an empty result.</Empty>
         ) : opportunity ? (
           <p className="text-sm text-[#3c3758]">
-            {opportunity.priority ? `${opportunity.priority}. ` : ""}
+            {priorityLabel(opportunity.priority) ? `${priorityLabel(opportunity.priority)} priority. ` : ""}
             {opportunity.recommendedAction || opportunity.sourceSnapshot || opportunity.taskId}
             {opportunity.priorityReason ? ` ${opportunity.priorityReason}` : ""}
           </p>
         ) : (
-          <Empty>No open action is stored. An empty opportunity is not a score.</Empty>
+          <Empty>
+            {nextActions(data.tasks).some(isNegativeControl)
+              ? "The open task is a negative control. That is not the top opportunity."
+              : "No open action is stored. An empty opportunity is not a score."}
+          </Empty>
         )}
       </Slot>
 
@@ -237,7 +243,7 @@ function messageOf(error: unknown): string {
 
 function Slot({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={title} className="rounded-2xl border border-[#e7e4f4] bg-white p-4">
+    <section aria-label={title} className="rounded-2xl border border-[#e7e4f4] bg-white p-4">
       <h2 id={title} className="text-lg font-semibold text-[#1b1733]">
         {title}
       </h2>

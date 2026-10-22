@@ -49,6 +49,26 @@ const project = {
   status: "active",
 };
 
+function sideMetric(
+  id: "mention" | "recommendation" | "citation",
+  baseNum: number,
+  baseDen: number,
+  followNum: number,
+  followDen: number,
+) {
+  const side = (numerator: number, denominator: number) => ({
+    numerator,
+    denominator,
+    n: denominator,
+    status: "ok" as const,
+    version: "qsv-gp-findorai-com-e436870d-1",
+    window: "2026-W43",
+    provider: null,
+    providersLabel: "Grok, Gemini, Perplexity",
+  });
+  return { id, provider: null, baseline: side(baseNum, baseDen), followup: side(followNum, followDen) };
+}
+
 const verified: ActionTask = {
   taskId: "at-590058b8920b4505",
   status: "verified",
@@ -85,15 +105,44 @@ describe("growth step B pages", () => {
         { runId: "mon-base", versionId: "qsv-1", versionNo: 1, source: "project", status: "EXECUTED", createdAt: "2026-10-22T01:00:00Z", week: "2026-W43" },
         { runId: "mon-follow", versionId: "qsv-1", versionNo: 1, source: "retest", status: "EXECUTED", createdAt: "2026-10-22T02:00:00Z", week: "2026-W43" },
       ],
-      tasks: async () => [verified, { ...verified, taskId: "at-next", status: "planned", recommendedAction: "Add the FAQ", verifiedAt: null, retestAllowance: 0, retestToken: null }],
+      tasks: async () => [
+        verified,
+        {
+          ...verified,
+          taskId: "at-next",
+          status: "planned",
+          priority: "medium",
+          recommendedAction: "Add the FAQ",
+          priorityReason: "The homepage H1 is missing.",
+          verifiedAt: null,
+          retestAllowance: 0,
+          retestToken: null,
+        },
+        {
+          ...verified,
+          taskId: "at-neg",
+          status: "published",
+          priority: "low",
+          recommendedAction: "Do not invent content that is not on the page.",
+          priorityReason: "Negative control: criteria should fail on the live homepage.",
+          verifiedAt: null,
+          retestAllowance: 0,
+          retestToken: null,
+        },
+      ],
       quota: async () => ({ usedCalls: 81, limitCalls: 180, dayUtc: "2026-10-22", resetsAt: "2026-10-23T00:00:00Z" }),
       compare: async () => ({
         comparable: true,
         reason: null,
         copy: OBSERVED_CHANGE_COPY,
-        excluded: { FAILED: 3, SKIPPED: 0, NOT_EXECUTED: 1 },
+        baselineExcluded: { FAILED: 6, SKIPPED: 0, NOT_EXECUTED: 0, parse_failed: null },
+        followupExcluded: { FAILED: 4, SKIPPED: 0, NOT_EXECUTED: 0, parse_failed: 1 },
         omittedProviders: 0,
-        metrics: [],
+        metrics: [
+          sideMetric("mention", 6, 12, 5, 13),
+          sideMetric("recommendation", 2, 12, 1, 13),
+          sideMetric("citation", 0, 12, 0, 13),
+        ],
       }),
     });
     render(<GrowthOverview token={TOKEN} client={client} />);
@@ -109,6 +158,23 @@ describe("growth step B pages", () => {
     expect(text).not.toMatch(/42%/);
     expect(text).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic/);
     expect(text).not.toMatch(/Northwind/);
+    const changed = screen.getByRole("region", { name: "What changed" }).textContent ?? "";
+    expect(changed).toMatch(/6\/12/);
+    expect(changed).toMatch(/5\/13/);
+    expect(changed).toMatch(/2\/12/);
+    expect(changed).toMatch(/1\/13/);
+    expect(changed).toMatch(/0\/12/);
+    expect(changed).toMatch(/0\/13/);
+    expect(changed).toMatch(/FAILED 6/);
+    expect(changed).toMatch(/FAILED 4/);
+    expect(changed).toMatch(/parse_failed 1/);
+    expect(changed).not.toMatch(/FAILED 0/);
+    expect(changed.match(/observed change, not proof of cause/gi)).toHaveLength(1);
+    const opportunity = screen.getByRole("region", { name: "Top opportunity" }).textContent ?? "";
+    expect(opportunity).toMatch(/Medium priority/);
+    expect(opportunity).toMatch(/Add the FAQ/);
+    expect(opportunity).not.toMatch(/Negative control/);
+    expect(opportunity).not.toMatch(/\blow\./);
   });
 
   it("does not describe a failed project read as an empty project", async () => {
@@ -146,7 +212,7 @@ describe("growth step B pages", () => {
     render(
       <MetricCard
         slot={slot}
-        excluded={{ FAILED: 6, SKIPPED: 0, NOT_EXECUTED: 0 }}
+        excluded={{ FAILED: 6, SKIPPED: 0, NOT_EXECUTED: 0, parse_failed: null }}
       />,
     );
     const card = screen.getByRole("article", { name: "Mention" });
@@ -222,8 +288,42 @@ describe("growth step B pages", () => {
         ],
       }),
     });
-    render(<GrowthDiscovery token={TOKEN} client={client} />);
+    render(
+      <GrowthDiscovery
+        token={TOKEN}
+        client={{
+          ...client,
+          querySets: async () => [
+            {
+              versionId: "qsv-1",
+              versionNo: 1,
+              questionCount: 1,
+              createdAt: null,
+              questions: [
+                {
+                  questionId: "q01",
+                  position: 1,
+                  queryText: "What should a buyer shortlist?",
+                  intent: "comparison",
+                  sourceType: "model_suggestion",
+                  evidenceLabel: "hypothesis",
+                  confidence: "hypothesis",
+                  commercialRelevance: "high",
+                  relevanceReason: "Buyer shortlist.",
+                  trackingStatus: "tracked",
+                  volumeLabel: VOLUME_UNKNOWN,
+                },
+              ],
+            },
+          ],
+          suggestions: async () => {
+            throw new Error("slug is required.");
+          },
+        }}
+      />,
+    );
     expect(await screen.findByText(/Hypothesis · model-suggested/)).toBeInTheDocument();
+    expect(screen.queryByText(/slug is required/i)).not.toBeInTheDocument();
     expect(screen.getAllByText(/Volume unknown/).length).toBeGreaterThan(0);
     const text = screen.getByRole("region", { name: "Prompt discovery" }).textContent ?? "";
     expect(text).not.toMatch(/\b1200\b/);
@@ -231,8 +331,24 @@ describe("growth step B pages", () => {
   });
 
   it("shows parse_failed instead of an empty suggestion count", async () => {
+    saveAudit({
+      id: "live",
+      mode: "live",
+      createdAt: "2026-10-22T00:00:00.000Z",
+      input: { url: "https://findorai.com" },
+      origin: "https://findorai.com",
+      pages: [],
+      fields: [],
+      checks: [],
+      faqQuestions: [],
+      aiTestsExecuted: false,
+      aiModelTests: "NOT_EXECUTED",
+      slug: "rpt_live",
+      serviceFindings: [],
+    } satisfies Audit);
     const client = baseClient({
       project: async () => project,
+      querySets: async () => [],
       suggestions: async () => ({ kind: "parse_failed", detail: "The model payload was not a question list." }),
     });
     render(<GrowthDiscovery token={TOKEN} client={client} />);
@@ -286,7 +402,8 @@ describe("growth step B pages", () => {
 
   it("shows an honest empty audit when promote cannot run", async () => {
     render(<GrowthAudit token={TOKEN} client={baseClient({ project: async () => null })} />);
-    expect(await screen.findByText(/No live audit findings/)).toBeInTheDocument();
+    expect(await screen.findByText(/CLOSED on this page/)).toBeInTheDocument();
+    expect(screen.getByText(/paid_required/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Promote to Action" })).not.toBeInTheDocument();
   });
 
@@ -320,7 +437,7 @@ describe("growth step B pages", () => {
       version: "qsv-1",
       window: "2026-W43",
       omittedProviders: 0,
-      excluded: { FAILED: 1, SKIPPED: 0, NOT_EXECUTED: 0 },
+      excluded: { FAILED: 1, SKIPPED: 0, NOT_EXECUTED: 0, parse_failed: null },
       slots: [
         {
           id: "mention",
@@ -378,14 +495,51 @@ describe("growth step B pages", () => {
             },
           ],
         },
+        {
+          versionId: "qsv-2",
+          versionNo: 2,
+          questionCount: 1,
+          createdAt: null,
+          questions: [
+            {
+              questionId: "q02",
+              position: 1,
+              queryText: "A later question with no run.",
+              intent: "discovery",
+              sourceType: "customer_input",
+              evidenceLabel: "",
+              confidence: "hypothesis",
+              commercialRelevance: "med",
+              relevanceReason: "Later version.",
+              trackingStatus: "tracked",
+              volumeLabel: VOLUME_UNKNOWN,
+            },
+          ],
+        },
       ],
-      runs: async () => [],
+      runs: async () => [
+        {
+          runId: "mon-1",
+          versionId: "qsv-1",
+          versionNo: 1,
+          source: "project",
+          status: "EXECUTED",
+          createdAt: "2026-10-22T01:00:00Z",
+          week: "2026-W43",
+        },
+      ],
       metrics: async () => metrics,
       startRun,
     });
     render(<GrowthVisibility token={TOKEN} client={client} />);
     expect(await screen.findByRole("heading", { name: "AI Visibility" })).toBeInTheDocument();
+    expect(await screen.findByLabelText(/QuerySet version/)).toHaveValue("qsv-1");
     expect(await screen.findByText("Insufficient data")).toBeInTheDocument();
+    expect(screen.queryByText(/version_no is required/i)).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/QuerySet version/), { target: { value: "qsv-2" } });
+    expect(await screen.findByText(/three metrics stay unread/)).toBeInTheDocument();
+    expect(screen.queryByText(/version_no is required/i)).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/QuerySet version/), { target: { value: "qsv-1" } });
     expect(screen.getByText(/Volume unknown/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Run this QuerySet version" }));
     await waitFor(() => expect(startRun).toHaveBeenCalledWith(project.projectId, "qsv-1", 1));

@@ -10,6 +10,9 @@ import {
   evidenceBadge,
   growthAccessFromFile,
   growthAccessFromSearch,
+  honestReadMessage,
+  isNegativeControl,
+  parseCompare,
   parseMetrics,
   parseQuestion,
   parseSuggestions,
@@ -17,12 +20,15 @@ import {
   presentMetric,
   quotaCopy,
   sanitizeQuestionDrafts,
+  topOpportunity,
+  versionIdWithRun,
+  type ActionTask,
   type ExcludedCounts,
   type MetricSlot,
 } from "./growth-stepb";
 
 const TOKEN = "tok_account_0123456789abcdef";
-const EXCLUDED: ExcludedCounts = { FAILED: 4, SKIPPED: 1, NOT_EXECUTED: 2 };
+const EXCLUDED: ExcludedCounts = { FAILED: 4, SKIPPED: 1, NOT_EXECUTED: 2, parse_failed: null };
 
 describe("growth step B honesty", () => {
   it("does not treat a bare email as an access token", () => {
@@ -138,7 +144,8 @@ describe("growth step B honesty", () => {
       comparable: true,
       reason: null,
       copy: "Mention moved.",
-      excluded: EXCLUDED,
+      baselineExcluded: EXCLUDED,
+      followupExcluded: EXCLUDED,
       metrics: [],
       omittedProviders: 0,
     });
@@ -151,6 +158,83 @@ describe("growth step B honesty", () => {
     const retest = buildRetestBody({ taskId: "at-1", retestToken: "retok_0123456789abcdef" });
     expect(retest).toMatchObject({ source: "retest", task_id: "at-1", retest_token: "retok_0123456789abcdef" });
     expect(JSON.stringify(retest)).not.toMatch(/clear|delete/i);
+  });
+
+  it("reads baseline and follow-up excluded counts and metrics separately", () => {
+    const parsed = parseCompare({
+      comparable: true,
+      copy: OBSERVED_CHANGE_COPY,
+      baseline: {
+        query_set_version_id: "qsv-gp-findorai-com-e436870d-1",
+        window: "2026-W43",
+        providers: ["grok", "gemini", "perplexity", "chatgpt"],
+        excluded: { FAILED: 6, SKIPPED: 0, NOT_EXECUTED: 0 },
+        metrics: {
+          mention: { numerator: 6, denominator: 12, n: 12 },
+          recommendation: { numerator: 2, denominator: 12, n: 12 },
+          citation: { numerator: 0, denominator: 12, n: 12 },
+        },
+      },
+      followup: {
+        query_set_version_id: "qsv-gp-findorai-com-e436870d-1",
+        window: "2026-W43",
+        providers: ["grok", "gemini", "perplexity"],
+        excluded: { FAILED: 4, SKIPPED: 0, NOT_EXECUTED: 0, parse_failed: 1 },
+        metrics: {
+          mention: { numerator: 5, denominator: 13, n: 13 },
+          recommendation: { numerator: 1, denominator: 13, n: 13 },
+          citation: { numerator: 0, denominator: 13, n: 13 },
+        },
+      },
+    });
+    expect("kind" in parsed).toBe(false);
+    if ("kind" in parsed) return;
+    expect(parsed.baselineExcluded.FAILED).toBe(6);
+    expect(parsed.baselineExcluded.parse_failed).toBeNull();
+    expect(parsed.followupExcluded.FAILED).toBe(4);
+    expect(parsed.followupExcluded.parse_failed).toBe(1);
+    const mention = parsed.metrics.find((metric) => metric.id === "mention");
+    expect(mention?.baseline.numerator).toBe(6);
+    expect(mention?.baseline.denominator).toBe(12);
+    expect(mention?.followup.numerator).toBe(5);
+    expect(mention?.followup.denominator).toBe(13);
+    expect(mention?.baseline.version).toBe("qsv-gp-findorai-com-e436870d-1");
+    expect(mention?.baseline.window).toBe("2026-W43");
+    expect(mention?.baseline.providersLabel).toBe("Grok, Gemini, Perplexity");
+    expect(parsed.omittedProviders).toBeGreaterThan(0);
+    expect(JSON.stringify(parsed)).not.toMatch(/chatgpt|claude|openai|anthropic/i);
+    expect(presentCompare(parsed).copy.match(/observed change, not proof of cause/gi)).toHaveLength(1);
+  });
+
+  it("does not treat a negative-control task as the top opportunity", () => {
+    const control = {
+      taskId: "at-neg",
+      status: "published",
+      priority: "low",
+      priorityReason: "Negative control: criteria should fail on the live homepage.",
+      recommendedAction: "Do not invent content that is not on the page.",
+      acceptanceCriteria: "",
+    } as ActionTask;
+    const real = {
+      ...control,
+      taskId: "at-real",
+      status: "planned",
+      priority: "medium",
+      priorityReason: "The homepage H1 is missing.",
+      recommendedAction: "Add the FAQ",
+    } as ActionTask;
+    expect(isNegativeControl(control)).toBe(true);
+    expect(topOpportunity([control, real])?.taskId).toBe("at-real");
+    expect(topOpportunity([control])).toBeNull();
+    expect(versionIdWithRun(
+      [
+        { versionId: "qsv-2", versionNo: 2, questionCount: 7, createdAt: null, questions: [] },
+        { versionId: "qsv-1", versionNo: 1, questionCount: 6, createdAt: null, questions: [] },
+      ],
+      [{ runId: "mon-1", versionId: "qsv-1", versionNo: 1, source: "project", status: "EXECUTED", createdAt: null, week: "2026-W43" }],
+    )).toBe("qsv-1");
+    expect(honestReadMessage("slug is required.", "Stored questions stay listed.")).toBe("Stored questions stay listed.");
+    expect(honestReadMessage("version_no is required.", "Metrics stay unread.")).toBe("Metrics stay unread.");
   });
 
   it("forwards the customer token and never an email or internal token", async () => {
@@ -205,5 +289,17 @@ describe("growth step B honesty", () => {
     expect(transport).not.toHaveBeenCalled();
     expect(quotaCopy(await client.quota())).toMatch(/81 of 180/);
     expect(quotaCopy(await client.quota())).toMatch(/not a personal plan balance/);
+    const metricsTransport = vi.fn(async (_input: { query?: Record<string, string> }) => ({
+      ok: true as const,
+      body: { metrics: { mention: { numerator: 1, denominator: 4, n: 4, provider: "grok" } } },
+    }));
+    const metricsClient = growthClientFromTransport(metricsTransport, async () => ({
+      ok: true,
+      body: { spend_breaker_used_calls_today: 81, spend_breaker_limit_calls: 180 },
+    }));
+    await metricsClient.metrics("gp-1", 1, "qsv-1");
+    const sent = metricsTransport.mock.calls[0]?.[0];
+    expect(sent?.query?.["version_no"]).toBe("1");
+    expect(sent?.query?.["version"]).toBeUndefined();
   });
 });

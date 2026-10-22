@@ -3,10 +3,11 @@ import {
   FAILED_NOT_ZERO,
   INSUFFICIENT_DATA,
   METRIC_LABEL,
-  OBSERVED_CHANGE_COPY,
+  formatExcluded,
   presentCompare,
   presentMetric,
   type CompareReport,
+  type CompareSide,
   type ExcludedCounts,
   type MetricSlot,
   type MetricsReport,
@@ -59,18 +60,15 @@ export function CompareBlock({ report }: { report: CompareReport }) {
     <div className="space-y-3">
       <p className="text-sm text-[#3c3758]">{view.comparableLabel}</p>
       <p className="text-sm font-medium text-[#1b1733]">{view.copy}</p>
-      <p className="text-xs text-[#6d698c]">{OBSERVED_CHANGE_COPY}</p>
+      <p className="text-xs text-[#6d698c]">Baseline excluded: {formatExcluded(report.baselineExcluded)}.</p>
+      <p className="text-xs text-[#6d698c]">Follow-up excluded: {formatExcluded(report.followupExcluded)}.</p>
       <p className="text-xs text-[#6d698c]">
-        Excluded FAILED {report.excluded.FAILED}, SKIPPED {report.excluded.SKIPPED}, NOT_EXECUTED{" "}
-        {report.excluded.NOT_EXECUTED}. {FAILED_NOT_ZERO}
+        {FAILED_NOT_ZERO} parse_failed rows are excluded the same way.
       </p>
       <ul className="space-y-2">
         {report.metrics.map((metric, index) => (
           <li key={`${metric.id}:${index}`} className="rounded-xl bg-[#f6f5fb] px-3 py-2 text-sm">
-            <p className="font-medium text-[#1b1733]">
-              {METRIC_LABEL[metric.id]}
-              {metric.provider ? ` · ${ENGINE_LABEL[metric.provider]}` : ""}
-            </p>
+            <p className="font-medium text-[#1b1733]">{METRIC_LABEL[metric.id]}</p>
             <p className="mt-1 text-[#3c3758]">Baseline: {sideText(metric.baseline)}</p>
             <p className="text-[#3c3758]">Follow-up: {sideText(metric.followup)}</p>
           </li>
@@ -80,11 +78,13 @@ export function CompareBlock({ report }: { report: CompareReport }) {
   );
 }
 
-function sideText(side: { status: string; numerator: number | null; denominator: number | null; n: number | null }): string {
+function sideText(side: CompareSide): string {
+  const provider = side.provider ? ENGINE_LABEL[side.provider] : side.providersLabel ?? "not reported";
+  const context = `version ${side.version ?? "not reported"} · provider ${provider} · window ${side.window ?? "not reported"}`;
   if (side.status !== "ok" || side.numerator == null || side.denominator == null || side.n == null || side.denominator <= 0) {
-    return `${INSUFFICIENT_DATA} · numerator ${side.numerator ?? "not reported"} · denominator ${side.denominator ?? "not reported"} · n ${side.n ?? "not reported"}`;
+    return `${INSUFFICIENT_DATA} · numerator ${side.numerator ?? "not reported"} · denominator ${side.denominator ?? "not reported"} · n ${side.n ?? "not reported"} · ${context}`;
   }
-  return `${side.numerator}/${side.denominator} · n ${side.n}`;
+  return `${side.numerator}/${side.denominator} · n ${side.n} · ${context}`;
 }
 
 export function ParseFailedNotice({ detail }: { detail?: string }) {

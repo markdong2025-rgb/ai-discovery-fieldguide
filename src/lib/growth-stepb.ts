@@ -100,9 +100,11 @@ export type GrowthRun = {
 };
 
 export type ExcludedCounts = {
-  FAILED: number;
-  SKIPPED: number;
-  NOT_EXECUTED: number;
+  FAILED: number | null;
+  SKIPPED: number | null;
+  NOT_EXECUTED: number | null;
+  /** Null means the server did not report this count. A missing count is not 0. */
+  parse_failed: number | null;
 };
 
 export type MetricSlot = {
@@ -130,6 +132,11 @@ export type CompareSide = {
   denominator: number | null;
   n: number | null;
   status: "ok" | "insufficient_data" | "missing";
+  version: string | null;
+  window: string | null;
+  provider: MonitoringEngine | null;
+  /** Allowed engines named on the run, when a single provider is not set. */
+  providersLabel: string | null;
 };
 
 export type CompareMetric = {
@@ -143,7 +150,8 @@ export type CompareReport = {
   comparable: boolean;
   reason: string | null;
   copy: string;
-  excluded: ExcludedCounts;
+  baselineExcluded: ExcludedCounts;
+  followupExcluded: ExcludedCounts;
   metrics: CompareMetric[];
   omittedProviders: number;
 };
@@ -213,7 +221,12 @@ export class GrowthContractError extends Error {
   }
 }
 
-const EMPTY_EXCLUDED: ExcludedCounts = { FAILED: 0, SKIPPED: 0, NOT_EXECUTED: 0 };
+const UNREPORTED_EXCLUDED: ExcludedCounts = {
+  FAILED: null,
+  SKIPPED: null,
+  NOT_EXECUTED: null,
+  parse_failed: null,
+};
 
 const VOLUME_KEYS = ["volume", "search_volume", "monthly_searches", "cpc"] as const;
 
@@ -383,6 +396,54 @@ export function presentCompare(report: CompareReport): { copy: string; comparabl
   return { copy, comparableLabel };
 }
 
+export function formatExcluded(counts: ExcludedCounts): string {
+  return [
+    `FAILED ${shownCount(counts.FAILED)}`,
+    `SKIPPED ${shownCount(counts.SKIPPED)}`,
+    `NOT_EXECUTED ${shownCount(counts.NOT_EXECUTED)}`,
+    `parse_failed ${shownCount(counts.parse_failed)}`,
+  ].join(", ");
+}
+
+/** A validation sentence such as "slug is required." is not an empty-state. */
+export function honestReadMessage(raw: string, fallback: string): string {
+  const message = raw.trim();
+  if (!message) return fallback;
+  if (/spend_breaker|weekly_cap|capacity is full/i.test(message)) return message;
+  if (/^[A-Za-z0-9_ ]+ is required\.?$/i.test(message)) return fallback;
+  return message;
+}
+
+export function priorityLabel(priority: string | null): string | null {
+  const key = (priority ?? "").trim().toLowerCase();
+  if (key === "high") return "High";
+  if (key === "medium") return "Medium";
+  if (key === "low") return "Low";
+  return null;
+}
+
+export function isNegativeControl(task: ActionTask): boolean {
+  const blob = [task.recommendedAction, task.priorityReason, task.sourceSnapshot, task.acceptanceCriteria]
+    .filter((part): part is string => !!part)
+    .join(" ");
+  return /negative control/i.test(blob);
+}
+
+export function versionIdWithRun(
+  versions: readonly QuerySetVersion[],
+  runs: readonly GrowthRun[],
+): string | null {
+  const matched = versions.filter((version) =>
+    runs.some(
+      (run) =>
+        (!!run.versionId && run.versionId === version.versionId) ||
+        (run.versionNo != null && run.versionNo === version.versionNo),
+    ),
+  );
+  if (matched.length === 0) return null;
+  return [...matched].sort((a, b) => a.versionNo - b.versionNo).at(-1)?.versionId ?? null;
+}
+
 export function remainingCalls(quota: QuotaSnapshot): number | null {
   if (quota.usedCalls == null || quota.limitCalls == null) return null;
   if (!Number.isFinite(quota.usedCalls) || !Number.isFinite(quota.limitCalls)) return null;
@@ -410,6 +471,12 @@ export function readGrowthError(status: number, body: unknown): { code: string; 
   }
   if (code === "parse_failed" || text(record, "status") === "parse_failed") {
     return { code: "parse_failed", message: detail || PARSE_FAILED_SUGGESTIONS };
+  }
+  if (code === "paid_required" || (detail != null && /paid_required/i.test(detail))) {
+    return {
+      code: "paid_required",
+      message: "paid_required. This audit slug is not unlocked, so Promote to Action did not create a task.",
+    };
   }
   if (status === 401 || code === "auth_required" || code === "invalid_access_token") {
     return {
@@ -575,14 +642,39 @@ export function parseCompare(body: unknown): CompareReport | { kind: "parse_fail
   const comparable = nested["comparable"] !== false;
   const reason = text(nested, "reason") ?? text(nested, "comparable_reason");
   const serverCopy = text(nested, "copy") ?? text(nested, "disclaimer") ?? OBSERVED_CHANGE_COPY;
-  const excluded = parseExcluded(nested["excluded"] ?? nested["excluded_counts"]);
+  const baselineNode = asRecord(nested["baseline"]);
+  const followupNode = asRecord(nested["followup"]);
+  const sideShape = !!(
+    baselineNode &&
+    followupNode &&
+    (baselineNode["metrics"] != null ||
+      baselineNode["excluded"] != null ||
+      baselineNode["excluded_counts"] != null ||
+      followupNode["metrics"] != null ||
+      followupNode["excluded"] != null ||
+      followupNode["excluded_counts"] != null)
+  );
+  if (sideShape && baselineNode && followupNode) {
+    const paired = pairSideMetrics(baselineNode, followupNode);
+    return {
+      comparable,
+      reason,
+      copy: serverCopy,
+      baselineExcluded: parseExcluded(baselineNode["excluded"] ?? baselineNode["excluded_counts"]),
+      followupExcluded: parseExcluded(followupNode["excluded"] ?? followupNode["excluded_counts"]),
+      metrics: paired.metrics,
+      omittedProviders: paired.omittedProviders,
+    };
+  }
   const metricRoot = asRecord(nested["metrics"]) ?? nested;
   const { metrics, omittedProviders } = collectCompare(metricRoot);
+  const shared = parseExcluded(nested["excluded"] ?? nested["excluded_counts"]);
   return {
     comparable,
     reason,
     copy: serverCopy,
-    excluded,
+    baselineExcluded: shared,
+    followupExcluded: shared,
     metrics,
     omittedProviders,
   };
@@ -660,7 +752,7 @@ export function nextActions(tasks: readonly ActionTask[]): ActionTask[] {
 }
 
 export function topOpportunity(tasks: readonly ActionTask[]): ActionTask | null {
-  return nextActions(tasks)[0] ?? null;
+  return nextActions(tasks).find((task) => !isNegativeControl(task)) ?? null;
 }
 
 export function latestVerified(tasks: readonly ActionTask[]): ActionTask | null {
@@ -678,7 +770,7 @@ function disclosureLine(slot: MetricSlot, excluded: ExcludedCounts): string {
     `provider ${provider}`,
     `version ${slot.version ?? "not reported"}`,
     `window ${slot.window ?? "not reported"}`,
-    `excluded FAILED ${excluded.FAILED}, SKIPPED ${excluded.SKIPPED}, NOT_EXECUTED ${excluded.NOT_EXECUTED}`,
+    `excluded ${formatExcluded(excluded)}`,
   ].join(" · ");
 }
 
@@ -741,6 +833,48 @@ function collectSlots(
   return { slots, omittedProviders };
 }
 
+function pairSideMetrics(
+  baselineNode: Record<string, unknown>,
+  followupNode: Record<string, unknown>,
+): { metrics: CompareMetric[]; omittedProviders: number } {
+  const baseRoot = asRecord(baselineNode["metrics"]) ?? baselineNode;
+  const followRoot = asRecord(followupNode["metrics"]) ?? followupNode;
+  const baseMeta = sideMeta(baselineNode);
+  const followMeta = sideMeta(followupNode);
+  const metrics: CompareMetric[] = [];
+  let omittedProviders = baseMeta.omitted + followMeta.omitted;
+  for (const id of METRIC_IDS) {
+    const baseNode = metricNode(baseRoot, id);
+    const followNode = metricNode(followRoot, id);
+    const baseRows = baseNode == null ? [] : Array.isArray(baseNode) ? baseNode : [baseNode];
+    const followRows = followNode == null ? [] : Array.isArray(followNode) ? followNode : [followNode];
+    const width = Math.max(baseRows.length, followRows.length, baseNode || followNode ? 1 : 0);
+    if (width === 0) {
+      metrics.push({
+        id,
+        provider: null,
+        baseline: sideFrom(null, baseMeta),
+        followup: sideFrom(null, followMeta),
+      });
+      continue;
+    }
+    for (let index = 0; index < width; index += 1) {
+      const baseRow = asRecord(baseRows[index]);
+      const followRow = asRecord(followRows[index]);
+      const baseProvider = baseRow ? providerMeta(baseRow) : { provider: null, providersLabel: null, omitted: 0 };
+      const followProvider = followRow ? providerMeta(followRow) : { provider: null, providersLabel: null, omitted: 0 };
+      omittedProviders += baseProvider.omitted + followProvider.omitted;
+      metrics.push({
+        id,
+        provider: baseProvider.provider ?? followProvider.provider,
+        baseline: sideFrom(baseRows[index], baseMeta),
+        followup: sideFrom(followRows[index], followMeta),
+      });
+    }
+  }
+  return { metrics, omittedProviders };
+}
+
 function collectCompare(root: Record<string, unknown>): {
   metrics: CompareMetric[];
   omittedProviders: number;
@@ -754,18 +888,69 @@ function collectCompare(root: Record<string, unknown>): {
     for (const row of rows) {
       const record = asRecord(row);
       if (!record) continue;
-      const providerRaw = text(record, "provider") ?? text(record, "engine");
-      const provider = providerRaw ? canonicalEngine(providerRaw) : null;
-      if (providerRaw && !provider) {
-        omittedProviders += 1;
+      const named = providerMeta(record);
+      if (named.omitted && !named.provider) {
+        omittedProviders += named.omitted;
         continue;
       }
+      omittedProviders += named.omitted;
       const baseline = sideFrom(record["baseline"] ?? record["base"] ?? record);
       const followup = sideFrom(record["followup"] ?? record["follow_up"] ?? record["comparison"]);
-      metrics.push({ id, provider, baseline, followup });
+      metrics.push({ id, provider: named.provider, baseline, followup });
     }
   }
   return { metrics, omittedProviders };
+}
+
+function sideMeta(node: Record<string, unknown>): {
+  version: string | null;
+  window: string | null;
+  provider: MonitoringEngine | null;
+  providersLabel: string | null;
+  omitted: number;
+} {
+  const named = providerMeta(node);
+  return {
+    version: text(node, "query_set_version_id") ?? text(node, "version") ?? versionNoText(node),
+    window: text(node, "window") ?? text(node, "week") ?? text(node, "week_key"),
+    provider: named.provider,
+    providersLabel: named.providersLabel,
+    omitted: named.omitted,
+  };
+}
+
+function providerMeta(record: Record<string, unknown>): {
+  provider: MonitoringEngine | null;
+  providersLabel: string | null;
+  omitted: number;
+} {
+  const raw = text(record, "provider") ?? text(record, "engine");
+  if (raw) {
+    const provider = canonicalEngine(raw);
+    return provider
+      ? { provider, providersLabel: ENGINE_LABEL[provider], omitted: 0 }
+      : { provider: null, providersLabel: null, omitted: 1 };
+  }
+  const list = record["providers"] ?? record["engines"];
+  if (!Array.isArray(list)) return { provider: null, providersLabel: null, omitted: 0 };
+  const labels: string[] = [];
+  let omitted = 0;
+  for (const item of list) {
+    if (typeof item !== "string") continue;
+    const provider = canonicalEngine(item);
+    if (!provider) omitted += 1;
+    else labels.push(ENGINE_LABEL[provider]);
+  }
+  return {
+    provider: null,
+    providersLabel: labels.length > 0 ? labels.join(", ") : null,
+    omitted,
+  };
+}
+
+function versionNoText(record: Record<string, unknown>): string | null {
+  const value = intOrNull(record["version_no"] ?? record["versionNo"]);
+  return value == null ? null : `v${value}`;
 }
 
 function slotFromRecord(
@@ -804,18 +989,38 @@ function metricStatus(record: Record<string, unknown>): MetricSlot["status"] {
   return "ok";
 }
 
-function sideFrom(body: unknown): CompareSide {
+function sideFrom(
+  body: unknown,
+  fallback?: {
+    version: string | null;
+    window: string | null;
+    provider: MonitoringEngine | null;
+    providersLabel: string | null;
+  },
+): CompareSide {
   const record = asRecord(body);
-  if (!record) return { numerator: null, denominator: null, n: null, status: "missing" };
+  const named = record ? providerMeta(record) : { provider: null, providersLabel: null, omitted: 0 };
+  const version = record
+    ? text(record, "query_set_version_id") ?? text(record, "version") ?? versionNoText(record)
+    : null;
+  const window = record ? text(record, "window") ?? text(record, "week") ?? text(record, "week_key") : null;
+  const shared = {
+    version: version ?? fallback?.version ?? null,
+    window: window ?? fallback?.window ?? null,
+    provider: named.provider ?? fallback?.provider ?? null,
+    providersLabel: named.providersLabel ?? fallback?.providersLabel ?? null,
+  };
+  if (!record) return { numerator: null, denominator: null, n: null, status: "missing", ...shared };
   const status = metricStatus(record);
   if (status === "insufficient_data") {
-    return { numerator: null, denominator: null, n: countField(record, "n"), status };
+    return { numerator: null, denominator: null, n: countField(record, "n"), status, ...shared };
   }
   return {
     numerator: countField(record, "numerator"),
     denominator: countField(record, "denominator"),
     n: countField(record, "n"),
     status: countField(record, "numerator") == null ? "insufficient_data" : "ok",
+    ...shared,
   };
 }
 
@@ -857,11 +1062,12 @@ function metricIdFrom(value: string | null): MetricId | null {
 
 function parseExcluded(body: unknown): ExcludedCounts {
   const record = asRecord(body);
-  if (!record) return { ...EMPTY_EXCLUDED };
+  if (!record) return { ...UNREPORTED_EXCLUDED };
   return {
-    FAILED: nonNeg(record["FAILED"] ?? record["failed"]),
-    SKIPPED: nonNeg(record["SKIPPED"] ?? record["skipped"]),
-    NOT_EXECUTED: nonNeg(record["NOT_EXECUTED"] ?? record["not_executed"]),
+    FAILED: countOrNull(record["FAILED"] ?? record["failed"]),
+    SKIPPED: countOrNull(record["SKIPPED"] ?? record["skipped"]),
+    NOT_EXECUTED: countOrNull(record["NOT_EXECUTED"] ?? record["not_executed"]),
+    parse_failed: countOrNull(record["parse_failed"] ?? record["PARSE_FAILED"]),
   };
 }
 
@@ -917,9 +1123,10 @@ function countField(record: Record<string, unknown>, key: string): number | null
   return intOrNull(record[key]);
 }
 
-function nonNeg(value: unknown): number {
+function countOrNull(value: unknown): number | null {
   const parsed = intOrNull(value);
-  return parsed == null || parsed < 0 ? 0 : parsed;
+  if (parsed == null || parsed < 0) return null;
+  return parsed;
 }
 
 function intOrNull(value: unknown): number | null {

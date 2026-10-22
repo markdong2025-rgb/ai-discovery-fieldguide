@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ConfidenceBadge } from "@/components/audit-ui";
 import { useGrowthServerClient } from "@/components/growth-server";
 import { useAudit } from "@/lib/audit-store";
-import { type GrowthClient } from "@/lib/growth-client";
+import { GrowthClientError, type GrowthClient } from "@/lib/growth-client";
 import { toReportFinding } from "@/lib/findings-schema";
 import { NO_SITE_EDIT, type GrowthProject } from "@/lib/growth-stepb";
 import type { ServiceFinding } from "@/lib/audit-types";
@@ -56,6 +56,11 @@ function GrowthAuditView({ client }: { client: GrowthClient }) {
       setNote(`The server stored action ${task.taskId}. It starts Planned. It is not Verified.`);
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "Promote failed.";
+      const code = caught instanceof GrowthClientError ? caught.code : "";
+      if (code === "paid_required" || /paid_required/i.test(message)) {
+        setError("paid_required. This audit slug is not unlocked, so Promote to Action did not create a task.");
+        return;
+      }
       if (/404|405|501|not available|not_found/i.test(message)) {
         setError("Promote to Action is not available from this API. No task was invented.");
         return;
@@ -89,8 +94,10 @@ function GrowthAuditView({ client }: { client: GrowthClient }) {
       ) : null}
       {ready && findings.length === 0 ? (
         <p role="status" className="rounded-xl border border-[#e7e4f4] bg-white p-4 text-sm">
-          No live audit findings are stored in this browser. Promote to Action stays closed. Sample
-          signals are not promoted, and an empty list is not a score.
+          Promote to Action is CLOSED on this page. No live audit findings are stored in this browser,
+          so there is no finding to send. The server accepts an audit finding only when an unlocked
+          slug is present; a locked slug returns paid_required and creates no task. Sample findings
+          are not a source. No task was invented.
         </p>
       ) : null}
       <ul className="space-y-3">
