@@ -66,12 +66,43 @@ describe("home visual honesty", () => {
       /Get a complete view of your brand.s presence in AI search, with clear metrics, competitive benchmarks and actionable recommendations/,
     );
     expect(
-      screen.getByRole("heading", { level: 2, name: "From Visibility to Growth" }),
+      screen.getAllByRole("heading", { level: 2, name: "From Visibility to Growth" }),
+    ).toHaveLength(1);
+    const how = document.querySelector("[data-home-how]");
+    expect(how).not.toBeNull();
+    const howText = how?.textContent ?? "";
+    expect(within(how as HTMLElement).getByRole("heading", { level: 2 })).toHaveTextContent(
+      "From Visibility to Growth",
+    );
+    expect(howText).toMatch(/HOW IT WORKS/);
+    expect(howText).toMatch(/1\. Track Mentions/);
+    expect(howText).toMatch(/2\. Analyze & Benchmark/);
+    expect(howText).toMatch(/3\. Get Actionable Insights/);
+    expect(howText).toMatch(/4\. Grow Faster/);
+    expect(howText).toMatch(/Grok, Gemini, and Perplexity/);
+    expect(howText).not.toMatch(/\betc\b|and more/i);
+    expect(howText).not.toMatch(/ChatGPT|Claude/);
+    const second = document.querySelector("[data-home-second-screen]");
+    expect(second?.textContent ?? "").not.toMatch(/From Visibility to Growth/);
+    expect(
+      within(second as HTMLElement).getByRole("heading", {
+        level: 2,
+        name: "See your brand in AI answers",
+      }),
     ).toBeInTheDocument();
+    const place = document.querySelector("[data-home-visibility]");
+    expect(place).not.toBeNull();
+    const placeText = place?.textContent ?? "";
+    expect(placeText).toMatch(/SAMPLE · ILLUSTRATIVE/);
+    expect(placeText).toMatch(/Your AI Visibility, in One Place/);
+    expect(placeText).toMatch(/Go beyond basic rankings/);
+    expect(placeText).toMatch(/Multi-Model Coverage/);
+    expect(placeText).toMatch(/Track mentions across Grok, Gemini, and Perplexity/);
+    expect(placeText).toMatch(/side by side in this audit/);
+    expect(placeText).not.toMatch(/and more|ChatGPT|Claude|REAL DATA|real-time|real time/i);
     expect(text).toMatch(/Grok/);
     expect(text).toMatch(/Gemini/);
     expect(text).toMatch(/Perplexity/);
-    expect(text).toMatch(/No visibility score/);
     expect(text).not.toMatch(/Watch demo/i);
     expect(text).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic/);
     expect(text).not.toMatch(FAKE_LOGOS);
@@ -79,8 +110,6 @@ describe("home visual honesty", () => {
     expect(text).not.toMatch(/REAL DATA/i);
     expect(text).not.toMatch(/REAL INSIGHTS/i);
     expect(text).not.toMatch(/techcrunch/i);
-    expect(text).not.toMatch(/Visibility Score\s*72/i);
-    expect(text).not.toMatch(/\b72\s*\/\s*100\b/);
     expect(text).not.toMatch(/guarantee[sd]?\s+traffic/i);
     expect(text).not.toMatch(/real-time|real time/i);
     expect(text).toMatch(/track how often your brand is mentioned/i);
@@ -119,8 +148,32 @@ describe("home visual honesty", () => {
     expect(screenText).not.toMatch(/REAL DATA/i);
     expect(screenText).not.toMatch(FAKE_LOGOS);
     expect(screenText).not.toMatch(/trusted by/i);
-    const outside = text.replace(screenText, "");
+    const visibilitySample = document.querySelector("[data-sample-screen='visibility']");
+    expect(visibilitySample).not.toBeNull();
+    const visibilityText = visibilitySample?.textContent ?? "";
+    expect(visibilityText).toMatch(/SAMPLE · ILLUSTRATIVE/);
+    expect(visibilityText).toMatch(/What do AI models say about your brand/);
+    expect(visibilityText).toMatch(/not a live citation/);
+    expect(visibilityText).toMatch(/not a live score/i);
+    expect(visibilityText).toMatch(/Visibility Score/);
+    expect(visibilityText).toMatch(/72\s*\/\s*100/);
+    expect(visibilityText).toMatch(/\+12%/);
+    expect(visibilityText).not.toMatch(/techcrunch|ChatGPT|Claude|REAL DATA/i);
+    expect(visibilitySample?.querySelector("[data-engine-tab='Grok']")).toHaveAttribute(
+      "data-active",
+      "true",
+    );
+    for (const name of ["Gemini", "Perplexity"]) {
+      expect(visibilitySample?.querySelector(`[data-engine-tab='${name}']`)).toHaveAttribute(
+        "data-active",
+        "false",
+      );
+    }
+    expect(visibilitySample?.querySelector("[data-engine-tab='Claude']")).toBeNull();
+    expect(visibilitySample?.querySelector("[data-engine-tab='ChatGPT']")).toBeNull();
+    const outside = text.replace(screenText, "").replace(visibilityText, "");
     expect(outside).not.toMatch(/\+\d+%/);
+    expect(outside).not.toMatch(/72\s*\/\s*100/);
     expect(screenNode?.querySelector("[data-sample-motion='panel']")).not.toBeNull();
     const bars = screenNode?.querySelectorAll(".sample-bar-in") ?? [];
     expect(bars.length).toBe(9);

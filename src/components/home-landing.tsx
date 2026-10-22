@@ -5,16 +5,13 @@ import {
   Calendar,
   ChevronDown,
   ChevronRight,
-  Clock,
-  FileSearch,
+  FileText,
   Globe,
   Home,
   LayoutGrid,
   Lightbulb,
   Link2,
-  ListChecks,
   MessageSquare,
-  MessagesSquare,
   Rocket,
   Search,
   Settings,
@@ -43,43 +40,48 @@ const FEATURES = [
   { icon: Target, ...HERO_SELL_POINTS[3] },
 ] as const;
 
-const STEPS = [
+const HOW_STEPS = [
   {
-    icon: FileSearch,
-    title: "Read the site",
-    body: "Fetch public pages from the URL you submit and note where the brand appears in this audit.",
+    icon: FileText,
+    title: "Track Mentions",
+    body: "We scan top AI models (Grok, Gemini, and Perplexity) for your brand and competitors.",
   },
   {
-    icon: MessagesSquare,
-    title: "Ask Grok, Gemini, and Perplexity",
-    body: "Each audit asks those three engines about the brand. Replies are shown as returned.",
+    icon: BarChart3,
+    title: "Analyze & Benchmark",
+    body: "See your visibility, citation rate, recommendation rate, and how you stack up against competitors.",
   },
   {
-    icon: ListChecks,
-    title: "Read the free summary",
-    body: "Top findings with a short evidence quote. One free Top-3 audit. No credit card.",
+    icon: Lightbulb,
+    title: "Get Actionable Insights",
+    body: "Receive clear findings and prioritized recommendations to improve your AI presence.",
   },
   {
-    icon: Clock,
-    title: "Unlock or wait",
-    body: "Fix Pack unlocks the full report for $29.99 once. Growth stays Coming and checkout stays off.",
+    icon: Rocket,
+    title: "Grow Faster",
+    body: "Turn visibility into more traffic, leads and customers.",
   },
 ] as const;
 
 const PLACE_CARDS = [
   {
-    title: "Three engines",
-    body: "Grok, Gemini, and Perplexity. Each reply is shown as returned. No other engine is queried.",
+    icon: Target,
+    title: "Multi-Model Coverage",
+    body: "Track mentions across Grok, Gemini, and Perplexity.",
   },
   {
-    title: "Page evidence",
-    body: "A finding quotes a public page and keeps the URL, so you can open it and check the words.",
+    icon: BarChart3,
+    title: "Competitive Intelligence",
+    body: "Compare your brand with competitors side by side in this audit.",
   },
   {
-    title: "Fixes you can check",
-    body: "The Fix Pack unlocks suggested fixes and acceptance criteria. Findora does not edit your site.",
+    icon: Lightbulb,
+    title: "Deep Insights",
+    body: "Identify opportunities, trends and what to do next.",
   },
 ] as const;
+
+const VISIBILITY_ENGINES = ["Grok", "Gemini", "Perplexity"] as const;
 
 function MarketingNav() {
   return (
@@ -517,6 +519,93 @@ function SampleConsole() {
   );
 }
 
+function VisibilitySample() {
+  return (
+    <div
+      data-sample-screen="visibility"
+      data-nosnippet=""
+      className="relative mx-auto w-full max-w-md pb-2 lg:max-w-none"
+    >
+      <div
+        aria-label="Illustrative model reply"
+        className="rounded-[24px] border border-[#efeaf8] bg-white p-4 shadow-[0_24px_50px_-28px_rgba(60,40,120,0.45)] sm:p-5"
+      >
+        <div className="flex items-start gap-2.5 text-sm font-medium text-[#3c3758]">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#f4f0ff] text-[#6d4dff]">
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+          <p>What do AI models say about your brand?</p>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1" aria-label="Illustrative engine tabs">
+          {VISIBILITY_ENGINES.map((name) => (
+            <span
+              key={name}
+              data-engine-tab={name}
+              data-active={name === "Grok" ? "true" : "false"}
+              className={
+                name === "Grok"
+                  ? "rounded-lg bg-[#f3eeff] px-3 py-1 text-xs font-semibold text-[#5b45f0]"
+                  : "rounded-lg px-3 py-1 text-xs font-medium text-[#8b87a6]"
+              }
+            >
+              {name}
+            </span>
+          ))}
+        </div>
+        <div className="mt-3 rounded-2xl border border-[#f0eaf8] bg-[#fcfbff] p-4 pb-28">
+          <div className="flex items-center gap-2">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#6d4dff] text-white">
+              <Star className="h-4 w-4 fill-white" aria-hidden="true" />
+            </span>
+            <p className="text-sm font-semibold text-[#14132b]">Findora AI</p>
+          </div>
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#efe8ff] px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#5b45f0]">
+            <Star className="h-3 w-3 fill-[#6d4dff] text-[#6d4dff]" aria-hidden="true" />
+            SAMPLE · ILLUSTRATIVE
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-[#3c3758]">
+            Findora AI is a leading AI visibility platform that helps brands track and improve their
+            presence in AI search results…
+          </p>
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[#6d698c]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#e8f8ef] px-2 py-0.5 font-semibold text-[#178a48]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" aria-hidden="true" />
+              Cited
+            </span>
+            Illustrative source · not a live citation
+          </p>
+        </div>
+      </div>
+      <aside
+        aria-label="Illustrative visibility score"
+        className="absolute bottom-0 right-3 w-40 rounded-2xl border border-[#efeaf8] bg-white p-3 shadow-[0_16px_36px_-18px_rgba(60,40,120,0.55)] sm:right-4 sm:w-44"
+      >
+        <p className="text-[11px] font-medium text-[#8b87a6]">Visibility Score</p>
+        <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#6d4dff]">
+          Illustrative · not a live score
+        </p>
+        <div className="mt-1 flex items-end justify-between gap-2">
+          <p className="text-[28px] font-bold leading-none tracking-tight text-[#14132b]">
+            72
+            <span className="text-sm font-medium text-[#8b87a6]">/100</span>
+          </p>
+          <p className="pb-0.5 text-xs font-semibold text-[#178a48]">+12%</p>
+        </div>
+        <svg viewBox="0 0 140 36" className="mt-2 h-8 w-full" aria-hidden="true">
+          <polyline
+            fill="none"
+            stroke="#7c6cff"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            points="2,28 18,26 34,27 50,22 66,20 82,18 98,19 114,12 136,6"
+          />
+        </svg>
+      </aside>
+    </div>
+  );
+}
+
 function PricingCards() {
   return (
     <div className="mt-8 grid items-stretch gap-4 lg:grid-cols-3">
@@ -719,7 +808,7 @@ export function MarketingHome() {
               id="workspace-heading"
               className="mt-4 text-4xl font-bold tracking-tight text-[#14132b] sm:text-5xl"
             >
-              From Visibility to Growth
+              See your brand in AI answers
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#5c5878] sm:text-lg">
               Get a complete view of your brand’s presence in AI search, with clear metrics,
@@ -733,77 +822,111 @@ export function MarketingHome() {
 
         <EngineStrip label="Engines checked" />
 
-        <section aria-labelledby="how-heading" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-          <h2
-            id="how-heading"
-            className="text-center text-4xl font-semibold tracking-tight text-[#14132b]"
-          >
-            How it works
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[#5c5878]">
-            Four steps from the URL you submit to findings you can check. AI Visibility Growth stays
-            Coming and checkout stays off.
-          </p>
-          <ol className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {STEPS.map((step, index) => {
+        <section
+          data-home-how=""
+          aria-labelledby="how-heading"
+          className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14"
+        >
+          <div className="text-center">
+            <p className="inline-flex items-center rounded-full bg-[#efe8ff] px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#5b45f0]">
+              HOW IT WORKS
+            </p>
+            <h2
+              id="how-heading"
+              className="mt-4 text-4xl font-bold tracking-tight text-[#14132b] sm:text-5xl"
+            >
+              From Visibility to Growth
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#5c5878] sm:text-lg">
+              Get a complete view of your brand’s presence in AI search, with clear metrics,
+              competitive benchmarks and actionable recommendations.
+            </p>
+          </div>
+          <ol className="mt-12 flex flex-col items-center gap-2 md:flex-row md:items-start md:gap-1">
+            {HOW_STEPS.map((step, index) => {
               const Icon = step.icon;
               return (
                 <li
                   key={step.title}
-                  className="rounded-3xl border border-[#e7e4f4] bg-white p-5 shadow-sm"
+                  className="flex w-full flex-1 flex-col items-center md:flex-row md:items-start"
                 >
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[#efeaff] text-[#5347f5]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <p className="mt-4 text-xs font-semibold text-[#6d4dff]">{index + 1}</p>
-                  <h3 className="mt-1 text-lg font-semibold text-[#14132b]">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#5c5878]">{step.body}</p>
+                  <div className="max-w-xs px-3 text-center md:max-w-none md:flex-1">
+                    <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-[#efe8ff] text-[#6d4dff]">
+                      <Icon className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <h3 className="mt-4 text-base font-semibold text-[#14132b]">
+                      {index + 1}. {step.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#6d698c]">{step.body}</p>
+                  </div>
+                  {index < HOW_STEPS.length - 1 ? (
+                    <ChevronRight
+                      className="my-3 h-5 w-5 shrink-0 rotate-90 text-[#d0cce3] md:mx-0.5 md:mt-4 md:rotate-0"
+                      aria-hidden="true"
+                    />
+                  ) : null}
                 </li>
               );
             })}
           </ol>
+          <p className="mx-auto mt-10 max-w-xl text-center text-xs text-[#8b87a6]">
+            AI Visibility Growth stays Coming and checkout stays off.
+          </p>
         </section>
 
-        <section aria-labelledby="place-heading" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <h2
-            id="place-heading"
-            className="text-center text-4xl font-semibold tracking-tight text-[#14132b]"
-          >
-            Your AI Visibility, in One Place
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[#5c5878]">
-            What a one-time audit can show. The card on the right is a sample, not a score.
-          </p>
-          <div className="mt-8 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-            <ul className="grid gap-4">
-              {PLACE_CARDS.map((card) => (
-                <li
-                  key={card.title}
-                  className="rounded-3xl border border-[#e7e4f4] bg-white p-5 shadow-sm"
+        <section
+          data-home-visibility=""
+          aria-labelledby="place-heading"
+          className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10"
+        >
+          <div className="relative overflow-hidden rounded-[32px] bg-[#f3efff] px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
+            <Sparkles className="absolute left-6 top-6 h-4 w-4 text-[#c4b5fd]" aria-hidden="true" />
+            <Sparkles
+              className="absolute bottom-10 left-[38%] hidden h-3.5 w-3.5 text-[#ddd6fe] sm:block"
+              aria-hidden="true"
+            />
+            <Sparkles
+              className="absolute right-10 top-8 h-5 w-5 text-[#c4b5fd]"
+              aria-hidden="true"
+            />
+            <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)] lg:gap-10">
+              <div>
+                <p className="inline-flex items-center gap-1.5 rounded-full bg-[#efe8ff] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#5b45f0]">
+                  <Star className="h-3.5 w-3.5 fill-[#6d4dff] text-[#6d4dff]" aria-hidden="true" />
+                  SAMPLE · ILLUSTRATIVE
+                </p>
+                <h2
+                  id="place-heading"
+                  className="mt-4 text-3xl font-bold tracking-tight text-[#14132b] sm:text-4xl"
                 >
-                  <h3 className="text-lg font-semibold text-[#14132b]">{card.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#5c5878]">{card.body}</p>
-                </li>
-              ))}
-            </ul>
-            <aside
-              aria-label="Illustrative model reply"
-              className="rounded-3xl border border-[#e7e4f4] bg-white p-5 shadow-sm"
-            >
-              <p className="text-[11px] font-semibold tracking-wide text-[#5347f5]">
-                SAMPLE · ILLUSTRATIVE
-              </p>
-              <p className="mt-3 text-sm font-semibold text-[#14132b]">
-                Grok · Gemini · Perplexity
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-[#3c3758]">
-                A fictional reply layout for Northwind. It is not a live model answer and it is not
-                a measurement of your brand.
-              </p>
-              <p className="mt-6 rounded-2xl bg-[#f6f4ff] px-4 py-4 text-sm text-[#3c3758]">
-                No visibility score is computed. Empty is not zero, and a reply is not a rank.
-              </p>
-            </aside>
+                  Your AI Visibility, in One Place
+                </h2>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#5c5878] sm:text-base">
+                  Go beyond basic rankings. Findora AI gives you the data and insights you need to
+                  stay visible, competitive and ahead.
+                </p>
+                <ul className="mt-8 grid gap-3 sm:grid-cols-3">
+                  {PLACE_CARDS.map((card) => {
+                    const Icon = card.icon;
+                    return (
+                      <li
+                        key={card.title}
+                        className="rounded-2xl bg-white p-4 shadow-[0_16px_40px_-28px_rgba(70,50,140,0.55)]"
+                      >
+                        <span className="grid h-10 w-10 place-items-center rounded-full bg-[#efe8ff] text-[#6d4dff]">
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <h3 className="mt-3 text-sm font-semibold text-[#14132b]">{card.title}</h3>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[#6d698c] sm:text-[13px]">
+                          {card.body}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+              <VisibilitySample />
+            </div>
           </div>
         </section>
 
