@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   Clock,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 import { FaqList } from "@/components/faq-list";
 import { PreviewEnvBadge } from "@/components/preview-env-badge";
+import { SampleEntryLink } from "@/components/sample-entry-link";
 import { CONTACT_EMAIL, HOME_FAQ } from "@/lib/public-copy";
 import {
   SAMPLE_BRANDS,
@@ -20,7 +22,6 @@ import {
   sampleReport,
 } from "@/lib/sample-report";
 
-const SAMPLE_HREF = "/sample/overview";
 const START_HREF = "/start";
 
 const FEATURES = [
@@ -130,12 +131,87 @@ function EngineStrip({ label }: { label: string }) {
   );
 }
 
+const ILLUSTRATION_TABS = [
+  "Mentions",
+  "Recommendations",
+  "Citations",
+  "Competitors",
+  "Prompt Analysis",
+  "Website Audit",
+] as const;
+
+/** Once per browser session. A later visit in the same session stays on the final figures. */
+export const HOME_SAMPLE_MOTION_KEY = "aiva:home-sample-motion";
+
+function sampleMotionPlayed(): boolean {
+  try {
+    return sessionStorage.getItem(HOME_SAMPLE_MOTION_KEY) === "played";
+  } catch {
+    return false;
+  }
+}
+
+function rememberSampleMotion(): void {
+  try {
+    sessionStorage.setItem(HOME_SAMPLE_MOTION_KEY, "played");
+  } catch {
+    /* sessionStorage can be unavailable */
+  }
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 function SampleConsole() {
   const kpis = sampleKpis();
   const bars = mentionBars();
   const insights = overviewInsights();
+  const numbersRef = useRef<HTMLUListElement>(null);
+  const barsRef = useRef<HTMLDivElement>(null);
+  const [playNumbers, setPlayNumbers] = useState(false);
+  const [playBars, setPlayBars] = useState(false);
+
+  useEffect(() => {
+    const numbers = numbersRef.current;
+    const chart = barsRef.current;
+    if (!numbers || !chart || sampleMotionPlayed() || prefersReducedMotion()) return;
+    if (typeof IntersectionObserver !== "function") return;
+
+    let numbersDone = false;
+    let barsDone = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          if (entry.target === numbers && !numbersDone) {
+            numbersDone = true;
+            setPlayNumbers(true);
+            rememberSampleMotion();
+          }
+          if (entry.target === chart && !barsDone) {
+            barsDone = true;
+            setPlayBars(true);
+            rememberSampleMotion();
+          }
+        }
+        if (numbersDone && barsDone) observer.disconnect();
+      },
+      { threshold: 0, rootMargin: "0px 0px -20% 0px" },
+    );
+    observer.observe(numbers);
+    observer.observe(chart);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="overflow-hidden rounded-[28px] border border-[#e6e2f6] bg-white shadow-[0_30px_80px_-40px_rgba(70,50,160,0.45)]">
+    <div
+      data-sample-screen="home"
+      className="overflow-hidden rounded-[28px] border border-[#e6e2f6] bg-white shadow-[0_30px_80px_-40px_rgba(70,50,160,0.45)]"
+    >
       <div className="flex items-center justify-between gap-3 border-b border-[#f0eef8] px-4 py-3 sm:px-5">
         <p className="text-sm font-semibold text-[#14132b]">Brand Visibility Report</p>
         <p className="rounded-full bg-[#efeaff] px-3 py-1 text-[11px] font-semibold text-[#5347f5]">
@@ -148,27 +224,24 @@ function SampleConsole() {
             <Star className="h-4 w-4 fill-[#6d4dff] text-[#6d4dff]" aria-hidden="true" />
             Findora AI
           </p>
-          <ul className="mt-4 space-y-1 text-sm">
+          <ul className="mt-4 space-y-1 text-sm" aria-label="Illustration tabs">
             <li>
-              <a
-                href={SAMPLE_HREF}
+              <span
+                aria-current="page"
                 className="block rounded-lg bg-[#efeaff] px-3 py-2 font-medium text-[#4338ca]"
               >
                 Overview
-              </a>
+              </span>
             </li>
-            {[
-              ["Mentions", "/sample/mentions"],
-              ["Recommendations", "/sample/recommendations"],
-              ["Citations", "/sample/citations"],
-              ["Competitors", "/sample/competitors"],
-              ["Prompt Analysis", "/sample/prompt-analysis"],
-              ["Website Audit", "/sample/website-audit"],
-            ].map(([label, href]) => (
-              <li key={href}>
-                <a href={href} className="block rounded-lg px-3 py-2 text-[#5c5878] hover:bg-white">
+            {ILLUSTRATION_TABS.map((label) => (
+              <li key={label}>
+                <span
+                  aria-disabled="true"
+                  data-inert-tab={label}
+                  className="block cursor-default rounded-lg px-3 py-2 text-[#5c5878]"
+                >
                   {label}
-                </a>
+                </span>
               </li>
             ))}
           </ul>
@@ -188,21 +261,27 @@ function SampleConsole() {
             <li className="px-3 py-2 text-[#8b87a6]">Settings · Coming</li>
           </ul>
         </aside>
-        <div className="min-w-0 p-4 sm:p-6">
+        <div className="min-w-0 p-4 sm:p-6" data-sample-motion="panel">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="text-lg font-semibold text-[#14132b]">Brand Visibility Report</h3>
               <p className="mt-1 text-xs text-[#6d698c]">
-                Fictional brands · illustration dated {sampleReport.dated}. Not a live audit.
+                Fictional brands · illustration dated {sampleReport.dated}. Illustrative sample data
+                — not a live audit.
               </p>
             </div>
             <p className="text-xs text-[#6d698c]">Sample · illustrative</p>
           </div>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {kpis.map((kpi) => (
+          <ul
+            ref={numbersRef}
+            data-sample-numbers={playNumbers ? "play" : "idle"}
+            className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+          >
+            {kpis.map((kpi, index) => (
               <li
                 key={kpi.id}
-                className="rounded-2xl border border-[#f0eef8] bg-[#fcfbff] px-3 py-3"
+                className="sample-number-in rounded-2xl border border-[#f0eef8] bg-[#fcfbff] px-3 py-3"
+                style={{ animationDelay: `${index * 70}ms` }}
               >
                 <p className="text-[11px] font-medium text-[#6d698c]">{kpi.label}</p>
                 <p className="mt-1 text-2xl font-semibold tracking-tight text-[#14132b]">
@@ -213,7 +292,11 @@ function SampleConsole() {
             ))}
           </ul>
           <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-            <div className="rounded-2xl border border-[#f0eef8] p-4">
+            <div
+              ref={barsRef}
+              data-sample-bars={playBars ? "play" : "idle"}
+              className="rounded-2xl border border-[#f0eef8] p-4"
+            >
               <p className="text-sm font-semibold text-[#14132b]">Brand vs. competitors</p>
               <p className="mt-1 text-[11px] text-[#6d698c]">
                 Fixed illustration. Not a share of voice and not a trend.
@@ -230,12 +313,16 @@ function SampleConsole() {
                 {bars.map((group) => (
                   <div key={group.assistant} className="flex flex-1 flex-col items-center gap-2">
                     <div className="flex h-28 items-end gap-1">
-                      {group.bars.map((bar) => (
+                      {group.bars.map((bar, index) => (
                         <span
                           key={bar.id}
-                          className="inline-block w-2.5 rounded-t-md"
-                          style={{ height: `${Math.max(bar.height, 8)}%`, background: bar.color }}
-                          title={`${group.assistant} ${bar.name} ${bar.rate}`}
+                          className="sample-bar-in inline-block w-2.5 rounded-t-md"
+                          style={{
+                            height: `${Math.max(bar.height, 8)}%`,
+                            background: bar.color,
+                            animationDelay: `${120 + index * 40}ms`,
+                          }}
+                          title={`${group.assistant} ${bar.name} ${bar.count} of ${sampleReport.perAssistant}`}
                         />
                       ))}
                     </div>
@@ -258,9 +345,9 @@ function SampleConsole() {
               Illustrative next step. A live audit lists findings you can check. This bar is not a
               monitored action plan.
             </p>
-            <a href="/sample/recommendations" className="btn btn-home shrink-0 px-4 py-2 text-sm">
+            <SampleEntryLink className="btn btn-home shrink-0 px-4 py-2 text-sm">
               View sample
-            </a>
+            </SampleEntryLink>
           </div>
         </div>
       </div>
@@ -336,7 +423,7 @@ function MarketingFooter() {
       links: [
         ["How it works", "/how-it-works"],
         ["Pricing", "/pricing"],
-        ["Sample report", SAMPLE_HREF],
+        ["Sample report", "/start?next=%2Fsample%2Foverview"],
         ["FAQ", "/faq"],
       ],
     },
@@ -429,12 +516,9 @@ export function MarketingHome() {
             Start free trial
             <span aria-hidden="true">→</span>
           </a>
-          <a
-            href={SAMPLE_HREF}
-            className="btn rounded-full border border-[#ddd8ef] bg-white px-6 py-3 text-base text-[#14132b]"
-          >
+          <SampleEntryLink className="btn rounded-full border border-[#ddd8ef] bg-white px-6 py-3 text-base text-[#14132b]">
             Check sample
-          </a>
+          </SampleEntryLink>
         </div>
         <p className="mt-3 text-sm text-[#6d698c]">
           No credit card required · 1 free Top-3 audit · Not a Growth trial

@@ -12,6 +12,12 @@ import {
   tokenFromSearch,
   verifyMagicLink,
 } from "@/lib/customer-session";
+import {
+  clearSampleNext,
+  peekSampleNext,
+  rememberSampleNext,
+  samplePathFromSearch,
+} from "@/lib/sample-access";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
 
@@ -36,6 +42,8 @@ function StartPage() {
     const search = window.location.search;
     const bareEmail = searchHasBareEmail(search);
     const token = tokenFromSearch(search);
+    const requestedSample = samplePathFromSearch(search);
+    if (requestedSample) rememberSampleNext(requestedSample);
     async function boot() {
       if (token) {
         const verified = await verifyMagicLink(auditApiBase(), token);
@@ -47,6 +55,12 @@ function StartPage() {
           return;
         }
         rememberCustomerSession(verified.session, verified.email);
+        const sampleNext = peekSampleNext();
+        if (sampleNext) {
+          clearSampleNext();
+          window.location.assign(sampleNext);
+          return;
+        }
         const runs = await fetchAccountRuns(auditApiBase(), verified.session.token);
         if (cancelled) return;
         const target = startTarget(decideCustomerRoute({ session: verified.session, runs }));
@@ -57,6 +71,12 @@ function StartPage() {
       }
       const existing = readStoredSession();
       if (existing) {
+        const sampleNext = peekSampleNext();
+        if (sampleNext) {
+          clearSampleNext();
+          window.location.assign(sampleNext);
+          return;
+        }
         const runs = await fetchAccountRuns(auditApiBase(), existing.token);
         if (cancelled) return;
         const target = startTarget(decideCustomerRoute({ session: existing, runs }));

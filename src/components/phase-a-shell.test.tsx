@@ -7,6 +7,7 @@ import { PreviewComing } from "./preview-coming";
 import { PromptsAnswers } from "./prompts-answers";
 import { ReportOverview } from "./report-overview";
 import { PREVIEW_COMING, REPORT_NAV } from "@/lib/report-nav";
+import { SAMPLE_RATES } from "@/lib/sample-rates";
 
 describe("Phase A report shell", () => {
   it("exposes every nav item as a real route and marks pages that are only previews", () => {
@@ -53,10 +54,9 @@ describe("Phase A report shell", () => {
     expect(text).toMatch(/Illustrative/);
     expect(text).toMatch(/not a live model-check result/);
     expect(text).not.toMatch(/Model tests stay NOT_EXECUTED/);
-    expect(text).toMatch(/42%/);
-    expect(text).toMatch(/28%/);
-    expect(text).toMatch(/19%/);
-    expect(text).toMatch(/−12%/);
+    for (const rate of SAMPLE_RATES) {
+      expect(text).toContain(rate.value);
+    }
     expect(screen.getByRole("heading", { name: "Top insights" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Recommended actions" })).toBeInTheDocument();
     expect(
@@ -65,13 +65,8 @@ describe("Phase A report shell", () => {
     expect(text).not.toMatch(/Verified/);
     expect(text).not.toMatch(/Live analysis/);
     expect(text).not.toMatch(/\b0%/);
-    for (const label of [
-      "Mention Rate",
-      "Recommendation Rate",
-      "Citation Rate",
-      "Competitor Gap",
-    ]) {
-      expect(screen.getByRole("article", { name: label }).textContent ?? "").toMatch(
+    for (const rate of SAMPLE_RATES) {
+      expect(screen.getByRole("article", { name: rate.label }).textContent ?? "").toMatch(
         /Share|Illustrative/,
       );
     }
