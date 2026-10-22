@@ -107,6 +107,10 @@ describe("home visual honesty", () => {
     expect(text).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic/);
     expect(text).not.toMatch(FAKE_LOGOS);
     expect(text).not.toMatch(/trusted by/i);
+    expect(text).not.toMatch(/CHECKS WITH/);
+    expect(text).not.toMatch(/One-time model checks\. Not a customer list\./);
+    expect(screen.queryByLabelText("Engines checked")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Engines checked again")).not.toBeInTheDocument();
     expect(text).not.toMatch(/REAL DATA/i);
     expect(text).not.toMatch(/REAL INSIGHTS/i);
     expect(text).not.toMatch(/techcrunch/i);
@@ -254,5 +258,10 @@ describe("home visual honesty", () => {
     expect(source).toMatch(/MarketingHome/);
     expect(source).not.toMatch(/LiveFreeAuditFlow/);
     expect(source).not.toMatch(/Watch demo/);
+    const homeSource = readFileSync(join(process.cwd(), "src/components/home-landing.tsx"), "utf8");
+    expect(homeSource.match(/CHECKS WITH/g) ?? []).toHaveLength(0);
+    expect(homeSource.match(/One-time model checks\. Not a customer list\./g) ?? []).toHaveLength(0);
+    expect(homeSource).not.toMatch(/EngineStrip/);
+    expect(homeSource).toMatch(/Grok, Gemini, and Perplexity/);
   });
 });
