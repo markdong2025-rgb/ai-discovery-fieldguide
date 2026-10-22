@@ -42,7 +42,7 @@ describe("homepage inline sample tabs", () => {
 
     const sampleLinks = screen.getAllByRole("link", { name: "View full sample" });
     expect(sampleLinks).toHaveLength(1);
-    expect(sampleLinks[0]).toHaveAttribute("href", "/start?next=%2Fsample%2Foverview");
+    expect(sampleLinks[0]).toHaveAttribute("href", "/login?next=%2Fsample%2Foverview");
   });
 
   it("shows distinct copy on each tab", () => {

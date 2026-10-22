@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { LOGIN_GOOGLE_PATH, LOGIN_PATH, normalizeLoginPath } from "@/lib/login-path";
 import { Star } from "lucide-react";
 import { useState } from "react";
 import type { Audit, Evidence, FindingConfidence, Priority, Status } from "@/lib/audit-types";
@@ -154,9 +155,11 @@ const NAV = [
 ] as const;
 
 export function Header() {
-  const path = useRouterState({ select: (s) => s.location.pathname });
+  const path = normalizeLoginPath(useRouterState({ select: (s) => s.location.pathname }));
   const [open, setOpen] = useState(false);
-  if (path === "/") return null;
+  if (path === "/" || path === LOGIN_PATH || path === LOGIN_GOOGLE_PATH || path === "/start") {
+    return null;
+  }
   return (
     <header className="sticky top-0 z-20 border-b border-[#e6e3f5]/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -194,14 +197,14 @@ export function Header() {
             );
           })}
           <a
-            href="/start"
+            href="/login"
             className="rounded-md px-2.5 py-1.5 text-sm text-[#5c5878] hover:text-[#1b1733]"
             onClick={() => setOpen(false)}
           >
             Log in
           </a>
           <a
-            href="/start"
+            href="/login"
             className="btn btn-home ml-1 px-3.5 py-1.5 text-sm"
             onClick={() => setOpen(false)}
           >

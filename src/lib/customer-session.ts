@@ -116,7 +116,7 @@ export function decideCustomerRoute(input: {
   return { to: "panel" };
 }
 
-/** Where /start sends a browser that already holds a session. */
+/** Where a fresh magic-link or Google sign-in sends the browser. */
 export function startTarget(decision: CustomerDestination): "/welcome" | "/panel" | null {
   if (decision.to === "onboarding") return "/welcome";
   if (decision.to === "panel" || decision.to === "unresolved") return "/panel";

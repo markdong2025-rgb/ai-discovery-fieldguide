@@ -11,13 +11,13 @@ describe("home visual CTAs", () => {
     render(<MarketingHome />);
     const trials = screen.getAllByRole("link", { name: "Start free trial" });
     expect(trials.length).toBeGreaterThan(0);
-    for (const link of trials) expect(link).toHaveAttribute("href", "/start");
+    for (const link of trials) expect(link).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link", { name: "Check sample" })).toHaveAttribute(
       "href",
-      "/start?next=%2Fsample%2Foverview",
+      "/login?next=%2Fsample%2Foverview",
     );
-    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/start");
-    expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/start");
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/login");
     const text = document.body.textContent ?? "";
     expect(text).toMatch(/No credit card required/);
     expect(text).toMatch(/1 free Top-3 audit/);
@@ -77,11 +77,11 @@ describe("home visual honesty", () => {
     }
     expect(screen.getByRole("link", { name: "View sample" })).toHaveAttribute(
       "href",
-      "/start?next=%2Fsample%2Foverview",
+      "/login?next=%2Fsample%2Foverview",
     );
     expect(screen.getByRole("link", { name: "Sample report" })).toHaveAttribute(
       "href",
-      "/start?next=%2Fsample%2Foverview",
+      "/login?next=%2Fsample%2Foverview",
     );
     const source = readFileSync(join(process.cwd(), "src/routes/index.tsx"), "utf8");
     expect(source).toMatch(/MarketingHome/);

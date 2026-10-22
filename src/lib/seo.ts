@@ -60,6 +60,8 @@ const NOINDEX_PATHS = new Set([
   "/history",
   "/account",
   "/start",
+  "/login",
+  "/login/google",
   "/welcome",
   "/panel",
 ]);

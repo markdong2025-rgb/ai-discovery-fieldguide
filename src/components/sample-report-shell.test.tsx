@@ -115,9 +115,9 @@ describe("sample report sign-in gate", () => {
     expect(screen.getByRole("heading", { name: "Sign in to open the sample" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Continue to sign in" })).toHaveAttribute(
       "href",
-      "/start?next=%2Fsample%2Foverview",
+      "/login?next=%2Fsample%2Foverview",
     );
-    expect(visits).toEqual(["/start?next=%2Fsample%2Foverview"]);
+    expect(visits).toEqual(["/login?next=%2Fsample%2Foverview"]);
     expect(screen.queryByText(/Brand Mention Rate/)).not.toBeInTheDocument();
     expect(document.body.textContent ?? "").not.toMatch(/\p{Script=Han}/u);
   });

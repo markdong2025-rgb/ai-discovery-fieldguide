@@ -5,7 +5,7 @@ import { GROWTH_STAMP, PRICING_TIERS } from "@/lib/pricing-sample";
 
 export function PublicPricing({
   headingLevel = "h2",
-  ctaHref = "/start",
+  ctaHref = "/login",
   showUpdated = false,
 }: {
   headingLevel?: "h1" | "h2";

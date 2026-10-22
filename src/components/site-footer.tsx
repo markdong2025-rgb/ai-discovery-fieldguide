@@ -46,7 +46,7 @@ export function SiteFooter() {
         ))}
       </nav>
       <p className="mt-4">
-        Log in and Start free trial use the same sign-in gate. An email in the address bar is not a
+        Log in and Start free trial open the same login page. An email in the address bar is not a
         login.
       </p>
       <p className="mt-2">

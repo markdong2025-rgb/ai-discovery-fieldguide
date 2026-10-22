@@ -31,7 +31,7 @@ export function normalizeSamplePath(path: string): string | null {
 
 export function sampleSignInHref(path = SAMPLE_ENTRY_PATH): string {
   const safe = normalizeSamplePath(path) ?? SAMPLE_ENTRY_PATH;
-  return `/start?next=${encodeURIComponent(safe)}`;
+  return `/login?next=${encodeURIComponent(safe)}`;
 }
 
 export function samplePathFromSearch(search: string): string | null {

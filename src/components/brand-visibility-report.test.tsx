@@ -46,7 +46,7 @@ describe("brand visibility sample shell", () => {
     expect(screen.queryByRole("link", { name: "Mentions" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View full sample" })).toHaveAttribute(
       "href",
-      "/start?next=%2Fsample%2Foverview",
+      "/login?next=%2Fsample%2Foverview",
     );
   });
 });

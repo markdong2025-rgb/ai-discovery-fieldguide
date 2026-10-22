@@ -12,9 +12,9 @@ beforeEach(() => {
 });
 
 describe("sample sign-in return path", () => {
-  it("sends anonymous visitors through /start and ignores other next paths", () => {
-    expect(sampleSignInHref("/sample/mentions")).toBe("/start?next=%2Fsample%2Fmentions");
-    expect(sampleSignInHref("/sample")).toBe("/start?next=%2Fsample%2Foverview");
+  it("sends anonymous visitors through /login and ignores other next paths", () => {
+    expect(sampleSignInHref("/sample/mentions")).toBe("/login?next=%2Fsample%2Fmentions");
+    expect(sampleSignInHref("/sample")).toBe("/login?next=%2Fsample%2Foverview");
     expect(samplePathFromSearch("?next=%2Fsample%2Fcitations")).toBe("/sample/citations");
     expect(samplePathFromSearch("?next=https://evil.example")).toBeNull();
     expect(samplePathFromSearch("?next=/panel")).toBeNull();

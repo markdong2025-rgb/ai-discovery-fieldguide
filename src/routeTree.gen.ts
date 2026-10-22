@@ -35,6 +35,8 @@ import { Route as StartRouteImport } from './routes/start'
 import { Route as WebsiteAuditRouteImport } from './routes/website-audit'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as GuidesSeoVsAeoVsGeoRouteImport } from './routes/guides/seo-vs-aeo-vs-geo'
+import { Route as LoginIndexRouteImport } from './routes/login/index'
+import { Route as LoginGoogleRouteImport } from './routes/login/google'
 import { Route as SampleIndexRouteImport } from './routes/sample/index'
 import { Route as SampleCitationsRouteImport } from './routes/sample/citations'
 import { Route as SampleCompetitorsRouteImport } from './routes/sample/competitors'
@@ -174,6 +176,16 @@ const GuidesSeoVsAeoVsGeoRoute = GuidesSeoVsAeoVsGeoRouteImport.update({
   path: '/guides/seo-vs-aeo-vs-geo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginIndexRoute = LoginIndexRouteImport.update({
+  id: '/login/',
+  path: '/login/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginGoogleRoute = LoginGoogleRouteImport.update({
+  id: '/login/google',
+  path: '/login/google',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SampleIndexRoute = SampleIndexRouteImport.update({
   id: '/sample/',
   path: '/sample/',
@@ -242,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/website-audit': typeof WebsiteAuditRoute
   '/welcome': typeof WelcomeRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
+  '/login/google': typeof LoginGoogleRoute
   '/sample/citations': typeof SampleCitationsRoute
   '/sample/competitors': typeof SampleCompetitorsRoute
   '/sample/mentions': typeof SampleMentionsRoute
@@ -249,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/sample/prompt-analysis': typeof SamplePromptAnalysisRoute
   '/sample/recommendations': typeof SampleRecommendationsRoute
   '/sample/website-audit': typeof SampleWebsiteAuditRoute
+  '/login/': typeof LoginIndexRoute
   '/sample/': typeof SampleIndexRoute
 }
 export interface FileRoutesByTo {
@@ -278,6 +292,7 @@ export interface FileRoutesByTo {
   '/website-audit': typeof WebsiteAuditRoute
   '/welcome': typeof WelcomeRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
+  '/login/google': typeof LoginGoogleRoute
   '/sample/citations': typeof SampleCitationsRoute
   '/sample/competitors': typeof SampleCompetitorsRoute
   '/sample/mentions': typeof SampleMentionsRoute
@@ -285,6 +300,7 @@ export interface FileRoutesByTo {
   '/sample/prompt-analysis': typeof SamplePromptAnalysisRoute
   '/sample/recommendations': typeof SampleRecommendationsRoute
   '/sample/website-audit': typeof SampleWebsiteAuditRoute
+  '/login': typeof LoginIndexRoute
   '/sample': typeof SampleIndexRoute
 }
 export interface FileRoutesById {
@@ -315,6 +331,7 @@ export interface FileRoutesById {
   '/website-audit': typeof WebsiteAuditRoute
   '/welcome': typeof WelcomeRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
+  '/login/google': typeof LoginGoogleRoute
   '/sample/citations': typeof SampleCitationsRoute
   '/sample/competitors': typeof SampleCompetitorsRoute
   '/sample/mentions': typeof SampleMentionsRoute
@@ -322,6 +339,7 @@ export interface FileRoutesById {
   '/sample/prompt-analysis': typeof SamplePromptAnalysisRoute
   '/sample/recommendations': typeof SampleRecommendationsRoute
   '/sample/website-audit': typeof SampleWebsiteAuditRoute
+  '/login/': typeof LoginIndexRoute
   '/sample/': typeof SampleIndexRoute
 }
 export interface FileRouteTypes {
@@ -353,6 +371,7 @@ export interface FileRouteTypes {
     | '/website-audit'
     | '/welcome'
     | '/guides/seo-vs-aeo-vs-geo'
+    | '/login/google'
     | '/sample/citations'
     | '/sample/competitors'
     | '/sample/mentions'
@@ -360,6 +379,7 @@ export interface FileRouteTypes {
     | '/sample/prompt-analysis'
     | '/sample/recommendations'
     | '/sample/website-audit'
+    | '/login/'
     | '/sample/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -389,6 +409,7 @@ export interface FileRouteTypes {
     | '/website-audit'
     | '/welcome'
     | '/guides/seo-vs-aeo-vs-geo'
+    | '/login/google'
     | '/sample/citations'
     | '/sample/competitors'
     | '/sample/mentions'
@@ -396,6 +417,7 @@ export interface FileRouteTypes {
     | '/sample/prompt-analysis'
     | '/sample/recommendations'
     | '/sample/website-audit'
+    | '/login'
     | '/sample'
   id:
     | '__root__'
@@ -425,6 +447,7 @@ export interface FileRouteTypes {
     | '/website-audit'
     | '/welcome'
     | '/guides/seo-vs-aeo-vs-geo'
+    | '/login/google'
     | '/sample/citations'
     | '/sample/competitors'
     | '/sample/mentions'
@@ -432,6 +455,7 @@ export interface FileRouteTypes {
     | '/sample/prompt-analysis'
     | '/sample/recommendations'
     | '/sample/website-audit'
+    | '/login/'
     | '/sample/'
   fileRoutesById: FileRoutesById
 }
@@ -462,6 +486,7 @@ export interface RootRouteChildren {
   WebsiteAuditRoute: typeof WebsiteAuditRoute
   WelcomeRoute: typeof WelcomeRoute
   GuidesSeoVsAeoVsGeoRoute: typeof GuidesSeoVsAeoVsGeoRoute
+  LoginGoogleRoute: typeof LoginGoogleRoute
   SampleCitationsRoute: typeof SampleCitationsRoute
   SampleCompetitorsRoute: typeof SampleCompetitorsRoute
   SampleMentionsRoute: typeof SampleMentionsRoute
@@ -469,6 +494,7 @@ export interface RootRouteChildren {
   SamplePromptAnalysisRoute: typeof SamplePromptAnalysisRoute
   SampleRecommendationsRoute: typeof SampleRecommendationsRoute
   SampleWebsiteAuditRoute: typeof SampleWebsiteAuditRoute
+  LoginIndexRoute: typeof LoginIndexRoute
   SampleIndexRoute: typeof SampleIndexRoute
 }
 
@@ -656,6 +682,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesSeoVsAeoVsGeoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login/': {
+      id: '/login/'
+      path: '/login'
+      fullPath: '/login/'
+      preLoaderRoute: typeof LoginIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login/google': {
+      id: '/login/google'
+      path: '/login/google'
+      fullPath: '/login/google'
+      preLoaderRoute: typeof LoginGoogleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sample/': {
       id: '/sample/'
       path: '/sample'
@@ -742,6 +782,7 @@ const rootRouteChildren: RootRouteChildren = {
   WebsiteAuditRoute: WebsiteAuditRoute,
   WelcomeRoute: WelcomeRoute,
   GuidesSeoVsAeoVsGeoRoute: GuidesSeoVsAeoVsGeoRoute,
+  LoginGoogleRoute: LoginGoogleRoute,
   SampleCitationsRoute: SampleCitationsRoute,
   SampleCompetitorsRoute: SampleCompetitorsRoute,
   SampleMentionsRoute: SampleMentionsRoute,
@@ -749,18 +790,9 @@ const rootRouteChildren: RootRouteChildren = {
   SamplePromptAnalysisRoute: SamplePromptAnalysisRoute,
   SampleRecommendationsRoute: SampleRecommendationsRoute,
   SampleWebsiteAuditRoute: SampleWebsiteAuditRoute,
+  LoginIndexRoute: LoginIndexRoute,
   SampleIndexRoute: SampleIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

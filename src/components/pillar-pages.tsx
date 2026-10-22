@@ -20,7 +20,7 @@ const RELATED = [
   { href: "/pricing", label: "Pricing" },
   { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
-  { href: "/start", label: "Run an audit" },
+  { href: "/login", label: "Run an audit" },
 ] as const;
 
 function RelatedLinks({ current }: { current: string }) {
