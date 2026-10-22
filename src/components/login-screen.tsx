@@ -209,7 +209,7 @@ export function LoginScreen({
       </div>
       <aside
         aria-label="Be the Answer in AI Search"
-        className="relative flex items-center overflow-hidden px-6 py-12 text-white sm:px-12"
+        className="relative flex flex-col justify-center px-6 py-10 text-white sm:px-12 lg:min-h-screen"
         style={{
           background:
             "radial-gradient(520px 280px at 88% 108%, rgba(255,255,255,0.16), transparent 62%), linear-gradient(165deg, #241c62 0%, #5347f5 58%, #6d4dff 100%)",
@@ -220,15 +220,15 @@ export function LoginScreen({
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             AI search visibility audit
           </p>
-          <h2 className="mt-4 text-4xl font-semibold tracking-tight">
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             Be the Answer
             <span className="mt-1 block">in AI Search</span>
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-white/85">
+          <p className="mt-3 text-sm leading-relaxed text-white/85">
             Findora AI checks your public pages and asks Grok, Gemini, and Perplexity about your
             brand. One free Top-3 audit. It does not track mentions over time.
           </p>
-          <ul className="mt-8 space-y-5">
+          <ul className="mt-6 space-y-4">
             {HERO_BEATS.map((beat) => {
               const Icon = beat.icon;
               return (
