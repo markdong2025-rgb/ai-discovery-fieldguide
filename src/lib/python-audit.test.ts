@@ -241,11 +241,12 @@ describe("interpretAuditHttp", () => {
       request,
     );
     expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.code).toBe("free_exhausted");
+    if (!result.ok && result.code === "free_exhausted") {
       expect(result.upgrade.configured).toBe(false);
       expect(result.message).toMatch(/Free tier/);
       expect(checkoutHref(result.upgrade)).toBeUndefined();
+    } else {
+      throw new Error("expected free_exhausted");
     }
   });
 
@@ -280,10 +281,12 @@ describe("interpretAuditHttp", () => {
       request,
     );
     expect(stripe.ok).toBe(false);
-    if (!stripe.ok) {
+    if (!stripe.ok && stripe.code === "free_exhausted") {
       expect(stripe.upgrade.configured).toBe(true);
       expect(stripe.upgrade.priceDisplay).toBe("$9.99");
       expect(checkoutHref(stripe.upgrade)).toBe("https://checkout.stripe.com/c/pay/cs_test");
+    } else {
+      throw new Error("expected free_exhausted");
     }
 
     const blocked = interpretAuditHttp(
@@ -301,7 +304,11 @@ describe("interpretAuditHttp", () => {
       request,
     );
     expect(blocked.ok).toBe(false);
-    if (!blocked.ok) expect(checkoutHref(blocked.upgrade)).toBeUndefined();
+    if (!blocked.ok && blocked.code === "free_exhausted") {
+      expect(checkoutHref(blocked.upgrade)).toBeUndefined();
+    } else {
+      throw new Error("expected free_exhausted");
+    }
   });
 
   it("links only a configured https checkout", () => {
@@ -412,6 +419,41 @@ describe("interpretAuditHttp", () => {
       "2026-10-21T00:00:00.000Z",
     );
     if (rejected.ok) expect(rejected.accessToken).toBeUndefined();
+  });
+
+  it("returns spend_breaker as quota full and does not build an audit", () => {
+    const result = interpretAuditHttp(
+      429,
+      {
+        error: "spend_breaker",
+        message: "FAILED",
+        score: 0,
+        mentions: 0,
+        ai_model_tests: "FAILED",
+      },
+      request,
+    );
+    expect(result.ok).toBe(false);
+    if (result.ok || result.code !== "spend_breaker") throw new Error("expected spend_breaker");
+    expect(result.message).toBe(
+      "Today's capacity is full. Nothing was executed. Try again tomorrow.",
+    );
+    expect(result).not.toHaveProperty("audit");
+    expect(result).not.toHaveProperty("upgrade");
+    expect(JSON.stringify(result)).not.toMatch(/ChatGPT|Claude|FAILED|\bscore\b/);
+  });
+
+  it("keeps a different 429 and a 500 on the existing audit error", () => {
+    expect(() => interpretAuditHttp(429, { error: "rate_limited" }, request)).toThrow(
+      /rate_limited/,
+    );
+    expect(() => interpretAuditHttp(429, {}, request)).toThrow(/rate-limiting requests/);
+    expect(() => interpretAuditHttp(500, { message: "upstream down" }, request)).toThrow(
+      /upstream down/,
+    );
+    expect(() => interpretAuditHttp(500, { error: "spend_breaker" }, request)).toThrow(
+      /spend_breaker/,
+    );
   });
 
   it("surfaces email and unsafe-url errors", () => {

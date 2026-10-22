@@ -25,12 +25,14 @@ import {
 } from "./funnel";
 import { readReportAccessToken, type StoredAccessToken } from "./access-token";
 import { FREE_EVIDENCE_MAX, readCheckoutOffer, readReportAccess } from "./report-access";
+import { isSpendBreakerPayload, SPEND_BREAKER_EN } from "./spend-breaker";
 
 export type UpgradeOffer = CheckoutOffer;
 
 export type AuditServiceResult =
   | { ok: true; audit: Audit; accessToken?: StoredAccessToken }
-  | { ok: false; code: "free_exhausted"; message: string; upgrade: UpgradeOffer };
+  | { ok: false; code: "free_exhausted"; message: string; upgrade: UpgradeOffer }
+  | { ok: false; code: "spend_breaker"; message: string };
 
 type DraftSeeds = NonNullable<Audit["draftSeeds"]>;
 
@@ -882,6 +884,7 @@ function toFreeFinding(finding: ServiceFinding): ServiceFinding {
 }
 
 export function auditHttpError(status: number, body: unknown): string {
+  if (isSpendBreakerPayload(status, body)) return SPEND_BREAKER_EN;
   if (isRecord(body)) {
     const error = str(body["error"]);
     const hint = str(body["hint"]);
@@ -910,6 +913,9 @@ export function interpretAuditHttp(
   request: AuditInput,
   now?: string,
 ): AuditServiceResult {
+  if (isSpendBreakerPayload(status, body)) {
+    return { ok: false, code: "spend_breaker", message: SPEND_BREAKER_EN };
+  }
   if (status === 402 && isRecord(body) && body["error"] === "free_exhausted") {
     const upgradeRaw = isRecord(body["upgrade"]) ? body["upgrade"] : {};
     const checkoutRaw = isRecord(body["checkout"]) ? body["checkout"] : {};
