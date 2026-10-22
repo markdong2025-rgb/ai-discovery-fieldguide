@@ -94,10 +94,10 @@ Q: What does the $29.99 Fix Pack include?
 A: It unlocks the full report: findings, suggested fixes, and acceptance criteria listed in the report for your self-check after you edit your own pages. Findora does not re-crawl or retest after you edit. Suggested copy stays marked DRAFT; nothing is written to your site.
 
 Q: Is Findora AI ongoing AI monitoring?
-A: No. Each audit is a one-time check. Ongoing monitoring is planned as AI Visibility Growth and is not live yet.
+A: The audit shows where and how your brand appears in answers from Grok, Gemini, and Perplexity. AI Visibility Growth ($69.99/mo) is the scheduled plan. That plan is not live yet and its checkout stays off. The free trial is not a Growth trial.
 
 Q: Does Findora AI give a visibility score or ranking?
-A: No. It does not compute a visibility score, rank, mention rate, or citation rate. Findings are labeled Observed, Inferred, or Hypothesis.
+A: No. It does not compute a visibility score or a rank. Findings are labeled Observed, Inferred, or Hypothesis. Replies from Grok, Gemini, and Perplexity are shown as returned.
 
 # Pricing
 
@@ -325,7 +325,7 @@ Q: What does the $29.99 Fix Pack include?
 A: It unlocks the full report: findings, suggested fixes, and acceptance criteria listed in the report for your self-check after you edit your own pages. Findora does not re-crawl or retest after you edit. Suggested copy stays marked DRAFT; nothing is written to your site.
 
 Q: Is Findora AI ongoing AI monitoring?
-A: No. Each audit is a one-time check. Ongoing monitoring is planned as AI Visibility Growth and is not live yet.
+A: The audit shows where and how your brand appears in answers from Grok, Gemini, and Perplexity. AI Visibility Growth ($69.99/mo) is the scheduled plan. That plan is not live yet and its checkout stays off. The free trial is not a Growth trial.
 
 Q: Does Findora AI guarantee that AI will recommend my brand?
 A: No. No audit can guarantee an AI mention, recommendation, or citation. Findora AI shows what your pages state today and what to fix.
@@ -337,7 +337,7 @@ Q: What is GEO?
 A: Generative engine optimization (GEO) is making your facts easy for an AI-written answer to quote and trace back to your page. See the GEO guide.
 
 Q: Does Findora AI give a visibility score or ranking?
-A: No. It does not compute a visibility score, rank, mention rate, or citation rate. Findings are labeled Observed, Inferred, or Hypothesis.
+A: No. It does not compute a visibility score or a rank. Findings are labeled Observed, Inferred, or Hypothesis. Replies from Grok, Gemini, and Perplexity are shown as returned.
 
 Q: Is the sample report real data?
 A: No. The sample report uses fictional brands and illustrative numbers to show the layout. It is not a live result.

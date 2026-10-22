@@ -149,7 +149,7 @@ export const FAQ: readonly FaqItem[] = [
     id: "q7",
     question: "Is Findora AI ongoing AI monitoring?",
     answer:
-      "No. Each audit is a one-time check. Ongoing monitoring is planned as AI Visibility Growth and is not live yet.",
+      "The audit shows where and how your brand appears in answers from Grok, Gemini, and Perplexity. AI Visibility Growth ($69.99/mo) is the scheduled plan. That plan is not live yet and its checkout stays off. The free trial is not a Growth trial.",
   },
   {
     id: "q8",
@@ -175,7 +175,7 @@ export const FAQ: readonly FaqItem[] = [
     id: "q11",
     question: "Does Findora AI give a visibility score or ranking?",
     answer:
-      "No. It does not compute a visibility score, rank, mention rate, or citation rate. Findings are labeled Observed, Inferred, or Hypothesis.",
+      "No. It does not compute a visibility score or a rank. Findings are labeled Observed, Inferred, or Hypothesis. Replies from Grok, Gemini, and Perplexity are shown as returned.",
     link: { href: "/methodology", label: "Hypothesis" },
   },
   {

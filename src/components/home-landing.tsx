@@ -1,5 +1,6 @@
 import {
   ArrowDown,
+  BarChart3,
   Clock,
   FileSearch,
   ListChecks,
@@ -7,11 +8,13 @@ import {
   Search,
   Sparkles,
   Star,
-  Wrench,
+  Target,
+  Zap,
 } from "lucide-react";
 import { FaqList } from "@/components/faq-list";
 import { PreviewEnvBadge } from "@/components/preview-env-badge";
 import { SampleEntryLink } from "@/components/sample-entry-link";
+import { HERO_BADGE, HERO_SELL_POINTS, HERO_SUBHEAD } from "@/lib/hero-sell";
 import { CONTACT_EMAIL, HOME_FAQ } from "@/lib/public-copy";
 import { LOGIN_PATH } from "@/lib/login-path";
 import { sampleSignInHref } from "@/lib/sample-access";
@@ -26,33 +29,17 @@ import {
 const START_HREF = LOGIN_PATH;
 
 const FEATURES = [
-  {
-    icon: Search,
-    title: "Check one site",
-    body: "Read the public pages at a URL you submit. Ongoing mention tracking is Coming.",
-  },
-  {
-    icon: Sparkles,
-    title: "Get actionable insights",
-    body: "Findings quote a page you can open. Compare competitor URLs you add.",
-  },
-  {
-    icon: Wrench,
-    title: "Fix what matters",
-    body: "The $29.99 Fix Pack unlocks suggested fixes and acceptance criteria.",
-  },
-  {
-    icon: Clock,
-    title: "Grow later",
-    body: "Monitoring is Coming. This trial is not a Growth plan.",
-  },
+  { icon: Search, ...HERO_SELL_POINTS[0] },
+  { icon: BarChart3, ...HERO_SELL_POINTS[1] },
+  { icon: Zap, ...HERO_SELL_POINTS[2] },
+  { icon: Target, ...HERO_SELL_POINTS[3] },
 ] as const;
 
 const STEPS = [
   {
     icon: FileSearch,
     title: "Read the site",
-    body: "Fetch public pages from the URL you submit. This is a one-time audit, not live monitoring.",
+    body: "Fetch public pages from the URL you submit and note where the brand appears in this audit.",
   },
   {
     icon: MessagesSquare,
@@ -410,192 +397,209 @@ function MarketingFooter() {
 
 export function MarketingHome() {
   return (
-    <div data-home-visual="">
-      <MarketingNav />
-      <section className="mx-auto max-w-4xl px-4 pb-6 pt-8 text-center sm:px-6 sm:pt-14">
-        <p className="inline-flex items-center gap-2 rounded-full border border-[#e4defc] bg-white/80 px-3 py-1 text-xs font-medium text-[#5347f5] shadow-sm">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          AI search visibility audit
-        </p>
-        <h1 className="mt-6 text-5xl font-semibold tracking-tight text-[#14132b] sm:text-6xl sm:leading-[1.05]">
-          Be the Answer
-          <span className="mt-1 block bg-gradient-to-r from-[#3b6cf6] to-[#7c3aed] bg-clip-text text-transparent">
-            in AI Search
-          </span>
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#5c5878]">
-          Findora AI checks your public pages and asks Grok, Gemini, and Perplexity about your
-          brand. One free Top-3 audit. It does not track mentions over time.
-        </p>
-        <ul className="mx-auto mt-10 grid max-w-4xl gap-6 text-left sm:grid-cols-2 lg:grid-cols-4 lg:text-center">
-          {FEATURES.map((feature) => {
-            const Icon = feature.icon;
-            return (
-              <li key={feature.title}>
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-[#efeaff] text-[#5347f5] lg:mx-auto">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <p className="mt-3 text-sm font-semibold text-[#14132b]">{feature.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-[#5c5878]">{feature.body}</p>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <a href={START_HREF} className="btn btn-home px-6 py-3 text-base">
-            Start free trial
-            <span aria-hidden="true">→</span>
-          </a>
-          <SampleEntryLink className="btn rounded-full border border-[#ddd8ef] bg-white px-6 py-3 text-base text-[#14132b]">
-            Check sample
-          </SampleEntryLink>
-        </div>
-        <p className="mt-3 text-sm text-[#6d698c]">
-          No credit card required · 1 free Top-3 audit · Not a Growth trial
-        </p>
-        <a href="#workspace" className="mt-6 inline-flex items-center gap-1 text-sm text-[#5c5878]">
-          See the workspace
-          <ArrowDown className="h-4 w-4" aria-hidden="true" />
-        </a>
-      </section>
-
-      <section
-        id="workspace"
-        aria-labelledby="workspace-heading"
-        className="mx-auto max-w-6xl scroll-mt-8 px-4 py-12 sm:px-6"
-      >
-        <p className="text-center text-[11px] font-semibold tracking-[0.18em] text-[#8b87a6]">
-          SAMPLE · ILLUSTRATIVE
-        </p>
-        <h2
-          id="workspace-heading"
-          className="mt-3 text-center text-4xl font-semibold tracking-tight text-[#14132b]"
+    <div data-home-visual="" className="relative">
+      <div className="home-hero-wash" data-home-hero-bg="" aria-hidden="true" />
+      <div className="relative">
+        <MarketingNav />
+        <section
+          data-home-hero=""
+          aria-labelledby="home-hero-heading"
+          className="mx-auto max-w-6xl px-4 pb-6 pt-8 text-center sm:px-6 sm:pt-14"
         >
-          From Visibility to Growth
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-[#5c5878]">
-          A layout preview of the customer control panel. These figures are a fixed illustration on
-          fictional brands. They are not a live audit and not a visibility score.
-        </p>
-        <div className="mt-8">
-          <SampleConsole />
-        </div>
-      </section>
-
-      <EngineStrip label="Engines checked" />
-
-      <section aria-labelledby="how-heading" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <h2
-          id="how-heading"
-          className="text-center text-4xl font-semibold tracking-tight text-[#14132b]"
-        >
-          How it works
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[#5c5878]">
-          Four steps for a one-time audit. Monitoring is Coming and is not one of these steps.
-        </p>
-        <ol className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {STEPS.map((step, index) => {
-            const Icon = step.icon;
-            return (
-              <li
-                key={step.title}
-                className="rounded-3xl border border-[#e7e4f4] bg-white p-5 shadow-sm"
-              >
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-[#efeaff] text-[#5347f5]">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <p className="mt-4 text-xs font-semibold text-[#6d4dff]">{index + 1}</p>
-                <h3 className="mt-1 text-lg font-semibold text-[#14132b]">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#5c5878]">{step.body}</p>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
-      <section aria-labelledby="place-heading" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <h2
-          id="place-heading"
-          className="text-center text-4xl font-semibold tracking-tight text-[#14132b]"
-        >
-          Your AI Visibility, in One Place
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[#5c5878]">
-          What a one-time audit can show. The card on the right is a sample, not a score.
-        </p>
-        <div className="mt-8 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-          <ul className="grid gap-4">
-            {PLACE_CARDS.map((card) => (
-              <li
-                key={card.title}
-                className="rounded-3xl border border-[#e7e4f4] bg-white p-5 shadow-sm"
-              >
-                <h3 className="text-lg font-semibold text-[#14132b]">{card.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#5c5878]">{card.body}</p>
-              </li>
-            ))}
-          </ul>
-          <aside
-            aria-label="Illustrative model reply"
-            className="rounded-3xl border border-[#e7e4f4] bg-white p-5 shadow-sm"
+          <p className="inline-flex items-center gap-2 rounded-full bg-[#efe8ff] px-3 py-1 text-xs font-medium text-[#5b45f0] shadow-sm">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            {HERO_BADGE}
+          </p>
+          <h1
+            id="home-hero-heading"
+            className="mt-6 text-5xl font-bold tracking-tight text-[#14132b] sm:text-6xl sm:leading-[1.05]"
           >
-            <p className="text-[11px] font-semibold tracking-wide text-[#5347f5]">
-              SAMPLE · ILLUSTRATIVE
-            </p>
-            <p className="mt-3 text-sm font-semibold text-[#14132b]">Grok · Gemini · Perplexity</p>
-            <p className="mt-3 text-sm leading-relaxed text-[#3c3758]">
-              A fictional reply layout for Northwind. It is not a live model answer and it is not a
-              measurement of your brand.
-            </p>
-            <p className="mt-6 rounded-2xl bg-[#f6f4ff] px-4 py-4 text-sm text-[#3c3758]">
-              No visibility score is computed. Empty is not zero, and a reply is not a rank.
-            </p>
-          </aside>
-        </div>
-      </section>
-
-      <section
-        id="pricing"
-        aria-labelledby="home-pricing-heading"
-        className="mx-auto max-w-6xl px-4 py-8 sm:px-6"
-      >
-        <h2
-          id="home-pricing-heading"
-          className="text-center text-4xl font-semibold tracking-tight text-[#14132b]"
-        >
-          Simple, transparent pricing
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[#5c5878]">
-          Free is one Top-3 audit. Fix Pack is $29.99 once. Growth is $69.99/mo and is not for sale
-          yet.
-        </p>
-        <PricingCards />
-      </section>
-
-      <EngineStrip label="Engines checked again" />
-
-      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-        <div>
-          <h2 className="text-4xl font-semibold tracking-tight text-[#14132b]">Got questions?</h2>
-          <p className="mt-3 text-sm text-[#5c5878]">
-            Short answers on what the audit checks, what it costs, and what it does not do.
+            Be the Answer
+            <span className="mt-1 block bg-gradient-to-r from-[#3b6cf6] to-[#7c3aed] bg-clip-text text-transparent">
+              in AI Search
+            </span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#5c5878]">
+            {HERO_SUBHEAD}
           </p>
-        </div>
-        <FaqList items={HOME_FAQ} heading="Common questions" labelledBy="home-faq-heading" />
-      </section>
-
-      <div className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#161433] px-6 py-5 text-white">
-          <p className="text-lg font-semibold">
-            Not sure where to start? Run one free Top-3 audit.
+          <ul className="mx-auto mt-10 grid max-w-6xl gap-8 text-left sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#e4dff5]">
+            {FEATURES.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <li key={feature.title} className="flex gap-3 lg:px-5 lg:first:pl-0 lg:last:pr-0">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#efe7ff] text-[#6b4dff]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[#14132b]">{feature.title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-[#5c5878]">{feature.body}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a href={START_HREF} className="btn btn-home px-6 py-3 text-base">
+              Start free trial
+              <span aria-hidden="true">→</span>
+            </a>
+            <SampleEntryLink className="btn rounded-full border border-[#ddd8ef] bg-white px-6 py-3 text-base text-[#14132b]">
+              View sample
+            </SampleEntryLink>
+          </div>
+          <p className="mt-3 text-sm text-[#6d698c]">
+            No credit card required · 1 free Top-3 audit · Not a Growth trial
           </p>
-          <a href={START_HREF} className="btn btn-home px-5 py-2.5">
-            Start free trial
+          <a
+            href="#workspace"
+            className="mt-6 inline-flex items-center gap-1 text-sm text-[#5c5878]"
+          >
+            See the workspace
+            <ArrowDown className="h-4 w-4" aria-hidden="true" />
           </a>
+        </section>
+
+        <section
+          id="workspace"
+          aria-labelledby="workspace-heading"
+          className="mx-auto max-w-6xl scroll-mt-8 px-4 py-12 sm:px-6"
+        >
+          <p className="text-center text-[11px] font-semibold tracking-[0.18em] text-[#8b87a6]">
+            SAMPLE · ILLUSTRATIVE
+          </p>
+          <h2
+            id="workspace-heading"
+            className="mt-3 text-center text-4xl font-semibold tracking-tight text-[#14132b]"
+          >
+            From Visibility to Growth
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm leading-relaxed text-[#5c5878]">
+            A layout preview of the customer control panel. These figures are a fixed illustration
+            on fictional brands. They are not a live audit and not a visibility score.
+          </p>
+          <div className="mt-8">
+            <SampleConsole />
+          </div>
+        </section>
+
+        <EngineStrip label="Engines checked" />
+
+        <section aria-labelledby="how-heading" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <h2
+            id="how-heading"
+            className="text-center text-4xl font-semibold tracking-tight text-[#14132b]"
+          >
+            How it works
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[#5c5878]">
+            Four steps from the URL you submit to findings you can check. AI Visibility Growth stays
+            Coming and checkout stays off.
+          </p>
+          <ol className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {STEPS.map((step, index) => {
+              const Icon = step.icon;
+              return (
+                <li
+                  key={step.title}
+                  className="rounded-3xl border border-[#e7e4f4] bg-white p-5 shadow-sm"
+                >
+                  <span className="grid h-10 w-10 place-items-center rounded-full bg-[#efeaff] text-[#5347f5]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <p className="mt-4 text-xs font-semibold text-[#6d4dff]">{index + 1}</p>
+                  <h3 className="mt-1 text-lg font-semibold text-[#14132b]">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#5c5878]">{step.body}</p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <section aria-labelledby="place-heading" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <h2
+            id="place-heading"
+            className="text-center text-4xl font-semibold tracking-tight text-[#14132b]"
+          >
+            Your AI Visibility, in One Place
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[#5c5878]">
+            What a one-time audit can show. The card on the right is a sample, not a score.
+          </p>
+          <div className="mt-8 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+            <ul className="grid gap-4">
+              {PLACE_CARDS.map((card) => (
+                <li
+                  key={card.title}
+                  className="rounded-3xl border border-[#e7e4f4] bg-white p-5 shadow-sm"
+                >
+                  <h3 className="text-lg font-semibold text-[#14132b]">{card.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#5c5878]">{card.body}</p>
+                </li>
+              ))}
+            </ul>
+            <aside
+              aria-label="Illustrative model reply"
+              className="rounded-3xl border border-[#e7e4f4] bg-white p-5 shadow-sm"
+            >
+              <p className="text-[11px] font-semibold tracking-wide text-[#5347f5]">
+                SAMPLE · ILLUSTRATIVE
+              </p>
+              <p className="mt-3 text-sm font-semibold text-[#14132b]">
+                Grok · Gemini · Perplexity
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-[#3c3758]">
+                A fictional reply layout for Northwind. It is not a live model answer and it is not
+                a measurement of your brand.
+              </p>
+              <p className="mt-6 rounded-2xl bg-[#f6f4ff] px-4 py-4 text-sm text-[#3c3758]">
+                No visibility score is computed. Empty is not zero, and a reply is not a rank.
+              </p>
+            </aside>
+          </div>
+        </section>
+
+        <section
+          id="pricing"
+          aria-labelledby="home-pricing-heading"
+          className="mx-auto max-w-6xl px-4 py-8 sm:px-6"
+        >
+          <h2
+            id="home-pricing-heading"
+            className="text-center text-4xl font-semibold tracking-tight text-[#14132b]"
+          >
+            Simple, transparent pricing
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[#5c5878]">
+            Free is one Top-3 audit. Fix Pack is $29.99 once. Growth is $69.99/mo and is not for
+            sale yet.
+          </p>
+          <PricingCards />
+        </section>
+
+        <EngineStrip label="Engines checked again" />
+
+        <section className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <div>
+            <h2 className="text-4xl font-semibold tracking-tight text-[#14132b]">Got questions?</h2>
+            <p className="mt-3 text-sm text-[#5c5878]">
+              Short answers on what the audit checks, what it costs, and what it does not do.
+            </p>
+          </div>
+          <FaqList items={HOME_FAQ} heading="Common questions" labelledBy="home-faq-heading" />
+        </section>
+
+        <div className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#161433] px-6 py-5 text-white">
+            <p className="text-lg font-semibold">
+              Not sure where to start? Run one free Top-3 audit.
+            </p>
+            <a href={START_HREF} className="btn btn-home px-5 py-2.5">
+              Start free trial
+            </a>
+          </div>
         </div>
+        <MarketingFooter />
       </div>
-      <MarketingFooter />
     </div>
   );
 }
