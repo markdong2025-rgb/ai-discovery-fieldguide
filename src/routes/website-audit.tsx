@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/app-shell";
+import { GrowthAudit } from "@/components/growth-audit";
+import { GrowthGate } from "@/components/growth-gate";
 import { WebsiteAuditPreview } from "@/components/website-audit-preview";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
@@ -16,8 +17,10 @@ export const Route = createFileRoute("/website-audit")({
 
 function WebsiteAuditPage() {
   return (
-    <AppShell currentPath="/website-audit">
-      <WebsiteAuditPreview />
-    </AppShell>
+    <GrowthGate
+      currentPath="/website-audit"
+      sample={<WebsiteAuditPreview />}
+      live={(token) => <GrowthAudit token={token} />}
+    />
   );
 }

@@ -1,0 +1,953 @@
+/**
+ * Growth Step B client contract for the Preview API
+ * (`0.2.22-retest-compare-preview` on wi-audit-gomin-preview).
+ *
+ * The owner credential is the HMAC token already stored in sessionStorage
+ * `aiva:access` (purpose `account` or `session`). A report token is not sent.
+ * A bare `?email=` is not a credential. This module never attaches
+ * `INTERNAL_TOKEN` and never sends an email as authentication.
+ *
+ * Sample rows are not produced here. Numeric search volume is dropped.
+ * `verified` is not a client-writable status.
+ */
+
+import { accessStillValid, cleanAccessToken, type AccessFile } from "./access-token";
+import { normalizeApiBase } from "./api-base";
+import { canonicalEngine, ENGINE_LABEL, type MonitoringEngine } from "./monitoring";
+import { isSpendBreakerPayload, SPEND_BREAKER_EN } from "./spend-breaker";
+
+export const VOLUME_UNKNOWN = "Volume unknown";
+
+export const OBSERVED_CHANGE_COPY = "observed change, not proof of cause";
+
+export const PUBLISHED_NOT_VERIFIED =
+  "Published is the publication URL you submitted. It is not Verified.";
+
+export const VERIFIED_NOT_VISIBILITY =
+  "Verified means the server re-fetched that URL against the acceptance criteria. It is not a visibility improvement.";
+
+export const FAILED_NOT_ZERO =
+  "FAILED rows are excluded from the denominator. They are not counted as zero success.";
+
+export const INSUFFICIENT_DATA = "Insufficient data";
+
+export const PARSE_FAILED_SUGGESTIONS =
+  "Suggestions could not be parsed. This is not 0 suggestions.";
+
+export const NO_SITE_EDIT = "This product does not edit the customer website.";
+
+export const WEEKLY_CAP_MESSAGE =
+  "The server refused this run with weekly_cap. No new run was started. This is not a measurement of zero.";
+
+export const GROWTH_AUTH_EMPTY =
+  "Live Growth data is not loaded. A session or account access token in this browser is required. A bare email in the address bar does not authenticate.";
+
+export const METRIC_IDS = ["mention", "recommendation", "citation"] as const;
+
+export type MetricId = (typeof METRIC_IDS)[number];
+
+export const METRIC_LABEL: Record<MetricId, string> = {
+  mention: "Mention",
+  recommendation: "Recommendation",
+  citation: "Citation",
+};
+
+export const CLIENT_TASK_STATUSES = ["planned", "in_progress", "published", "blocked"] as const;
+
+export type ClientTaskStatus = (typeof CLIENT_TASK_STATUSES)[number];
+
+export type TaskStatus = ClientTaskStatus | "verified";
+
+export type GrowthQuestion = {
+  questionId: string;
+  position: number;
+  queryText: string;
+  intent: string;
+  sourceType: string;
+  evidenceLabel: string;
+  confidence: string;
+  commercialRelevance: string;
+  relevanceReason: string;
+  trackingStatus: string;
+  volumeLabel: typeof VOLUME_UNKNOWN;
+};
+
+export type QuerySetVersion = {
+  versionId: string;
+  versionNo: number;
+  questionCount: number;
+  createdAt: string | null;
+  questions: GrowthQuestion[];
+};
+
+export type GrowthProject = {
+  projectId: string;
+  site: string;
+  siteHost: string;
+  brandName: string | null;
+  locale: string | null;
+  status: string | null;
+};
+
+export type GrowthRun = {
+  runId: string;
+  versionId: string | null;
+  versionNo: number | null;
+  source: string | null;
+  status: string | null;
+  createdAt: string | null;
+  week: string | null;
+};
+
+export type ExcludedCounts = {
+  FAILED: number;
+  SKIPPED: number;
+  NOT_EXECUTED: number;
+};
+
+export type MetricSlot = {
+  id: MetricId;
+  provider: MonitoringEngine | null;
+  status: "ok" | "insufficient_data" | "missing";
+  numerator: number | null;
+  denominator: number | null;
+  n: number | null;
+  version: string | null;
+  window: string | null;
+};
+
+export type MetricsReport = {
+  version: string | null;
+  window: string | null;
+  slots: MetricSlot[];
+  excluded: ExcludedCounts;
+  /** Count of provider rows outside Grok / Gemini / Perplexity. Names are not kept. */
+  omittedProviders: number;
+};
+
+export type CompareSide = {
+  numerator: number | null;
+  denominator: number | null;
+  n: number | null;
+  status: "ok" | "insufficient_data" | "missing";
+};
+
+export type CompareMetric = {
+  id: MetricId;
+  provider: MonitoringEngine | null;
+  baseline: CompareSide;
+  followup: CompareSide;
+};
+
+export type CompareReport = {
+  comparable: boolean;
+  reason: string | null;
+  copy: string;
+  excluded: ExcludedCounts;
+  metrics: CompareMetric[];
+  omittedProviders: number;
+};
+
+export type ActionTask = {
+  taskId: string;
+  status: TaskStatus;
+  priority: string | null;
+  priorityReason: string | null;
+  recommendedAction: string;
+  acceptanceCriteria: string;
+  publicationUrl: string | null;
+  publishedAt: string | null;
+  verificationStatus: string | null;
+  verifiedAt: string | null;
+  blockedReason: string | null;
+  draftText: string | null;
+  draftLabel: string | null;
+  sourceKind: string | null;
+  sourceFindingId: string | null;
+  sourceSnapshot: string | null;
+  baselineRunId: string | null;
+  followupRunId: string | null;
+  retestAllowance: number | null;
+  retestToken: string | null;
+  versionId: string | null;
+};
+
+export type VerifyResult = {
+  task: ActionTask | null;
+  verificationStatus: string | null;
+  summary: string | null;
+};
+
+export type QuotaSnapshot = {
+  usedCalls: number | null;
+  limitCalls: number | null;
+  dayUtc: string | null;
+  resetsAt: string | null;
+};
+
+export type SuggestionResult =
+  | { kind: "ok"; questions: GrowthQuestion[] }
+  | { kind: "parse_failed"; detail: string };
+
+/** JSON values the Growth proxy may return. `unknown` is not a server-fn payload. */
+export type Json =
+  | null
+  | string
+  | number
+  | boolean
+  | Json[]
+  | { [key: string]: Json };
+
+export type GrowthCall =
+  | { ok: true; body: Json }
+  | { ok: false; status: number; code: string; message: string };
+
+export function asJson(value: unknown): Json {
+  return value as Json;
+}
+
+export class GrowthContractError extends Error {
+  constructor(message = "The Growth response could not be parsed.") {
+    super(message);
+    this.name = "GrowthContractError";
+  }
+}
+
+const EMPTY_EXCLUDED: ExcludedCounts = { FAILED: 0, SKIPPED: 0, NOT_EXECUTED: 0 };
+
+const VOLUME_KEYS = ["volume", "search_volume", "monthly_searches", "cpc"] as const;
+
+/** Growth reads sessionStorage only. An address-bar email is never a token. */
+export function growthAccessFromSearch(search: string): undefined {
+  void search;
+  return undefined;
+}
+
+/** Account or session HMAC token. Report tokens and emails are ignored. */
+export function growthAccessFromFile(file: AccessFile, now = Date.now()): string | undefined {
+  const account = file.account;
+  if (!account) return undefined;
+  if (account.purpose !== "account" && account.purpose !== "session") return undefined;
+  if (!accessStillValid(account, now)) return undefined;
+  return account.token;
+}
+
+export function growthAuthHeaders(token: string): Record<string, string> {
+  const clean = cleanAccessToken(token);
+  if (!clean) {
+    throw new GrowthContractError("The access token was refused. No Growth request was sent.");
+  }
+  return {
+    Accept: "application/json",
+    Authorization: `Bearer ${clean}`,
+  };
+}
+
+/** `access` query only. Email is never copied onto the URL. */
+export function withGrowthAccess(url: URL, token: string): URL {
+  const clean = cleanAccessToken(token);
+  if (!clean) {
+    throw new GrowthContractError("The access token was refused. No Growth request was sent.");
+  }
+  url.searchParams.set("access", clean);
+  url.searchParams.delete("email");
+  return url;
+}
+
+export function assertGrowthPath(path: string): string {
+  if (!path.startsWith("/") || path.includes("..") || path.includes("?") || path.includes("#")) {
+    throw new GrowthContractError("That Growth path was refused.");
+  }
+  if (path === "/api/growth/projects" || path === "/api/growth/projects/me") return path;
+  if (!/^\/api\/growth\/projects\/[A-Za-z0-9._-]{1,160}(?:\/[a-z0-9-]{1,80}){0,4}$/.test(path)) {
+    throw new GrowthContractError("That Growth path was refused.");
+  }
+  return path;
+}
+
+export function stripAuthEmail(body: unknown): unknown {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return body;
+  const copy: Record<string, unknown> = { ...(body as Record<string, unknown>) };
+  delete copy["email"];
+  return copy;
+}
+
+export function evidenceBadge(question: GrowthQuestion): string | null {
+  if (question.sourceType === "model_suggestion") return "Hypothesis · model-suggested";
+  if (question.evidenceLabel === "hypothesis" || question.confidence === "hypothesis") {
+    return "Hypothesis";
+  }
+  return null;
+}
+
+export function buildProjectRunBody(versionId: string, versionNo: number): Record<string, unknown> {
+  return {
+    source: "project",
+    query_set_version_id: versionId,
+    version_no: versionNo,
+  };
+}
+
+export function buildRetestBody(input: {
+  taskId: string;
+  retestToken: string;
+  versionId?: string | null;
+}): Record<string, unknown> | null {
+  const taskId = input.taskId.trim();
+  const retestToken = input.retestToken.trim();
+  if (!taskId || !retestToken) return null;
+  const body: Record<string, unknown> = {
+    source: "retest",
+    task_id: taskId,
+    retest_token: retestToken,
+  };
+  if (input.versionId?.trim()) body["query_set_version_id"] = input.versionId.trim();
+  return body;
+}
+
+export function buildTaskPatch(input: {
+  status: string;
+  publicationUrl?: string;
+  blockedReason?: string;
+}): { ok: true; body: Record<string, unknown> } | { ok: false; message: string } {
+  const status = input.status.trim().toLowerCase();
+  if (status === "verified") {
+    return {
+      ok: false,
+      message: "Verified is not set from this client. The server verify path is the only writer.",
+    };
+  }
+  if (!CLIENT_TASK_STATUSES.includes(status as ClientTaskStatus)) {
+    return { ok: false, message: "That status is not a client transition." };
+  }
+  const body: Record<string, unknown> = { status };
+  if (status === "published") {
+    const url = input.publicationUrl?.trim() ?? "";
+    if (!url) return { ok: false, message: "A publication URL is required to mark Published." };
+    body["publication_url"] = url;
+  }
+  if (status === "blocked") {
+    body["blocked_reason"] = input.blockedReason?.trim() || "Blocked from the Action Plan.";
+  }
+  return { ok: true, body };
+}
+
+export function sanitizeQuestionDrafts(
+  questions: readonly Record<string, unknown>[],
+): Record<string, unknown>[] {
+  return questions.slice(0, 20).map((question) => {
+    const copy: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(question)) {
+      if ((VOLUME_KEYS as readonly string[]).includes(key)) continue;
+      copy[key] = value;
+    }
+    if (copy["source_type"] === "model_suggestion") {
+      copy["evidence_label"] = "hypothesis";
+      copy["confidence"] = "hypothesis";
+    }
+    return copy;
+  });
+}
+
+export type MetricPresentation = {
+  headline: string;
+  disclosure: string;
+  insufficient: boolean;
+};
+
+export function presentMetric(slot: MetricSlot, excluded: ExcludedCounts): MetricPresentation {
+  const insufficient =
+    slot.status !== "ok" ||
+    slot.numerator == null ||
+    slot.denominator == null ||
+    slot.n == null ||
+    slot.denominator <= 0 ||
+    slot.n <= 0;
+  const headline = insufficient
+    ? INSUFFICIENT_DATA
+    : `${formatCount(slot.numerator)}/${formatCount(slot.denominator)}`;
+  return {
+    headline,
+    disclosure: disclosureLine(slot, excluded),
+    insufficient,
+  };
+}
+
+export function presentCompare(report: CompareReport): { copy: string; comparableLabel: string } {
+  const copy = report.copy.toLowerCase().includes(OBSERVED_CHANGE_COPY)
+    ? report.copy
+    : `${report.copy} ${OBSERVED_CHANGE_COPY}`.trim();
+  const comparableLabel = report.comparable
+    ? "The server marked these runs comparable."
+    : `The server marked these runs not comparable.${report.reason ? ` ${report.reason}` : ""}`;
+  return { copy, comparableLabel };
+}
+
+export function remainingCalls(quota: QuotaSnapshot): number | null {
+  if (quota.usedCalls == null || quota.limitCalls == null) return null;
+  if (!Number.isFinite(quota.usedCalls) || !Number.isFinite(quota.limitCalls)) return null;
+  return Math.max(0, quota.limitCalls - quota.usedCalls);
+}
+
+export function quotaCopy(quota: QuotaSnapshot): string {
+  const remaining = remainingCalls(quota);
+  if (quota.usedCalls == null || quota.limitCalls == null || remaining == null) {
+    return "Remaining usage was not reported. An empty reading is not 0 slots left. This is the shared Preview daily model budget, not a personal plan balance.";
+  }
+  const day = quota.dayUtc ? ` on ${quota.dayUtc} UTC` : "";
+  return `${formatCount(quota.usedCalls)} of ${formatCount(quota.limitCalls)} shared Preview slots are used${day}. ${formatCount(remaining)} remain. This is the shared daily model budget, not a personal plan balance.`;
+}
+
+export function readGrowthError(status: number, body: unknown): { code: string; message: string } {
+  const record = asRecord(body);
+  const code = text(record, "error") ?? text(record, "code") ?? "";
+  const detail = text(record, "detail") ?? text(record, "message");
+  if (isSpendBreakerPayload(status, body) || code === "spend_breaker") {
+    return { code: "spend_breaker", message: SPEND_BREAKER_EN };
+  }
+  if (status === 429 || code === "weekly_cap") {
+    return { code: code || "weekly_cap", message: detail && detail !== code ? detail : WEEKLY_CAP_MESSAGE };
+  }
+  if (code === "parse_failed" || text(record, "status") === "parse_failed") {
+    return { code: "parse_failed", message: detail || PARSE_FAILED_SUGGESTIONS };
+  }
+  if (status === 401 || code === "auth_required" || code === "invalid_access_token") {
+    return {
+      code: code || "auth_required",
+      message:
+        detail ||
+        "A session or account access token is required. A bare email does not authenticate.",
+    };
+  }
+  return {
+    code: code || `http_${status}`,
+    message: detail || `The Growth API returned HTTP ${status}.`,
+  };
+}
+
+export function isParseFailed(body: unknown): boolean {
+  const record = asRecord(body);
+  if (!record) return false;
+  if (record["parse_failed"] === true) return true;
+  return text(record, "status") === "parse_failed" || text(record, "error") === "parse_failed";
+}
+
+export function parseProject(body: unknown): GrowthProject | null {
+  if (body == null) return null;
+  const record = asRecord(body);
+  if (!record) throw new GrowthContractError();
+  if (record["project"] === null) return null;
+  const source = asRecord(record["project"]) ?? record;
+  const projectId = text(source, "project_id") ?? text(source, "projectId") ?? text(source, "id");
+  if (!projectId) {
+    if (record["ok"] === false) return null;
+    throw new GrowthContractError("The project response had no project id.");
+  }
+  return {
+    projectId,
+    site: text(source, "site") ?? "",
+    siteHost: text(source, "site_host") ?? text(source, "siteHost") ?? "",
+    brandName: text(source, "brand_name") ?? text(source, "brandName"),
+    locale: text(source, "locale"),
+    status: text(source, "status"),
+  };
+}
+
+export function parseQuerySets(body: unknown): QuerySetVersion[] {
+  if (isParseFailed(body)) throw new GrowthContractError(PARSE_FAILED_SUGGESTIONS);
+  const list = arrayFrom(body, ["versions", "query_sets", "querySets", "items"]);
+  return list.map(parseQuerySet);
+}
+
+export function parseQuerySet(body: unknown): QuerySetVersion {
+  const record = asRecord(body);
+  const nested = record ? asRecord(record["version"]) ?? asRecord(record["query_set"]) : null;
+  const source = nested ?? record;
+  if (!source) throw new GrowthContractError();
+  const versionId =
+    text(source, "version_id") ?? text(source, "versionId") ?? text(source, "query_set_version_id");
+  const versionNo = intOrNull(source["version_no"] ?? source["versionNo"]);
+  if (!versionId || versionNo == null) throw new GrowthContractError("A QuerySet version was incomplete.");
+  const questions = arrayFrom(source, ["questions", "items"]).map((item, index) =>
+    parseQuestion(item, index),
+  );
+  return {
+    versionId,
+    versionNo,
+    questionCount: intOrNull(source["question_count"]) ?? questions.length,
+    createdAt: text(source, "created_at") ?? text(source, "createdAt"),
+    questions,
+  };
+}
+
+export function parseQuestion(body: unknown, index: number): GrowthQuestion {
+  const record = asRecord(body);
+  if (!record) throw new GrowthContractError();
+  let sourceType = text(record, "source_type") ?? text(record, "sourceType") ?? "customer_input";
+  let evidenceLabel = text(record, "evidence_label") ?? text(record, "evidenceLabel") ?? "";
+  let confidence = text(record, "confidence") ?? "";
+  if (sourceType === "model_suggestion") {
+    evidenceLabel = "hypothesis";
+    confidence = "hypothesis";
+  }
+  return {
+    questionId: text(record, "question_id") ?? text(record, "questionId") ?? `q${index + 1}`,
+    position: intOrNull(record["position"]) ?? index + 1,
+    queryText: text(record, "query_text") ?? text(record, "queryText") ?? text(record, "text") ?? "",
+    intent: text(record, "intent") ?? "",
+    sourceType,
+    evidenceLabel,
+    confidence,
+    commercialRelevance:
+      text(record, "commercial_relevance") ?? text(record, "commercialRelevance") ?? "",
+    relevanceReason: text(record, "relevance_reason") ?? text(record, "relevanceReason") ?? "",
+    trackingStatus: text(record, "tracking_status") ?? text(record, "trackingStatus") ?? "tracked",
+    volumeLabel: VOLUME_UNKNOWN,
+  };
+}
+
+export function parseSuggestions(body: unknown): SuggestionResult {
+  if (isParseFailed(body)) {
+    const record = asRecord(body);
+    return {
+      kind: "parse_failed",
+      detail: text(record, "detail") ?? text(record, "message") ?? PARSE_FAILED_SUGGESTIONS,
+    };
+  }
+  const list = arrayFrom(body, ["suggestions", "questions", "items"]);
+  return { kind: "ok", questions: list.map((item, index) => parseQuestion(item, index)) };
+}
+
+export function parseRuns(body: unknown): GrowthRun[] {
+  return arrayFrom(body, ["runs", "items"]).map(parseRun);
+}
+
+export function parseRun(body: unknown): GrowthRun {
+  const record = asRecord(body);
+  const nested = record ? asRecord(record["run"]) : null;
+  const source = nested ?? record;
+  if (!source) throw new GrowthContractError();
+  const runId = text(source, "run_id") ?? text(source, "runId") ?? text(source, "id");
+  if (!runId) throw new GrowthContractError("A run id was missing.");
+  return {
+    runId,
+    versionId:
+      text(source, "query_set_version_id") ??
+      text(source, "version_id") ??
+      text(source, "querySetVersionId"),
+    versionNo: intOrNull(source["version_no"] ?? source["versionNo"]),
+    source: text(source, "source"),
+    status: text(source, "status"),
+    createdAt: text(source, "created_at") ?? text(source, "started_at") ?? text(source, "createdAt"),
+    week: text(source, "week") ?? text(source, "week_key") ?? text(source, "window"),
+  };
+}
+
+export function parseMetrics(body: unknown): MetricsReport | { kind: "parse_failed"; detail: string } {
+  if (isParseFailed(body)) {
+    const record = asRecord(body);
+    return {
+      kind: "parse_failed",
+      detail: text(record, "detail") ?? "Metrics could not be parsed. This is not 0%.",
+    };
+  }
+  const record = asRecord(body);
+  if (!record) throw new GrowthContractError();
+  const root = asRecord(record["metrics"]) ?? record;
+  const excluded = parseExcluded(record["excluded"] ?? record["excluded_counts"] ?? root["excluded"]);
+  const version =
+    text(record, "query_set_version_id") ??
+    text(record, "version_id") ??
+    text(record, "version") ??
+    null;
+  const window = text(record, "window") ?? null;
+  const { slots, omittedProviders } = collectSlots(root, version, window);
+  return { version, window, slots, excluded, omittedProviders };
+}
+
+export function parseCompare(body: unknown): CompareReport | { kind: "parse_failed"; detail: string } {
+  if (isParseFailed(body)) {
+    return { kind: "parse_failed", detail: "The comparison could not be parsed. This is not 0%." };
+  }
+  const record = asRecord(body);
+  if (!record) throw new GrowthContractError();
+  const nested = asRecord(record["compare"]) ?? record;
+  const comparable = nested["comparable"] !== false;
+  const reason = text(nested, "reason") ?? text(nested, "comparable_reason");
+  const serverCopy = text(nested, "copy") ?? text(nested, "disclaimer") ?? OBSERVED_CHANGE_COPY;
+  const excluded = parseExcluded(nested["excluded"] ?? nested["excluded_counts"]);
+  const metricRoot = asRecord(nested["metrics"]) ?? nested;
+  const { metrics, omittedProviders } = collectCompare(metricRoot);
+  return {
+    comparable,
+    reason,
+    copy: serverCopy,
+    excluded,
+    metrics,
+    omittedProviders,
+  };
+}
+
+export function parseTasks(body: unknown): ActionTask[] {
+  return arrayFrom(body, ["tasks", "items", "action_tasks"]).map(parseTask);
+}
+
+export function parseTask(body: unknown): ActionTask {
+  const record = asRecord(body);
+  const nested = record ? asRecord(record["task"]) : null;
+  const source = nested ?? record;
+  if (!source) throw new GrowthContractError();
+  const taskId = text(source, "task_id") ?? text(source, "taskId") ?? text(source, "id");
+  if (!taskId) throw new GrowthContractError("A task id was missing.");
+  const status = normalizeTaskStatus(text(source, "status"));
+  const criteria = source["acceptance_criteria"] ?? source["acceptance_criteria_json"];
+  return {
+    taskId,
+    status,
+    priority: text(source, "priority"),
+    priorityReason: text(source, "priority_reason") ?? text(source, "priorityReason"),
+    recommendedAction:
+      text(source, "recommended_action") ?? text(source, "recommendedAction") ?? "",
+    acceptanceCriteria: criteriaText(criteria),
+    publicationUrl: text(source, "publication_url") ?? text(source, "publicationUrl"),
+    publishedAt: text(source, "published_at") ?? text(source, "publishedAt"),
+    verificationStatus: text(source, "verification_status") ?? text(source, "verificationStatus"),
+    verifiedAt: text(source, "verified_at") ?? text(source, "verifiedAt"),
+    blockedReason: text(source, "blocked_reason") ?? text(source, "blockedReason"),
+    draftText: text(source, "draft_text") ?? text(source, "draftText"),
+    draftLabel: text(source, "draft_label") ?? text(source, "draftLabel"),
+    sourceKind: text(source, "source_kind") ?? text(source, "sourceKind"),
+    sourceFindingId: text(source, "source_finding_id") ?? text(source, "sourceFindingId"),
+    sourceSnapshot: snapshotText(source["source_snapshot"] ?? source["source_snapshot_json"]),
+    baselineRunId: text(source, "baseline_run_id") ?? text(source, "baselineRunId"),
+    followupRunId: text(source, "followup_run_id") ?? text(source, "followupRunId"),
+    retestAllowance: intOrNull(source["retest_allowance"] ?? source["retestAllowance"]),
+    retestToken: text(source, "retest_token") ?? text(source, "retestToken"),
+    versionId: text(source, "query_set_version_id") ?? text(source, "version_id"),
+  };
+}
+
+export function parseVerify(body: unknown): VerifyResult {
+  const record = asRecord(body);
+  if (!record) throw new GrowthContractError();
+  const taskRecord = asRecord(record["task"]);
+  const task = taskRecord ? parseTask(taskRecord) : looksLikeTask(record) ? parseTask(record) : null;
+  return {
+    task,
+    verificationStatus:
+      text(record, "verification_status") ?? task?.verificationStatus ?? text(record, "status"),
+    summary: text(record, "summary") ?? text(record, "detail") ?? text(record, "message"),
+  };
+}
+
+export function parseQuota(body: unknown): QuotaSnapshot {
+  const record = asRecord(body);
+  if (!record) return { usedCalls: null, limitCalls: null, dayUtc: null, resetsAt: null };
+  return {
+    usedCalls: intOrNull(record["spend_breaker_used_calls_today"]),
+    limitCalls: intOrNull(record["spend_breaker_limit_calls"]),
+    dayUtc: text(record, "spend_breaker_day_utc"),
+    resetsAt: text(record, "spend_breaker_resets_at"),
+  };
+}
+
+export function nextActions(tasks: readonly ActionTask[]): ActionTask[] {
+  const open = tasks.filter((task) => task.status !== "verified");
+  const rank: Record<string, number> = { high: 0, medium: 1, low: 2 };
+  return [...open]
+    .sort((a, b) => (rank[a.priority ?? ""] ?? 3) - (rank[b.priority ?? ""] ?? 3))
+    .slice(0, 3);
+}
+
+export function topOpportunity(tasks: readonly ActionTask[]): ActionTask | null {
+  return nextActions(tasks)[0] ?? null;
+}
+
+export function latestVerified(tasks: readonly ActionTask[]): ActionTask | null {
+  const verified = tasks.filter((task) => task.status === "verified");
+  if (verified.length === 0) return null;
+  return [...verified].sort((a, b) => (b.verifiedAt ?? "").localeCompare(a.verifiedAt ?? ""))[0] ?? null;
+}
+
+function disclosureLine(slot: MetricSlot, excluded: ExcludedCounts): string {
+  const provider = slot.provider ? ENGINE_LABEL[slot.provider] : "not reported";
+  return [
+    `numerator ${shownCount(slot.numerator)}`,
+    `denominator ${shownCount(slot.denominator)}`,
+    `n ${shownCount(slot.n)}`,
+    `provider ${provider}`,
+    `version ${slot.version ?? "not reported"}`,
+    `window ${slot.window ?? "not reported"}`,
+    `excluded FAILED ${excluded.FAILED}, SKIPPED ${excluded.SKIPPED}, NOT_EXECUTED ${excluded.NOT_EXECUTED}`,
+  ].join(" · ");
+}
+
+function shownCount(value: number | null): string {
+  return value == null ? "not reported" : formatCount(value);
+}
+
+function formatCount(value: number | null): string {
+  if (value == null || !Number.isFinite(value)) return "not reported";
+  return String(value);
+}
+
+function collectSlots(
+  root: Record<string, unknown>,
+  version: string | null,
+  window: string | null,
+): { slots: MetricSlot[]; omittedProviders: number } {
+  const slots: MetricSlot[] = [];
+  let omittedProviders = 0;
+  const array = Array.isArray(root["metrics"]) ? root["metrics"] : Array.isArray(root) ? root : null;
+  if (array) {
+    for (const item of array) {
+      const parsed = slotFromRecord(item, version, window);
+      if (parsed === "omit") omittedProviders += 1;
+      else if (parsed) slots.push(parsed);
+    }
+  } else {
+    for (const id of METRIC_IDS) {
+      const node = metricNode(root, id);
+      if (!node) {
+        slots.push(missingSlot(id, version, window));
+        continue;
+      }
+      if (Array.isArray(node)) {
+        for (const item of node) {
+          const parsed = slotFromRecord(item, version, window, id);
+          if (parsed === "omit") omittedProviders += 1;
+          else if (parsed) slots.push(parsed);
+        }
+        continue;
+      }
+      const record = asRecord(node);
+      const providers = record ? record["providers"] ?? record["by_provider"] : undefined;
+      if (Array.isArray(providers)) {
+        for (const item of providers) {
+          const parsed = slotFromRecord(item, version, window, id);
+          if (parsed === "omit") omittedProviders += 1;
+          else if (parsed) slots.push(parsed);
+        }
+        continue;
+      }
+      const parsed = slotFromRecord(node, version, window, id);
+      if (parsed === "omit") omittedProviders += 1;
+      else if (parsed) slots.push(parsed);
+    }
+  }
+  for (const id of METRIC_IDS) {
+    if (!slots.some((slot) => slot.id === id)) slots.push(missingSlot(id, version, window));
+  }
+  return { slots, omittedProviders };
+}
+
+function collectCompare(root: Record<string, unknown>): {
+  metrics: CompareMetric[];
+  omittedProviders: number;
+} {
+  const metrics: CompareMetric[] = [];
+  let omittedProviders = 0;
+  for (const id of METRIC_IDS) {
+    const node = metricNode(root, id);
+    if (!node) continue;
+    const rows = Array.isArray(node) ? node : [node];
+    for (const row of rows) {
+      const record = asRecord(row);
+      if (!record) continue;
+      const providerRaw = text(record, "provider") ?? text(record, "engine");
+      const provider = providerRaw ? canonicalEngine(providerRaw) : null;
+      if (providerRaw && !provider) {
+        omittedProviders += 1;
+        continue;
+      }
+      const baseline = sideFrom(record["baseline"] ?? record["base"] ?? record);
+      const followup = sideFrom(record["followup"] ?? record["follow_up"] ?? record["comparison"]);
+      metrics.push({ id, provider, baseline, followup });
+    }
+  }
+  return { metrics, omittedProviders };
+}
+
+function slotFromRecord(
+  body: unknown,
+  version: string | null,
+  window: string | null,
+  forcedId?: MetricId,
+): MetricSlot | "omit" | null {
+  const record = asRecord(body);
+  if (!record) return null;
+  const id = forcedId ?? metricIdFrom(text(record, "metric") ?? text(record, "name") ?? text(record, "id"));
+  if (!id) return null;
+  const providerRaw = text(record, "provider") ?? text(record, "engine");
+  const provider = providerRaw ? canonicalEngine(providerRaw) : null;
+  if (providerRaw && !provider) return "omit";
+  const status = metricStatus(record);
+  const numerator = status === "insufficient_data" ? null : countField(record, "numerator");
+  const denominator = status === "insufficient_data" ? null : countField(record, "denominator");
+  return {
+    id,
+    provider,
+    status,
+    numerator,
+    denominator,
+    n: countField(record, "n") ?? countField(record, "sample_n"),
+    version: text(record, "version") ?? text(record, "query_set_version_id") ?? version,
+    window: text(record, "window") ?? window,
+  };
+}
+
+function metricStatus(record: Record<string, unknown>): MetricSlot["status"] {
+  const raw = (text(record, "status") ?? "").toLowerCase();
+  if (raw === "insufficient_data" || raw === "insufficient") return "insufficient_data";
+  if (record["numerator"] == null && record["rate"] == null && raw !== "ok") return "insufficient_data";
+  if (raw === "insufficient_data") return "insufficient_data";
+  return "ok";
+}
+
+function sideFrom(body: unknown): CompareSide {
+  const record = asRecord(body);
+  if (!record) return { numerator: null, denominator: null, n: null, status: "missing" };
+  const status = metricStatus(record);
+  if (status === "insufficient_data") {
+    return { numerator: null, denominator: null, n: countField(record, "n"), status };
+  }
+  return {
+    numerator: countField(record, "numerator"),
+    denominator: countField(record, "denominator"),
+    n: countField(record, "n"),
+    status: countField(record, "numerator") == null ? "insufficient_data" : "ok",
+  };
+}
+
+function missingSlot(id: MetricId, version: string | null, window: string | null): MetricSlot {
+  return {
+    id,
+    provider: null,
+    status: "missing",
+    numerator: null,
+    denominator: null,
+    n: null,
+    version,
+    window,
+  };
+}
+
+function metricNode(root: Record<string, unknown>, id: MetricId): unknown {
+  const aliases: Record<MetricId, string[]> = {
+    mention: ["mention", "brand_mention", "mentions"],
+    recommendation: ["recommendation", "recommend", "recommendations"],
+    citation: ["citation", "cite", "citations"],
+  };
+  for (const key of aliases[id]) {
+    if (root[key] !== undefined) return root[key];
+  }
+  return undefined;
+}
+
+function metricIdFrom(value: string | null): MetricId | null {
+  if (!value) return null;
+  const key = value.trim().toLowerCase();
+  if (key === "mention" || key === "brand_mention" || key === "mentions") return "mention";
+  if (key === "recommendation" || key === "recommend" || key === "recommendations") {
+    return "recommendation";
+  }
+  if (key === "citation" || key === "cite" || key === "citations") return "citation";
+  return null;
+}
+
+function parseExcluded(body: unknown): ExcludedCounts {
+  const record = asRecord(body);
+  if (!record) return { ...EMPTY_EXCLUDED };
+  return {
+    FAILED: nonNeg(record["FAILED"] ?? record["failed"]),
+    SKIPPED: nonNeg(record["SKIPPED"] ?? record["skipped"]),
+    NOT_EXECUTED: nonNeg(record["NOT_EXECUTED"] ?? record["not_executed"]),
+  };
+}
+
+function normalizeTaskStatus(value: string | null): TaskStatus {
+  const key = (value ?? "planned").trim().toLowerCase().replace(/[\s-]+/g, "_");
+  if (key === "in_progress" || key === "inprogress") return "in_progress";
+  if (key === "published") return "published";
+  if (key === "verified") return "verified";
+  if (key === "blocked") return "blocked";
+  return "planned";
+}
+
+function looksLikeTask(record: Record<string, unknown>): boolean {
+  return !!(text(record, "task_id") || text(record, "taskId"));
+}
+
+function criteriaText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (value == null) return "";
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return "";
+  }
+}
+
+function snapshotText(value: unknown): string | null {
+  if (typeof value === "string" && value.trim()) return value.trim();
+  if (value && typeof value === "object") {
+    const record = asRecord(value);
+    const finding = record ? text(record, "finding") ?? text(record, "text") : null;
+    if (finding) return finding;
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function arrayFrom(body: unknown, keys: readonly string[]): unknown[] {
+  if (Array.isArray(body)) return body;
+  const record = asRecord(body);
+  if (!record) return [];
+  for (const key of keys) {
+    if (Array.isArray(record[key])) return record[key] as unknown[];
+  }
+  return [];
+}
+
+function countField(record: Record<string, unknown>, key: string): number | null {
+  return intOrNull(record[key]);
+}
+
+function nonNeg(value: unknown): number {
+  const parsed = intOrNull(value);
+  return parsed == null || parsed < 0 ? 0 : parsed;
+}
+
+function intOrNull(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) {
+    return Number(value);
+  }
+  return null;
+}
+
+function text(record: Record<string, unknown> | null, key: string): string | null {
+  if (!record) return null;
+  const value = record[key];
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (value && typeof value === "object" && !Array.isArray(value)) return value as Record<string, unknown>;
+  return null;
+}
+
+export function growthUrl(apiBase: string, path: string, token: string, query?: Record<string, string>): string {
+  const url = new URL(`${normalizeApiBase(apiBase)}${assertGrowthPath(path)}`);
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      if (key === "email") continue;
+      if (value.trim()) url.searchParams.set(key, value.trim());
+    }
+  }
+  return withGrowthAccess(url, token).toString();
+}

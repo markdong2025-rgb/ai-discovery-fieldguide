@@ -7,7 +7,7 @@
  * CORS stays credentialless, so the token is sent on the request itself.
  */
 
-export type AccessPurpose = "report" | "account";
+export type AccessPurpose = "report" | "account" | "session";
 
 export interface StoredAccessToken {
   token: string;
@@ -55,7 +55,7 @@ function cleanSlug(value: unknown): string | undefined {
 
 function readPurpose(source: Record<string, unknown>): AccessPurpose | undefined {
   const raw = source["purpose"] ?? source["token_purpose"] ?? source["access_purpose"];
-  if (raw === "report" || raw === "account") return raw;
+  if (raw === "report" || raw === "account" || raw === "session") return raw;
   return undefined;
 }
 
@@ -138,7 +138,9 @@ export function readCheckoutReturn(
 
 export function accessStillValid(access: StoredAccessToken, now = Date.now()): boolean {
   if (!cleanAccessToken(access.token)) return false;
-  if (access.purpose !== "report" && access.purpose !== "account") return false;
+  if (access.purpose !== "report" && access.purpose !== "account" && access.purpose !== "session") {
+    return false;
+  }
   if (!access.expiresAt) return true;
   const expires = Date.parse(access.expiresAt);
   if (Number.isNaN(expires)) return false;

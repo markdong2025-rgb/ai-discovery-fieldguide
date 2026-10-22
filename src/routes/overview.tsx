@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/app-shell";
+import { GrowthGate } from "@/components/growth-gate";
+import { GrowthOverview } from "@/components/growth-overview";
 import { ReportOverview } from "@/components/report-overview";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
@@ -16,8 +17,10 @@ export const Route = createFileRoute("/overview")({
 
 function OverviewPage() {
   return (
-    <AppShell currentPath="/overview">
-      <ReportOverview />
-    </AppShell>
+    <GrowthGate
+      currentPath="/overview"
+      sample={<ReportOverview />}
+      live={(token) => <GrowthOverview token={token} />}
+    />
   );
 }
