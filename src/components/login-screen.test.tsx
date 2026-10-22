@@ -29,14 +29,26 @@ describe("login screen", () => {
     expect(screen.queryByRole("link", { name: /Terms/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Privacy/i })).not.toBeInTheDocument();
     expect(screen.getByText(/not published on this preview/)).toBeInTheDocument();
-    const panel = screen.getByRole("complementary", { name: "What the free audit checks" });
-    expect(panel).toHaveTextContent("not a customer quote");
-    expect(panel).toHaveTextContent("Sample · illustrative");
-    const engines = screen.getByRole("list", { name: "Engines" });
-    expect(engines).toHaveTextContent("Grok");
-    expect(engines).toHaveTextContent("Gemini");
-    expect(engines).toHaveTextContent("Perplexity");
-    expect(engines).not.toHaveTextContent(/ChatGPT|Claude|OpenAI|Copilot|Otterly/);
+    const panel = screen.getByRole("complementary", { name: "Be the Answer in AI Search" });
+    expect(panel).toHaveTextContent("Be the Answer");
+    expect(panel).toHaveTextContent("in AI Search");
+    expect(panel).toHaveTextContent(
+      "Findora AI checks your public pages and asks Grok, Gemini, and Perplexity about your brand. One free Top-3 audit. It does not track mentions over time.",
+    );
+    expect(panel).toHaveTextContent("Check one site");
+    expect(panel).toHaveTextContent(
+      "Read the public pages at a URL you submit. Ongoing mention tracking is Coming.",
+    );
+    expect(panel).toHaveTextContent("Get actionable insights");
+    expect(panel).toHaveTextContent("Fix what matters");
+    expect(panel).toHaveTextContent(
+      "The $29.99 Fix Pack unlocks suggested fixes and acceptance criteria.",
+    );
+    expect(panel).toHaveTextContent("Grow later");
+    expect(panel).toHaveTextContent("Monitoring is Coming. This trial is not a Growth plan.");
+    expect(panel).not.toHaveTextContent("Engine check");
+    expect(panel).not.toHaveTextContent("Asked in a live audit");
+    expect(panel).not.toHaveTextContent(/ChatGPT|Claude|OpenAI|Copilot|Otterly/);
     expect(panel).not.toHaveTextContent(/testimonial|trusted by|Michael Farr/i);
     expect(await screen.findByRole("button", { name: "Continue with Google" })).toBeDisabled();
     expect(screen.getByText(GOOGLE_AUTH_MISSING)).toBeInTheDocument();

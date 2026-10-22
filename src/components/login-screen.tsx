@@ -1,12 +1,33 @@
 import { useEffect, useRef, useState } from "react";
-import { Star } from "lucide-react";
+import { Clock, Search, Sparkles, Star, Wrench } from "lucide-react";
 import { auditApiBase } from "@/lib/api-base";
 import { emailProblem } from "@/lib/audit-input";
 import { BARE_EMAIL_REFUSAL, requestMagicLink, type MagicLinkResult } from "@/lib/customer-session";
 import { googleSignInNext, probeGoogleAuth, type GoogleProbe } from "@/lib/google-auth";
 import { peekSampleNext, samplePathFromSearch } from "@/lib/sample-access";
 
-const ENGINES = ["Grok", "Gemini", "Perplexity"] as const;
+const HERO_BEATS = [
+  {
+    icon: Search,
+    title: "Check one site",
+    body: "Read the public pages at a URL you submit. Ongoing mention tracking is Coming.",
+  },
+  {
+    icon: Sparkles,
+    title: "Get actionable insights",
+    body: "Findings quote a page you can open. Compare competitor URLs you add.",
+  },
+  {
+    icon: Wrench,
+    title: "Fix what matters",
+    body: "The $29.99 Fix Pack unlocks suggested fixes and acceptance criteria.",
+  },
+  {
+    icon: Clock,
+    title: "Grow later",
+    body: "Monitoring is Coming. This trial is not a Growth plan.",
+  },
+] as const;
 
 function GoogleMark() {
   return (
@@ -187,7 +208,7 @@ export function LoginScreen({
         </div>
       </div>
       <aside
-        aria-label="What the free audit checks"
+        aria-label="Be the Answer in AI Search"
         className="relative flex items-center overflow-hidden px-6 py-12 text-white sm:px-12"
         style={{
           background:
@@ -195,33 +216,36 @@ export function LoginScreen({
         }}
       >
         <div className="relative mx-auto w-full max-w-md">
-          <p className="text-xs font-semibold tracking-[0.16em] text-white/80">FREE AUDIT</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight">What the free audit checks</h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/85">
-            One public site. Three engines. Findings quote a page you can open. This panel is a
-            product illustration, not a customer quote.
+          <p className="inline-flex items-center gap-2 text-xs font-medium text-white/80">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            AI search visibility audit
           </p>
-          <div className="mt-8 rounded-3xl bg-white p-5 text-[#14132b] shadow-[0_24px_50px_-28px_rgba(20,16,60,0.65)]">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold">Engine check</p>
-              <p className="text-xs text-[#6d698c]">Sample · illustrative</p>
-            </div>
-            <ul aria-label="Engines" className="mt-4 space-y-3">
-              {ENGINES.map((name) => (
-                <li
-                  key={name}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-[#f6f4ff] px-3 py-3"
-                >
-                  <span className="font-medium">{name}</span>
-                  <span className="text-xs text-[#5c5878]">Asked in a live audit</span>
+          <h2 className="mt-4 text-4xl font-semibold tracking-tight">
+            Be the Answer
+            <span className="mt-1 block">in AI Search</span>
+          </h2>
+          <p className="mt-4 text-sm leading-relaxed text-white/85">
+            Findora AI checks your public pages and asks Grok, Gemini, and Perplexity about your
+            brand. One free Top-3 audit. It does not track mentions over time.
+          </p>
+          <ul className="mt-8 space-y-5">
+            {HERO_BEATS.map((beat) => {
+              const Icon = beat.icon;
+              return (
+                <li key={beat.title} className="flex gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-semibold">{beat.title}</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-white/80">
+                      {beat.body}
+                    </span>
+                  </span>
                 </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-xs leading-relaxed text-[#6d698c]">
-              A live audit shows each reply as returned. These rows are not a score, a customer
-              list, or a result from your site.
-            </p>
-          </div>
+              );
+            })}
+          </ul>
         </div>
       </aside>
     </div>
