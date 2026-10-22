@@ -34,6 +34,7 @@ import {
   stubIntentPack,
   type IntentPack,
 } from "./intent-pack";
+import { parseWeeklyBrief, type WeeklyBriefResult } from "./weekly-brief";
 
 export type GrowthClient = {
   project: () => Promise<GrowthProject | null>;
@@ -61,6 +62,8 @@ export type GrowthClient = {
   quota: () => Promise<QuotaSnapshot>;
   intentTemplates: (projectId: string) => Promise<IntentPack>;
   saveIntentTemplates: (projectId: string, templateIds: readonly string[]) => Promise<QuerySetVersion>;
+  /** Read-only. A 404 or 501 is an unpublished route, not an empty brief. */
+  weeklyBrief: (projectId: string) => Promise<WeeklyBriefResult>;
 };
 
 export class GrowthClientError extends Error {
@@ -259,6 +262,24 @@ export function growthClientFromTransport(
         throw new GrowthClientError(call.code, call.message);
       }
       return parseQuerySet(call.body);
+    },
+    weeklyBrief: async (projectId) => {
+      const call = await transport({
+        method: "GET",
+        path: projectPath(projectId, "/weekly-brief"),
+      });
+      if (!call.ok) {
+        if (call.status === 404 || call.status === 501) return { kind: "unpublished" };
+        throw new GrowthClientError(call.code, call.message);
+      }
+      const brief = parseWeeklyBrief(call.body);
+      if (!brief) {
+        throw new GrowthClientError(
+          "parse_failed",
+          "The Weekly Growth Brief could not be read. Nothing was filled in.",
+        );
+      }
+      return { kind: "ready", brief };
     },
   };
 }
