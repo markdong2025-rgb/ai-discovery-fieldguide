@@ -8,7 +8,7 @@ export const Route = createFileRoute("/login/google")({
   head: () =>
     previewHead(
       "Google sign-in — Findora AI",
-      "Return path for Google sign-in. A missing code or a missing preview API does not create a session.",
+      "Google sign-in returns through the preview API. This page accepts the same session token as a magic link. A code alone does not sign you in.",
     ),
   component: LoginPage,
 });

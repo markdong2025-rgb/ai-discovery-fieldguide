@@ -15,6 +15,7 @@ import {
   type RunsResult,
   type VerifiedSession,
 } from "@/lib/customer-session";
+import { acceptMagicLinkReturn } from "@/lib/login-gate";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
 
@@ -34,18 +35,27 @@ function WelcomePage() {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<VerifiedSession | null>(null);
   const [email, setEmail] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
   const [runs, setRuns] = useState<RunsResult | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    const current = readStoredSession();
-    setSession(current);
-    setEmail(readSessionEmail());
-    if (!current) {
-      setReady(true);
-      return;
-    }
-    void fetchAccountRuns(auditApiBase(), current.token).then(async (result) => {
+    void (async () => {
+      const accepted = await acceptMagicLinkReturn(auditApiBase(), window.location.search);
+      if (cancelled) return;
+      if (accepted.status === "rejected") {
+        setNotice(accepted.message);
+        setReady(true);
+        return;
+      }
+      const current = readStoredSession();
+      setSession(current);
+      setEmail(readSessionEmail());
+      if (!current) {
+        setReady(true);
+        return;
+      }
+      const result = await fetchAccountRuns(auditApiBase(), current.token);
       if (cancelled) return;
       if (result.ok && result.runs.length > 0) {
         await nav({ to: "/panel" });
@@ -53,7 +63,7 @@ function WelcomePage() {
       }
       setRuns(result);
       setReady(true);
-    });
+    })();
     return () => {
       cancelled = true;
     };
@@ -85,7 +95,14 @@ function WelcomePage() {
           Checking this browser for a verified session.
         </p>
       ) : !session ? (
-        <SessionRefusal />
+        <>
+          {notice ? (
+            <p role="alert" className="mx-auto max-w-lg px-4 pt-10 text-sm text-[#8a2430]">
+              {notice}
+            </p>
+          ) : null}
+          <SessionRefusal />
+        </>
       ) : (
         <>
           {runs && !runs.ok ? (

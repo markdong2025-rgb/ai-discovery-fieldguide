@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { ReportShell } from "@/components/report-shell";
 import { SampleEntryLink } from "@/components/sample-entry-link";
-import { readStoredSession } from "@/lib/customer-session";
+import { auditApiBase } from "@/lib/api-base";
+import { readStoredSession, tokenFromSearch } from "@/lib/customer-session";
+import { acceptMagicLinkReturn } from "@/lib/login-gate";
 import { sampleSignInHref } from "@/lib/sample-access";
 import {
   SAMPLE_ASSISTANTS,
@@ -883,13 +885,27 @@ export function SampleReportPage({
   go?: (href: string) => void;
 }) {
   const [allowed, setAllowed] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const returnPath = sampleSection(section).href;
   useEffect(() => {
-    if (readStoredSession()) {
-      setAllowed(true);
+    const search = window.location.search;
+    if (!tokenFromSearch(search)) {
+      if (readStoredSession()) setAllowed(true);
+      else go(sampleSignInHref(returnPath));
       return;
     }
-    go(sampleSignInHref(returnPath));
+    let cancelled = false;
+    void acceptMagicLinkReturn(auditApiBase(), search).then((accepted) => {
+      if (cancelled) return;
+      if (accepted.status === "verified") {
+        setAllowed(true);
+        return;
+      }
+      if (accepted.status === "rejected") setNotice(accepted.message);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [go, returnPath]);
 
   if (!allowed) {
@@ -900,6 +916,11 @@ export function SampleReportPage({
             Illustrative sample data — not a live audit
           </p>
           <h1 className="mt-3 text-2xl font-semibold text-[#14132b]">Sign in to open the sample</h1>
+          {notice ? (
+            <p role="alert" className="mt-4 text-sm text-[#8a2430]">
+              {notice}
+            </p>
+          ) : null}
           <p className="mt-3 text-sm leading-relaxed text-[#3c3758]">
             The full sample report opens after the free-trial sign-in. The homepage illustration
             stays available without an account.

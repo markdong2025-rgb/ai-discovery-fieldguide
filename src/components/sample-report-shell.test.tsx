@@ -130,4 +130,28 @@ describe("sample report sign-in gate", () => {
       screen.queryByRole("heading", { name: "Sign in to open the sample" }),
     ).not.toBeInTheDocument();
   });
+
+  it("accepts a Google return token with the magic-link verify call", async () => {
+    const token = "tok_session_0123456789abcdef";
+    window.history.replaceState({}, "", `/sample/mentions?token=${token}`);
+    const visits: string[] = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = async (input) => {
+      expect(String(input)).toContain("/api/auth/magic-link/verify");
+      expect(String(input)).toContain(`token=${token}`);
+      return new Response(JSON.stringify({ access_token: token, purpose: "session" }), {
+        status: 200,
+      });
+    };
+    try {
+      render(<SampleReportPage section="mentions" go={(href) => visits.push(href)} />);
+      expect(await screen.findByRole("region", { name: "Mentions" })).toBeInTheDocument();
+      expect(visits).toEqual([]);
+      expect(window.location.search).not.toContain("token=");
+      expect(sessionStorage.getItem("aiva:access")).toContain(token);
+    } finally {
+      globalThis.fetch = original;
+      window.history.replaceState({}, "", "/");
+    }
+  });
 });

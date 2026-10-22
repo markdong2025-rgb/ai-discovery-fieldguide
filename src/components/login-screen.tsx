@@ -3,7 +3,8 @@ import { Star } from "lucide-react";
 import { auditApiBase } from "@/lib/api-base";
 import { emailProblem } from "@/lib/audit-input";
 import { BARE_EMAIL_REFUSAL, requestMagicLink, type MagicLinkResult } from "@/lib/customer-session";
-import { probeGoogleAuth, googleReturnTo, type GoogleProbe } from "@/lib/google-auth";
+import { googleSignInNext, probeGoogleAuth, type GoogleProbe } from "@/lib/google-auth";
+import { peekSampleNext, samplePathFromSearch } from "@/lib/sample-access";
 
 const ENGINES = ["Grok", "Gemini", "Perplexity"] as const;
 
@@ -34,7 +35,11 @@ export function LoginScreen({
   bareEmail = false,
   notice = null,
   request = (email) => requestMagicLink(auditApiBase(), email),
-  loadGoogle = () => probeGoogleAuth(auditApiBase(), googleReturnTo(window.location.origin)),
+  loadGoogle = () =>
+    probeGoogleAuth(
+      auditApiBase(),
+      googleSignInNext(peekSampleNext() ?? samplePathFromSearch(window.location.search)),
+    ),
   onGoogleReady = (url) => {
     window.location.assign(url);
   },
@@ -87,8 +92,7 @@ export function LoginScreen({
 
   function continueWithGoogle() {
     if (!google?.ok) return;
-    const url = google.mode === "url" ? google.authorizationUrl : google.startUrl;
-    onGoogleReady(url);
+    onGoogleReady(google.startUrl);
   }
 
   const googleReady = google?.ok === true;

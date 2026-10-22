@@ -2,8 +2,9 @@
  * Shared sign-in visit for `/login`, `/login/google`, and the `/start` alias.
  *
  * A stored session goes to the sample return path or `/panel` and does not
- * send another email. A fresh magic-link or Google session still uses
- * `startTarget`: new customers go to `/welcome`, returning customers to `/panel`.
+ * send another email. A fresh magic-link token, including one the Google API
+ * callback redirects back with, still uses `startTarget`: new customers go to
+ * `/welcome`, returning customers to `/panel`.
  */
 import {
   decideCustomerRoute,
@@ -17,9 +18,8 @@ import {
   type VerifiedSession,
 } from "./customer-session";
 import {
-  exchangeGoogleCode,
+  GOOGLE_CODE_WITHOUT_TOKEN,
   googleCodeFromSearch,
-  googleReturnTo,
   oauthErrorFromSearch,
 } from "./google-auth";
 import { LOGIN_GOOGLE_PATH, normalizeLoginPath } from "./login-path";
@@ -70,28 +70,15 @@ export async function resolveLoginVisit(input: {
   const bareEmail = searchHasBareEmail(input.search);
   const onGoogleReturn = normalizeLoginPath(input.pathname) === LOGIN_GOOGLE_PATH;
 
-  if (onGoogleReturn) {
+  const token = tokenFromSearch(input.search);
+  if (onGoogleReturn && !token) {
     const oauthError = oauthErrorFromSearch(input.search);
     if (oauthError) return { type: "stay", bareEmail, notice: oauthError };
-    const code = googleCodeFromSearch(input.search);
-    if (code) {
-      const exchanged = await exchangeGoogleCode(
-        input.apiBase,
-        code,
-        googleReturnTo(input.origin),
-        fetchImpl,
-      );
-      if (!exchanged.ok) return { type: "stay", bareEmail, notice: exchanged.message };
-      return routeAfterFreshAuth({
-        apiBase: input.apiBase,
-        session: exchanged.session,
-        ...(exchanged.email ? { email: exchanged.email } : {}),
-        fetchImpl,
-      });
+    if (googleCodeFromSearch(input.search)) {
+      return { type: "stay", bareEmail, notice: GOOGLE_CODE_WITHOUT_TOKEN };
     }
   }
 
-  const token = tokenFromSearch(input.search);
   if (token) {
     const verified = await verifyMagicLink(input.apiBase, token, fetchImpl);
     if (!verified.ok) return { type: "stay", bareEmail, notice: verified.message };
@@ -113,4 +100,36 @@ export async function resolveLoginVisit(input: {
   }
 
   return { type: "stay", bareEmail, notice: null };
+}
+
+export type MagicLinkReturn =
+  | { status: "none" }
+  | { status: "verified"; session: VerifiedSession; email?: string }
+  | { status: "rejected"; message: string };
+
+function stripAuthParams() {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("token") && !url.searchParams.has("access")) return;
+  url.searchParams.delete("token");
+  url.searchParams.delete("access");
+  const next = `${url.pathname}${url.search}${url.hash}`;
+  window.history.replaceState(window.history.state, "", next);
+}
+
+/** Verify a magic-link or Google return token. A missing token is a no-op. */
+export async function acceptMagicLinkReturn(
+  apiBase: string,
+  search: string,
+  fetchImpl?: typeof fetch,
+): Promise<MagicLinkReturn> {
+  const token = tokenFromSearch(search);
+  if (!token) return { status: "none" };
+  const verified = await verifyMagicLink(apiBase, token, fetchImpl);
+  if (!verified.ok) return { status: "rejected", message: verified.message };
+  rememberCustomerSession(verified.session, verified.email);
+  stripAuthParams();
+  return verified.email
+    ? { status: "verified", session: verified.session, email: verified.email }
+    : { status: "verified", session: verified.session };
 }

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { saveAccessToken } from "./audit-store";
-import { GOOGLE_CALLBACK_MISSING } from "./google-auth";
-import { resolveLoginVisit } from "./login-gate";
+import { GOOGLE_CODE_WITHOUT_TOKEN } from "./google-auth";
+import { acceptMagicLinkReturn, resolveLoginVisit } from "./login-gate";
 import { LOGIN_GOOGLE_PATH, LOGIN_PATH } from "./login-path";
 
 const SESSION = "tok_session_0123456789abcdef";
@@ -124,15 +124,20 @@ describe("login visit", () => {
     expect(sessionStorage.getItem("aiva:access")).toBeNull();
   });
 
-  it("ignores a Google code unless it is on the callback return", async () => {
+  it("does not treat a Google code on the UI as a session", async () => {
     const ignored = await resolveLoginVisit({
       search: "?code=authcode",
-      pathname: LOGIN_PATH,
+      pathname: LOGIN_GOOGLE_PATH,
       apiBase: API,
       origin: ORIGIN,
       fetchImpl: refuseNetwork(),
     });
-    expect(ignored).toEqual({ type: "stay", bareEmail: false, notice: null });
+    expect(ignored).toEqual({
+      type: "stay",
+      bareEmail: false,
+      notice: GOOGLE_CODE_WITHOUT_TOKEN,
+    });
+    expect(sessionStorage.getItem("aiva:access")).toBeNull();
   });
 
   it("shows a cancelled Google return and does not pretend the old session succeeded", async () => {
@@ -151,67 +156,53 @@ describe("login visit", () => {
     });
   });
 
-  it("exchanges a Google code and sends a new customer to brand and URL", async () => {
+  it("verifies a Google return token the same way as a magic link", async () => {
     const result = await resolveLoginVisit({
-      search: "?code=authcode",
-      pathname: LOGIN_GOOGLE_PATH,
-      apiBase: API,
-      origin: ORIGIN,
-      fetchImpl: async (input, init) => {
-        const url = String(input);
-        if (url.includes("/api/auth/google/callback")) {
-          const body = JSON.parse(String(init?.body));
-          expect(body).toEqual({
-            code: "authcode",
-            redirect_uri: `${ORIGIN}${LOGIN_GOOGLE_PATH}`,
-          });
-          return new Response(
-            JSON.stringify({
-              access_token: SESSION,
-              purpose: "session",
-              email: "new@example.com",
-            }),
-            { status: 200 },
-          );
-        }
-        return new Response(JSON.stringify({ runs: [] }), { status: 200 });
-      },
-    });
-    expect(result).toEqual({ type: "navigate", to: "/welcome" });
-    expect(sessionStorage.getItem("aiva:access")).toContain(SESSION);
-  });
-
-  it("keeps the form when the Google callback is missing", async () => {
-    const result = await resolveLoginVisit({
-      search: "?code=authcode",
-      pathname: LOGIN_GOOGLE_PATH,
-      apiBase: API,
-      origin: ORIGIN,
-      fetchImpl: async () => new Response(JSON.stringify({ detail: "Not Found" }), { status: 404 }),
-    });
-    expect(result).toEqual({
-      type: "stay",
-      bareEmail: false,
-      notice: GOOGLE_CALLBACK_MISSING,
-    });
-    expect(sessionStorage.getItem("aiva:access")).toBeNull();
-  });
-
-  it("opens the sample after a verified Google session when next was a sample path", async () => {
-    const result = await resolveLoginVisit({
-      search: "?code=authcode&next=%2Fsample%2Fmentions",
-      pathname: LOGIN_GOOGLE_PATH,
+      search: `?token=${SESSION}&next=%2Fsample%2Fmentions`,
+      pathname: LOGIN_PATH,
       apiBase: API,
       origin: ORIGIN,
       fetchImpl: async (input) => {
-        if (String(input).includes("/api/auth/google/callback")) {
-          return new Response(JSON.stringify({ access_token: SESSION, purpose: "session" }), {
-            status: 200,
-          });
-        }
-        throw new Error(`runs should not be required ${String(input)}`);
+        const url = String(input);
+        expect(url).toContain("/api/auth/magic-link/verify");
+        expect(url).not.toContain("/api/auth/google/callback");
+        return new Response(
+          JSON.stringify({
+            access_token: SESSION,
+            purpose: "session",
+            email: "new@example.com",
+          }),
+          { status: 200 },
+        );
       },
     });
     expect(result).toEqual({ type: "assign", href: "/sample/mentions" });
+    expect(sessionStorage.getItem("aiva:access")).toContain(SESSION);
+  });
+});
+
+describe("magic-link return token", () => {
+  it("stores a verified token and drops it from the address bar", async () => {
+    window.history.replaceState({}, "", `/panel?token=${SESSION}&next=%2Fpanel`);
+    const result = await acceptMagicLinkReturn(API, window.location.search, async (input) => {
+      expect(String(input)).toContain("/api/auth/magic-link/verify");
+      expect(String(input)).toContain(`token=${SESSION}`);
+      return new Response(
+        JSON.stringify({ access_token: SESSION, purpose: "session", email: "old@example.com" }),
+        { status: 200 },
+      );
+    });
+    expect(result.status).toBe("verified");
+    expect(sessionStorage.getItem("aiva:access")).toContain(SESSION);
+    expect(window.location.search).not.toContain("token=");
+    expect(window.location.search).toContain("next=");
+  });
+
+  it("does not store a session when verify refuses the token", async () => {
+    const result = await acceptMagicLinkReturn(API, `?token=${SESSION}`, async () => {
+      return new Response(JSON.stringify({ detail: "nope" }), { status: 401 });
+    });
+    expect(result).toMatchObject({ status: "rejected" });
+    expect(sessionStorage.getItem("aiva:access")).toBeNull();
   });
 });

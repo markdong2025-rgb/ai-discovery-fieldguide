@@ -72,24 +72,19 @@ describe("login screen", () => {
     expect(sessionStorage.getItem("aiva:access")).toBeNull();
   });
 
-  it("navigates to the Google authorization URL only after the API says it is ready", async () => {
+  it("navigates to the API start URL only after Google sign-in is available", async () => {
     const visits: string[] = [];
-    const authorizationUrl = "https://accounts.google.com/o/oauth2/v2/auth?client_id=preview";
+    const startUrl = "https://wi-audit-gomin-preview.fly.dev/api/auth/google/start?next=%2Fpanel";
     render(
       <LoginScreen
-        loadGoogle={async () => ({
-          ok: true,
-          mode: "url",
-          authorizationUrl,
-          startUrl: "https://wi-audit-gomin-preview.fly.dev/api/auth/google/start",
-        })}
+        loadGoogle={async () => ({ ok: true, startUrl })}
         onGoogleReady={(url) => visits.push(url)}
       />,
     );
     const button = await screen.findByRole("button", { name: "Continue with Google" });
     await waitFor(() => expect(button).toBeEnabled());
     fireEvent.click(button);
-    expect(visits).toEqual([authorizationUrl]);
+    expect(visits).toEqual([startUrl]);
     expect(sessionStorage.getItem("aiva:access")).toBeNull();
   });
 
