@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { CompareBlock } from "@/components/growth-metrics";
 import { useGrowthServerClient } from "@/components/growth-server";
+import { WeeklyGrowthBrief } from "@/components/weekly-growth-brief";
 import { SpendBreakerNotice } from "@/components/spend-breaker-notice";
 import { GrowthClientError, type GrowthClient } from "@/lib/growth-client";
 import {
@@ -96,6 +97,8 @@ function GrowthOverviewView({ client }: { client: GrowthClient }) {
           {data.loadError}
         </p>
       ) : null}
+
+      <WeeklyGrowthBrief client={client} projectId={projectUnread ? undefined : (data.project?.projectId ?? null)} />
 
       <Slot title="What changed">
         {projectUnread ? (

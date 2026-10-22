@@ -44,6 +44,7 @@ function baseClient(overrides: Partial<GrowthClient>): GrowthClient {
       templates: [],
     }),
     saveIntentTemplates: () => unimplemented("saveIntentTemplates"),
+    weeklyBrief: async () => ({ kind: "unpublished" }),
     ...overrides,
   };
 }
@@ -183,6 +184,8 @@ describe("growth step B pages", () => {
     expect(opportunity).toMatch(/Add the FAQ/);
     expect(opportunity).not.toMatch(/Negative control/);
     expect(opportunity).not.toMatch(/\blow\./);
+    expect(screen.getByRole("region", { name: "Weekly Growth Brief" })).toBeInTheDocument();
+    expect(await screen.findByText(/has not published the Weekly Growth Brief yet/)).toBeInTheDocument();
   });
 
   it("does not describe a failed project read as an empty project", async () => {
