@@ -6,6 +6,7 @@ import { HomeBenefits, HomeClose, HomeFooter, SampleReportCard } from "@/compone
 import { HomeSampleDashboard } from "@/components/home-sample-dashboard";
 import { HomeDefinition, HomeFaq } from "@/components/home-seo";
 import { HomeIntro } from "@/components/product-clarity";
+import { SpendBreakerNotice } from "@/components/spend-breaker-notice";
 import { FreeExhaustedBanner } from "@/components/upgrade-cta";
 import { runAudit } from "@/lib/audit.functions";
 import { saveAccessToken, saveAudit } from "@/lib/audit-store";
@@ -42,6 +43,8 @@ function InputPage() {
   const [loading, setLoading] = useState(false);
   const [stage, setStage] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  // HTTP 429 spend_breaker: today's capacity is full; nothing ran and no result opens.
+  const [quotaFull, setQuotaFull] = useState(false);
   const [upgrade, setUpgrade] = useState<(UpgradeOffer & { message: string }) | null>(null);
   const payHref = upgrade ? checkoutHref(upgrade) : undefined;
 
@@ -51,6 +54,7 @@ function InputPage() {
     setDesign(next);
     setPhase("designed");
     setError(null);
+    setQuotaFull(false);
     setUpgrade(null);
     const apiBase = auditApiBase();
     sendCheckDesignStart(apiBase);
@@ -60,6 +64,7 @@ function InputPage() {
   async function runDiagnosis() {
     if (!design || loading) return;
     setError(null);
+    setQuotaFull(false);
     setUpgrade(null);
     setLoading(true);
     setStage(0);
@@ -68,6 +73,10 @@ function InputPage() {
       // Public-page diagnosis only. Industry stays on the check design.
       const result = await audit({ data: diagnosisRequest(design) });
       if (!result.ok) {
+        if (result.code === "spend_breaker") {
+          setQuotaFull(true);
+          return;
+        }
         setUpgrade({ message: result.message, ...result.upgrade });
         return;
       }
@@ -108,6 +117,7 @@ function InputPage() {
                 <EntryCheckForm busy={loading} initial={design} onDesign={handleDesign} />
               )}
             </div>
+            {quotaFull ? <SpendBreakerNotice scope="audit" /> : null}
             {error && (
               <div
                 role="alert"

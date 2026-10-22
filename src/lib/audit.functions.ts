@@ -4,6 +4,7 @@ import { auditPostBody, normalizeAuditInput } from "./audit-input";
 import { interpretAuditHttp, type AuditServiceResult } from "./python-audit";
 import type { AuditInput } from "./audit-types";
 
+/** POST /api/audit. HTTP 429 `spend_breaker` is a quota result, not a saved audit. */
 export const runAudit = createServerFn({ method: "POST" })
   .inputValidator((d: AuditInput) => normalizeAuditInput(d))
   .handler(async ({ data }): Promise<AuditServiceResult> => {
