@@ -115,20 +115,6 @@ function MarketingNav() {
   );
 }
 
-function EngineStrip({ label }: { label: string }) {
-  return (
-    <div aria-label={label} className="mx-auto max-w-6xl px-4 py-10 text-center sm:px-6">
-      <p className="text-[11px] font-semibold tracking-[0.18em] text-[#8b87a6]">CHECKS WITH</p>
-      <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-lg font-semibold text-[#241f45]">
-        <li>Grok</li>
-        <li>Gemini</li>
-        <li>Perplexity</li>
-      </ul>
-      <p className="mt-2 text-sm text-[#6d698c]">One-time model checks. Not a customer list.</p>
-    </div>
-  );
-}
-
 const ILLUSTRATION_TABS = [
   { label: "Mentions", icon: MessageSquare },
   { label: "Recommendations", icon: LayoutGrid },
@@ -820,8 +806,6 @@ export function MarketingHome() {
           </div>
         </section>
 
-        <EngineStrip label="Engines checked" />
-
         <section
           data-home-how=""
           aria-labelledby="how-heading"
@@ -947,8 +931,6 @@ export function MarketingHome() {
           </p>
           <PricingCards />
         </section>
-
-        <EngineStrip label="Engines checked again" />
 
         <section className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div>
