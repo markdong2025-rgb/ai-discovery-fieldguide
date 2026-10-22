@@ -273,7 +273,13 @@ export function assertGrowthPath(path: string): string {
   if (!path.startsWith("/") || path.includes("..") || path.includes("?") || path.includes("#")) {
     throw new GrowthContractError("That Growth path was refused.");
   }
-  if (path === "/api/growth/projects" || path === "/api/growth/projects/me") return path;
+  if (
+    path === "/api/growth/projects" ||
+    path === "/api/growth/projects/me" ||
+    path === "/api/growth/intent-pack"
+  ) {
+    return path;
+  }
   if (!/^\/api\/growth\/projects\/[A-Za-z0-9._-]{1,160}(?:\/[a-z0-9-]{1,80}){0,4}$/.test(path)) {
     throw new GrowthContractError("That Growth path was refused.");
   }

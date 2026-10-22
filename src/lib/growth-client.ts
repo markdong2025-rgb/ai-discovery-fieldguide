@@ -27,6 +27,7 @@ import {
   type SuggestionResult,
   type VerifyResult,
 } from "./growth-stepb";
+import { INTENT_PACK_PATH, parseIntentPack, stubIntentPack, type IntentPack } from "./intent-pack";
 
 export type GrowthClient = {
   project: () => Promise<GrowthProject | null>;
@@ -52,6 +53,7 @@ export type GrowthClient = {
   createTask: (projectId: string, body: Record<string, unknown>) => Promise<ActionTask>;
   createProject: (site: string, brandName: string) => Promise<GrowthProject>;
   quota: () => Promise<QuotaSnapshot>;
+  intentPack: () => Promise<IntentPack>;
 };
 
 export class GrowthClientError extends Error {
@@ -224,6 +226,19 @@ export function growthClientFromTransport(
       const call = await quotaTransport();
       if (!call.ok) throw new GrowthClientError(call.code, call.message);
       return parseQuota(call.body);
+    },
+    intentPack: async () => {
+      // TODO(INTENT-01): this is the live pack route. A 404/501 keeps the local stub.
+      const call = await transport({
+        method: "GET",
+        path: INTENT_PACK_PATH,
+        query: { vertical: "saas" },
+      });
+      if (!call.ok) {
+        if (call.status === 404 || call.status === 501) return stubIntentPack();
+        throw new GrowthClientError(call.code, call.message);
+      }
+      return parseIntentPack(call.body) ?? stubIntentPack();
     },
   };
 }

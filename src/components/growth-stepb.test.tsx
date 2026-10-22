@@ -11,6 +11,7 @@ import { saveAudit } from "@/lib/audit-store";
 import { GrowthClientError, type GrowthClient } from "@/lib/growth-client";
 import type { Audit, ServiceFinding } from "@/lib/audit-types";
 import { OBSERVED_CHANGE_COPY, VOLUME_UNKNOWN, type ActionTask, type MetricsReport } from "@/lib/growth-stepb";
+import { stubIntentPack } from "@/lib/intent-pack";
 
 const TOKEN = "tok_account_0123456789abcdef";
 
@@ -36,6 +37,12 @@ function baseClient(overrides: Partial<GrowthClient>): GrowthClient {
     createTask: () => unimplemented("createTask"),
     createProject: () => unimplemented("createProject"),
     quota: () => unimplemented("quota"),
+    intentPack: async () => ({
+      packId: "saas-purchase-intent-v1",
+      vertical: "saas",
+      origin: "preview_stub",
+      templates: [],
+    }),
     ...overrides,
   };
 }
@@ -589,5 +596,73 @@ describe("growth step B pages", () => {
     fireEvent.click(screen.getByRole("button", { name: "Run this QuerySet version" }));
     await waitFor(() => expect(startRun).toHaveBeenCalledWith(project.projectId, "qsv-1", 1));
     expect(await screen.findByRole("alert")).toHaveTextContent(/weekly_cap/);
+  });
+
+  it("saves only the checked intent templates and queues that version", async () => {
+    const pack = stubIntentPack();
+    const saveQuerySet = vi.fn(async (_projectId: string, questions: readonly Record<string, unknown>[]) => ({
+      versionId: "qsv-pack",
+      versionNo: 1,
+      questionCount: questions.length,
+      createdAt: null,
+      questions: questions.map((question, index) => ({
+        questionId: String(question["question_id"]),
+        position: index + 1,
+        queryText: String(question["query_text"]),
+        intent: String(question["intent"]),
+        sourceType: "customer_input",
+        evidenceLabel: "template",
+        confidence: "template",
+        commercialRelevance: String(question["commercial_relevance"]),
+        relevanceReason: String(question["relevance_reason"]),
+        trackingStatus: "tracked",
+        volumeLabel: VOLUME_UNKNOWN,
+      })),
+    }));
+    const startRun = vi.fn(async () => ({
+      runId: "mon-pack",
+      versionId: "qsv-pack",
+      versionNo: 1,
+      source: "project",
+      status: "queued",
+      createdAt: null,
+      week: null,
+    }));
+    render(
+      <GrowthDiscovery
+        token={TOKEN}
+        client={baseClient({
+          project: async () => project,
+          querySets: async () => [],
+          intentPack: async () => pack,
+          saveQuerySet,
+          startRun,
+          runs: async () => [],
+        })}
+      />,
+    );
+    const boxes = await screen.findAllByRole("checkbox", { name: /Include / });
+    expect(boxes).toHaveLength(pack.templates.length);
+    for (const box of boxes) expect(box).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Save checked templates" })).toBeDisabled();
+    fireEvent.click(boxes[0]!);
+    fireEvent.click(boxes[5]!);
+    const region = screen.getByRole("region", { name: "SaaS intent pack" });
+    expect(region.textContent ?? "").not.toMatch(/ChatGPT|Claude|\b1200\b/);
+    expect(region.textContent ?? "").toMatch(/Volume unknown/);
+    expect(region.textContent ?? "").toMatch(/Grok, Gemini, and Perplexity/);
+    expect(region.textContent ?? "").toMatch(/not a visibility improvement/);
+    fireEvent.click(screen.getByRole("button", { name: "Save checked templates" }));
+    await waitFor(() => expect(saveQuerySet).toHaveBeenCalledTimes(1));
+    const sent = saveQuerySet.mock.calls[0]?.[1] ?? [];
+    expect(sent).toHaveLength(2);
+    expect(JSON.stringify(sent)).not.toMatch(/search_volume|"volume"|ChatGPT|Claude/);
+    expect(await screen.findByRole("heading", { name: "QuerySet v1" })).toBeInTheDocument();
+    expect(screen.getAllByText(String(sent[0]?.["query_text"]))).toHaveLength(2);
+    expect(screen.getAllByText(String(sent[1]?.["query_text"]))).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Queue this QuerySet version" }));
+    await waitFor(() => expect(startRun).toHaveBeenCalledWith(project.projectId, "qsv-pack", 1));
+    expect(await screen.findByText(/status queued/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open Prompts & Answers" })).toHaveAttribute("href", "/prompts");
   });
 });
