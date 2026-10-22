@@ -9,11 +9,12 @@
 import {
   decideCustomerRoute,
   fetchAccountRuns,
+  grantedSessionFromSearch,
+  magicLinkTokenFromSearch,
   readStoredSession,
   rememberCustomerSession,
   searchHasBareEmail,
   startTarget,
-  tokenFromSearch,
   verifyMagicLink,
   type VerifiedSession,
 } from "./customer-session";
@@ -70,7 +71,17 @@ export async function resolveLoginVisit(input: {
   const bareEmail = searchHasBareEmail(input.search);
   const onGoogleReturn = normalizeLoginPath(input.pathname) === LOGIN_GOOGLE_PATH;
 
-  const token = tokenFromSearch(input.search);
+  const granted = grantedSessionFromSearch(input.search);
+  if (granted) {
+    return routeAfterFreshAuth({
+      apiBase: input.apiBase,
+      session: granted.session,
+      ...(granted.email ? { email: granted.email } : {}),
+      fetchImpl,
+    });
+  }
+
+  const token = magicLinkTokenFromSearch(input.search);
   if (onGoogleReturn && !token) {
     const oauthError = oauthErrorFromSearch(input.search);
     if (oauthError) return { type: "stay", bareEmail, notice: oauthError };
@@ -107,29 +118,48 @@ export type MagicLinkReturn =
   | { status: "verified"; session: VerifiedSession; email?: string }
   | { status: "rejected"; message: string };
 
+const AUTH_QUERY_KEYS = ["access", "access_token", "token", "purpose", "email", "expires_in"] as const;
+
 function stripAuthParams() {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);
-  if (!url.searchParams.has("token") && !url.searchParams.has("access")) return;
-  url.searchParams.delete("token");
-  url.searchParams.delete("access");
+  let changed = false;
+  for (const key of AUTH_QUERY_KEYS) {
+    if (!url.searchParams.has(key)) continue;
+    url.searchParams.delete(key);
+    changed = true;
+  }
+  if (!changed) return;
   const next = `${url.pathname}${url.search}${url.hash}`;
   window.history.replaceState(window.history.state, "", next);
 }
 
-/** Verify a magic-link or Google return token. A missing token is a no-op. */
+function verifiedReturn(session: VerifiedSession, email?: string): MagicLinkReturn {
+  return email ? { status: "verified", session, email } : { status: "verified", session };
+}
+
+/**
+ * Accept a sign-in redirect.
+ * A query that already has `purpose=session|account` and `access` or
+ * `access_token` is stored as-is. Magic-link verify runs only for a raw
+ * one-time `token`. Auth query keys are removed after a successful accept.
+ */
 export async function acceptMagicLinkReturn(
   apiBase: string,
   search: string,
   fetchImpl?: typeof fetch,
 ): Promise<MagicLinkReturn> {
-  const token = tokenFromSearch(search);
+  const granted = grantedSessionFromSearch(search);
+  if (granted) {
+    rememberCustomerSession(granted.session, granted.email);
+    stripAuthParams();
+    return verifiedReturn(granted.session, granted.email);
+  }
+  const token = magicLinkTokenFromSearch(search);
   if (!token) return { status: "none" };
   const verified = await verifyMagicLink(apiBase, token, fetchImpl);
   if (!verified.ok) return { status: "rejected", message: verified.message };
   rememberCustomerSession(verified.session, verified.email);
   stripAuthParams();
-  return verified.email
-    ? { status: "verified", session: verified.session, email: verified.email }
-    : { status: "verified", session: verified.session };
+  return verifiedReturn(verified.session, verified.email);
 }

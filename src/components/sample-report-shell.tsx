@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ReportShell } from "@/components/report-shell";
 import { SampleEntryLink } from "@/components/sample-entry-link";
 import { auditApiBase } from "@/lib/api-base";
-import { readStoredSession, tokenFromSearch } from "@/lib/customer-session";
+import { grantedSessionFromSearch, readStoredSession, tokenFromSearch } from "@/lib/customer-session";
 import { acceptMagicLinkReturn } from "@/lib/login-gate";
 import { sampleSignInHref } from "@/lib/sample-access";
 import {
@@ -889,7 +889,7 @@ export function SampleReportPage({
   const returnPath = sampleSection(section).href;
   useEffect(() => {
     const search = window.location.search;
-    if (!tokenFromSearch(search)) {
+    if (!tokenFromSearch(search) && !grantedSessionFromSearch(search)) {
       if (readStoredSession()) setAllowed(true);
       else go(sampleSignInHref(returnPath));
       return;
@@ -897,11 +897,15 @@ export function SampleReportPage({
     let cancelled = false;
     void acceptMagicLinkReturn(auditApiBase(), search).then((accepted) => {
       if (cancelled) return;
-      if (accepted.status === "verified") {
+      if (accepted.status === "verified" || readStoredSession()) {
         setAllowed(true);
         return;
       }
-      if (accepted.status === "rejected") setNotice(accepted.message);
+      if (accepted.status === "rejected") {
+        setNotice(accepted.message);
+        return;
+      }
+      go(sampleSignInHref(returnPath));
     });
     return () => {
       cancelled = true;

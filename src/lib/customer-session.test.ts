@@ -11,6 +11,8 @@ import {
   customerAuditRequest,
   decideCustomerRoute,
   fetchAccountRuns,
+  grantedSessionFromSearch,
+  magicLinkTokenFromSearch,
   readStoredSession,
   requestMagicLink,
   searchHasBareEmail,
@@ -34,6 +36,11 @@ describe("auth gate credentials", () => {
     expect(tokenFromSearch("?email=founder@example.com")).toBeUndefined();
     expect(searchHasBareEmail("?email=founder@example.com")).toBe(true);
     expect(tokenFromSearch("?email=founder@example.com&access=short")).toBeUndefined();
+    const minted = `?email=founder@example.com&access_token=${SESSION}&purpose=session`;
+    expect(searchHasBareEmail(minted)).toBe(false);
+    expect(grantedSessionFromSearch(minted)?.session.purpose).toBe("session");
+    expect(magicLinkTokenFromSearch(minted)).toBeUndefined();
+    expect(magicLinkTokenFromSearch(`?token=${SESSION}`)).toBe(SESSION);
     expect(
       decideCustomerRoute({
         session: null,

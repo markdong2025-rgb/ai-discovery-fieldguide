@@ -181,6 +181,60 @@ describe("login visit", () => {
   });
 });
 
+describe("minted session on the redirect", () => {
+  const minted = `access_token=${SESSION}&purpose=session&email=founder%40example.com&expires_in=3600&access=${SESSION}`;
+
+  it("stores a welcome redirect and does not call magic-link verify", async () => {
+    window.history.replaceState({}, "", `/welcome?${minted}&next=%2Fwelcome`);
+    const result = await acceptMagicLinkReturn(API, window.location.search, refuseNetwork());
+    expect(result.status).toBe("verified");
+    if (result.status === "verified") {
+      expect(result.session.purpose).toBe("session");
+      expect(result.session.token).toBe(SESSION);
+      expect(result.email).toBe("founder@example.com");
+      expect(result.session.expiresAt).toBeTruthy();
+    }
+    expect(sessionStorage.getItem("aiva:access")).toContain(SESSION);
+    expect(sessionStorage.getItem("aiva:session-email")).toBe("founder@example.com");
+    expect(window.location.pathname).toBe("/welcome");
+    expect(window.location.search).toBe("?next=%2Fwelcome");
+  });
+
+  it("stores a panel redirect from access_token and purpose alone", async () => {
+    window.history.replaceState(
+      {},
+      "",
+      `/panel?access_token=${SESSION}&purpose=account&email=owner%40example.com&expires_in=7200`,
+    );
+    const result = await acceptMagicLinkReturn(API, window.location.search, refuseNetwork());
+    expect(result.status).toBe("verified");
+    if (result.status === "verified") expect(result.session.purpose).toBe("account");
+    const stored = sessionStorage.getItem("aiva:access") ?? "";
+    expect(stored).toContain(SESSION);
+    expect(stored).toContain("account");
+    expect(window.location.pathname).toBe("/panel");
+    expect(window.location.search).toBe("");
+  });
+
+  it("routes a minted login return without sending the HMAC to verify", async () => {
+    const urls: string[] = [];
+    const result = await resolveLoginVisit({
+      search: `?${minted}`,
+      pathname: LOGIN_PATH,
+      apiBase: API,
+      origin: ORIGIN,
+      fetchImpl: async (input) => {
+        urls.push(String(input));
+        return new Response(JSON.stringify({ runs: [] }), { status: 200 });
+      },
+    });
+    expect(result).toEqual({ type: "navigate", to: "/welcome" });
+    expect(urls.some((url) => url.includes("/api/auth/magic-link/verify"))).toBe(false);
+    expect(urls.some((url) => url.includes("/api/account/runs"))).toBe(true);
+    expect(sessionStorage.getItem("aiva:access")).toContain(SESSION);
+  });
+});
+
 describe("magic-link return token", () => {
   it("stores a verified token and drops it from the address bar", async () => {
     window.history.replaceState({}, "", `/panel?token=${SESSION}&next=%2Fpanel`);
