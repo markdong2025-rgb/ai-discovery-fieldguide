@@ -8,7 +8,7 @@ import { HomeDefinition, HomeFaq } from "@/components/home-seo";
 import { HomeIntro } from "@/components/product-clarity";
 import { FreeExhaustedBanner } from "@/components/upgrade-cta";
 import { runAudit } from "@/lib/audit.functions";
-import { saveAudit } from "@/lib/audit-store";
+import { saveAccessToken, saveAudit } from "@/lib/audit-store";
 import {
   diagnosisRequest,
   saveCheckDesign,
@@ -72,6 +72,7 @@ function InputPage() {
         return;
       }
       saveAudit(result.audit);
+      if (result.accessToken) saveAccessToken(result.accessToken);
       nav({ to: "/results" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "The audit failed. No analysis was performed.");

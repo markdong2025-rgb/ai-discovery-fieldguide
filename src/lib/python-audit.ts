@@ -23,12 +23,13 @@ import {
   type CheckoutStartSource,
   type UpgradeIdentity,
 } from "./funnel";
+import { readReportAccessToken, type StoredAccessToken } from "./access-token";
 import { FREE_EVIDENCE_MAX, readCheckoutOffer, readReportAccess } from "./report-access";
 
 export type UpgradeOffer = CheckoutOffer;
 
 export type AuditServiceResult =
-  | { ok: true; audit: Audit }
+  | { ok: true; audit: Audit; accessToken?: StoredAccessToken }
   | { ok: false; code: "free_exhausted"; message: string; upgrade: UpgradeOffer };
 
 type DraftSeeds = NonNullable<Audit["draftSeeds"]>;
@@ -929,9 +930,12 @@ export function interpretAuditHttp(
     };
   }
   if (status !== 200) throw new Error(auditHttpError(status, body));
+  const issuedAt = now ? Date.parse(now) : Date.now();
+  const accessToken = readReportAccessToken(body, Number.isNaN(issuedAt) ? Date.now() : issuedAt);
   return {
     ok: true,
     audit: now ? adaptPythonAudit(body, request, now) : adaptPythonAudit(body, request),
+    ...(accessToken ? { accessToken } : {}),
   };
 }
 

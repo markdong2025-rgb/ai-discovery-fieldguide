@@ -384,7 +384,34 @@ describe("interpretAuditHttp", () => {
     if (result.ok) {
       expect(result.audit.aiTestsExecuted).toBe(false);
       expect(result.audit.aiModelTests).toBe("NOT_EXECUTED");
+      expect(result.accessToken).toBeUndefined();
     }
+  });
+
+  it("returns a report access token without putting it on the audit", () => {
+    const body = {
+      ...(structuredClone(sample) as Record<string, unknown>),
+      access_token: "tok_report_0123456789abcdef",
+      purpose: "report",
+    };
+    const result = interpretAuditHttp(200, body, request, "2026-10-21T00:00:00.000Z");
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.accessToken?.token).toBe("tok_report_0123456789abcdef");
+    expect(result.accessToken?.purpose).toBe("report");
+    expect(result.accessToken?.expiresAt).toBe("2026-10-24T00:00:00.000Z");
+    expect(result.accessToken?.slug).toBe(result.audit.slug);
+    expect(JSON.stringify(result.audit)).not.toContain("tok_report_0123456789abcdef");
+    expect(
+      interpretAuditHttp(200, { ...body, access_token: "founder@example.com" }, request).ok,
+    ).toBe(true);
+    const rejected = interpretAuditHttp(
+      200,
+      { ...body, access_token: "founder@example.com" },
+      request,
+      "2026-10-21T00:00:00.000Z",
+    );
+    if (rejected.ok) expect(rejected.accessToken).toBeUndefined();
   });
 
   it("surfaces email and unsafe-url errors", () => {

@@ -1,10 +1,9 @@
-# Frontend preview only. Do not point this file at wi-audit-gomin.
-# P1-01: do not deploy from this change. After the homepage peel is approved,
-# redeploy wi-audit-ui-preview from that PR so the live preview matches it.
-# The UI shows PREVIEW STALE on this host (or when VITE_PREVIEW_STALE=1, or
-# when WI_API_BASE_URL points at a preview host). Production wi-audit-ui is
-# a separate app and is out of scope.
-app = "wi-audit-ui-preview"
+# Frontend production — GATE-email-access-hole / PR#27 access-token adapter
+# Base: hide-three v18 tree (tip 8da6a79). Overlay ONLY PR#27 tip 77ec2acf (11 files).
+# WI_API → wi-audit-gomin prod. No Growth checkout enable. No MONITORING_ACCESS_TOKEN required.
+# Rollback: UI v18 deployment-01M5FAV4P5HAVMZAECSNZK4HR7
+
+app = "wi-audit-ui"
 primary_region = "iad"
 
 [build]
@@ -26,5 +25,4 @@ primary_region = "iad"
   HOST = "0.0.0.0"
   PORT = "8080"
   NITRO_PORT = "8080"
-  # Server-only. The browser calls this app; this app calls the Python API.
   WI_API_BASE_URL = "https://wi-audit-gomin.fly.dev"
