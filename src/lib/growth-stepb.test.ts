@@ -12,6 +12,7 @@ import {
   growthAccessFromSearch,
   honestReadMessage,
   isNegativeControl,
+  metricCardTitle,
   parseCompare,
   parseMetrics,
   parseQuestion,
@@ -204,6 +205,114 @@ describe("growth step B honesty", () => {
     expect(parsed.omittedProviders).toBeGreaterThan(0);
     expect(JSON.stringify(parsed)).not.toMatch(/chatgpt|claude|openai|anthropic/i);
     expect(presentCompare(parsed).copy.match(/observed change, not proof of cause/gi)).toHaveLength(1);
+  });
+
+  it("reads live gomin mention_rate keys and labels provider all as all providers", () => {
+    const parsed = parseCompare({
+      comparable: true,
+      copy: OBSERVED_CHANGE_COPY,
+      baseline: {
+        query_set_version_id: "qsv-gp-findorai-com-e436870d-1",
+        version_no: 1,
+        window: "2026-W43",
+        excluded: { FAILED: 6, SKIPPED: 0, NOT_EXECUTED: 0 },
+        metrics: {
+          mention_rate: { numerator: 6, denominator: 12, n: 12, provider: "all" },
+          recommendation_rate: { numerator: 2, denominator: 12, n: 12, provider: "all" },
+          citation_coverage: { numerator: 0, denominator: 12, n: 12, provider: "aggregate" },
+        },
+      },
+      followup: {
+        query_set_version_id: "qsv-gp-findorai-com-e436870d-1",
+        window: "2026-W43",
+        excluded: { FAILED: 4, SKIPPED: 0, NOT_EXECUTED: 0, parse_failed: 1 },
+        metrics: {
+          mention_rate: { numerator: 5, denominator: 13, n: 13, provider: "all" },
+          recommendation_rate: { numerator: 1, denominator: 13, n: 13, provider: "all" },
+          citation_coverage: { numerator: 0, denominator: 13, n: 13, provider: "all" },
+        },
+      },
+    });
+    expect("kind" in parsed).toBe(false);
+    if ("kind" in parsed) return;
+    const mention = parsed.metrics.find((metric) => metric.id === "mention");
+    const recommendation = parsed.metrics.find((metric) => metric.id === "recommendation");
+    const citation = parsed.metrics.find((metric) => metric.id === "citation");
+    expect(mention?.baseline.numerator).toBe(6);
+    expect(mention?.baseline.denominator).toBe(12);
+    expect(mention?.followup.numerator).toBe(5);
+    expect(mention?.followup.denominator).toBe(13);
+    expect(recommendation?.baseline.numerator).toBe(2);
+    expect(recommendation?.followup.numerator).toBe(1);
+    expect(citation?.baseline.numerator).toBe(0);
+    expect(citation?.followup.denominator).toBe(13);
+    expect(mention?.baseline.providersLabel).toBe("all providers");
+    expect(citation?.baseline.providersLabel).toBe("all providers");
+    expect(parsed.omittedProviders).toBe(0);
+    expect(JSON.stringify(parsed)).not.toMatch(/chatgpt|claude|openai|anthropic/i);
+
+    const metrics = parseMetrics({
+      query_set_version_id: "qsv-gp-findorai-com-e436870d-1",
+      window: "2026-W43",
+      excluded: { FAILED: 6, SKIPPED: 0, NOT_EXECUTED: 0 },
+      metrics: {
+        mention_rate: { numerator: 6, denominator: 12, n: 12, provider: "all" },
+        recommendation_rate: { numerator: 2, denominator: 12, n: 12, provider: "all" },
+        citation_coverage: { numerator: 0, denominator: 12, n: 12, provider: "aggregate" },
+      },
+    });
+    expect("kind" in metrics).toBe(false);
+    if ("kind" in metrics) return;
+    const slot = metrics.slots.find((item) => item.id === "mention");
+    expect(slot?.numerator).toBe(6);
+    expect(slot?.denominator).toBe(12);
+    expect(slot?.providersLabel).toBe("all providers");
+    expect(metrics.omittedProviders).toBe(0);
+    expect(metricCardTitle(slot as MetricSlot)).toBe("Mention · all providers");
+    expect(metricCardTitle({ ...(slot as MetricSlot), provider: null, providersLabel: null })).toBe("Mention");
+
+    const parent = parseMetrics({
+      provider: "aggregate",
+      query_set_version_id: "qsv-gp-findorai-com-e436870d-1",
+      metrics: {
+        mention_rate: { numerator: 6, denominator: 12, n: 12 },
+        recommendation_rate: { numerator: 2, denominator: 12, n: 12 },
+        citation_coverage: { numerator: 0, denominator: 12, n: 12 },
+      },
+    });
+    expect("kind" in parent).toBe(false);
+    if ("kind" in parent) return;
+    const parentMention = parent.slots.find((item) => item.id === "mention");
+    expect(parentMention?.numerator).toBe(6);
+    expect(parentMention?.providersLabel).toBe("all providers");
+    expect(metricCardTitle(parentMention as MetricSlot)).toBe("Mention · all providers");
+    expect(parent.omittedProviders).toBe(0);
+
+    const sided = parseCompare({
+      comparable: true,
+      baseline: {
+        provider: "all",
+        metrics: {
+          mention_rate: { numerator: 6, denominator: 12, n: 12 },
+          recommendation_rate: { numerator: 2, denominator: 12, n: 12 },
+          citation_coverage: { numerator: 0, denominator: 12, n: 12 },
+        },
+      },
+      followup: {
+        provider: "aggregate",
+        metrics: {
+          mention_rate: { numerator: 5, denominator: 13, n: 13 },
+          recommendation_rate: { numerator: 1, denominator: 13, n: 13 },
+          citation_coverage: { numerator: 0, denominator: 13, n: 13 },
+        },
+      },
+    });
+    expect("kind" in sided).toBe(false);
+    if ("kind" in sided) return;
+    const sidedMention = sided.metrics.find((metric) => metric.id === "mention");
+    expect(sidedMention?.baseline.providersLabel).toBe("all providers");
+    expect(sidedMention?.followup.providersLabel).toBe("all providers");
+    expect(sided.omittedProviders).toBe(0);
   });
 
   it("does not treat a negative-control task as the top opportunity", () => {

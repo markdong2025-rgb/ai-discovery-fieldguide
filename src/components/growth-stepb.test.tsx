@@ -229,6 +229,51 @@ describe("growth step B pages", () => {
     expect(text).not.toMatch(/ChatGPT|Claude/);
   });
 
+  it("titles a measured aggregate as all providers", () => {
+    render(
+      <MetricCard
+        slot={{
+          id: "mention",
+          provider: null,
+          providersLabel: "all providers",
+          status: "ok",
+          numerator: 6,
+          denominator: 12,
+          n: 12,
+          version: "qsv-1",
+          window: "2026-W43",
+        }}
+        excluded={{ FAILED: 6, SKIPPED: 0, NOT_EXECUTED: 0, parse_failed: null }}
+      />,
+    );
+    const heading = screen.getByRole("heading", { name: "Mention · all providers" });
+    expect(heading.textContent).not.toMatch(/not reported/);
+    expect(screen.getByText("6/12")).toBeInTheDocument();
+    expect(screen.getByText(/provider all providers/)).toBeInTheDocument();
+  });
+
+  it("leaves a measured title unlabeled when the provider field is empty", () => {
+    render(
+      <MetricCard
+        slot={{
+          id: "mention",
+          provider: null,
+          status: "ok",
+          numerator: 6,
+          denominator: 12,
+          n: 12,
+          version: null,
+          window: null,
+        }}
+        excluded={{ FAILED: null, SKIPPED: null, NOT_EXECUTED: null, parse_failed: null }}
+      />,
+    );
+    const heading = screen.getByRole("heading", { name: "Mention" });
+    expect(heading.textContent).toBe("Mention");
+    expect(screen.getByText("6/12")).toBeInTheDocument();
+    expect(screen.getByText(/provider not reported/)).toBeInTheDocument();
+  });
+
   it("does not offer a client control that sets Verified", async () => {
     const updateTask = vi.fn();
     const verifyTask = vi.fn(async () => ({

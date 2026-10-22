@@ -1,9 +1,10 @@
-import { ENGINE_LABEL } from "@/lib/monitoring";
 import {
   FAILED_NOT_ZERO,
   INSUFFICIENT_DATA,
   METRIC_LABEL,
   formatExcluded,
+  metricCardTitle,
+  metricProviderLabel,
   presentCompare,
   presentMetric,
   type CompareReport,
@@ -34,15 +35,12 @@ export function MetricBoard({ report }: { report: MetricsReport }) {
 
 export function MetricCard({ slot, excluded }: { slot: MetricSlot; excluded: ExcludedCounts }) {
   const view = presentMetric(slot, excluded);
-  const provider = slot.provider ? ENGINE_LABEL[slot.provider] : "not reported";
   return (
     <article
       aria-label={METRIC_LABEL[slot.id]}
       className="rounded-2xl border border-[#e7e4f4] bg-white p-4"
     >
-      <h3 className="text-sm font-medium text-[#5c5878]">
-        {METRIC_LABEL[slot.id]} · {provider}
-      </h3>
+      <h3 className="text-sm font-medium text-[#5c5878]">{metricCardTitle(slot)}</h3>
       <p className="mt-2 text-3xl font-semibold tracking-tight text-[#1b1733]">{view.headline}</p>
       <p className="mt-2 text-xs leading-5 text-[#6d698c]">{view.disclosure}</p>
       {view.insufficient ? (
@@ -79,7 +77,7 @@ export function CompareBlock({ report }: { report: CompareReport }) {
 }
 
 function sideText(side: CompareSide): string {
-  const provider = side.provider ? ENGINE_LABEL[side.provider] : side.providersLabel ?? "not reported";
+  const provider = metricProviderLabel(side) ?? "not reported";
   const context = `version ${side.version ?? "not reported"} · provider ${provider} · window ${side.window ?? "not reported"}`;
   if (side.status !== "ok" || side.numerator == null || side.denominator == null || side.n == null || side.denominator <= 0) {
     return `${INSUFFICIENT_DATA} · numerator ${side.numerator ?? "not reported"} · denominator ${side.denominator ?? "not reported"} · n ${side.n ?? "not reported"} · ${context}`;

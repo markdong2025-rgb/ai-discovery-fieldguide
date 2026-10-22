@@ -110,6 +110,8 @@ export type ExcludedCounts = {
 export type MetricSlot = {
   id: MetricId;
   provider: MonitoringEngine | null;
+  /** Set when the server names an aggregate (`all` / `aggregate`) rather than one engine. */
+  providersLabel?: string | null;
   status: "ok" | "insufficient_data" | "missing";
   numerator: number | null;
   denominator: number | null;
@@ -368,6 +370,22 @@ export type MetricPresentation = {
   insufficient: boolean;
 };
 
+/** Engine name, or `all providers` for an aggregate. Null when the server named neither. */
+export function metricProviderLabel(slot: {
+  provider: MonitoringEngine | null;
+  providersLabel?: string | null;
+}): string | null {
+  if (slot.provider) return ENGINE_LABEL[slot.provider];
+  const label = slot.providersLabel?.trim();
+  return label ? label : null;
+}
+
+/** Title omits a missing provider. A shown fraction is not labeled "not reported". */
+export function metricCardTitle(slot: MetricSlot): string {
+  const provider = metricProviderLabel(slot);
+  return provider ? `${METRIC_LABEL[slot.id]} · ${provider}` : METRIC_LABEL[slot.id];
+}
+
 export function presentMetric(slot: MetricSlot, excluded: ExcludedCounts): MetricPresentation {
   const insufficient =
     slot.status !== "ok" ||
@@ -620,7 +638,8 @@ export function parseMetrics(body: unknown): MetricsReport | { kind: "parse_fail
   }
   const record = asRecord(body);
   if (!record) throw new GrowthContractError();
-  const root = asRecord(record["metrics"]) ?? record;
+  const metricsRoot = asRecord(record["metrics"]);
+  const root = metricsRoot ?? record;
   const excluded = parseExcluded(record["excluded"] ?? record["excluded_counts"] ?? root["excluded"]);
   const version =
     text(record, "query_set_version_id") ??
@@ -628,7 +647,8 @@ export function parseMetrics(body: unknown): MetricsReport | { kind: "parse_fail
     text(record, "version") ??
     null;
   const window = text(record, "window") ?? null;
-  const { slots, omittedProviders } = collectSlots(root, version, window);
+  const fallback = providerFallback(metricsRoot, record);
+  const { slots, omittedProviders } = collectSlots(root, version, window, fallback);
   return { version, window, slots, excluded, omittedProviders };
 }
 
@@ -762,7 +782,7 @@ export function latestVerified(tasks: readonly ActionTask[]): ActionTask | null 
 }
 
 function disclosureLine(slot: MetricSlot, excluded: ExcludedCounts): string {
-  const provider = slot.provider ? ENGINE_LABEL[slot.provider] : "not reported";
+  const provider = metricProviderLabel(slot) ?? "not reported";
   return [
     `numerator ${shownCount(slot.numerator)}`,
     `denominator ${shownCount(slot.denominator)}`,
@@ -787,16 +807,20 @@ function collectSlots(
   root: Record<string, unknown>,
   version: string | null,
   window: string | null,
+  fallback: { provider: MonitoringEngine | null; providersLabel: string | null } = {
+    provider: null,
+    providersLabel: null,
+  },
 ): { slots: MetricSlot[]; omittedProviders: number } {
   const slots: MetricSlot[] = [];
   let omittedProviders = 0;
+  const keep = (parsed: MetricSlot | "omit" | null) => {
+    if (parsed === "omit") omittedProviders += 1;
+    else if (parsed) slots.push(stampProvider(parsed, fallback));
+  };
   const array = Array.isArray(root["metrics"]) ? root["metrics"] : Array.isArray(root) ? root : null;
   if (array) {
-    for (const item of array) {
-      const parsed = slotFromRecord(item, version, window);
-      if (parsed === "omit") omittedProviders += 1;
-      else if (parsed) slots.push(parsed);
-    }
+    for (const item of array) keep(slotFromRecord(item, version, window));
   } else {
     for (const id of METRIC_IDS) {
       const node = metricNode(root, id);
@@ -805,26 +829,16 @@ function collectSlots(
         continue;
       }
       if (Array.isArray(node)) {
-        for (const item of node) {
-          const parsed = slotFromRecord(item, version, window, id);
-          if (parsed === "omit") omittedProviders += 1;
-          else if (parsed) slots.push(parsed);
-        }
+        for (const item of node) keep(slotFromRecord(item, version, window, id));
         continue;
       }
       const record = asRecord(node);
       const providers = record ? record["providers"] ?? record["by_provider"] : undefined;
       if (Array.isArray(providers)) {
-        for (const item of providers) {
-          const parsed = slotFromRecord(item, version, window, id);
-          if (parsed === "omit") omittedProviders += 1;
-          else if (parsed) slots.push(parsed);
-        }
+        for (const item of providers) keep(slotFromRecord(item, version, window, id));
         continue;
       }
-      const parsed = slotFromRecord(node, version, window, id);
-      if (parsed === "omit") omittedProviders += 1;
-      else if (parsed) slots.push(parsed);
+      keep(slotFromRecord(node, version, window, id));
     }
   }
   for (const id of METRIC_IDS) {
@@ -837,10 +851,12 @@ function pairSideMetrics(
   baselineNode: Record<string, unknown>,
   followupNode: Record<string, unknown>,
 ): { metrics: CompareMetric[]; omittedProviders: number } {
-  const baseRoot = asRecord(baselineNode["metrics"]) ?? baselineNode;
-  const followRoot = asRecord(followupNode["metrics"]) ?? followupNode;
-  const baseMeta = sideMeta(baselineNode);
-  const followMeta = sideMeta(followupNode);
+  const baseMetrics = asRecord(baselineNode["metrics"]);
+  const followMetrics = asRecord(followupNode["metrics"]);
+  const baseRoot = baseMetrics ?? baselineNode;
+  const followRoot = followMetrics ?? followupNode;
+  const baseMeta = mergeSideMeta(sideMeta(baselineNode), baseMetrics ? sideMeta(baseMetrics) : null);
+  const followMeta = mergeSideMeta(sideMeta(followupNode), followMetrics ? sideMeta(followMetrics) : null);
   const metrics: CompareMetric[] = [];
   let omittedProviders = baseMeta.omitted + followMeta.omitted;
   for (const id of METRIC_IDS) {
@@ -902,6 +918,59 @@ function collectCompare(root: Record<string, unknown>): {
   return { metrics, omittedProviders };
 }
 
+function providerFallback(
+  ...nodes: Array<Record<string, unknown> | null | undefined>
+): { provider: MonitoringEngine | null; providersLabel: string | null } {
+  let provider: MonitoringEngine | null = null;
+  let providersLabel: string | null = null;
+  for (const node of nodes) {
+    if (!node) continue;
+    const named = providerMeta(node);
+    provider = provider ?? named.provider;
+    providersLabel = providersLabel ?? named.providersLabel;
+  }
+  return { provider, providersLabel };
+}
+
+function stampProvider(
+  slot: MetricSlot,
+  fallback: { provider: MonitoringEngine | null; providersLabel: string | null },
+): MetricSlot {
+  if (slot.provider || slot.providersLabel) return slot;
+  if (!fallback.provider && !fallback.providersLabel) return slot;
+  return {
+    ...slot,
+    provider: fallback.provider,
+    ...(fallback.providersLabel ? { providersLabel: fallback.providersLabel } : {}),
+  };
+}
+
+function mergeSideMeta(
+  primary: {
+    version: string | null;
+    window: string | null;
+    provider: MonitoringEngine | null;
+    providersLabel: string | null;
+    omitted: number;
+  },
+  extra: {
+    version: string | null;
+    window: string | null;
+    provider: MonitoringEngine | null;
+    providersLabel: string | null;
+    omitted: number;
+  } | null,
+) {
+  if (!extra) return primary;
+  return {
+    version: primary.version ?? extra.version,
+    window: primary.window ?? extra.window,
+    provider: primary.provider ?? extra.provider,
+    providersLabel: primary.providersLabel ?? extra.providersLabel,
+    omitted: primary.omitted + extra.omitted,
+  };
+}
+
 function sideMeta(node: Record<string, unknown>): {
   version: string | null;
   window: string | null;
@@ -926,6 +995,8 @@ function providerMeta(record: Record<string, unknown>): {
 } {
   const raw = text(record, "provider") ?? text(record, "engine");
   if (raw) {
+    const aggregate = aggregateProviderLabel(raw);
+    if (aggregate) return { provider: null, providersLabel: aggregate, omitted: 0 };
     const provider = canonicalEngine(raw);
     return provider
       ? { provider, providersLabel: ENGINE_LABEL[provider], omitted: 0 }
@@ -937,6 +1008,11 @@ function providerMeta(record: Record<string, unknown>): {
   let omitted = 0;
   for (const item of list) {
     if (typeof item !== "string") continue;
+    const aggregate = aggregateProviderLabel(item);
+    if (aggregate) {
+      labels.push(aggregate);
+      continue;
+    }
     const provider = canonicalEngine(item);
     if (!provider) omitted += 1;
     else labels.push(ENGINE_LABEL[provider]);
@@ -964,14 +1040,16 @@ function slotFromRecord(
   const id = forcedId ?? metricIdFrom(text(record, "metric") ?? text(record, "name") ?? text(record, "id"));
   if (!id) return null;
   const providerRaw = text(record, "provider") ?? text(record, "engine");
-  const provider = providerRaw ? canonicalEngine(providerRaw) : null;
-  if (providerRaw && !provider) return "omit";
+  const aggregate = providerRaw ? aggregateProviderLabel(providerRaw) : null;
+  const provider = providerRaw && !aggregate ? canonicalEngine(providerRaw) : null;
+  if (providerRaw && !provider && !aggregate) return "omit";
   const status = metricStatus(record);
   const numerator = status === "insufficient_data" ? null : countField(record, "numerator");
   const denominator = status === "insufficient_data" ? null : countField(record, "denominator");
   return {
     id,
     provider,
+    ...(aggregate ? { providersLabel: aggregate } : {}),
     status,
     numerator,
     denominator,
@@ -1037,13 +1115,14 @@ function missingSlot(id: MetricId, version: string | null, window: string | null
   };
 }
 
+const METRIC_KEYS: Record<MetricId, readonly string[]> = {
+  mention: ["mention", "brand_mention", "mentions", "mention_rate"],
+  recommendation: ["recommendation", "recommend", "recommendations", "recommendation_rate"],
+  citation: ["citation", "cite", "citations", "citation_coverage"],
+};
+
 function metricNode(root: Record<string, unknown>, id: MetricId): unknown {
-  const aliases: Record<MetricId, string[]> = {
-    mention: ["mention", "brand_mention", "mentions"],
-    recommendation: ["recommendation", "recommend", "recommendations"],
-    citation: ["citation", "cite", "citations"],
-  };
-  for (const key of aliases[id]) {
+  for (const key of METRIC_KEYS[id]) {
     if (root[key] !== undefined) return root[key];
   }
   return undefined;
@@ -1052,11 +1131,16 @@ function metricNode(root: Record<string, unknown>, id: MetricId): unknown {
 function metricIdFrom(value: string | null): MetricId | null {
   if (!value) return null;
   const key = value.trim().toLowerCase();
-  if (key === "mention" || key === "brand_mention" || key === "mentions") return "mention";
-  if (key === "recommendation" || key === "recommend" || key === "recommendations") {
-    return "recommendation";
+  for (const id of METRIC_IDS) {
+    if (METRIC_KEYS[id].includes(key)) return id;
   }
-  if (key === "citation" || key === "cite" || key === "citations") return "citation";
+  return null;
+}
+
+/** Live compare uses `all` or `aggregate` for the three-engine total. That is not an omitted engine. */
+function aggregateProviderLabel(raw: string): string | null {
+  const key = raw.trim().toLowerCase();
+  if (key === "all" || key === "aggregate") return "all providers";
   return null;
 }
 
