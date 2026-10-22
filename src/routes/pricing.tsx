@@ -21,7 +21,7 @@ function PricingPage() {
           <span aria-hidden="true"> / </span>
           Pricing
         </p>
-        <PublicPricing headingLevel="h1" ctaHref="/start" showUpdated />
+        <PublicPricing headingLevel="h1" ctaHref="/login" showUpdated />
         <section className="mt-12" aria-labelledby="what-you-get">
           <h2 id="what-you-get" className="text-2xl font-semibold tracking-tight text-[#1b1733]">
             What you get

@@ -30,7 +30,7 @@ export function SessionRefusal({ bareEmail = false }: { bareEmail?: boolean }) {
       <p role="alert" className="mt-4 text-sm leading-relaxed text-[#3c3758]">
         {bareEmail ? BARE_EMAIL_REFUSAL : SESSION_REQUIRED}
       </p>
-      <a href="/start" className="btn btn-home mt-6 px-5 py-2.5">
+      <a href="/login" className="btn btn-home mt-6 px-5 py-2.5">
         Start free trial
       </a>
     </section>

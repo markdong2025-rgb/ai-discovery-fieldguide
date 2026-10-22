@@ -6,12 +6,16 @@ import { readCachedAudit } from "@/lib/audit-store";
 import { questionDraftsFrom, type GrowthClient } from "@/lib/growth-client";
 import {
   NO_SITE_EDIT,
+  PUBLISHED_NOT_VERIFIED,
+  VERIFIED_NOT_VISIBILITY,
   VOLUME_UNKNOWN,
   evidenceBadge,
   honestReadMessage,
   type GrowthQuestion,
+  type GrowthRun,
   type QuerySetVersion,
 } from "@/lib/growth-stepb";
+import { fillBrand, INTENT_TEMPLATES_UNPUBLISHED, type IntentPack } from "@/lib/intent-pack";
 import { isSpendBreakerError } from "@/lib/spend-breaker";
 
 type Row = GrowthQuestion & { keep: boolean };
@@ -36,6 +40,12 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pack, setPack] = useState<IntentPack | null>(null);
+  const [packError, setPackError] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [savedPack, setSavedPack] = useState<QuerySetVersion | null>(null);
+  const [packRun, setPackRun] = useState<GrowthRun | null>(null);
+  const [packRunNote, setPackRunNote] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,6 +59,7 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
           return;
         }
         setProjectId(project.projectId);
+        if (project.brandName) setBrand(project.brandName);
         const stored = await storedQuestions(client, project.projectId);
         if (cancelled) return;
         if (stored.length > 0) {
@@ -80,6 +91,32 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
     };
   }, [client]);
 
+  useEffect(() => {
+    if (!projectId) return;
+    let cancelled = false;
+    void client
+      .intentTemplates(projectId)
+      .then((result) => {
+        if (!cancelled) {
+          setPack(result);
+          setPicked([]);
+        }
+      })
+      .catch((caught: unknown) => {
+        if (!cancelled) {
+          setPack(null);
+          setPackError(
+            caught instanceof Error
+              ? caught.message
+              : "Intent templates were not loaded. No templates were invented.",
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [client, projectId]);
+
   async function onCreate(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -87,6 +124,7 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
     try {
       const project = await client.createProject(site, brand);
       setProjectId(project.projectId);
+      if (project.brandName) setBrand(project.brandName);
       setMissingProject(false);
       setNote(`Project ${project.projectId} is stored. The website was not edited.`);
       const stored = await storedQuestions(client, project.projectId);
@@ -131,6 +169,64 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
           "Model suggestions were not loaded. This is not 0 suggestions.",
         ),
       );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onSavePack() {
+    if (!projectId || !pack) return;
+    const chosen = pack.templates.filter((template) => picked.includes(template.templateId));
+    if (chosen.length < 1) return;
+    if (pack.origin !== "live") {
+      setError(INTENT_TEMPLATES_UNPUBLISHED);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setPackRun(null);
+    setPackRunNote(null);
+    try {
+      const version = await client.saveIntentTemplates(
+        projectId,
+        chosen.map((template) => template.templateId),
+      );
+      setSavedPack(version);
+      const count = version.questionCount;
+      setNote(
+        `QuerySet v${version.versionNo} stores ${count} checked ${count === 1 ? "template" : "templates"}. ${VOLUME_UNKNOWN}. The website was not edited.`,
+      );
+      try {
+        const runs = await client.runs(projectId);
+        const match = runs.find(
+          (run) => run.versionId === version.versionId || run.versionNo === version.versionNo,
+        );
+        setPackRun(match ?? null);
+      } catch {
+        setPackRun(null);
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The QuerySet was not saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onQueuePack() {
+    if (!projectId || !savedPack || busy) return;
+    setBusy(true);
+    setError(null);
+    setPackRunNote(null);
+    try {
+      const run = await client.startRun(projectId, savedPack.versionId, savedPack.versionNo);
+      if (run) {
+        setPackRun(run);
+        setPackRunNote(`Run ${run.runId} is ${run.status ?? "accepted"}. This is the existing same-version path.`);
+      } else {
+        setPackRunNote("The server accepted a run of this QuerySet version. A status was not returned. This is not a result of zero.");
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The run was not started.");
     } finally {
       setBusy(false);
     }
@@ -193,6 +289,24 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
         )
       ) : null}
       {note ? <p role="status">{note}</p> : null}
+      <IntentPackSection
+        pack={pack}
+        packError={packError}
+        brand={brand}
+        picked={picked}
+        projectReady={!!projectId}
+        busy={busy}
+        saved={savedPack}
+        run={packRun}
+        runNote={packRunNote}
+        onToggle={(templateId, keep) => {
+          setPicked((current) =>
+            keep ? [...current, templateId] : current.filter((id) => id !== templateId),
+          );
+        }}
+        onSave={() => void onSavePack()}
+        onQueue={() => void onQueuePack()}
+      />
       {parseFailed ? <ParseFailedNotice detail={parseFailed} /> : null}
       {rows && rows.length === 0 && !parseFailed && !error ? (
         <p role="status">No questions are stored for this project. This review does not invent questions.</p>
@@ -297,4 +411,135 @@ async function loadSuggestions(
   setParseFailed(null);
   setError(null);
   setRows(result.questions.slice(0, 20).map((question) => ({ ...question, keep: true })));
+}
+
+function IntentPackSection({
+  pack,
+  packError,
+  brand,
+  picked,
+  projectReady,
+  busy,
+  saved,
+  run,
+  runNote,
+  onToggle,
+  onSave,
+  onQueue,
+}: {
+  pack: IntentPack | null;
+  packError: string | null;
+  brand: string;
+  picked: string[];
+  projectReady: boolean;
+  busy: boolean;
+  saved: QuerySetVersion | null;
+  run: GrowthRun | null;
+  runNote: string | null;
+  onToggle: (templateId: string, keep: boolean) => void;
+  onSave: () => void;
+  onQueue: () => void;
+}) {
+  const templates = pack?.templates ?? [];
+  return (
+    <section aria-label="SaaS intent pack" className="space-y-3 rounded-2xl border border-[#e7e4f4] bg-white p-4">
+      <h2 className="text-lg font-semibold text-[#1b1733]">SaaS intent pack · Preview</h2>
+      <p className="text-sm text-[#5c5878]">
+        Check the questions to store. Nothing is selected until you check it. Fewer than the full pack
+        is allowed. Checked questions are customer input from the static template pack. {VOLUME_UNKNOWN}{" "}
+        on every question. A later run asks Grok, Gemini, and Perplexity. Saving a QuerySet does not
+        edit the site, and it is not a visibility improvement. {PUBLISHED_NOT_VERIFIED}{" "}
+        {VERIFIED_NOT_VISIBILITY}
+      </p>
+      {pack?.origin === "preview_stub" ? (
+        <p className="text-sm text-[#5c5878]">{INTENT_TEMPLATES_UNPUBLISHED} This list is the local Preview pack.</p>
+      ) : null}
+      {packError ? <p role="status">{packError}</p> : null}
+      {!pack && !packError ? (
+        <p role="status">
+          {projectReady ? "Loading intent templates." : "Create a project to load intent templates."}
+        </p>
+      ) : null}
+      {pack && templates.length === 0 ? (
+        <p role="status">No intent templates were returned. This review does not invent questions.</p>
+      ) : null}
+      {templates.length > 0 ? (
+        <ul className="space-y-3">
+          {templates.map((template) => {
+            const question = fillBrand(template.queryText, brand);
+            return (
+              <li key={template.templateId} className="rounded-xl border border-[#e7e4f4] px-3 py-3">
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    aria-label={`Include ${question}`}
+                    checked={picked.includes(template.templateId)}
+                    onChange={(event) => onToggle(template.templateId, event.target.checked)}
+                  />
+                  <span>
+                    <span className="font-medium text-[#1b1733]">{question}</span>
+                    <span className="mt-1 block text-xs text-[#6d698c]">
+                      {template.intent} · relevance {template.commercialRelevance} · {VOLUME_UNKNOWN} ·
+                      customer input · static template
+                    </span>
+                  </span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      <button
+        type="button"
+        className="btn btn-outline"
+        disabled={busy || !projectReady || picked.length < 1 || pack?.origin === "preview_stub"}
+        onClick={onSave}
+      >
+        Save checked templates
+      </button>
+      {!projectReady ? (
+        <p className="text-xs text-[#6d698c]">Create a project before saving a QuerySet.</p>
+      ) : (
+        <p className="text-xs text-[#6d698c]">
+          Save posts only the checked template ids. An empty selection writes nothing. The server
+          stores them as customer input from the static template pack.
+        </p>
+      )}
+      {saved ? (
+        <div className="space-y-2">
+          <h3 className="text-sm font-semibold text-[#1b1733]">QuerySet v{saved.versionNo}</h3>
+          <ul className="space-y-2">
+            {saved.questions.map((question) => (
+              <li key={question.questionId} className="text-sm">
+                {question.queryText}
+                <span className="mt-1 block text-xs text-[#6d698c]">
+                  {question.intent} · customer input · static template · {VOLUME_UNKNOWN}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-[#5c5878]">
+            {run
+              ? `Run ${run.runId} status ${run.status ?? "not reported"}.`
+              : "No run is stored for this QuerySet version. This is not 0%."}
+          </p>
+          {runNote ? <p role="status">{runNote}</p> : null}
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-outline" disabled={busy} onClick={onQueue}>
+              Queue this QuerySet version
+            </button>
+            <a href="/prompts" className="btn btn-outline">
+              Open Prompts &amp; Answers
+            </a>
+          </div>
+          <p className="text-xs text-[#6d698c]">
+            Queue posts this version_no to the existing project run. Engines are Grok, Gemini, and
+            Perplexity. weekly_cap and spend_breaker refusals stay refusals. A refusal does not insert
+            a zero result.
+          </p>
+        </div>
+      ) : null}
+    </section>
+  );
 }

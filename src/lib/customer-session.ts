@@ -8,6 +8,8 @@
  * Contracts that are not on wi-audit-gomin-preview today:
  * - POST /api/auth/magic-link `{ email }` → `{ status: "sent" }` and no token
  * - GET /api/auth/magic-link/verify?token= → `{ access_token, purpose: "session"|"account", email? }`
+ *   A redirect that already carries `purpose=session|account` plus `access` or
+ *   `access_token` is that minted grant. Do not send it back to verify.
  * - GET /api/account/runs?access= → `{ runs: [{ slug, url?, created_at?, unlocked? }] }`
  *   Email on that query is ignored. An empty `runs` array means a new customer.
  */
@@ -93,10 +95,40 @@ export function tokenFromSearch(search: string): string | undefined {
   return cleanAccessToken(params.get("access")) ?? cleanAccessToken(params.get("token"));
 }
 
+/**
+ * Session the preview API already minted before the redirect.
+ * `purpose` must be session or account, and `access` or `access_token` must
+ * be present. A bare one-time `token` is not this grant.
+ */
+export function grantedSessionFromSearch(
+  search: string,
+  now = Date.now(),
+): { session: VerifiedSession; email?: string } | undefined {
+  const params = searchParams(search);
+  const purpose = params.get("purpose");
+  if (purpose !== "session" && purpose !== "account") return undefined;
+  const token = cleanAccessToken(params.get("access")) ?? cleanAccessToken(params.get("access_token"));
+  if (!token) return undefined;
+  const body: Record<string, unknown> = { access_token: token, purpose };
+  const email = params.get("email");
+  if (email) body["email"] = email;
+  const expiresIn = params.get("expires_in");
+  if (expiresIn && /^\d+$/.test(expiresIn)) body["expires_in"] = Number(expiresIn);
+  return readVerifiedSession(body, now);
+}
+
+/** One-time magic-link `token` when the query is not an already-minted grant. */
+export function magicLinkTokenFromSearch(search: string): string | undefined {
+  if (grantedSessionFromSearch(search)) return undefined;
+  return cleanAccessToken(searchParams(search).get("token"));
+}
+
 /** True when the query names an email and does not carry a verifiable token. */
 export function searchHasBareEmail(search: string): boolean {
   const email = searchParams(search).get("email")?.trim() ?? "";
-  return email.length > 0 && !tokenFromSearch(search);
+  if (!email) return false;
+  if (grantedSessionFromSearch(search)) return false;
+  return !tokenFromSearch(search);
 }
 
 export function decideCustomerRoute(input: {
@@ -116,7 +148,7 @@ export function decideCustomerRoute(input: {
   return { to: "panel" };
 }
 
-/** Where /start sends a browser that already holds a session. */
+/** Where a fresh magic-link or Google sign-in sends the browser. */
 export function startTarget(decision: CustomerDestination): "/welcome" | "/panel" | null {
   if (decision.to === "onboarding") return "/welcome";
   if (decision.to === "panel" || decision.to === "unresolved") return "/panel";

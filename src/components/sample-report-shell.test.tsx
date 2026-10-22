@@ -115,9 +115,9 @@ describe("sample report sign-in gate", () => {
     expect(screen.getByRole("heading", { name: "Sign in to open the sample" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Continue to sign in" })).toHaveAttribute(
       "href",
-      "/start?next=%2Fsample%2Foverview",
+      "/login?next=%2Fsample%2Foverview",
     );
-    expect(visits).toEqual(["/start?next=%2Fsample%2Foverview"]);
+    expect(visits).toEqual(["/login?next=%2Fsample%2Foverview"]);
     expect(screen.queryByText(/Brand Mention Rate/)).not.toBeInTheDocument();
     expect(document.body.textContent ?? "").not.toMatch(/\p{Script=Han}/u);
   });
@@ -129,5 +129,29 @@ describe("sample report sign-in gate", () => {
     expect(
       screen.queryByRole("heading", { name: "Sign in to open the sample" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("accepts a Google return token with the magic-link verify call", async () => {
+    const token = "tok_session_0123456789abcdef";
+    window.history.replaceState({}, "", `/sample/mentions?token=${token}`);
+    const visits: string[] = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = async (input) => {
+      expect(String(input)).toContain("/api/auth/magic-link/verify");
+      expect(String(input)).toContain(`token=${token}`);
+      return new Response(JSON.stringify({ access_token: token, purpose: "session" }), {
+        status: 200,
+      });
+    };
+    try {
+      render(<SampleReportPage section="mentions" go={(href) => visits.push(href)} />);
+      expect(await screen.findByRole("region", { name: "Mentions" })).toBeInTheDocument();
+      expect(visits).toEqual([]);
+      expect(window.location.search).not.toContain("token=");
+      expect(sessionStorage.getItem("aiva:access")).toContain(token);
+    } finally {
+      globalThis.fetch = original;
+      window.history.replaceState({}, "", "/");
+    }
   });
 });

@@ -115,6 +115,10 @@ describe("on-page seo copy", () => {
     expect(isNoindexPath("/sample/prompt-analysis")).toBe(true);
     expect(isNoindexPath("/sample/website-audit")).toBe(true);
     expect(isNoindexPath("/results/")).toBe(true);
+    expect(isNoindexPath("/login")).toBe(true);
+    expect(isNoindexPath("/login/")).toBe(true);
+    expect(isNoindexPath("/login/google")).toBe(true);
+    expect(isNoindexPath("/start")).toBe(true);
     for (const path of [
       "/overview",
       "/prompts",

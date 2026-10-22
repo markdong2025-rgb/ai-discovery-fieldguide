@@ -14,6 +14,8 @@ import { FaqList } from "@/components/faq-list";
 import { PreviewEnvBadge } from "@/components/preview-env-badge";
 import { SampleEntryLink } from "@/components/sample-entry-link";
 import { CONTACT_EMAIL, HOME_FAQ } from "@/lib/public-copy";
+import { LOGIN_PATH } from "@/lib/login-path";
+import { sampleSignInHref } from "@/lib/sample-access";
 import {
   SAMPLE_BRANDS,
   mentionBars,
@@ -22,7 +24,7 @@ import {
   sampleReport,
 } from "@/lib/sample-report";
 
-const START_HREF = "/start";
+const START_HREF = LOGIN_PATH;
 
 const FEATURES = [
   {
@@ -423,7 +425,7 @@ function MarketingFooter() {
       links: [
         ["How it works", "/how-it-works"],
         ["Pricing", "/pricing"],
-        ["Sample report", "/start?next=%2Fsample%2Foverview"],
+        ["Sample report", sampleSignInHref()],
         ["FAQ", "/faq"],
       ],
     },

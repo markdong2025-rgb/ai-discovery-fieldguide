@@ -27,6 +27,13 @@ import {
   type SuggestionResult,
   type VerifyResult,
 } from "./growth-stepb";
+import {
+  INTENT_TEMPLATES_UNPUBLISHED,
+  intentTemplateSelectionBody,
+  parseIntentPack,
+  stubIntentPack,
+  type IntentPack,
+} from "./intent-pack";
 
 export type GrowthClient = {
   project: () => Promise<GrowthProject | null>;
@@ -52,6 +59,8 @@ export type GrowthClient = {
   createTask: (projectId: string, body: Record<string, unknown>) => Promise<ActionTask>;
   createProject: (site: string, brandName: string) => Promise<GrowthProject>;
   quota: () => Promise<QuotaSnapshot>;
+  intentTemplates: (projectId: string) => Promise<IntentPack>;
+  saveIntentTemplates: (projectId: string, templateIds: readonly string[]) => Promise<QuerySetVersion>;
 };
 
 export class GrowthClientError extends Error {
@@ -224,6 +233,32 @@ export function growthClientFromTransport(
       const call = await quotaTransport();
       if (!call.ok) throw new GrowthClientError(call.code, call.message);
       return parseQuota(call.body);
+    },
+    intentTemplates: async (projectId) => {
+      const call = await transport({
+        method: "GET",
+        path: projectPath(projectId, "/intent-templates"),
+      });
+      if (!call.ok) {
+        if (call.status === 404 || call.status === 501) return stubIntentPack();
+        throw new GrowthClientError(call.code, call.message);
+      }
+      return parseIntentPack(call.body) ?? stubIntentPack();
+    },
+    saveIntentTemplates: async (projectId, templateIds) => {
+      const body = intentTemplateSelectionBody(templateIds);
+      const call = await transport({
+        method: "POST",
+        path: projectPath(projectId, "/intent-templates"),
+        body,
+      });
+      if (!call.ok) {
+        if (call.status === 404 || call.status === 501) {
+          throw new GrowthClientError("intent_templates_unpublished", INTENT_TEMPLATES_UNPUBLISHED);
+        }
+        throw new GrowthClientError(call.code, call.message);
+      }
+      return parseQuerySet(call.body);
     },
   };
 }
