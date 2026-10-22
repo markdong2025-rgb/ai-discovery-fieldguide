@@ -67,6 +67,7 @@ function GrowthOverviewView({ client }: { client: GrowthClient }) {
   const opportunity = topOpportunity(data.tasks);
   const actions = nextActions(data.tasks);
   const verified = latestVerified(data.tasks);
+  const projectUnread = !data.project && Boolean(data.loadError);
 
   return (
     <section aria-label="Growth overview" className="space-y-5">
@@ -76,7 +77,11 @@ function GrowthOverviewView({ client }: { client: GrowthClient }) {
           Live project data from the Preview Growth API. {NO_SITE_EDIT} {PUBLISHED_NOT_VERIFIED}{" "}
           {VERIFIED_NOT_VISIBILITY}
         </p>
-        {data.project ? (
+        {projectUnread ? (
+          <p role="alert" className="mt-2 text-sm text-[#3c3758]">
+            {data.loadError} An unread project is not an empty project.
+          </p>
+        ) : data.project ? (
           <p className="mt-2 text-sm text-[#3c3758]">
             {data.project.brandName || data.project.siteHost || data.project.site} · {data.project.projectId}
           </p>
@@ -84,10 +89,16 @@ function GrowthOverviewView({ client }: { client: GrowthClient }) {
           <p className="mt-2 text-sm text-[#3c3758]">No Growth project is stored for this token.</p>
         )}
       </div>
-      {data.loadError ? <p role="alert" className="text-sm text-[#3c3758]">{data.loadError}</p> : null}
+      {data.loadError && data.project ? (
+        <p role="alert" className="text-sm text-[#3c3758]">
+          {data.loadError}
+        </p>
+      ) : null}
 
       <Slot title="What changed">
-        {!data.project ? (
+        {projectUnread ? (
+          <Empty>This slot was not read. A failed project request is not an empty result.</Empty>
+        ) : !data.project ? (
           <Empty>No project is stored, so no runs are compared.</Empty>
         ) : data.runs.length < 2 ? (
           <Empty>No second run is stored, so nothing is compared. This is not 0% change.</Empty>
@@ -101,7 +112,9 @@ function GrowthOverviewView({ client }: { client: GrowthClient }) {
       </Slot>
 
       <Slot title="Top opportunity">
-        {opportunity ? (
+        {projectUnread ? (
+          <Empty>This slot was not read. A failed project request is not an empty result.</Empty>
+        ) : opportunity ? (
           <p className="text-sm text-[#3c3758]">
             {opportunity.priority ? `${opportunity.priority}. ` : ""}
             {opportunity.recommendedAction || opportunity.sourceSnapshot || opportunity.taskId}
@@ -113,7 +126,9 @@ function GrowthOverviewView({ client }: { client: GrowthClient }) {
       </Slot>
 
       <Slot title="Next three actions">
-        {actions.length === 0 ? (
+        {projectUnread ? (
+          <Empty>This slot was not read. A failed project request is not an empty result.</Empty>
+        ) : actions.length === 0 ? (
           <Empty>No open actions are stored. This list is not padded with sample tasks.</Empty>
         ) : (
           <ol className="list-decimal space-y-2 pl-5 text-sm text-[#3c3758]">
@@ -127,7 +142,9 @@ function GrowthOverviewView({ client }: { client: GrowthClient }) {
       </Slot>
 
       <Slot title="Last verified change">
-        {!verified ? (
+        {projectUnread ? (
+          <Empty>This slot was not read. A failed project request is not an empty result.</Empty>
+        ) : !verified ? (
           <Empty>No server-verified task is stored. Published is not Verified.</Empty>
         ) : (
           <div className="space-y-2 text-sm text-[#3c3758]">

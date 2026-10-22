@@ -72,10 +72,17 @@ function GrowthAuditView({ client }: { client: GrowthClient }) {
           Live findings already stored for this browser. Sample signals are not listed. {NO_SITE_EDIT}
         </p>
       </div>
-      {project === undefined || !ready ? <p role="status">Loading the project and stored findings.</p> : null}
-      {error ? <p role="alert">{error}</p> : null}
+      {(project === undefined && !error) || !ready ? (
+        <p role="status">Loading the project and stored findings.</p>
+      ) : null}
+      {error ? (
+        <p role="alert">
+          {error}
+          {project == null ? " The project was not read, so Promote to Action stays closed." : ""}
+        </p>
+      ) : null}
       {note ? <p role="status">{note}</p> : null}
-      {project === null ? (
+      {project === null && !error ? (
         <p role="status" className="rounded-xl border border-dashed border-[#e0dcf0] bg-white p-4 text-sm">
           No Growth project is stored, so a finding cannot be promoted. No task was invented.
         </p>

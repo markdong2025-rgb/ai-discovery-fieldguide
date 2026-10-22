@@ -76,8 +76,8 @@ function GrowthActionsView({ client }: { client: GrowthClient }) {
           separate. {PUBLISHED_NOT_VERIFIED} {VERIFIED_NOT_VISIBILITY} {NO_SITE_EDIT}
         </p>
       </div>
-      {project === undefined ? <p role="status">Loading server action tasks.</p> : null}
-      {project === null ? (
+      {project === undefined && !error ? <p role="status">Loading server action tasks.</p> : null}
+      {project === null && !error ? (
         <p role="status" className="rounded-xl border border-dashed border-[#e0dcf0] bg-white p-4 text-sm">
           No Growth project is stored. No action task was invented.
         </p>

@@ -133,7 +133,16 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
         </form>
       ) : null}
       {error ? (
-        isSpendBreakerError({ message: error }) ? <SpendBreakerNotice scope="monitoring" /> : <p role="alert">{error}</p>
+        isSpendBreakerError({ message: error }) ? (
+          <SpendBreakerNotice scope="monitoring" />
+        ) : (
+          <p role="alert">
+            {error}
+            {!projectId && !missingProject
+              ? " Prompt Discovery was not loaded. Create project stays closed until the server returns a project."
+              : ""}
+          </p>
+        )
       ) : null}
       {note ? <p role="status">{note}</p> : null}
       {parseFailed ? <ParseFailedNotice detail={parseFailed} /> : null}

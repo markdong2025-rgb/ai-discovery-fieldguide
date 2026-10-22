@@ -154,8 +154,10 @@ function GrowthVisibilityView({ client }: { client: GrowthClient }) {
         </p>
       </div>
       {!data ? <p role="status">Loading QuerySet versions and runs.</p> : null}
-      {data?.error ? <p role="alert">{data.error}</p> : null}
-      {data && !data.project ? (
+      {data?.error ? (
+        <p role="alert">{data.error} AI Visibility was not read. This is not an empty project and it is not 0%.</p>
+      ) : null}
+      {data && !data.project && !data.error ? (
         <p role="status" className="rounded-xl border border-dashed border-[#e0dcf0] bg-white p-4 text-sm">
           No Growth project is stored. AI Visibility stays empty. This is not 0%.
         </p>

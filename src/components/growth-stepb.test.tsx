@@ -8,7 +8,7 @@ import { MetricCard } from "./growth-metrics";
 import { GrowthOverview } from "./growth-overview";
 import { GrowthVisibility } from "./growth-visibility";
 import { saveAudit } from "@/lib/audit-store";
-import type { GrowthClient } from "@/lib/growth-client";
+import { GrowthClientError, type GrowthClient } from "@/lib/growth-client";
 import type { Audit, ServiceFinding } from "@/lib/audit-types";
 import { OBSERVED_CHANGE_COPY, VOLUME_UNKNOWN, type ActionTask, type MetricsReport } from "@/lib/growth-stepb";
 
@@ -109,6 +109,27 @@ describe("growth step B pages", () => {
     expect(text).not.toMatch(/42%/);
     expect(text).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic/);
     expect(text).not.toMatch(/Northwind/);
+  });
+
+  it("does not describe a failed project read as an empty project", async () => {
+    const client = baseClient({
+      project: async () => {
+        throw new GrowthClientError(
+          "invalid_access_token",
+          "A session or account access token is required. A bare email does not authenticate.",
+        );
+      },
+      quota: async () => ({ usedCalls: 81, limitCalls: 180, dayUtc: "2026-10-22", resetsAt: "2026-10-23T00:00:00Z" }),
+    });
+    render(<GrowthOverview token={TOKEN} client={client} />);
+    const region = await screen.findByRole("region", { name: "Growth overview" });
+    const text = region.textContent ?? "";
+    expect(text).toMatch(/access token/i);
+    expect(text).toMatch(/not an empty project/);
+    expect(text).toMatch(/not an empty result/);
+    expect(text).toMatch(/81 of 180/);
+    expect(text).not.toMatch(/No Growth project is stored/);
+    expect(text).not.toMatch(/42%/);
   });
 
   it("discloses insufficient metrics without a zero rate", () => {
