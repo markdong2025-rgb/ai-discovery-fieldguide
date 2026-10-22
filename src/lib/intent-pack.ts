@@ -1,18 +1,19 @@
 /**
- * SaaS purchase-intent pack for Preview QuerySet v1.
+ * SaaS purchase-intent templates for Preview QuerySet versions.
  *
- * Live contract, when wi-audit-gomin-preview publishes it:
- * GET /api/growth/intent-pack?vertical=saas
- * → { pack_id, vertical, templates: [{ template_id, query_text, intent,
- *      commercial_relevance, relevance_reason, source_type }] }
- * No search-volume number is accepted. A 404 or 501 means the route is not
- * published yet, and the local Preview stub is shown instead.
- *
- * TODO(INTENT-01): remove the stub branch once that GET returns 8–12 templates.
+ * Live Preview contract (backend tip 7f1446ba):
+ * GET  /api/growth/projects/{id}/intent-templates
+ * POST /api/growth/projects/{id}/intent-templates  { template_ids: [...] }
+ * The POST body is only the checked ids. It never sends select_all.
+ * An empty selection is not posted. The response is a new QuerySet version.
+ * The server stores those questions as source_type customer_input and
+ * template_origin static_template.
+ * A 404 or 501 means the routes are not published yet. The local pack is
+ * only a fallback list in that case.
  */
-import { VOLUME_UNKNOWN, type GrowthQuestion } from "./growth-stepb";
 
-export const INTENT_PACK_PATH = "/api/growth/intent-pack";
+export const INTENT_TEMPLATES_UNPUBLISHED =
+  "The Preview API has not published them yet. Nothing was written.";
 
 export const PACK_INTENTS = ["discovery", "problem_solving", "comparison", "purchase"] as const;
 export const PACK_RELEVANCE = ["high", "med", "low"] as const;
@@ -26,8 +27,8 @@ export type IntentTemplate = {
   intent: PackIntent;
   commercialRelevance: PackRelevance;
   relevanceReason: string;
-  /** Schema has no dedicated template source. The pack UI records the origin. */
   sourceType: "customer_input";
+  templateOrigin: "static_template";
 };
 
 export type IntentPack = {
@@ -115,8 +116,26 @@ export function stubIntentPack(): IntentPack {
     packId: "saas-purchase-intent-v1",
     vertical: "saas",
     origin: "preview_stub",
-    templates: STUB_ROWS.map((row) => ({ ...row, sourceType: "customer_input" })),
+    templates: STUB_ROWS.map((row) => ({
+      ...row,
+      sourceType: "customer_input",
+      templateOrigin: "static_template",
+    })),
   };
+}
+
+/** Checked ids only. Empty input is refused so the client writes nothing. */
+export function intentTemplateSelectionBody(templateIds: readonly string[]): { template_ids: string[] } {
+  const ids: string[] = [];
+  for (const raw of templateIds) {
+    const id = raw.trim();
+    if (!id || ids.includes(id)) continue;
+    ids.push(id);
+  }
+  if (ids.length === 0) {
+    throw new Error("No templates are checked. Nothing was written.");
+  }
+  return { template_ids: ids };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -131,8 +150,11 @@ function text(record: Record<string, unknown>, key: string): string {
 /** Live pack document, or null when the body is not a pack. Volume numbers are dropped. */
 export function parseIntentPack(body: unknown): IntentPack | null {
   const record = isRecord(body) ? body : null;
-  if (!record) return null;
-  const raw = record["templates"] ?? record["questions"] ?? record["items"];
+  const raw = Array.isArray(body)
+    ? body
+    : record
+      ? (record["templates"] ?? record["items"] ?? record["questions"])
+      : null;
   if (!Array.isArray(raw)) return null;
   const templates: IntentTemplate[] = [];
   for (const item of raw) {
@@ -140,7 +162,8 @@ export function parseIntentPack(body: unknown): IntentPack | null {
     const intent = text(item, "intent");
     const relevance = text(item, "commercial_relevance") || text(item, "commercialRelevance");
     const queryText = text(item, "query_text") || text(item, "queryText") || text(item, "text");
-    const templateId = text(item, "template_id") || text(item, "templateId") || text(item, "question_id");
+    const templateId =
+      text(item, "template_id") || text(item, "templateId") || text(item, "id") || text(item, "question_id");
     if (!PACK_INTENTS.includes(intent as PackIntent)) continue;
     if (!PACK_RELEVANCE.includes(relevance as PackRelevance)) continue;
     if (!queryText || !templateId) continue;
@@ -151,6 +174,7 @@ export function parseIntentPack(body: unknown): IntentPack | null {
       commercialRelevance: relevance as PackRelevance,
       relevanceReason: text(item, "relevance_reason") || text(item, "relevanceReason"),
       sourceType: "customer_input",
+      templateOrigin: "static_template",
     });
   }
   return {
@@ -164,20 +188,4 @@ export function parseIntentPack(body: unknown): IntentPack | null {
 export function fillBrand(queryText: string, brand: string): string {
   const name = brand.trim() || "this product";
   return queryText.replaceAll("{brand}", name);
-}
-
-export function templateAsQuestion(template: IntentTemplate, index: number, brand: string): GrowthQuestion {
-  return {
-    questionId: template.templateId,
-    position: index + 1,
-    queryText: fillBrand(template.queryText, brand),
-    intent: template.intent,
-    sourceType: template.sourceType,
-    evidenceLabel: "template",
-    confidence: "template",
-    commercialRelevance: template.commercialRelevance,
-    relevanceReason: template.relevanceReason || "SaaS intent template.",
-    trackingStatus: "tracked",
-    volumeLabel: VOLUME_UNKNOWN,
-  };
 }

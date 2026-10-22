@@ -15,7 +15,7 @@ import {
   type GrowthRun,
   type QuerySetVersion,
 } from "@/lib/growth-stepb";
-import { fillBrand, templateAsQuestion, type IntentPack } from "@/lib/intent-pack";
+import { fillBrand, INTENT_TEMPLATES_UNPUBLISHED, type IntentPack } from "@/lib/intent-pack";
 import { isSpendBreakerError } from "@/lib/spend-breaker";
 
 type Row = GrowthQuestion & { keep: boolean };
@@ -92,9 +92,10 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
   }, [client]);
 
   useEffect(() => {
+    if (!projectId) return;
     let cancelled = false;
     void client
-      .intentPack()
+      .intentTemplates(projectId)
       .then((result) => {
         if (!cancelled) {
           setPack(result);
@@ -107,14 +108,14 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
           setPackError(
             caught instanceof Error
               ? caught.message
-              : "The intent pack was not loaded. No templates were invented.",
+              : "Intent templates were not loaded. No templates were invented.",
           );
         }
       });
     return () => {
       cancelled = true;
     };
-  }, [client]);
+  }, [client, projectId]);
 
   async function onCreate(event: FormEvent) {
     event.preventDefault();
@@ -177,14 +178,18 @@ function GrowthDiscoveryView({ client }: { client: GrowthClient }) {
     if (!projectId || !pack) return;
     const chosen = pack.templates.filter((template) => picked.includes(template.templateId));
     if (chosen.length < 1) return;
+    if (pack.origin !== "live") {
+      setError(INTENT_TEMPLATES_UNPUBLISHED);
+      return;
+    }
     setBusy(true);
     setError(null);
     setPackRun(null);
     setPackRunNote(null);
     try {
-      const version = await client.saveQuerySet(
+      const version = await client.saveIntentTemplates(
         projectId,
-        questionDraftsFrom(chosen.map((template, index) => templateAsQuestion(template, index, brand))),
+        chosen.map((template) => template.templateId),
       );
       setSavedPack(version);
       const count = version.questionCount;
@@ -441,18 +446,20 @@ function IntentPackSection({
       <h2 className="text-lg font-semibold text-[#1b1733]">SaaS intent pack · Preview</h2>
       <p className="text-sm text-[#5c5878]">
         Check the questions to store. Nothing is selected until you check it. Fewer than the full pack
-        is allowed. {VOLUME_UNKNOWN} on every question. A later run asks Grok, Gemini, and Perplexity.
-        Saving a QuerySet does not edit the site, and it is not a visibility improvement.{" "}
-        {PUBLISHED_NOT_VERIFIED} {VERIFIED_NOT_VISIBILITY}
+        is allowed. Checked questions are customer input from the static template pack. {VOLUME_UNKNOWN}{" "}
+        on every question. A later run asks Grok, Gemini, and Perplexity. Saving a QuerySet does not
+        edit the site, and it is not a visibility improvement. {PUBLISHED_NOT_VERIFIED}{" "}
+        {VERIFIED_NOT_VISIBILITY}
       </p>
-      {pack?.origin === "preview_stub" && templates.length > 0 ? (
-        <p className="text-sm text-[#5c5878]">
-          The preview API has not published the intent pack yet, so this list is the local Preview
-          pack. These rows are not model suggestions.
-        </p>
+      {pack?.origin === "preview_stub" ? (
+        <p className="text-sm text-[#5c5878]">{INTENT_TEMPLATES_UNPUBLISHED} This list is the local Preview pack.</p>
       ) : null}
       {packError ? <p role="status">{packError}</p> : null}
-      {!pack && !packError ? <p role="status">Loading the intent pack.</p> : null}
+      {!pack && !packError ? (
+        <p role="status">
+          {projectReady ? "Loading intent templates." : "Create a project to load intent templates."}
+        </p>
+      ) : null}
       {pack && templates.length === 0 ? (
         <p role="status">No intent templates were returned. This review does not invent questions.</p>
       ) : null}
@@ -474,7 +481,7 @@ function IntentPackSection({
                     <span className="font-medium text-[#1b1733]">{question}</span>
                     <span className="mt-1 block text-xs text-[#6d698c]">
                       {template.intent} · relevance {template.commercialRelevance} · {VOLUME_UNKNOWN} ·
-                      template pack
+                      customer input · static template
                     </span>
                   </span>
                 </label>
@@ -486,7 +493,7 @@ function IntentPackSection({
       <button
         type="button"
         className="btn btn-outline"
-        disabled={busy || !projectReady || picked.length < 1}
+        disabled={busy || !projectReady || picked.length < 1 || pack?.origin === "preview_stub"}
         onClick={onSave}
       >
         Save checked templates
@@ -495,7 +502,8 @@ function IntentPackSection({
         <p className="text-xs text-[#6d698c]">Create a project before saving a QuerySet.</p>
       ) : (
         <p className="text-xs text-[#6d698c]">
-          Save writes a new QuerySet version with only the checked templates.
+          Save posts only the checked template ids. An empty selection writes nothing. The server
+          stores them as customer input from the static template pack.
         </p>
       )}
       {saved ? (
@@ -506,7 +514,7 @@ function IntentPackSection({
               <li key={question.questionId} className="text-sm">
                 {question.queryText}
                 <span className="mt-1 block text-xs text-[#6d698c]">
-                  {question.intent} · {VOLUME_UNKNOWN}
+                  {question.intent} · customer input · static template · {VOLUME_UNKNOWN}
                 </span>
               </li>
             ))}
@@ -526,8 +534,9 @@ function IntentPackSection({
             </a>
           </div>
           <p className="text-xs text-[#6d698c]">
-            Queue uses the existing same-version visibility run. weekly_cap and spend_breaker refusals
-            stay refusals. A refusal does not insert a zero result.
+            Queue posts this version_no to the existing project run. Engines are Grok, Gemini, and
+            Perplexity. weekly_cap and spend_breaker refusals stay refusals. A refusal does not insert
+            a zero result.
           </p>
         </div>
       ) : null}

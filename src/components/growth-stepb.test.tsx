@@ -37,12 +37,13 @@ function baseClient(overrides: Partial<GrowthClient>): GrowthClient {
     createTask: () => unimplemented("createTask"),
     createProject: () => unimplemented("createProject"),
     quota: () => unimplemented("quota"),
-    intentPack: async () => ({
+    intentTemplates: async () => ({
       packId: "saas-purchase-intent-v1",
       vertical: "saas",
       origin: "preview_stub",
       templates: [],
     }),
+    saveIntentTemplates: () => unimplemented("saveIntentTemplates"),
     ...overrides,
   };
 }
@@ -598,27 +599,52 @@ describe("growth step B pages", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/weekly_cap/);
   });
 
+  it("leaves the local pack unsaved when the preview routes are missing", async () => {
+    const saveIntentTemplates = vi.fn();
+    render(
+      <GrowthDiscovery
+        token={TOKEN}
+        client={baseClient({
+          project: async () => project,
+          querySets: async () => [],
+          intentTemplates: async () => stubIntentPack(),
+          saveIntentTemplates,
+        })}
+      />,
+    );
+    const boxes = await screen.findAllByRole("checkbox", { name: /Include / });
+    fireEvent.click(boxes[0]!);
+    expect(screen.getByText(/Preview API has not published them yet/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save checked templates" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Save checked templates" }));
+    expect(saveIntentTemplates).not.toHaveBeenCalled();
+  });
+
   it("saves only the checked intent templates and queues that version", async () => {
-    const pack = stubIntentPack();
-    const saveQuerySet = vi.fn(async (_projectId: string, questions: readonly Record<string, unknown>[]) => ({
+    const pack = { ...stubIntentPack(), origin: "live" as const };
+    const saveIntentTemplates = vi.fn(async (_projectId: string, templateIds: readonly string[]) => ({
       versionId: "qsv-pack",
       versionNo: 1,
-      questionCount: questions.length,
+      questionCount: templateIds.length,
       createdAt: null,
-      questions: questions.map((question, index) => ({
-        questionId: String(question["question_id"]),
-        position: index + 1,
-        queryText: String(question["query_text"]),
-        intent: String(question["intent"]),
-        sourceType: "customer_input",
-        evidenceLabel: "template",
-        confidence: "template",
-        commercialRelevance: String(question["commercial_relevance"]),
-        relevanceReason: String(question["relevance_reason"]),
-        trackingStatus: "tracked",
-        volumeLabel: VOLUME_UNKNOWN,
-      })),
+      questions: templateIds.map((templateId, index) => {
+        const template = pack.templates.find((item) => item.templateId === templateId);
+        return {
+          questionId: templateId,
+          position: index + 1,
+          queryText: template?.queryText.replaceAll("{brand}", "Findora") ?? templateId,
+          intent: template?.intent ?? "discovery",
+          sourceType: "customer_input",
+          evidenceLabel: "static_template",
+          confidence: "static_template",
+          commercialRelevance: template?.commercialRelevance ?? "med",
+          relevanceReason: template?.relevanceReason ?? "",
+          trackingStatus: "tracked",
+          volumeLabel: VOLUME_UNKNOWN,
+        };
+      }),
     }));
+    const saveQuerySet = vi.fn();
     const startRun = vi.fn(async () => ({
       runId: "mon-pack",
       versionId: "qsv-pack",
@@ -634,7 +660,8 @@ describe("growth step B pages", () => {
         client={baseClient({
           project: async () => project,
           querySets: async () => [],
-          intentPack: async () => pack,
+          intentTemplates: async () => pack,
+          saveIntentTemplates,
           saveQuerySet,
           startRun,
           runs: async () => [],
@@ -650,16 +677,19 @@ describe("growth step B pages", () => {
     const region = screen.getByRole("region", { name: "SaaS intent pack" });
     expect(region.textContent ?? "").not.toMatch(/ChatGPT|Claude|\b1200\b/);
     expect(region.textContent ?? "").toMatch(/Volume unknown/);
+    expect(region.textContent ?? "").toMatch(/customer input/);
+    expect(region.textContent ?? "").toMatch(/static template/);
     expect(region.textContent ?? "").toMatch(/Grok, Gemini, and Perplexity/);
     expect(region.textContent ?? "").toMatch(/not a visibility improvement/);
     fireEvent.click(screen.getByRole("button", { name: "Save checked templates" }));
-    await waitFor(() => expect(saveQuerySet).toHaveBeenCalledTimes(1));
-    const sent = saveQuerySet.mock.calls[0]?.[1] ?? [];
-    expect(sent).toHaveLength(2);
-    expect(JSON.stringify(sent)).not.toMatch(/search_volume|"volume"|ChatGPT|Claude/);
+    await waitFor(() => expect(saveIntentTemplates).toHaveBeenCalledTimes(1));
+    expect(saveQuerySet).not.toHaveBeenCalled();
+    const sent = saveIntentTemplates.mock.calls[0]?.[1] ?? [];
+    expect(sent).toEqual([pack.templates[0]?.templateId, pack.templates[5]?.templateId]);
+    expect(JSON.stringify(sent)).not.toMatch(/select_all|search_volume|ChatGPT|Claude/);
     expect(await screen.findByRole("heading", { name: "QuerySet v1" })).toBeInTheDocument();
-    expect(screen.getAllByText(String(sent[0]?.["query_text"]))).toHaveLength(2);
-    expect(screen.getAllByText(String(sent[1]?.["query_text"]))).toHaveLength(2);
+    expect(screen.getAllByText(/Who is Findora a fit for\?/)).toHaveLength(2);
+    expect(screen.getAllByText(/customer input · static template · Volume unknown/)).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Queue this QuerySet version" }));
     await waitFor(() => expect(startRun).toHaveBeenCalledWith(project.projectId, "qsv-pack", 1));
     expect(await screen.findByText(/status queued/)).toBeInTheDocument();
