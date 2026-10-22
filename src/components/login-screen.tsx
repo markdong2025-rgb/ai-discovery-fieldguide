@@ -1,32 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Clock, Search, Sparkles, Star, Wrench } from "lucide-react";
+import { BarChart3, Search, Sparkles, Star, Target, Zap } from "lucide-react";
 import { auditApiBase } from "@/lib/api-base";
 import { emailProblem } from "@/lib/audit-input";
 import { BARE_EMAIL_REFUSAL, requestMagicLink, type MagicLinkResult } from "@/lib/customer-session";
 import { googleSignInNext, probeGoogleAuth, type GoogleProbe } from "@/lib/google-auth";
+import { HERO_BADGE, HERO_SELL_POINTS, HERO_SUBHEAD } from "@/lib/hero-sell";
 import { peekSampleNext, samplePathFromSearch } from "@/lib/sample-access";
 
 const HERO_BEATS = [
-  {
-    icon: Search,
-    title: "Check one site",
-    body: "Read the public pages at a URL you submit. Ongoing mention tracking is Coming.",
-  },
-  {
-    icon: Sparkles,
-    title: "Get actionable insights",
-    body: "Findings quote a page you can open. Compare competitor URLs you add.",
-  },
-  {
-    icon: Wrench,
-    title: "Fix what matters",
-    body: "The $29.99 Fix Pack unlocks suggested fixes and acceptance criteria.",
-  },
-  {
-    icon: Clock,
-    title: "Grow later",
-    body: "Monitoring is Coming. This trial is not a Growth plan.",
-  },
+  { icon: Search, ...HERO_SELL_POINTS[0] },
+  { icon: BarChart3, ...HERO_SELL_POINTS[1] },
+  { icon: Zap, ...HERO_SELL_POINTS[2] },
+  { icon: Target, ...HERO_SELL_POINTS[3] },
 ] as const;
 
 function GoogleMark() {
@@ -218,16 +203,13 @@ export function LoginScreen({
         <div className="relative mx-auto w-full max-w-md">
           <p className="inline-flex items-center gap-2 text-xs font-medium text-white/80">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            AI search visibility audit
+            {HERO_BADGE}
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
             Be the Answer
             <span className="mt-1 block">in AI Search</span>
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/85">
-            Findora AI checks your public pages and asks Grok, Gemini, and Perplexity about your
-            brand. One free Top-3 audit. It does not track mentions over time.
-          </p>
+          <p className="mt-3 text-sm leading-relaxed text-white/85">{HERO_SUBHEAD}</p>
           <ul className="mt-6 space-y-4">
             {HERO_BEATS.map((beat) => {
               const Icon = beat.icon;
