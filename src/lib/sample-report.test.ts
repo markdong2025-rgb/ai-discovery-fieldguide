@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ledgerProblems } from "@/lib/sample-ledger";
 import { SAMPLE_RATES } from "@/lib/sample-rates";
 import {
   SAMPLE_ASSISTANTS,
@@ -11,10 +12,9 @@ import {
   brandTotals,
   citationTotal,
   mentionBars,
-  overviewActions,
-  overviewInsights,
   sampleIndexHead,
   sampleKpis,
+  sampleReconciliation,
   sampleReport,
   sampleRouteHead,
 } from "@/lib/sample-report";
@@ -50,13 +50,19 @@ describe("sample meta", () => {
 });
 
 describe("sampleReport fixture", () => {
-  it("keeps one coherent set of counts, rates, gap, groups, and citations", () => {
+  it("reconciles every page total to the same 75-answer ledger", () => {
+    expect(ledgerProblems()).toEqual([]);
+    expect(sampleReport.answers).toBe(75);
+    expect(sampleReport.perAssistant).toBe(25);
+    expect(sampleReport.answers).toBe(SAMPLE_ASSISTANTS.length * sampleReport.perAssistant);
+
     const totals = brandTotals();
-    expect(totals.northwind).toEqual({ mentions: 42, recommendations: 28, citations: 19 });
-    expect(totals.harbor).toEqual({ mentions: 30, recommendations: 24, citations: 15 });
-    expect(totals.keel).toEqual({ mentions: 24, recommendations: 14, citations: 9 });
-    expect(sampleKpis().map((kpi) => kpi.value)).toEqual(["42%", "28%", "19%", "−12%"]);
     expect(sampleKpis().map((kpi) => kpi.value)).toEqual(SAMPLE_RATES.map((rate) => rate.value));
+    const gap = sampleKpis().find((kpi) => kpi.id === "gap");
+    expect(gap?.value).toMatch(/pp$/);
+    expect(gap?.detail).toMatch(/percentage points/);
+    expect(gap?.detail).toMatch(/not a \d+% change/);
+    expect(gap?.value).not.toMatch(/%$/);
 
     for (const assistant of SAMPLE_ASSISTANTS) {
       for (const brand of SAMPLE_BRANDS) {
@@ -65,6 +71,11 @@ describe("sampleReport fixture", () => {
         expect(row.recommendations).toBeLessThanOrEqual(row.mentions);
         expect(row.citations).toBeLessThanOrEqual(row.mentions);
       }
+      const recommended =
+        sampleReport.assistants[assistant].northwind.recommendations +
+        sampleReport.assistants[assistant].harbor.recommendations +
+        sampleReport.assistants[assistant].keel.recommendations;
+      expect(recommended).toBeLessThanOrEqual(sampleReport.perAssistant);
     }
 
     expect(citationTotal("northwind")).toBe(totals.northwind.citations);
@@ -78,33 +89,18 @@ describe("sampleReport fixture", () => {
     expect(sampleReport.promptGroups.reduce((sum, group) => sum + group.answers, 0)).toBe(
       sampleReport.answers,
     );
-    expect(
-      sampleReport.promptGroups.reduce((sum, group) => sum + group.mentions.northwind, 0),
-    ).toBe(totals.northwind.mentions);
-    expect(sampleReport.promptGroups.reduce((sum, group) => sum + group.mentions.harbor, 0)).toBe(
-      totals.harbor.mentions,
-    );
-    expect(sampleReport.promptGroups.reduce((sum, group) => sum + group.mentions.keel, 0)).toBe(
-      totals.keel.mentions,
-    );
-    expect(
-      sampleReport.promptGroups.reduce((sum, group) => sum + group.recommendations.northwind, 0),
-    ).toBe(totals.northwind.recommendations);
-    expect(
-      sampleReport.promptGroups.reduce((sum, group) => sum + group.recommendations.harbor, 0),
-    ).toBe(totals.harbor.recommendations);
-    expect(
-      sampleReport.promptGroups.reduce((sum, group) => sum + group.recommendations.keel, 0),
-    ).toBe(totals.keel.recommendations);
-
-    for (const group of sampleReport.promptGroups) {
-      const recommendations =
-        group.recommendations.northwind + group.recommendations.harbor + group.recommendations.keel;
-      expect(recommendations).toBeLessThanOrEqual(group.answers);
-      expect(group.recommendations.northwind).toBeLessThanOrEqual(group.mentions.northwind);
-      expect(group.recommendations.harbor).toBeLessThanOrEqual(group.mentions.harbor);
-      expect(group.recommendations.keel).toBeLessThanOrEqual(group.mentions.keel);
+    for (const brand of SAMPLE_BRANDS) {
+      expect(
+        sampleReport.promptGroups.reduce((sum, group) => sum + group.mentions[brand.id], 0),
+      ).toBe(totals[brand.id].mentions);
+      expect(
+        sampleReport.promptGroups.reduce((sum, group) => sum + group.recommendations[brand.id], 0),
+      ).toBe(totals[brand.id].recommendations);
     }
+
+    const reconciliation = sampleReconciliation();
+    expect(reconciliation.every((item) => item.ok)).toBe(true);
+    expect(reconciliation.find((item) => item.metric === "Answer denominator")?.shown).toBe("75");
 
     expect(auditScore()).toEqual({ score: 74, outOf: 100 });
     expect(SAMPLE_NAV.map((item) => item.href)).toEqual([
@@ -118,19 +114,12 @@ describe("sampleReport fixture", () => {
     ]);
 
     expect(JSON.stringify(sampleReport)).not.toMatch(/\p{Script=Han}/u);
-    expect(overviewInsights().join(" ")).toContain("42 of 100");
-    expect(overviewInsights().join(" ")).toContain("−12%");
-    expect(overviewActions()[1]?.detail).toContain("5 answers");
-    expect(overviewActions()[2]?.detail).toContain("3 answers");
-
-    const bars = mentionBars();
-    expect(bars.find((group) => group.assistant === "Grok")?.bars.map((bar) => bar.height)).toEqual(
-      [56, 32, 24],
-    );
-    const gemini = bars.find((group) => group.assistant === "Gemini");
-    expect(gemini?.bars.find((bar) => bar.id === "northwind")?.height).toBe(32);
-    expect(gemini?.bars.find((bar) => bar.id === "harbor")?.height).toBe(40);
-    expect(bars.map((group) => group.assistant)).toEqual(["Grok", "Gemini", "Perplexity"]);
+    expect(JSON.stringify(sampleReport)).not.toMatch(/ChatGPT|Claude/);
+    expect(mentionBars().map((group) => group.assistant)).toEqual(["Grok", "Gemini", "Perplexity"]);
+    const gemini = mentionBars().find((group) => group.assistant === "Gemini");
+    const geminiHarbor = gemini?.bars.find((bar) => bar.id === "harbor")?.count ?? 0;
+    const geminiNorthwind = gemini?.bars.find((bar) => bar.id === "northwind")?.count ?? 0;
+    expect(geminiHarbor).toBeGreaterThan(geminiNorthwind);
   });
 
   it("stays off the paid audit path and out of the report store", () => {

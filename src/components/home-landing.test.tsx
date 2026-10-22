@@ -14,7 +14,7 @@ describe("home visual CTAs", () => {
     for (const link of trials) expect(link).toHaveAttribute("href", "/start");
     expect(screen.getByRole("link", { name: "Check sample" })).toHaveAttribute(
       "href",
-      "/sample/overview",
+      "/start?next=%2Fsample%2Foverview",
     );
     expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/start");
     expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/start");
@@ -58,6 +58,31 @@ describe("home visual honesty", () => {
     expect(screen.getAllByText(/\$0/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/\$29\.99/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/\$69\.99/).length).toBeGreaterThan(0);
+    const screenNode = document.querySelector("[data-sample-screen='home']");
+    expect(screenNode).not.toBeNull();
+    expect(screenNode?.textContent ?? "").toMatch(/Illustrative sample data — not a live audit/);
+    expect(screenNode?.querySelector("[data-sample-motion='panel']")).not.toBeNull();
+    expect(screenNode?.querySelector(".sample-bar-in")).not.toBeNull();
+    expect(screenNode?.querySelector("[aria-current='page']")?.textContent).toBe("Overview");
+    for (const label of [
+      "Mentions",
+      "Recommendations",
+      "Citations",
+      "Competitors",
+      "Prompt Analysis",
+      "Website Audit",
+    ]) {
+      expect(screenNode?.querySelector(`[data-inert-tab="${label}"]`)).not.toBeNull();
+      expect(screen.queryByRole("link", { name: label })).not.toBeInTheDocument();
+    }
+    expect(screen.getByRole("link", { name: "View sample" })).toHaveAttribute(
+      "href",
+      "/start?next=%2Fsample%2Foverview",
+    );
+    expect(screen.getByRole("link", { name: "Sample report" })).toHaveAttribute(
+      "href",
+      "/start?next=%2Fsample%2Foverview",
+    );
     const source = readFileSync(join(process.cwd(), "src/routes/index.tsx"), "utf8");
     expect(source).toMatch(/MarketingHome/);
     expect(source).not.toMatch(/LiveFreeAuditFlow/);

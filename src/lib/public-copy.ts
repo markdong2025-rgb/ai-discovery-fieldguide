@@ -69,7 +69,7 @@ export const SAMPLE_CARD_TITLE = "See a sample report";
 export const SAMPLE_CARD_BODY =
   "Browse a full report built on fictional brands. It shows the layout only and is not a live result.";
 
-export const HOME_SAMPLE_DISCLOSURE = "Sample report · fictional brands, illustrative data";
+export const HOME_SAMPLE_DISCLOSURE = "Illustrative sample data — not a live audit";
 
 export const DEFINITION_HEADING = "What is Findora AI?";
 export const PRODUCT_CLARITY_DEFINITION =
