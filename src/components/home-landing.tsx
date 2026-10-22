@@ -137,7 +137,7 @@ const ILLUSTRATION_TABS = [
 ] as const;
 
 /** Plot tops out at 60%, matching the visual axis. Heights stay proportional to the printed rates. */
-const BAR_PLOT_PX = 136;
+const BAR_PLOT_PX = 168;
 
 const BAR_SERIES = [
   { id: "brand", name: "Your brand", color: "#6d5efc" },
@@ -246,11 +246,8 @@ function SampleConsole() {
             <Star className="h-4 w-4 fill-[#6d4dff] text-[#6d4dff]" aria-hidden="true" />
             Findora AI
           </p>
-          <ul
-            className="mt-4 flex gap-1 overflow-x-auto text-sm lg:flex-col lg:overflow-visible"
-            aria-label="Illustration tabs"
-          >
-            <li className="shrink-0 lg:shrink">
+          <ul className="mt-4 flex flex-col gap-1 text-sm" aria-label="Illustration tabs">
+            <li>
               <span
                 aria-current="page"
                 className="flex items-center gap-2.5 whitespace-nowrap rounded-xl bg-[#efeaff] px-3 py-2 font-medium text-[#5b45f0]"
@@ -262,7 +259,7 @@ function SampleConsole() {
             {ILLUSTRATION_TABS.map((tab) => {
               const Icon = tab.icon;
               return (
-                <li key={tab.label} className="shrink-0 lg:shrink">
+                <li key={tab.label}>
                   <span
                     aria-disabled="true"
                     data-inert-tab={tab.label}
@@ -439,7 +436,7 @@ function SampleConsole() {
                             return (
                               <span
                                 key={series.id}
-                                className="flex w-3 flex-col items-center sm:w-5 md:w-[22px]"
+                                className="flex w-[22px] flex-col items-center sm:w-7"
                               >
                                 <span className="mb-1 text-[9px] font-medium leading-none text-[#9a96b0] sm:text-[10px]">
                                   {value}%
