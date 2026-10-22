@@ -1,18 +1,19 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { SampleReportShell } from "./sample-report-shell";
-import { SAMPLE_NAV, type SampleSectionId } from "@/lib/sample-report";
+import { beforeEach, describe, expect, it } from "vitest";
+import { SampleReportPage, SampleReportShell } from "./sample-report-shell";
+import { saveAccessToken } from "@/lib/audit-store";
+import { mentionBars, SAMPLE_NAV, type SampleSectionId } from "@/lib/sample-report";
 
 const BANNED =
-  /NOT_EXECUTED|\bDEMO\b|not a filter|not a previous period|Not navigation|Illustrative labels|were not queried|does not call|never call|live monitoring|\bGrowth\b|Verified/i;
+  /NOT_EXECUTED|\bDEMO\b|not a filter|not a previous period|Not navigation|Illustrative labels|were not queried|does not call|never call|live monitoring|Verified|boost your ranking|ChatGPT|Claude/i;
 
 const PAGES: readonly { id: SampleSectionId; needle: RegExp }[] = [
-  { id: "overview", needle: /42 of 100 answers name Northwind/ },
-  { id: "mentions", needle: /14 · 56%/ },
-  { id: "recommendations", needle: /14 answers name Northwind and do not recommend it/ },
+  { id: "overview", needle: /Evidence-backed opportunity/ },
+  { id: "mentions", needle: /A name is not a recommendation/ },
+  { id: "recommendations", needle: /answers name Northwind and do not recommend it/ },
   { id: "citations", needle: /northwind\.example\/studio/ },
-  { id: "competitors", needle: /Harbor 30% minus Northwind 42%/ },
-  { id: "prompt-analysis", needle: /What should a small studio use to explain its product/ },
+  { id: "competitors", needle: /percentage points/ },
+  { id: "prompt-analysis", needle: /buyer intent/ },
   { id: "website-audit", needle: /How Harbor explains a product/ },
 ];
 
@@ -24,11 +25,12 @@ describe("sample report shell", () => {
       const { unmount } = render(<SampleReportShell section={page.id} />);
       const region = screen.getByRole("region", { name: navItem.title });
       const text = region.textContent ?? "";
-      expect(text.match(/Sample report · fixed illustrative dataset/g), page.id).toHaveLength(1);
-      expect(text.match(/sample/gi), page.id).toHaveLength(1);
-      expect(text.match(/illustrative/gi), page.id).toHaveLength(1);
+      expect(text.match(/Illustrative sample data — not a live audit/g), page.id).toHaveLength(1);
       expect(text, page.id).not.toMatch(BANNED);
       expect(text, page.id).not.toMatch(/\p{Script=Han}/u);
+      expect(text, page.id).toMatch(/Layout preview — not a live audit/);
+      expect(text, page.id).toMatch(/prioritizes Website Audit and Action Plan/);
+      expect(text, page.id).toMatch(/Not monitoring, and not a share of voice/);
       expect(text, page.id).toMatch(page.needle);
 
       const nav = within(region).getByRole("navigation", { name: "Report sections" });
@@ -42,34 +44,38 @@ describe("sample report shell", () => {
     }
   });
 
-  it("draws competitor bars from the same mention counts as the gap", () => {
+  it("draws competitor bars from the same mention counts as the ledger", () => {
     render(<SampleReportShell section="overview" />);
-    expect(screen.getByTestId("bar-Grok-northwind").getAttribute("style")).toContain(
-      "height: 56%",
-    );
-    expect(screen.getByTestId("bar-Gemini-harbor").getAttribute("style")).toContain("height: 40%");
-    expect(screen.getByTestId("bar-Gemini-northwind").getAttribute("style")).toContain(
-      "height: 32%",
-    );
-    expect(screen.getByTestId("bar-Perplexity-northwind").getAttribute("style")).toContain(
-      "height: 80%",
-    );
+    for (const group of mentionBars()) {
+      for (const bar of group.bars) {
+        expect(
+          screen.getByTestId(`bar-${group.assistant}-${bar.id}`).getAttribute("style"),
+        ).toContain(`height: ${bar.height}%`);
+      }
+    }
   });
 
   it("contrasts the live report on the sample overview", () => {
     render(<SampleReportShell section="overview" />);
     expect(
       screen.getByText(
-        "Live audits emphasize Website Audit and the Fix Pack; mention rates need multi-model tracking (Coming).",
+        "These percentages are a fixed illustration, not a live audit and not monitoring. A live run asks Grok, Gemini, and Perplexity about 3 prompts each and does not return a share of voice.",
       ),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Same 75 answers on every rate. Not a live share of voice/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/asks about 3 prompts per engine/)).toBeInTheDocument();
   });
 
   it("keeps overview KPI copy inside equal-height cards", () => {
     render(<SampleReportShell section="overview" />);
-    const cards = ["Mention Rate", "Recommendation Rate", "Citation Rate", "Competitor Gap"].map(
-      (label) => screen.getByRole("article", { name: label }),
-    );
+    const cards = [
+      "Brand Mention Rate",
+      "Recommendation Rate",
+      "Citation Rate",
+      "Open Growth Tasks",
+    ].map((label) => screen.getByRole("article", { name: label }));
     expect(cards).toHaveLength(4);
     for (const card of cards) {
       expect(card.className).toContain("min-w-0");
@@ -89,5 +95,63 @@ describe("sample report shell", () => {
     expect(text).not.toMatch(/Mention Rate/);
     expect(text).not.toMatch(/42%/);
     expect(text).not.toMatch(/−12%/);
+    expect(text).toMatch(/page-clarity points/);
+    expect(text).toMatch(/Definition of done/);
+    expect(text).toMatch(/Growth Tasks/);
+    expect(text).toMatch(/Not completed/);
+    expect(text).toMatch(/12 Oct 2026, 15:00 UTC/);
+    expect(text).toMatch(/does not show that an edit caused answer rates to move/);
+  });
+});
+
+describe("sample report sign-in gate", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  it("hides the ledger from an anonymous visit and points at sign-in", () => {
+    const visits: string[] = [];
+    render(<SampleReportPage section="overview" go={(href) => visits.push(href)} />);
+    expect(screen.getByRole("heading", { name: "Sign in to open the sample" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Continue to sign in" })).toHaveAttribute(
+      "href",
+      "/login?next=%2Fsample%2Foverview",
+    );
+    expect(visits).toEqual(["/login?next=%2Fsample%2Foverview"]);
+    expect(screen.queryByText(/Brand Mention Rate/)).not.toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(/\p{Script=Han}/u);
+  });
+
+  it("opens the sample after a verified session", async () => {
+    saveAccessToken({ token: "tok_session_0123456789abcdef", purpose: "session" });
+    render(<SampleReportPage section="mentions" go={() => undefined} />);
+    expect(await screen.findByRole("region", { name: "Mentions" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Sign in to open the sample" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("accepts a Google return token with the magic-link verify call", async () => {
+    const token = "tok_session_0123456789abcdef";
+    window.history.replaceState({}, "", `/sample/mentions?token=${token}`);
+    const visits: string[] = [];
+    const original = globalThis.fetch;
+    globalThis.fetch = async (input) => {
+      expect(String(input)).toContain("/api/auth/magic-link/verify");
+      expect(String(input)).toContain(`token=${token}`);
+      return new Response(JSON.stringify({ access_token: token, purpose: "session" }), {
+        status: 200,
+      });
+    };
+    try {
+      render(<SampleReportPage section="mentions" go={(href) => visits.push(href)} />);
+      expect(await screen.findByRole("region", { name: "Mentions" })).toBeInTheDocument();
+      expect(visits).toEqual([]);
+      expect(window.location.search).not.toContain("token=");
+      expect(sessionStorage.getItem("aiva:access")).toContain(token);
+    } finally {
+      globalThis.fetch = original;
+      window.history.replaceState({}, "", "/");
+    }
   });
 });

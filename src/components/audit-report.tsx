@@ -1,7 +1,14 @@
 import type { Check, Finding, PageResult, ServiceFinding } from "@/lib/audit-types";
 import { selectFreeFindings } from "@/lib/free-findings";
+import {
+  FINDING_CONFIDENCE_NOTE,
+  FINDING_LIST_FREE,
+  FINDING_LIST_FULL,
+  toReportFindings,
+} from "@/lib/findings-schema";
 import { orderedServiceFindings } from "@/lib/python-audit";
 import {
+  ConfidenceBadge,
   EvidenceList,
   Ext,
   PassBadge,
@@ -56,24 +63,41 @@ export function FindingsPanel({
   findings,
   variant = "full",
   moreLine,
+  illustrative = false,
 }: {
   findings: ServiceFinding[];
   variant?: "free" | "full";
   /** "+N more in Fix Pack · $price" under a free list. Omitted when nothing is locked. */
   moreLine?: string;
+  /**
+   * Demo or sample rows. Keeps the older status badge and does not apply
+   * live confidence, so fiction is not labeled Observed or Inferred.
+   */
+  illustrative?: boolean;
 }) {
   const free = variant === "free";
   const rows = free ? selectFreeFindings(findings) : orderedServiceFindings(findings);
+  const reports = illustrative ? [] : toReportFindings(rows);
+  const byId = new Map(reports.map((row) => [row.id, row]));
   if (!rows.length && !moreLine) return null;
   return (
     <section className="space-y-3">
       <div>
         <h2 className="font-semibold">{free ? "Top findings" : "Findings"}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {free
-            ? "Top findings from this audit, each with a short evidence quote when the service sent one."
-            : "Returned by the audit service, with the source URL and quote when the service sent them. A priority appears only when an action cites that finding."}
+          {illustrative
+            ? free
+              ? "Top findings from this audit, each with a short evidence quote when the service sent one."
+              : "Returned by the audit service, with the source URL and quote when the service sent them. A priority appears only when an action cites that finding."
+            : free
+              ? FINDING_LIST_FREE
+              : FINDING_LIST_FULL}
         </p>
+        {illustrative ? null : (
+          <p className="mt-1 text-sm text-muted-foreground" data-testid="finding-confidence-note">
+            {FINDING_CONFIDENCE_NOTE}
+          </p>
+        )}
         {free ? null : (
           <div className="mt-2">
             <PriorityLegend />
@@ -82,27 +106,34 @@ export function FindingsPanel({
       </div>
       {rows.length > 0 ? (
         <ol className="space-y-3" data-testid="findings-list">
-          {rows.map((f) => (
-            <li key={f.id} className="card p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                {!free && f.priority ? <PriorityBadge priority={f.priority} /> : null}
-                {!free && !f.priority ? (
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    Not in the action pack
-                  </span>
+          {rows.map((f) => {
+            const report = byId.get(f.id);
+            return (
+              <li key={f.id} className="card p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {!free && f.priority ? <PriorityBadge priority={f.priority} /> : null}
+                  {!free && !f.priority ? (
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      Not in the action pack
+                    </span>
+                  ) : null}
+                  {f.severity && <SeverityBadge severity={f.severity} />}
+                  {f.category && <span className="eyebrow">{f.category.replaceAll("_", " ")}</span>}
+                  <span className="flex-1" />
+                  {report ? (
+                    <ConfidenceBadge confidence={report.confidence} />
+                  ) : (
+                    <StatusBadge s={f.basis} />
+                  )}
+                </div>
+                <h3 className="mt-2 font-medium">{f.title}</h3>
+                {!free && f.judgment ? (
+                  <p className="mt-2 text-sm text-muted-foreground">{f.judgment}</p>
                 ) : null}
-                {f.severity && <SeverityBadge severity={f.severity} />}
-                {f.category && <span className="eyebrow">{f.category.replaceAll("_", " ")}</span>}
-                <span className="flex-1" />
-                <StatusBadge s={f.basis} />
-              </div>
-              <h3 className="mt-2 font-medium">{f.title}</h3>
-              {!free && f.judgment ? (
-                <p className="mt-2 text-sm text-muted-foreground">{f.judgment}</p>
-              ) : null}
-              <EvidenceList evidence={f.evidence} quote={f.quote} />
-            </li>
-          ))}
+                <EvidenceList evidence={f.evidence} quote={f.quote} />
+              </li>
+            );
+          })}
         </ol>
       ) : null}
       {moreLine ? (
@@ -224,26 +255,28 @@ export function AiTestsNotice({
   const cat = category && category !== "Not determined" ? category : "tools";
   const who = audience || "small teams";
   const rival = competitors?.split(",")[0]?.trim();
+  const token = status.trim().toUpperCase() || "NOT_EXECUTED";
   const label =
-    status === "EXECUTED"
+    token === "EXECUTED"
       ? "Executed"
-      : status === "FAILED"
+      : token === "FAILED"
         ? "Failed"
-        : status === "NOT_EXECUTED"
+        : token === "NOT_EXECUTED"
           ? "Not executed"
-          : status;
+          : token;
   return (
     <section className="card border-dashed p-5">
       <div className="flex items-start justify-between gap-3">
         <h2 className="font-semibold">Model checks</h2>
         <span className="rounded-full bg-unverified-soft px-2 py-0.5 font-mono text-[11px] text-unverified">
-          {label}
+          <span data-testid="model-check-status">{token}</span>
+          {label !== token ? <span className="sr-only"> {label}</span> : null}
         </span>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        Public-page audit plus Grok, Gemini, and Perplexity model checks. The status is what the
-        service returned for the engines that ran. This result does not say that Grok, Gemini, or
-        Perplexity recommends or does not recommend {product}.
+        {token === "EXECUTED"
+          ? `Public-page audit plus Grok, Gemini, and Perplexity model checks. EXECUTED is the status the service returned for the engines that ran. This result does not say that Grok, Gemini, or Perplexity recommends or does not recommend ${product}.`
+          : `Public-page audit plus Grok, Gemini, and Perplexity model checks. Status ${token}. Those engines are not marked executed for this result. This result does not say that Grok, Gemini, or Perplexity recommends or does not recommend ${product}.`}
       </p>
       {reason ? <p className="mt-2 text-sm">Reason: {reason}</p> : null}
       {note && <p className="mt-2 text-xs text-muted-foreground">Service note: {note}</p>}

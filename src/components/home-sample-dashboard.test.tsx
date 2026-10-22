@@ -4,12 +4,12 @@ import { HomeSampleDashboard } from "./home-sample-dashboard";
 import { SAMPLE_NAV, type SampleSectionId } from "@/lib/sample-report";
 
 const NEEDLES: Record<SampleSectionId, RegExp> = {
-  overview: /Top insights/,
+  overview: /Evidence-backed opportunity/,
   mentions: /names Northwind most often/,
-  recommendations: /14 answers name Northwind and do not recommend it/,
+  recommendations: /answers name Northwind and do not recommend it/,
   citations: /cite the domain and do not recommend/,
   competitors: /the assistant where Harbor leads/,
-  "prompt-analysis": /answers written out from the/,
+  "prompt-analysis": /answer rows written out from the/,
   "website-audit": /How Harbor explains a product/,
 };
 
@@ -35,18 +35,14 @@ describe("homepage inline sample tabs", () => {
         "true",
       );
       const text = region.textContent ?? "";
-      expect(text.match(/Sample report · fictional brands, illustrative data/g), item.id).toHaveLength(1);
+      expect(text.match(/Illustrative sample data — not a live audit/g), item.id).toHaveLength(1);
       expect(text, item.id).not.toMatch(/\bDEMO\b/);
       expect(text, item.id).not.toMatch(/\p{Script=Han}/u);
     }
 
-    const sampleLinks = screen.getAllByRole("link").filter((link) => {
-      const href = link.getAttribute("href") ?? "";
-      return href.startsWith("/sample");
-    });
+    const sampleLinks = screen.getAllByRole("link", { name: "View full sample" });
     expect(sampleLinks).toHaveLength(1);
-    expect(sampleLinks[0]).toHaveAccessibleName("View full sample");
-    expect(sampleLinks[0]).toHaveAttribute("href", "/sample/overview");
+    expect(sampleLinks[0]).toHaveAttribute("href", "/login?next=%2Fsample%2Foverview");
   });
 
   it("shows distinct copy on each tab", () => {

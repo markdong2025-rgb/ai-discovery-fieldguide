@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ActionPlan } from "@/components/action-plan";
-import { AppShell } from "@/components/app-shell";
+import { GrowthActions } from "@/components/growth-actions";
+import { GrowthGate } from "@/components/growth-gate";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
 
@@ -16,8 +17,10 @@ export const Route = createFileRoute("/action-plan")({
 
 function ActionPlanPage() {
   return (
-    <AppShell currentPath="/action-plan">
-      <ActionPlan />
-    </AppShell>
+    <GrowthGate
+      currentPath="/action-plan"
+      sample={<ActionPlan />}
+      live={(token) => <GrowthActions token={token} />}
+    />
   );
 }

@@ -30,7 +30,7 @@ export function pageUrl(path: IndexablePath): string {
 }
 
 export const HERO_SCOPE_LINE =
-  "Public-page audit plus Grok, Gemini, and Perplexity model checks.";
+  "One-time public-page audit plus model replies from Grok, Gemini, and Perplexity — not an ongoing visibility score.";
 
 export const HOME_LEAD =
   "Findora AI is an AI search visibility audit. It checks your public pages for the facts AI answers need and asks Grok, Gemini, and Perplexity about your brand, then gives you fixes you can verify.";
@@ -38,7 +38,7 @@ export const HOME_LEAD =
 export const HOME_BULLETS = [
   "Read public pages on a URL you submit",
   "Show evidence you can open and check",
-  "List fixes and acceptance checks in the Fix Pack",
+  "Unlock the full report: suggested fixes and acceptance criteria",
 ] as const;
 
 export const HOME_LIMITS =
@@ -61,7 +61,7 @@ export const BENEFITS = [
   {
     title: "Actionable fixes",
     status: "Live · Fix Pack",
-    body: "The one-time Fix Pack ($29.99) turns findings into page changes with acceptance checks. It does not buy a recommendation.",
+    body: "The one-time Fix Pack ($29.99) unlocks the full report: findings, suggested fixes, and acceptance criteria you use when you edit your own pages. It does not buy a recommendation.",
   },
 ] as const;
 
@@ -69,14 +69,14 @@ export const SAMPLE_CARD_TITLE = "See a sample report";
 export const SAMPLE_CARD_BODY =
   "Browse a full report built on fictional brands. It shows the layout only and is not a live result.";
 
-export const HOME_SAMPLE_DISCLOSURE = "Sample report · fictional brands, illustrative data";
+export const HOME_SAMPLE_DISCLOSURE = "Illustrative sample data — not a live audit";
 
 export const DEFINITION_HEADING = "What is Findora AI?";
 export const PRODUCT_CLARITY_DEFINITION =
   "Findora AI is an AI search visibility audit for brands. It reads the public pages of a website you submit, records whether they clearly state what you sell, who it's for, and what it costs, and asks Grok (xAI), Gemini, and Perplexity what they know about the brand. Each finding comes with evidence and a fix you can check. It does not monitor AI answers over time.";
 
 export const PRICING_LEAD =
-  "Findora AI has two live options and one coming plan. Free: one audit with top findings. Fix Pack: $29.99 one-time for full findings, fixes, and acceptance checks. AI Visibility Growth: $69.99/mo ongoing monitoring, coming and not live yet.";
+  "Findora AI has two live options and one coming plan. Free: one audit with top findings. Fix Pack: $29.99 one-time unlocks the full report: findings, suggested fixes, and acceptance criteria. AI Visibility Growth: $69.99/mo ongoing monitoring, coming and not live yet.";
 
 export const PRICING_WHAT_YOU_GET = [
   {
@@ -87,12 +87,12 @@ export const PRICING_WHAT_YOU_GET = [
   {
     name: "Fix Pack",
     price: "$29.99",
-    body: "The one-time Fix Pack ($29.99) turns findings into page changes with acceptance checks. It includes the full findings, a fix for each one, and acceptance checks you can run to confirm the fix. Suggested copy stays marked DRAFT; nothing is written to your site. It does not buy a recommendation.",
+    body: "The one-time Fix Pack ($29.99) unlocks the full report: findings, suggested fixes, and acceptance criteria you use when you edit your own pages. Acceptance criteria are listed in the report for your self-check after you edit. Findora does not re-crawl or retest after you edit. Suggested copy stays marked DRAFT; nothing is written to your site. It does not buy a recommendation.",
   },
   {
     name: "AI Visibility Growth",
     price: "$69.99/mo",
-    body: "AI Visibility Growth is $69.99/mo for ongoing monitoring. Coming — monitoring not live yet. Checkout is disabled. A one-shot check of Grok, Gemini, and Perplexity is not this plan.",
+    body: "AI Visibility Growth is $69.99/mo for scheduled mention sampling. Coming — monitoring not live yet. Checkout is disabled. A one-shot check of Grok, Gemini, and Perplexity is not this plan. A one-time site audit stays a one-time audit.",
   },
 ] as const;
 
@@ -131,7 +131,7 @@ export const FAQ: readonly FaqItem[] = [
     id: "q4",
     question: "How much does Findora AI cost?",
     answer:
-      "The first audit is free ($0). The Fix Pack is $29.99, paid once, not monthly. AI Visibility Growth ($69.99/mo) is coming. Monitoring is not live yet and its checkout is disabled.",
+      "The first audit is free ($0). The Fix Pack is $29.99, paid once, not monthly. AI Visibility Growth ($69.99/mo) is scheduled mention sampling. It is coming. Monitoring is not live yet and its checkout is disabled. A one-time audit stays a one-time audit.",
   },
   {
     id: "q5",
@@ -143,13 +143,13 @@ export const FAQ: readonly FaqItem[] = [
     id: "q6",
     question: "What does the $29.99 Fix Pack include?",
     answer:
-      "The full findings, a fix for each one, and acceptance checks you can run to confirm the fix. Suggested copy stays marked DRAFT; nothing is written to your site.",
+      "It unlocks the full report: findings, suggested fixes, and acceptance criteria listed in the report for your self-check after you edit your own pages. Findora does not re-crawl or retest after you edit. Suggested copy stays marked DRAFT; nothing is written to your site.",
   },
   {
     id: "q7",
     question: "Is Findora AI ongoing AI monitoring?",
     answer:
-      "No. Each audit is a one-time check. Ongoing monitoring is planned as AI Visibility Growth and is not live yet.",
+      "The audit shows where and how your brand appears in answers from Grok, Gemini, and Perplexity. AI Visibility Growth ($69.99/mo) is the scheduled plan. That plan is not live yet and its checkout stays off. The free trial is not a Growth trial.",
   },
   {
     id: "q8",
@@ -175,7 +175,7 @@ export const FAQ: readonly FaqItem[] = [
     id: "q11",
     question: "Does Findora AI give a visibility score or ranking?",
     answer:
-      "No. It does not compute a visibility score, rank, mention rate, or citation rate. Findings are labeled Observed, Inferred, or Hypothesis.",
+      "No. It does not compute a visibility score or a rank. Findings are labeled Observed, Inferred, or Hypothesis. Replies from Grok, Gemini, and Perplexity are shown as returned.",
     link: { href: "/methodology", label: "Hypothesis" },
   },
   {
@@ -183,6 +183,18 @@ export const FAQ: readonly FaqItem[] = [
     question: "Is the sample report real data?",
     answer:
       "No. The sample report uses fictional brands and illustrative numbers to show the layout. It is not a live result.",
+  },
+  {
+    id: "q13",
+    question: "Is there a free trial?",
+    answer:
+      "Yes. Your free trial is one audit with the top 3 findings. No credit card. It is not a trial of the Growth subscription. AI Visibility Growth ($69.99/mo) is coming, monitoring is not live yet, and its checkout is disabled.",
+  },
+  {
+    id: "q14",
+    question: "How do I log back in to see my reports?",
+    answer:
+      "Log in and Start free trial open the same sign-in page. Enter the email on your account and use the sign-in link we send. An email in the address bar is not a login. Your reports stay on that account after you sign in.",
   },
 ];
 
@@ -194,7 +206,7 @@ export function faqByIds(ids: readonly string[]): FaqItem[] {
   });
 }
 
-export const HOME_FAQ = faqByIds(["q1", "q2", "q4", "q6", "q7", "q11"]);
+export const HOME_FAQ = faqByIds(["q13", "q2", "q4", "q6", "q7", "q14"]);
 export const PRICING_FAQ = faqByIds(["q4", "q5", "q6", "q8"]);
 
 export const FAQ_LEAD =
@@ -218,8 +230,7 @@ export const ABOUT_FACTS = [
   },
   {
     term: "What it does not do",
-    detail:
-      "monitor AI answers over time; compute a visibility score or rank; edit your website",
+    detail: "monitor AI answers over time; compute a visibility score or rank; edit your website",
   },
   {
     term: "Pricing",
@@ -266,7 +277,7 @@ export const PAGES: Record<IndexablePath, PageMeta> = {
     path: "/pricing",
     title: "Findora AI Pricing — Free Audit, $29.99 Fix Pack",
     description:
-      "Findora AI pricing: a free audit for $0, or the Fix Pack for $29.99 one-time with full findings and fixes. Growth monitoring ($69.99/mo) is not live yet.",
+      "Findora AI pricing: a free audit for $0, or the Fix Pack for $29.99 one-time, which unlocks the full report. Growth monitoring ($69.99/mo) is not live yet.",
     h1: "Pricing",
     lead: PRICING_LEAD,
     crumb: "Pricing",
@@ -313,7 +324,7 @@ export const PAGES: Record<IndexablePath, PageMeta> = {
     description:
       "How a Findora AI audit works: enter a URL, read the public pages, ask Grok, Gemini, and Perplexity, then get evidence-backed findings and fixes.",
     h1: "How a Findora AI audit runs",
-    lead: "Findora AI audits a website in four steps: you enter a URL, it reads the public pages and asks Grok, Gemini, and Perplexity about the brand, you get a free summary, and you can unlock the full fixes for $29.99.",
+    lead: "Findora AI audits a website in four steps: you enter a URL, it reads the public pages and asks Grok, Gemini, and Perplexity about the brand, you get a free summary, and you can unlock the full report for $29.99.",
     crumb: "How it works",
   },
   "/faq": {
@@ -381,7 +392,7 @@ export const AEO_SECTIONS: readonly ArticleSection[] = [
     heading: "What the audit can observe",
     paragraphs: [
       "Findora AI fetches public pages and records findings with evidence you can open. A finding can point at a missing price, a vague product description, or a page that never states the audience. The free summary includes the checks that ran, top findings, and a short evidence quote.",
-      "The one-time Fix Pack adds the full findings, the fixes, and acceptance checks. Suggested drafts stay marked DRAFT in this browser and are not written to your site. Marking a task done records your progress only. This version does not run a rescan, so that mark is not a new observation.",
+      "The one-time Fix Pack unlocks the full report: findings, suggested fixes, and acceptance criteria listed in the report for your self-check after you edit. Findora does not re-crawl or retest after you edit. Suggested drafts stay marked DRAFT in this browser and are not written to your site. Marking a task done records your progress only. This version does not run a rescan, so that mark is not a new observation.",
     ],
   },
   {
@@ -512,7 +523,7 @@ export const METHODOLOGY_SECTIONS: readonly ArticleSection[] = [
   {
     heading: "What a free run returns",
     paragraphs: [
-      "The free summary includes the checks that ran, top findings, and a short evidence quote. Full findings, the fixes, and acceptance checks are the one-time Fix Pack. Suggested drafts stay marked DRAFT in this browser and are not written to your site.",
+      "The free summary includes the checks that ran, top findings, and a short evidence quote. The one-time Fix Pack unlocks the full report: findings, suggested fixes, and acceptance criteria listed in the report for your self-check after you edit. Findora does not re-crawl or retest after you edit. Suggested drafts stay marked DRAFT in this browser and are not written to your site.",
     ],
   },
   {
@@ -537,7 +548,7 @@ export const HOW_IT_WORKS_SECTIONS: readonly ArticleSection[] = [
       "Enter your website. Enter a brand name, a public https URL, a target market, and an email for the free summary. Add up to three competitor URLs only if you want those sites compared. A name without a URL is not scanned.",
       "Run the audit. Findora AI fetches the public pages it can reach, asks Grok, Gemini, and Perplexity about the brand, and extracts findings.",
       "Read the free summary. See the checks that ran, top findings with evidence quotes, and the replies from the engines that ran. It is a public-page audit, not a mention report.",
-      "Unlock the Fix Pack (optional). Pay $29.99 once for the full findings, fixes, and acceptance checks. Suggested drafts stay DRAFT in the browser and are not written to your site.",
+      "Unlock the Fix Pack (optional). Pay $29.99 once. Payment unlocks the full report: findings, suggested fixes, and acceptance criteria listed in the report for your self-check after you edit. Findora does not re-crawl or retest after you edit. Suggested drafts stay DRAFT in the browser and are not written to your site.",
     ],
     paragraphs: [
       "AI Visibility Growth is listed at $69.99/mo and marked Coming — monitoring not live yet. Checkout for that plan is disabled. It is not one of the four audit steps, and it is not a one-shot check of Grok, Gemini, and Perplexity.",
@@ -569,7 +580,7 @@ export const ABOUT_SECTIONS: readonly ArticleSection[] = [
     heading: "Why we publish our limits",
     paragraphs: [
       "Findora AI publishes its limits because an audit is only useful if you can tell what was checked. Today the product does two things: it reads public pages you submit, and it asks Grok, Gemini, and Perplexity what they know. It does not watch AI answers over time. Ongoing monitoring is planned as AI Visibility Growth at $69.99 per month, and that plan is coming with checkout disabled because monitoring is not live yet.",
-      "The free audit costs $0 and returns the checks that ran, top findings with a short evidence quote, and the replies from Grok, Gemini, and Perplexity. The Fix Pack costs $29.99 once and adds the full findings, a fix for each one, and acceptance checks. Suggested copy stays marked DRAFT. Findora AI does not write changes to your site and does not guarantee that an AI product will recommend, mention, or cite your brand.",
+      "The free audit costs $0 and returns the checks that ran, top findings with a short evidence quote, and the replies from Grok, Gemini, and Perplexity. The Fix Pack costs $29.99 once and unlocks the full report: findings, suggested fixes, and acceptance criteria listed in the report for your self-check after you edit. Findora does not re-crawl or retest after you edit. Suggested copy stays marked DRAFT. Findora AI does not write changes to your site and does not guarantee that an AI product will recommend, mention, or cite your brand.",
       "The sample report uses fictional brands (Northwind, Harbor, and Keel) and illustrative numbers to show the layout. It is not a live result and it is not Findora AI data about a real company. Pages under /sample stay out of the sitemap and stay marked noindex so a sample chart is not mistaken for a measurement.",
     ],
   },
@@ -627,7 +638,7 @@ Key facts:
 - What runs today: a public-page audit and Grok, Gemini, and Perplexity model checks.
 - Model checks today: Grok, Gemini, and Perplexity.
 - Not provided: visibility scores, rankings, mention rates, citation rates, or ongoing monitoring.
-- Pricing: Free $0 (one audit). Fix Pack $29.99 one-time (full findings, fixes, acceptance checks). AI Visibility Growth $69.99/month is coming; monitoring is not live yet and checkout is disabled.
+- Pricing: Free $0 (one audit). Fix Pack $29.99 one-time unlocks the full report (findings, suggested fixes, and acceptance criteria). AI Visibility Growth $69.99/month is coming; monitoring is not live yet and checkout is disabled.
 - Findings are labeled Observed, Inferred, or Hypothesis.
 - The sample report at /sample uses fictional brands (Northwind, Harbor, Keel) and illustrative numbers. It is not Findora AI data and not a live result.
 

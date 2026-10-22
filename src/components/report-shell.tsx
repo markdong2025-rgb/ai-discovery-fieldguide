@@ -51,6 +51,7 @@ export function ReportShell<T extends string>({
   lede,
   headerAside,
   sampleLayout,
+  navFootnote,
   tabIdPrefix = "report-tab",
   panelId,
   panelTestId,
@@ -68,6 +69,8 @@ export function ReportShell<T extends string>({
   headerAside?: ReactNode;
   /** Sample pages set this to inline, embedded, or page. */
   sampleLayout?: string;
+  /** Short note under the tab list. Sample uses it to separate layout from a live audit. */
+  navFootnote?: string;
   tabIdPrefix?: string;
   panelId?: string;
   panelTestId?: string;
@@ -75,6 +78,7 @@ export function ReportShell<T extends string>({
 }) {
   const embedded = variant === "embedded";
   const buttons = onSelectSection != null;
+  const stickyNav = sampleLayout === "page";
   const titleClass =
     variant === "page"
       ? "text-2xl font-semibold tracking-tight text-[#1b1733]"
@@ -117,7 +121,13 @@ export function ReportShell<T extends string>({
             : "grid min-w-0 max-w-full md:grid-cols-[11rem_minmax(0,1fr)]"
         }
       >
-        <div className="min-w-0 border-b border-[#eeeaf8] bg-[#fcfbff] p-3 md:overflow-y-auto md:border-b-0 md:border-r">
+        <div
+          className={
+            stickyNav
+              ? "min-w-0 border-b border-[#eeeaf8] bg-[#fcfbff] p-3 md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:self-start md:overflow-y-auto md:border-b-0 md:border-r"
+              : "min-w-0 border-b border-[#eeeaf8] bg-[#fcfbff] p-3 md:overflow-y-auto md:border-b-0 md:border-r"
+          }
+        >
           <p className="flex items-center gap-1.5 px-2 text-xs font-semibold text-[#1b1733]">
             <span className="text-[#5347f5]" aria-hidden="true">
               ✦
@@ -174,6 +184,14 @@ export function ReportShell<T extends string>({
               </ul>
             )}
           </nav>
+          {navFootnote ? (
+            <p
+              className="mt-3 px-2 text-[11px] leading-snug text-[#6d698c]"
+              data-testid="sample-tab-footnote"
+            >
+              {navFootnote}
+            </p>
+          ) : null}
         </div>
         <div
           data-report-pane=""

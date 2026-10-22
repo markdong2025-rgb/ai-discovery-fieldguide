@@ -1,24 +1,36 @@
 import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { ReportShell } from "@/components/report-shell";
+import { SampleEntryLink } from "@/components/sample-entry-link";
+import { auditApiBase } from "@/lib/api-base";
+import { grantedSessionFromSearch, readStoredSession, tokenFromSearch } from "@/lib/customer-session";
+import { acceptMagicLinkReturn } from "@/lib/login-gate";
+import { sampleSignInHref } from "@/lib/sample-access";
 import {
   SAMPLE_ASSISTANTS,
   SAMPLE_BRANDS,
   SAMPLE_DISCLOSURE,
   SAMPLE_LIVE_CONTRAST,
   SAMPLE_NAV,
+  SAMPLE_TAB_FOOTNOTE,
   auditScore,
   brandTotals,
   chartSummary,
-  citationTotal,
   mentionBars,
   overviewActions,
-  overviewInsights,
   percentLabel,
+  primaryOpportunity,
   sampleBrand,
+  sampleCitationEvidence,
+  sampleIntentGroups,
   sampleKpis,
   sampleMetaLine,
+  sampleOverviewKpis,
+  samplePromptGaps,
+  sampleRecommendationEvidence,
   sampleReport,
   sampleSection,
+  sampleTasks,
   sectionLede,
   sumCounts,
   type SampleSectionId,
@@ -231,11 +243,21 @@ function KpiCard({
   );
 }
 
-function KpiGrid({ sub }: { sub: "h2" | "h3" }) {
-  const kpis = sampleKpis();
+function KpiGrid({
+  sub,
+  kpis,
+}: {
+  sub: "h2" | "h3";
+  kpis: readonly { id: string; label: string; value: string; detail: string }[];
+}) {
+  const gap = sampleKpis().find((item) => item.id === "gap");
   return (
     <div className="@container min-w-0">
-      <div className="grid auto-rows-fr grid-cols-2 items-stretch gap-2 @min-[36rem]:grid-cols-4">
+      <p className="mb-2 text-[11px] font-medium leading-snug text-[#6d698c]">
+        Same {sampleReport.answers} answers on every rate. Not a live share of voice.
+        {gap ? ` Competitive gap ${gap.value}.` : ""}
+      </p>
+      <div className="grid auto-rows-fr grid-cols-2 items-stretch gap-3 @min-[36rem]:grid-cols-4">
         {kpis.map((kpi) => (
           <KpiCard key={kpi.id} kpi={kpi} sub={sub} />
         ))}
@@ -287,41 +309,60 @@ function MentionChart({ sub, compact = false }: { sub: "h2" | "h3"; compact?: bo
         ))}
       </div>
       <p className="mt-2 text-[11px] leading-relaxed text-[#6d698c]">
-        Mention rate by assistant, out of {sampleReport.perAssistant} answers each. {chartSummary()}
-        .
+        Each bar is a count out of {sampleReport.perAssistant} answers for that assistant. The page
+        rates use all {sampleReport.answers}. A live audit asks about 3 prompts per engine and does
+        not return these rates. {chartSummary()}.
       </p>
     </div>
   );
 }
 
 function OverviewBody({ sub, compact = false }: { sub: "h2" | "h3"; compact?: boolean }) {
+  const opportunity = primaryOpportunity();
   return (
     <div className={compact ? "space-y-3" : "space-y-4"}>
       <p className="text-sm leading-relaxed text-[#5c5878]">{SAMPLE_LIVE_CONTRAST}</p>
-      <KpiGrid sub={sub} />
-      <MentionChart sub={sub} compact={compact} />
-      <div className="grid gap-2 sm:grid-cols-2">
-        <article className="rounded-xl border border-[#eeeaf8] p-3">
+      <article data-opportunity="" className="rounded-2xl border border-[#e4dcff] bg-[#f7f5ff] p-4">
+        <p className="text-[11px] font-semibold tracking-wide text-[#5347f5]">
+          Evidence-backed opportunity
+        </p>
+        <Heading level={sub} className="mt-1 text-base font-semibold text-[#1b1733]">
+          {opportunity.title}
+        </Heading>
+        <p className="mt-2 text-sm leading-relaxed text-[#3c3758]">{opportunity.detail}</p>
+        <a
+          href={opportunity.href}
+          className="mt-3 inline-flex text-sm font-medium text-[#4338ca] underline-offset-2 hover:underline"
+        >
+          Open the comparison task
+        </a>
+      </article>
+      <KpiGrid sub={sub} kpis={sampleOverviewKpis()} />
+      <div className="grid gap-3 lg:grid-cols-2">
+        <MentionChart sub={sub} compact={compact} />
+        <article id="priority-actions" className="rounded-2xl border border-[#eeeaf8] bg-white p-4">
           <Heading level={sub} className="text-sm font-semibold text-[#1b1733]">
-            Top insights
+            Priority actions
           </Heading>
-          <ul className="mt-2 space-y-2 text-xs leading-relaxed text-[#5c5878]">
-            {overviewInsights().map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </article>
-        <article className="rounded-xl border border-[#eeeaf8] p-3">
-          <Heading level={sub} className="text-sm font-semibold text-[#1b1733]">
-            Recommended actions
-          </Heading>
-          <ol className="mt-2 list-decimal space-y-2 pl-4 text-xs leading-relaxed text-[#5c5878]">
+          <ol className="mt-3 list-decimal space-y-3 pl-4 text-sm leading-relaxed text-[#5c5878]">
             {overviewActions().map((action) => (
               <li key={action.title}>
-                <span className="font-medium text-[#1b1733]">{action.title}.</span> {action.detail}
+                <a
+                  href={action.href}
+                  className="font-medium text-[#1b1733] underline-offset-2 hover:underline"
+                >
+                  {action.title}
+                </a>
+                . {action.detail}
               </li>
             ))}
           </ol>
+          <a
+            href="/sample/website-audit#growth-tasks"
+            className="btn btn-home mt-4 inline-flex px-4 py-2 text-sm"
+          >
+            View priority actions
+          </a>
         </article>
       </div>
     </div>
@@ -403,8 +444,9 @@ function RecommendationsBody({ sub }: { sub: "h2" | "h3" }) {
     <div className="space-y-4">
       <KpiCard kpi={kpi} sub={sub} featured />
       <p className="text-sm leading-relaxed text-[#5c5878]">
-        {namedOnly} answers name Northwind and do not recommend it. A name alone is not counted
-        here.
+        {namedOnly} answers name Northwind and do not recommend it. Brand Mention Rate counts a
+        name. Recommendation Rate counts a choice. A name alone is not counted here. Both rates use
+        the same {sampleReport.answers} answers.
       </p>
       <DataTable
         caption="Recommendations by assistant"
@@ -421,23 +463,34 @@ function RecommendationsBody({ sub }: { sub: "h2" | "h3" }) {
           ],
         ]}
       />
-      <ExampleTable caption="Recommendation examples" />
+      <ExampleTable />
     </div>
   );
 }
 
-function ExampleTable({ caption }: { caption: string }) {
+function ExampleTable() {
+  const rows = sampleRecommendationEvidence();
   return (
     <DataTable
-      caption={caption}
+      caption="Recommendation examples"
       layout="cards"
-      headers={["Prompt", "Assistant", "Names", "Recommends", "Cites"]}
-      rows={sampleReport.examples.map((row) => [
+      headers={[
+        "Prompt",
+        "Assistant",
+        "Mentioned brands",
+        "Recommended brand",
+        "Cited URLs",
+        "Related task",
+        "Answers",
+      ]}
+      rows={rows.map((row) => [
         row.prompt,
         row.assistant,
-        row.named.join(", "),
+        row.mentioned,
         row.recommends,
-        row.cites.replace("https://", ""),
+        row.citedUrls.replaceAll("https://", ""),
+        row.task ? row.task.title : "None",
+        String(row.count),
       ])}
     />
   );
@@ -453,41 +506,56 @@ function CitationsBody({ sub }: { sub: "h2" | "h3" }) {
       <KpiCard kpi={kpi} sub={sub} featured />
       <p className="text-sm leading-relaxed text-[#5c5878]">
         {split.withRecommendation} of the {totals.northwind.recommendations} recommendations cite{" "}
-        {sampleBrand("northwind").domain}. {split.mentionOnly} answers cite the domain and do not
-        recommend Northwind.
+        northwind.example. {split.mentionOnly} answers cite the domain and do not recommend
+        Northwind. Citation Rate uses the same {sampleReport.answers} answers as Brand Mention Rate.
       </p>
-      <UrlTable brandId="northwind" title="Northwind URLs" sub={sub} />
-      <UrlTable brandId="harbor" title="Harbor URLs" sub={sub} />
-      <UrlTable brandId="keel" title="Keel URLs" sub={sub} />
+      <CitationBlock brand="northwind" title="Northwind URLs" sub={sub} />
+      <CitationBlock brand="harbor" title="Harbor URLs" sub={sub} />
+      <CitationBlock brand="keel" title="Keel URLs" sub={sub} />
     </div>
   );
 }
 
-function UrlTable({
-  brandId,
+function CitationBlock({
+  brand,
   title,
   sub,
 }: {
-  brandId: "northwind" | "harbor" | "keel";
+  brand: "northwind" | "harbor" | "keel";
   title: string;
   sub: "h2" | "h3";
 }) {
-  const rows = sampleReport.citationUrls[brandId];
+  const rows = sampleCitationEvidence().filter((row) => row.brand === brand);
+  const total = rows.reduce((sum, row) => sum + row.count, 0);
   return (
     <section className="space-y-2">
       <Heading level={sub} className="text-sm font-semibold text-[#1b1733]">
         {title}
       </Heading>
-      <DataTable
-        caption={title}
-        layout="prose"
-        headers={["URL", "Answers"]}
-        emphasizeLast
-        rows={[
-          ...rows.map((row) => [row.url.replace("https://", ""), String(row.count)] as const),
-          ["Total", String(citationTotal(brandId))],
-        ]}
-      />
+      <ul className="space-y-2">
+        {rows.map((row) => (
+          <li key={row.url} className="rounded-xl border border-[#eeeaf8] p-3 text-sm">
+            <p className="font-medium text-[#1b1733]">{row.url.replace("https://", "")}</p>
+            <p className="mt-1 text-[#5c5878]">{row.count} answers cite this URL.</p>
+            <p className="mt-1 text-xs leading-relaxed text-[#6d698c]">
+              Related prompt: {row.prompts.join(" · ")}
+            </p>
+            <p className="mt-1 text-xs text-[#6d698c]">
+              {row.task ? (
+                <a
+                  href={`/sample/website-audit#task-${row.task.id}`}
+                  className="font-medium text-[#4338ca] underline-offset-2 hover:underline"
+                >
+                  Growth Task: {row.task.title}
+                </a>
+              ) : (
+                "No Growth Task for this URL in the illustration."
+              )}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-[#6d698c]">Total {total} answers. Counted from the same ledger.</p>
     </section>
   );
 }
@@ -519,16 +587,41 @@ function CompetitorsBody({ sub }: { sub: "h2" | "h3" }) {
       <MentionChart sub={sub} />
       <p className="text-sm leading-relaxed text-[#5c5878]">
         On Gemini, Harbor is named in {geminiLead.harbor.mentions} of {sampleReport.perAssistant}{" "}
-        answers and Northwind in {geminiLead.northwind.mentions} of {sampleReport.perAssistant}. That
-        is the assistant where Harbor leads.
+        answers and Northwind in {geminiLead.northwind.mentions} of {sampleReport.perAssistant}.
+        That is the assistant where Harbor leads. The gap above is{" "}
+        {sampleKpis().find((item) => item.id === "gap")?.value}, which is percentage points on all{" "}
+        {sampleReport.answers} answers, not a percent change.
       </p>
+      <section className="space-y-2">
+        <Heading level={sub} className="text-sm font-semibold text-[#1b1733]">
+          Prompt-level gaps
+        </Heading>
+        <p className="text-xs leading-relaxed text-[#6d698c]">
+          Each row uses that prompt&apos;s answer count as its denominator. Those counts sum to{" "}
+          {sampleReport.answers}. They do not reuse a different total in silence.
+        </p>
+        <DataTable
+          caption="Prompt-level competitive gaps"
+          layout="prose"
+          headers={["Prompt", "Buyer intent", "Answers", "Northwind named", "Harbor named", "Gap"]}
+          rows={samplePromptGaps().map((gap) => [
+            gap.prompt,
+            gap.intentLabel,
+            String(gap.answers),
+            String(gap.northwind),
+            String(gap.harbor),
+            `${gap.points > 0 ? "+" : gap.points < 0 ? "−" : ""}${Math.abs(gap.points)} pp`,
+          ])}
+        />
+      </section>
     </div>
   );
 }
 
 function PromptAnalysisBody({ sub }: { sub: "h2" | "h3" }) {
-  const rows = sampleReport.promptGroups.map((group) => [
-    group.label,
+  const groups = sampleIntentGroups();
+  const rows = groups.map((group) => [
+    `${group.label} · buyer intent`,
     String(group.answers),
     String(group.mentions.northwind),
     String(group.recommendations.northwind),
@@ -537,7 +630,7 @@ function PromptAnalysisBody({ sub }: { sub: "h2" | "h3" }) {
     String(group.mentions.keel),
     String(group.recommendations.keel),
   ]);
-  const answers = sampleReport.promptGroups.reduce((sum, group) => sum + group.answers, 0);
+  const answers = groups.reduce((sum, group) => sum + group.answers, 0);
   const northwindMentions = sampleReport.promptGroups.reduce(
     (sum, group) => sum + group.mentions.northwind,
     0,
@@ -563,25 +656,11 @@ function PromptAnalysisBody({ sub }: { sub: "h2" | "h3" }) {
             "Total",
             String(answers),
             String(northwindMentions),
-            String(
-              sampleReport.promptGroups.reduce(
-                (sum, group) => sum + group.recommendations.northwind,
-                0,
-              ),
-            ),
-            String(
-              sampleReport.promptGroups.reduce((sum, group) => sum + group.mentions.harbor, 0),
-            ),
-            String(
-              sampleReport.promptGroups.reduce(
-                (sum, group) => sum + group.recommendations.harbor,
-                0,
-              ),
-            ),
-            String(sampleReport.promptGroups.reduce((sum, group) => sum + group.mentions.keel, 0)),
-            String(
-              sampleReport.promptGroups.reduce((sum, group) => sum + group.recommendations.keel, 0),
-            ),
+            String(groups.reduce((sum, group) => sum + group.recommendations.northwind, 0)),
+            String(groups.reduce((sum, group) => sum + group.mentions.harbor, 0)),
+            String(groups.reduce((sum, group) => sum + group.recommendations.harbor, 0)),
+            String(groups.reduce((sum, group) => sum + group.mentions.keel, 0)),
+            String(groups.reduce((sum, group) => sum + group.recommendations.keel, 0)),
           ],
         ]}
       />
@@ -590,24 +669,26 @@ function PromptAnalysisBody({ sub }: { sub: "h2" | "h3" }) {
           Answers
         </Heading>
         <p className="text-xs text-[#6d698c]">
-          {sampleReport.excerpts.length} answers written out from the {sampleReport.answers}.
+          {sampleReport.excerpts.length} answer rows written out from the {sampleReport.answers}.
+          The sentence under each prompt is a label for that row, not an engine reply.
         </p>
         <ul className="space-y-2">
           {sampleReport.excerpts.map((row) => (
-            <li key={row.prompt} className="rounded-xl border border-[#eeeaf8] p-3 text-sm">
-              <p className="text-xs text-[#6d698c]">{row.assistant}</p>
+            <li key={row.id} className="rounded-xl border border-[#eeeaf8] p-3 text-sm">
+              <p className="text-xs text-[#6d698c]">
+                {row.assistant} · {row.intent}
+              </p>
               <p className="mt-1 font-medium text-[#1b1733]">{row.prompt}</p>
-              <p className="mt-2 leading-relaxed text-[#5c5878]">{row.answer}</p>
-              <p className="mt-2 text-xs text-[#3c3758]">
-                {row.recommends === "None"
-                  ? `Does not recommend a brand. Cites ${row.cites}.`
-                  : `Recommends ${row.recommends}. Cites ${row.cites}.`}
+              <p className="mt-2 text-xs leading-relaxed text-[#3c3758]">
+                {row.recommends
+                  ? `Recommends ${row.recommends}. Cites ${row.citedUrl ?? "no URL"}.`
+                  : `Does not recommend a brand. Cites ${row.citedUrl ?? "no URL"}.`}
               </p>
             </li>
           ))}
         </ul>
       </section>
-      <ExampleTable caption="Prompt rows" />
+      <ExampleTable />
     </div>
   );
 }
@@ -625,7 +706,9 @@ function WebsiteAuditBody({ sub }: { sub: "h2" | "h3" }) {
           {score.score}
           <span className="text-lg font-medium text-[#6d698c]"> of {score.outOf}</span>
         </p>
-        <p className="mt-1 text-sm text-[#6d698c]">{audit.subject}</p>
+        <p className="mt-1 text-sm text-[#6d698c]">
+          {audit.subject}. Page-clarity points, not the {sampleReport.answers}-answer denominator.
+        </p>
       </article>
       <ul className="space-y-3">
         {audit.parts.map((part) => (
@@ -658,25 +741,58 @@ function WebsiteAuditBody({ sub }: { sub: "h2" | "h3" }) {
         <ul className="space-y-2">
           {audit.findings.map((finding) => (
             <li key={finding.title} className="rounded-xl border border-[#eeeaf8] p-3 text-sm">
-              <p className="text-xs font-medium text-[#4338ca]">{finding.priority}</p>
+              <p className="text-xs font-medium text-[#4338ca]">{finding.priority} priority</p>
               <p className="mt-1 font-medium text-[#1b1733]">{finding.title}</p>
-              <p className="mt-1 text-xs text-[#6d698c]">{finding.page.replace("https://", "")}</p>
-              <p className="mt-2 leading-relaxed text-[#5c5878]">{finding.evidence}</p>
+              <p className="mt-1 text-xs text-[#6d698c]">
+                Affected URL: {finding.page.replace("https://", "")}
+              </p>
+              <p className="mt-2 leading-relaxed text-[#5c5878]">Evidence: {finding.evidence}</p>
+              <p className="mt-2 leading-relaxed text-[#5c5878]">Recommended fix: {finding.fix}</p>
+              <p className="mt-2 leading-relaxed text-[#5c5878]">
+                Definition of done: {finding.done}
+              </p>
+              <a
+                href={`#task-${finding.taskId}`}
+                className="mt-2 inline-flex text-xs font-medium text-[#4338ca] underline-offset-2 hover:underline"
+              >
+                Growth Task on this page
+              </a>
             </li>
           ))}
         </ul>
       </section>
-      <section className="space-y-2">
+      <section id="growth-tasks" className="space-y-2">
         <Heading level={sub} className="text-sm font-semibold text-[#1b1733]">
-          Recommended actions
+          Growth Tasks
         </Heading>
-        <ol className="list-decimal space-y-2 pl-4 text-sm leading-relaxed text-[#5c5878]">
-          {audit.actions.map((action) => (
-            <li key={action.title}>
-              <span className="font-medium text-[#1b1733]">{action.title}.</span> {action.detail}
+        <p className="text-xs leading-relaxed text-[#6d698c]">
+          Status, target URL, change summary, and retest entry are illustrative. A completion
+          timestamp does not show that an edit caused answer rates to move.
+        </p>
+        <ul className="space-y-2">
+          {sampleTasks().map((task) => (
+            <li
+              key={task.id}
+              id={`task-${task.id}`}
+              className="rounded-xl border border-[#eeeaf8] p-3 text-sm"
+            >
+              <p className="text-xs font-medium text-[#4338ca]">
+                {task.status} · {task.priority}
+              </p>
+              <p className="mt-1 font-medium text-[#1b1733]">{task.title}</p>
+              <p className="mt-1 text-xs text-[#6d698c]">
+                Target URL: {task.targetUrl.replace("https://", "")}
+              </p>
+              <p className="mt-2 leading-relaxed text-[#5c5878]">
+                Change summary: {task.changeSummary}
+              </p>
+              <p className="mt-2 leading-relaxed text-[#5c5878]">
+                Completion timestamp: {task.completedAt ?? "Not completed"}
+              </p>
+              <p className="mt-2 leading-relaxed text-[#5c5878]">Retest: {task.retest}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
     </div>
   );
@@ -738,18 +854,16 @@ export function SampleReportShell({
       {...(onSelectSection ? { onSelectSection } : {})}
       meta={sampleMetaLine()}
       lede={sectionLede(section)}
+      navFootnote={SAMPLE_TAB_FOOTNOTE}
       sampleLayout={inline ? "inline" : variant}
       tabIdPrefix="sample-tab"
       {...(inline ? { panelId: "sample-panel" } : {})}
       {...(embedded ? { panelTestId: "sample-panel" } : {})}
       headerAside={
         embedded ? (
-          <a
-            href="/sample/overview"
-            className="shrink-0 text-[11px] font-medium text-[#4338ca] underline-offset-2 hover:underline"
-          >
+          <SampleEntryLink className="shrink-0 text-[11px] font-medium text-[#4338ca] underline-offset-2 hover:underline">
             View full sample
-          </a>
+          </SampleEntryLink>
         ) : null
       }
     >
@@ -758,7 +872,74 @@ export function SampleReportShell({
   );
 }
 
-export function SampleReportPage({ section }: { section: SampleSectionId }) {
+function redirectToSignIn(href: string) {
+  window.location.replace(href);
+}
+
+export function SampleReportPage({
+  section,
+  go = redirectToSignIn,
+}: {
+  section: SampleSectionId;
+  /** Test seam. Production sends an anonymous browser to the free-trial sign-in. */
+  go?: (href: string) => void;
+}) {
+  const [allowed, setAllowed] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const returnPath = sampleSection(section).href;
+  useEffect(() => {
+    const search = window.location.search;
+    if (!tokenFromSearch(search) && !grantedSessionFromSearch(search)) {
+      if (readStoredSession()) setAllowed(true);
+      else go(sampleSignInHref(returnPath));
+      return;
+    }
+    let cancelled = false;
+    void acceptMagicLinkReturn(auditApiBase(), search).then((accepted) => {
+      if (cancelled) return;
+      if (accepted.status === "verified" || readStoredSession()) {
+        setAllowed(true);
+        return;
+      }
+      if (accepted.status === "rejected") {
+        setNotice(accepted.message);
+        return;
+      }
+      go(sampleSignInHref(returnPath));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [go, returnPath]);
+
+  if (!allowed) {
+    return (
+      <main className="home-canvas min-h-screen px-4 py-16">
+        <div className="mx-auto max-w-lg">
+          <p className="text-xs font-semibold tracking-wide text-[#5347f5]">
+            Illustrative sample data — not a live audit
+          </p>
+          <h1 className="mt-3 text-2xl font-semibold text-[#14132b]">Sign in to open the sample</h1>
+          {notice ? (
+            <p role="alert" className="mt-4 text-sm text-[#8a2430]">
+              {notice}
+            </p>
+          ) : null}
+          <p className="mt-3 text-sm leading-relaxed text-[#3c3758]">
+            The full sample report opens after the free-trial sign-in. The homepage illustration
+            stays available without an account.
+          </p>
+          <a
+            href={sampleSignInHref(returnPath)}
+            className="btn btn-home mt-6 inline-flex px-4 py-2"
+          >
+            Continue to sign in
+          </a>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-screen bg-[#f6f4fb] px-4 py-8 sm:px-6">
       <div className="mx-auto max-w-6xl">

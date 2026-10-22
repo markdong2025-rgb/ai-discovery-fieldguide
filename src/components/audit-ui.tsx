@@ -1,7 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { LOGIN_GOOGLE_PATH, LOGIN_PATH, normalizeLoginPath } from "@/lib/login-path";
 import { Star } from "lucide-react";
 import { useState } from "react";
-import type { Audit, Evidence, Priority, Status } from "@/lib/audit-types";
+import type { Audit, Evidence, FindingConfidence, Priority, Status } from "@/lib/audit-types";
 import { PreviewEnvBadge } from "@/components/preview-env-badge";
 import { ENGINES_THAT_RAN, GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 
@@ -17,6 +18,24 @@ export function StatusBadge({ s }: { s: Status }) {
       className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-mono text-[11px] font-medium ${STATUS[s].cls}`}
     >
       {STATUS[s].label}
+    </span>
+  );
+}
+
+const CONFIDENCE: Record<FindingConfidence, string> = {
+  Observed: "bg-verified-soft text-verified",
+  Inferred: "bg-hypothesis-soft text-hypothesis",
+  Hypothesis: "bg-unverified-soft text-unverified",
+};
+
+/** Live finding confidence. Not a score and not an accuracy rate. */
+export function ConfidenceBadge({ confidence }: { confidence: FindingConfidence }) {
+  return (
+    <span
+      data-testid="finding-confidence"
+      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 font-mono text-[11px] font-medium ${CONFIDENCE[confidence]}`}
+    >
+      {confidence}
     </span>
   );
 }
@@ -136,8 +155,11 @@ const NAV = [
 ] as const;
 
 export function Header() {
-  const path = useRouterState({ select: (s) => s.location.pathname });
+  const path = normalizeLoginPath(useRouterState({ select: (s) => s.location.pathname }));
   const [open, setOpen] = useState(false);
+  if (path === "/" || path === LOGIN_PATH || path === LOGIN_GOOGLE_PATH || path === "/start") {
+    return null;
+  }
   return (
     <header className="sticky top-0 z-20 border-b border-[#e6e3f5]/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -175,7 +197,14 @@ export function Header() {
             );
           })}
           <a
-            href="/#check"
+            href="/login"
+            className="rounded-md px-2.5 py-1.5 text-sm text-[#5c5878] hover:text-[#1b1733]"
+            onClick={() => setOpen(false)}
+          >
+            Log in
+          </a>
+          <a
+            href="/login"
             className="btn btn-home ml-1 px-3.5 py-1.5 text-sm"
             onClick={() => setOpen(false)}
           >

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountPlans } from "@/components/account-plans";
-import { AppShell } from "@/components/app-shell";
+import { GrowthDiscovery } from "@/components/growth-discovery";
+import { GrowthGate } from "@/components/growth-gate";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
 
@@ -16,8 +17,10 @@ export const Route = createFileRoute("/account")({
 
 function AccountPage() {
   return (
-    <AppShell currentPath="/account">
-      <AccountPlans />
-    </AppShell>
+    <GrowthGate
+      currentPath="/account"
+      sample={<AccountPlans />}
+      live={(token) => <GrowthDiscovery token={token} />}
+    />
   );
 }

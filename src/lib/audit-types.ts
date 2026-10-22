@@ -77,6 +77,51 @@ export interface Evidence {
   snippet?: string;
 }
 
+/** Finding confidence. These three words are the stable labels. Not an accuracy rate. */
+export const FINDING_CONFIDENCE_LABELS = ["Observed", "Inferred", "Hypothesis"] as const;
+export type FindingConfidence = (typeof FINDING_CONFIDENCE_LABELS)[number];
+
+/** Engines a live audit may name. Any other engine name is not stored on a finding. */
+export const LIVE_ENGINE_NAMES = ["Grok", "Gemini", "Perplexity"] as const;
+export type LiveEngineName = (typeof LIVE_ENGINE_NAMES)[number];
+
+export type FindingEvidenceKind = "url" | "excerpt" | "engine_reply";
+
+/**
+ * A pointer at something the audit payload already stored.
+ * URLs, excerpts, and engine reply ids are copied. They are never written here.
+ */
+export interface FindingEvidenceRef {
+  /** Stable for the same stored pointer. Not a random id. */
+  id: string;
+  kind: FindingEvidenceKind;
+  url?: string;
+  excerpt?: string;
+  engineReplyId?: string;
+  engine?: LiveEngineName;
+}
+
+/**
+ * Stable finding shape for the free-audit and report UI.
+ * The same stored finding produces the same id, title, summary, category,
+ * confidence, and evidence refs on every render.
+ */
+export interface ReportFinding {
+  id: string;
+  title: string;
+  /** Service judgment when one was stored. Empty when the payload had none. */
+  summary: string;
+  /** Service category when one was stored. Empty when the payload had none. */
+  category: string;
+  confidence: FindingConfidence;
+  evidence: FindingEvidenceRef[];
+  /**
+   * Sample or demo fiction. Confidence is not a live claim, and evidence is
+   * empty so a fictional quote is not cited as a stored audit payload.
+   */
+  illustrative: boolean;
+}
+
 export interface PageResult {
   url: string;
   kind: string;
@@ -116,6 +161,12 @@ export interface ServiceFinding {
   judgment?: string;
   /** Present when the API sent a quote, including when it sent no source URL. */
   quote?: string;
+  /** Raw service `label`, such as observed, inferred, hypothesis, not_found, or unknown. */
+  serviceLabel?: string;
+  /** Engine reply id copied from the payload. Omitted when the payload had none. */
+  engineReplyId?: string;
+  /** Live engine named on that reply. Only Grok, Gemini, or Perplexity. */
+  engine?: LiveEngineName;
   evidence: Evidence[];
   /** Action-pack priority for an action that cites this finding. Omitted when none does. */
   priority?: Priority;
@@ -150,8 +201,11 @@ export interface Audit {
   slug?: string;
   /** Service note. Passed through for EXECUTED, FAILED, and NOT_EXECUTED. */
   aiNote?: string;
-  /** `banner.website_analysis` from the API. Live audits default to EXECUTED. */
-  websiteAnalysis?: "EXECUTED" | "NOT_EXECUTED";
+  /**
+   * Uppercased `banner.website_analysis`. EXECUTED only when the service
+   * sent that token. Missing stays NOT_EXECUTED. FAILED stays FAILED.
+   */
+  websiteAnalysis?: string;
   /** Free vs one-time unlock. Absent on the fictional demo. */
   reportAccess?: ReportAccess;
   /** Findings from the API, with source URL, quote, judgment, and severity. */

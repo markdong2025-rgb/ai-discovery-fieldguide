@@ -34,14 +34,23 @@ function ReportNavLinks({
   );
 }
 
-export function AppShell({ currentPath, children }: { currentPath: string; children: ReactNode }) {
+export function AppShell({
+  currentPath,
+  live = false,
+  children,
+}: {
+  currentPath: string;
+  /** Live Growth pages omit the sample stamp and the sample brand. */
+  live?: boolean;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div className="min-h-[70vh] bg-[#f6f5fb]">
       <div className="mx-auto flex max-w-7xl flex-col md:flex-row">
         <aside className="hidden w-64 shrink-0 border-[#e7e4f4] bg-white px-3 py-4 md:block md:min-h-[70vh] md:border-r">
           <p className="px-3 pb-3 text-[11px] font-medium tracking-wide text-[#4338ca]">
-            {PREVIEW_STAMP}
+            {live ? "Live" : PREVIEW_STAMP}
           </p>
           <nav aria-label="Report sections">
             <ReportNavLinks currentPath={currentPath} />
@@ -66,16 +75,22 @@ export function AppShell({ currentPath, children }: { currentPath: string; child
                 id="brand-project"
                 className="field mt-1 max-w-xs"
                 disabled
-                defaultValue="northwind"
+                defaultValue={live ? "live" : "northwind"}
                 aria-describedby="brand-project-note"
               >
-                <option value="northwind">Sample brand · Northwind</option>
+                {live ? (
+                  <option value="live">Growth project</option>
+                ) : (
+                  <option value="northwind">Sample brand · Northwind</option>
+                )}
               </select>
             </div>
             <p className="text-xs text-[#6d698c]">Date range unavailable</p>
           </div>
           <p id="brand-project-note" className="px-4 pt-3 text-xs text-[#6d698c]">
-            No BrandProject records are loaded. This control does not sign you in.
+            {live
+              ? "Sample brand Northwind is not shown on a Live page. This control does not sign you in."
+              : "No BrandProject records are loaded. This control does not sign you in."}
           </p>
           {open ? (
             <nav

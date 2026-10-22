@@ -34,7 +34,7 @@ export const PRICING_TIERS = [
     button: "Run the audit",
     features: [
       "Full findings",
-      "Fix pack and acceptance checks",
+      "Full findings · suggested fixes · acceptance criteria",
       "One-time unlock, not a monthly plan",
     ],
   },
@@ -47,6 +47,7 @@ export const PRICING_TIERS = [
     label: GROWTH_STAMP,
     button: "Coming",
     features: [
+      "Scheduled mention sampling",
       "Monitoring not live yet",
       "Not a one-shot Grok, Gemini, and Perplexity check",
       "Checkout stays disabled",

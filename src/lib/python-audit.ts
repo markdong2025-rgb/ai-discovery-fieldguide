@@ -10,6 +10,7 @@ import type {
   Evidence,
   Field,
   Finding,
+  LiveEngineName,
   PageResult,
   Priority,
   ServiceFinding,
@@ -23,13 +24,17 @@ import {
   type CheckoutStartSource,
   type UpgradeIdentity,
 } from "./funnel";
+import { parseLiveEngine } from "./findings-schema";
+import { readReportAccessToken, type StoredAccessToken } from "./access-token";
 import { FREE_EVIDENCE_MAX, readCheckoutOffer, readReportAccess } from "./report-access";
+import { isSpendBreakerPayload, SPEND_BREAKER_EN } from "./spend-breaker";
 
 export type UpgradeOffer = CheckoutOffer;
 
 export type AuditServiceResult =
-  | { ok: true; audit: Audit }
-  | { ok: false; code: "free_exhausted"; message: string; upgrade: UpgradeOffer };
+  | { ok: true; audit: Audit; accessToken?: StoredAccessToken }
+  | { ok: false; code: "free_exhausted"; message: string; upgrade: UpgradeOffer }
+  | { ok: false; code: "spend_breaker"; message: string };
 
 type DraftSeeds = NonNullable<Audit["draftSeeds"]>;
 
@@ -188,6 +193,9 @@ interface RawFinding {
   judgment?: string;
   severity_level?: string;
   alwaysFree?: boolean;
+  /** Copied only when the payload stored a reply id and did not name a non-live engine. */
+  engineReplyId?: string;
+  engine?: LiveEngineName;
 }
 
 function rawFindings(v: unknown): RawFinding[] {
@@ -212,6 +220,13 @@ function rawFindings(v: unknown): RawFinding[] {
     if (quote) item.quote = quote;
     if (judgment) item.judgment = judgment;
     if (severity) item.severity_level = severity;
+    const replyId = str(f["engine_reply_id"]) ?? str(f["reply_id"]) ?? str(f["model_reply_id"]);
+    const engineName = str(f["engine"]);
+    const engine = parseLiveEngine(engineName);
+    if (replyId && !(engineName && !engine)) {
+      item.engineReplyId = replyId;
+      if (engine) item.engine = engine;
+    }
     const severityKey = severity?.toLowerCase() ?? "";
     if (
       f["blocking"] === true ||
@@ -361,6 +376,9 @@ function mapServiceFindings(
     if (f.severity_level) item.severity = f.severity_level;
     if (f.judgment) item.judgment = f.judgment;
     if (quote) item.quote = quote;
+    if (f.label) item.serviceLabel = f.label;
+    if (f.engineReplyId) item.engineReplyId = f.engineReplyId;
+    if (f.engine) item.engine = f.engine;
     if (f.alwaysFree) item.alwaysFree = true;
     if (f.id) {
       const priority = cited.get(f.id);
@@ -854,8 +872,8 @@ export function adaptPythonAudit(
         }
       : scan;
   audit.reportAccess = access;
-  audit.websiteAnalysis =
-    str(banner["website_analysis"])?.toUpperCase() === "NOT_EXECUTED" ? "NOT_EXECUTED" : "EXECUTED";
+  const website = str(banner["website_analysis"])?.toUpperCase();
+  audit.websiteAnalysis = website === "EXECUTED" ? "EXECUTED" : website || "NOT_EXECUTED";
   return audit;
 }
 
@@ -876,11 +894,15 @@ function toFreeFinding(finding: ServiceFinding): ServiceFinding {
   if (finding.category) item.category = finding.category;
   if (finding.severity) item.severity = finding.severity;
   if (quote) item.quote = quote;
+  if (finding.serviceLabel) item.serviceLabel = finding.serviceLabel;
+  if (finding.engineReplyId) item.engineReplyId = finding.engineReplyId;
+  if (finding.engine) item.engine = finding.engine;
   if (finding.alwaysFree) item.alwaysFree = true;
   return item;
 }
 
 export function auditHttpError(status: number, body: unknown): string {
+  if (isSpendBreakerPayload(status, body)) return SPEND_BREAKER_EN;
   if (isRecord(body)) {
     const error = str(body["error"]);
     const hint = str(body["hint"]);
@@ -909,6 +931,9 @@ export function interpretAuditHttp(
   request: AuditInput,
   now?: string,
 ): AuditServiceResult {
+  if (isSpendBreakerPayload(status, body)) {
+    return { ok: false, code: "spend_breaker", message: SPEND_BREAKER_EN };
+  }
   if (status === 402 && isRecord(body) && body["error"] === "free_exhausted") {
     const upgradeRaw = isRecord(body["upgrade"]) ? body["upgrade"] : {};
     const checkoutRaw = isRecord(body["checkout"]) ? body["checkout"] : {};
@@ -929,9 +954,12 @@ export function interpretAuditHttp(
     };
   }
   if (status !== 200) throw new Error(auditHttpError(status, body));
+  const issuedAt = now ? Date.parse(now) : Date.now();
+  const accessToken = readReportAccessToken(body, Number.isNaN(issuedAt) ? Date.now() : issuedAt);
   return {
     ok: true,
     audit: now ? adaptPythonAudit(body, request, now) : adaptPythonAudit(body, request),
+    ...(accessToken ? { accessToken } : {}),
   };
 }
 
