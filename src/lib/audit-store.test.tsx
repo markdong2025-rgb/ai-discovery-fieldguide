@@ -155,6 +155,31 @@ describe("useAudit restore", () => {
     expect(sessionStorage.getItem("aiva:audit")).not.toContain(ACCOUNT_TOKEN);
   });
 
+  it("opens the free slice with a magic-link session token in a new tab, never on entitlement", async () => {
+    const SESSION_TOKEN = "tok_session_0123456789abcdef";
+    saveAccessToken({
+      token: SESSION_TOKEN,
+      purpose: "session",
+      expiresAt: "2026-10-24T00:00:00.000Z",
+    });
+    window.history.replaceState({}, "", "/results?slug=rpt_restore");
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes("/api/report/") ? Response.json(slice(false)) : routeFetch(input),
+    );
+    vi.stubGlobal("fetch", fetchImpl);
+    const { result } = renderHook(() => useAudit({ restore: true }));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.error).toBeNull();
+    expect(result.current.audit?.reportAccess?.tier).toBe("free");
+    const report = fetchImpl.mock.calls.find((call) => String(call[0]).includes("/api/report/"));
+    expect(String(report?.[0])).toContain(`access=${SESSION_TOKEN}`);
+    const entitlement = fetchImpl.mock.calls.find((call) =>
+      String(call[0]).includes("/api/entitlement"),
+    );
+    expect(entitlement).toBeUndefined();
+    expect(accessTokenForSlug("rpt_restore")).toBeUndefined();
+  });
+
   it("exchanges a checkout session without sending the page email", async () => {
     window.history.replaceState(
       {},
@@ -267,7 +292,7 @@ describe("useAudit restore", () => {
   });
 
   it("stores the audit token from the homepage result and not inside the exported audit", () => {
-    const source = readFileSync(join(process.cwd(), "src/routes/index.tsx"), "utf8");
+    const source = readFileSync(join(process.cwd(), "src/routes/welcome.tsx"), "utf8");
     expect(source).toMatch(/saveAccessToken\(result\.accessToken\)/);
     expect(readFileSync(join(process.cwd(), "src/routes/__root.tsx"), "utf8")).toMatch(
       /exchangeCheckoutSession/,

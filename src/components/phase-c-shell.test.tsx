@@ -41,14 +41,11 @@ describe("Phase C pricing assumptions", () => {
     ]);
     expect(screen.getByRole("heading", { name: "AI Visibility Growth" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /^Growth$/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Run a free audit" })).toHaveAttribute(
-      "href",
-      "/#check",
-    );
-    expect(screen.getByRole("link", { name: "Run the audit" })).toHaveAttribute("href", "/#check");
+    expect(screen.getByRole("link", { name: "Run a free audit" })).toHaveAttribute("href", "/start");
+    expect(screen.getByRole("link", { name: "Run the audit" })).toHaveAttribute("href", "/start");
     expect(screen.getByRole("link", { name: "Run My Free Audit" })).toHaveAttribute(
       "href",
-      "/#check",
+      "/start",
     );
     expect(screen.getByRole("button", { name: "Coming" })).toBeDisabled();
     expect(page.querySelector('a[href*="checkout.stripe.com"]')).toBeNull();

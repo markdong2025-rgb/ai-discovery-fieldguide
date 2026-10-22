@@ -77,6 +77,18 @@ export function accessTokenForSlug(slug?: string, now = Date.now()): string | un
   return selectAccessToken(readAccessFile(now), slug, now);
 }
 
+/**
+ * Read-only fallback for GET /api/report/{slug}. gomin (PR #24 d296b3c) opens the
+ * owner's free slice for a presented `session` token. Never used for entitlement,
+ * export, or checkout, which still refuse a session token.
+ */
+export function sessionReadToken(now = Date.now()): string | undefined {
+  const account = readAccessFile(now).account;
+  if (!account || account.purpose !== "session" || !accessStillValid(account, now))
+    return undefined;
+  return account.token;
+}
+
 /** Test hook. Checkout exchanges are remembered for the page so two callers share one GET. */
 export function resetCheckoutExchanges() {
   checkoutExchanges.clear();
@@ -171,9 +183,10 @@ export function useAudit(options?: { restore?: boolean }) {
         token = accessTokenForSlug(slug);
       }
 
+      const readToken = token ?? (ignoreEmail ? undefined : sessionReadToken());
       const sameReport = !!cached && !!slug && cached.slug === slug && !lookup.sessionId;
       const cachedFree = cached?.reportAccess?.tier === "free";
-      const canRead = !!slug && (!!token || (!ignoreEmail && !!email));
+      const canRead = !!slug && (!!readToken || (!ignoreEmail && !!email));
       const needFetch = canRead && (!sameReport || !!lookup.sessionId || (!!token && cachedFree));
       if (!restore || !needFetch || !slug) {
         if (ignoreEmail && !slug) {
@@ -218,7 +231,7 @@ export function useAudit(options?: { restore?: boolean }) {
         const audit = await fetchReportSlice(auditApiBase(), {
           slug,
           ...(email ? { email } : {}),
-          ...(token ? { accessToken: token } : {}),
+          ...(token ? { accessToken: token } : readToken ? { accessToken: readToken } : {}),
         });
         if (cancelled) return;
         saveAudit(audit);

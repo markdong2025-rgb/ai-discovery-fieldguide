@@ -156,6 +156,7 @@ const NAV = [
 export function Header() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  if (path === "/") return null;
   return (
     <header className="sticky top-0 z-20 border-b border-[#e6e3f5]/80 bg-white/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -193,7 +194,14 @@ export function Header() {
             );
           })}
           <a
-            href="/#check"
+            href="/start"
+            className="rounded-md px-2.5 py-1.5 text-sm text-[#5c5878] hover:text-[#1b1733]"
+            onClick={() => setOpen(false)}
+          >
+            Log in
+          </a>
+          <a
+            href="/start"
             className="btn btn-home ml-1 px-3.5 py-1.5 text-sm"
             onClick={() => setOpen(false)}
           >

@@ -147,13 +147,18 @@ export function accessStillValid(access: StoredAccessToken, now = Date.now()): b
   return expires > now;
 }
 
-/** Account token wins. A report token is kept to its slug when both sides name one. */
+/** Account token wins. A magic-link session token does not. A report token stays on its slug. */
 export function selectAccessToken(
   file: AccessFile,
   slug?: string,
   now = Date.now(),
 ): string | undefined {
-  if (file.account && accessStillValid(file.account, now)) return file.account.token;
+  // A magic-link `session` token opens /api/account/runs and POST /api/audit only.
+  // gomin `_access_grant` refuses a presented `session` token on report,
+  // entitlement, and checkout routes (401), so it is never chosen here.
+  if (file.account && file.account.purpose !== "session" && accessStillValid(file.account, now)) {
+    return file.account.token;
+  }
   const report = file.report;
   if (!report || !accessStillValid(report, now)) return undefined;
   if (report.slug && slug && report.slug !== slug) return undefined;

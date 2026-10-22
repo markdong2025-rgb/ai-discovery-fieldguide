@@ -21,7 +21,7 @@ describe("pillar pages", () => {
         "href",
         "/pricing",
       );
-      expect(screen.getByRole("link", { name: "Run an audit" })).toHaveAttribute("href", "/#check");
+      expect(screen.getByRole("link", { name: "Run an audit" })).toHaveAttribute("href", "/start");
       const homeLinks = screen.getAllByRole("link", { name: "Home" });
       expect(homeLinks.length).toBeGreaterThan(0);
       for (const link of homeLinks) expect(link).toHaveAttribute("href", "/");
