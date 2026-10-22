@@ -81,8 +81,8 @@ Findora AI is an AI search visibility audit for brands. It reads the public page
 
 ## FAQ
 
-Q: What is Findora AI?
-A: Findora AI (findorai.com) is an AI search visibility audit. It reads the public pages at a URL you submit, checks whether they clearly state what you sell, who it is for, and what it costs, and asks Grok (xAI), Gemini, and Perplexity what they know about your brand. You get findings with evidence and fixes you can check.
+Q: Is there a free trial?
+A: Yes. Your free trial is one audit with the top 3 findings. No credit card. It is not a trial of the Growth subscription. AI Visibility Growth ($69.99/mo) is coming, monitoring is not live yet, and its checkout is disabled.
 
 Q: Which AI models does Findora AI test?
 A: Grok (xAI), Gemini, and Perplexity. Each audit asks those engines about your brand: what they know, which category they would place you in, and whether they would mention you.
@@ -96,8 +96,8 @@ A: It unlocks the full report: findings, suggested fixes, and acceptance criteri
 Q: Is Findora AI ongoing AI monitoring?
 A: The audit shows where and how your brand appears in answers from Grok, Gemini, and Perplexity. AI Visibility Growth ($69.99/mo) is the scheduled plan. That plan is not live yet and its checkout stays off. The free trial is not a Growth trial.
 
-Q: Does Findora AI give a visibility score or ranking?
-A: No. It does not compute a visibility score or a rank. Findings are labeled Observed, Inferred, or Hypothesis. Replies from Grok, Gemini, and Perplexity are shown as returned.
+Q: How do I log back in to see my reports?
+A: Log in and Start free trial open the same sign-in page. Enter the email on your account and use the sign-in link we send. An email in the address bar is not a login. Your reports stay on that account after you sign in.
 
 # Pricing
 
@@ -341,6 +341,12 @@ A: No. It does not compute a visibility score or a rank. Findings are labeled Ob
 
 Q: Is the sample report real data?
 A: No. The sample report uses fictional brands and illustrative numbers to show the layout. It is not a live result.
+
+Q: Is there a free trial?
+A: Yes. Your free trial is one audit with the top 3 findings. No credit card. It is not a trial of the Growth subscription. AI Visibility Growth ($69.99/mo) is coming, monitoring is not live yet, and its checkout is disabled.
+
+Q: How do I log back in to see my reports?
+A: Log in and Start free trial open the same sign-in page. Enter the email on your account and use the sign-in link we send. An email in the address bar is not a login. Your reports stay on that account after you sign in.
 
 # About Findora AI
 

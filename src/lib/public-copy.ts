@@ -184,6 +184,18 @@ export const FAQ: readonly FaqItem[] = [
     answer:
       "No. The sample report uses fictional brands and illustrative numbers to show the layout. It is not a live result.",
   },
+  {
+    id: "q13",
+    question: "Is there a free trial?",
+    answer:
+      "Yes. Your free trial is one audit with the top 3 findings. No credit card. It is not a trial of the Growth subscription. AI Visibility Growth ($69.99/mo) is coming, monitoring is not live yet, and its checkout is disabled.",
+  },
+  {
+    id: "q14",
+    question: "How do I log back in to see my reports?",
+    answer:
+      "Log in and Start free trial open the same sign-in page. Enter the email on your account and use the sign-in link we send. An email in the address bar is not a login. Your reports stay on that account after you sign in.",
+  },
 ];
 
 export function faqByIds(ids: readonly string[]): FaqItem[] {
@@ -194,7 +206,7 @@ export function faqByIds(ids: readonly string[]): FaqItem[] {
   });
 }
 
-export const HOME_FAQ = faqByIds(["q1", "q2", "q4", "q6", "q7", "q11"]);
+export const HOME_FAQ = faqByIds(["q13", "q2", "q4", "q6", "q7", "q14"]);
 export const PRICING_FAQ = faqByIds(["q4", "q5", "q6", "q8"]);
 
 export const FAQ_LEAD =

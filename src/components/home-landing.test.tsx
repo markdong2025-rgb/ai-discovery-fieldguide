@@ -30,7 +30,9 @@ describe("home visual CTAs", () => {
       expect(link).toHaveAttribute("href", "/login?next=%2Fsample%2Foverview");
     }
     expect(screen.queryByRole("link", { name: "Check sample" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+    const logins = screen.getAllByRole("link", { name: "Log in" });
+    expect(logins.length).toBeGreaterThan(0);
+    for (const link of logins) expect(link).toHaveAttribute("href", "/login");
     expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/login");
     const text = document.body.textContent ?? "";
     const heroText = hero.textContent ?? "";
@@ -123,7 +125,7 @@ describe("home visual honesty", () => {
     expect(text).toMatch(/not live yet/);
     expect(text).toMatch(/checkout stays off/i);
     expect(text).toMatch(/Coming/);
-    expect(screen.getByRole("button", { name: "Coming" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Coming soon" })).toBeDisabled();
     expect(screen.queryByRole("link", { name: "Blog" })).not.toBeInTheDocument();
     expect(document.querySelector('a[href*="checkout.stripe.com"]')).toBeNull();
     expect(document.querySelector('a[href*="/upgrade"]')).toBeNull();
@@ -250,18 +252,128 @@ describe("home visual honesty", () => {
       "href",
       "/login?next=%2Fsample%2Foverview",
     );
-    expect(screen.getByRole("link", { name: "Sample report" })).toHaveAttribute(
-      "href",
-      "/login?next=%2Fsample%2Foverview",
-    );
+    expect(screen.queryByRole("link", { name: "Sample report" })).not.toBeInTheDocument();
     const source = readFileSync(join(process.cwd(), "src/routes/index.tsx"), "utf8");
     expect(source).toMatch(/MarketingHome/);
     expect(source).not.toMatch(/LiveFreeAuditFlow/);
     expect(source).not.toMatch(/Watch demo/);
     const homeSource = readFileSync(join(process.cwd(), "src/components/home-landing.tsx"), "utf8");
     expect(homeSource.match(/CHECKS WITH/g) ?? []).toHaveLength(0);
-    expect(homeSource.match(/One-time model checks\. Not a customer list\./g) ?? []).toHaveLength(0);
+    expect(homeSource.match(/One-time model checks\. Not a customer list\./g) ?? []).toHaveLength(
+      0,
+    );
     expect(homeSource).not.toMatch(/EngineStrip/);
     expect(homeSource).toMatch(/Grok, Gemini, and Perplexity/);
+    expect(homeSource).not.toMatch(/findoraai/i);
+    expect(homeSource).not.toMatch(/Fix verification/);
+    expect(homeSource).not.toMatch(/SaaSify|Nimble|PixelForge|Astrolytics|CloudWave|BrightApps/);
+  });
+});
+
+describe("home fourth screen and footer", () => {
+  it("shows the approved pricing, FAQ, and footer without a fake trust strip", () => {
+    render(<MarketingHome />);
+    const pricing = document.querySelector("[data-home-pricing]");
+    expect(pricing).not.toBeNull();
+    const pricingText = pricing?.textContent ?? "";
+    expect(within(pricing as HTMLElement).getByText("PRICING")).toBeInTheDocument();
+    expect(
+      within(pricing as HTMLElement).getByRole("heading", {
+        level: 2,
+        name: "Simple, transparent pricing",
+      }),
+    ).toBeInTheDocument();
+    expect(pricingText).toMatch(/Choose the plan that fits your needs\. Upgrade anytime\./);
+    expect(pricingText).not.toMatch(/Free is one Top-3 audit\. Fix Pack is \$29\.99/);
+    expect(pricingText).toMatch(/Free trial is one audit, not a Growth subscription trial\./);
+    expect(pricingText).toMatch(/Free trial/);
+    expect(pricingText).toMatch(/Fix Pack/);
+    expect(pricingText).toMatch(/AI Visibility Growth/);
+    expect(pricingText).toMatch(/\$0/);
+    expect(pricingText).toMatch(/\$29\.99/);
+    expect(pricingText).toMatch(/one-time/);
+    expect(pricingText).toMatch(/\$69\.99/);
+    expect(pricingText).toMatch(/\/mo/);
+    expect(pricingText).toMatch(/Most popular/);
+    expect(pricingText).toMatch(/does not re-crawl or retest/);
+    expect(pricingText).toMatch(/Nothing is written to your site/);
+    expect(pricingText).not.toMatch(/Fix verification/);
+    expect(
+      within(pricing as HTMLElement).getByRole("link", { name: "Start free trial" }),
+    ).toHaveAttribute("href", "/login");
+    expect(
+      within(pricing as HTMLElement).getByRole("link", { name: "Unlock after audit" }),
+    ).toHaveAttribute("href", "/pricing#fix-pack");
+    expect(
+      within(pricing as HTMLElement).queryByRole("link", { name: /Coming|Growth checkout/i }),
+    ).toBeNull();
+    const coming = within(pricing as HTMLElement).getByRole("button", { name: "Coming soon" });
+    expect(coming).toBeDisabled();
+    expect(coming.tagName).toBe("BUTTON");
+
+    const faq = document.querySelector("[data-home-faq]");
+    expect(faq).not.toBeNull();
+    const faqText = faq?.textContent ?? "";
+    expect(
+      within(faq as HTMLElement).getByRole("heading", { level: 2, name: "Got questions?" }),
+    ).toBeInTheDocument();
+    expect(faqText).toMatch(/Here are some common questions about Findora AI\./);
+    expect(within(faq as HTMLElement).getByRole("link", { name: "Contact us" })).toHaveAttribute(
+      "href",
+      "mailto:contact@findorai.com",
+    );
+    expect(faqText).toMatch(/See what AI finds on your site/);
+    expect(
+      within(faq as HTMLElement).getByRole("link", { name: "Start free trial" }),
+    ).toHaveAttribute("href", "/login");
+    for (const question of [
+      "Is there a free trial?",
+      "Which AI models does Findora AI test?",
+      "How much does Findora AI cost?",
+      "What does the $29.99 Fix Pack include?",
+      "Is Findora AI ongoing AI monitoring?",
+      "How do I log back in to see my reports?",
+    ]) {
+      expect(faqText).toContain(question);
+    }
+    expect(faqText).toMatch(/Grok \(xAI\), Gemini, and Perplexity/);
+    expect(faqText).toMatch(/does not re-crawl or retest/);
+    expect(faqText).toMatch(/not live yet/);
+    expect(faqText).toMatch(/An email in the address bar is not a login/);
+    expect(faqText).not.toMatch(/ChatGPT|Claude/);
+    expect(faq?.querySelectorAll("details")).toHaveLength(6);
+    expect(faq?.querySelector("details")?.hasAttribute("open")).toBe(true);
+
+    const footer = document.querySelector("[data-home-footer]");
+    expect(footer).not.toBeNull();
+    const footerNav = within(footer as HTMLElement);
+    expect(footerNav.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
+    expect(footerNav.getByRole("link", { name: "How it works" })).toHaveAttribute(
+      "href",
+      "/how-it-works",
+    );
+    expect(footerNav.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing");
+    expect(footerNav.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+    expect(footerNav.getByRole("link", { name: "contact@findorai.com" })).toHaveAttribute(
+      "href",
+      "mailto:contact@findorai.com",
+    );
+    expect(footerNav.queryByRole("link", { name: "Blog" })).not.toBeInTheDocument();
+    expect(
+      footer?.querySelector(
+        'a[href*="twitter.com"], a[href*="x.com"], a[href*="linkedin.com"], a[href*="youtube.com"], a[href*="instagram.com"]',
+      ),
+    ).toBeNull();
+    const footerText = footer?.textContent ?? "";
+    expect(footerText).toMatch(/findorai\.com/);
+    expect(footerText).toMatch(/© 2026 Findora AI/);
+    expect(footerText).not.toMatch(/findoraai/i);
+
+    const page = document.body.textContent ?? "";
+    expect(page).not.toMatch(/trusted by/i);
+    expect(page).not.toMatch(FAKE_LOGOS);
+    expect(page).not.toMatch(/findoraai/i);
+    expect(page).not.toMatch(/Fix verification/);
+    expect(page).not.toMatch(/CHECKS WITH/);
   });
 });

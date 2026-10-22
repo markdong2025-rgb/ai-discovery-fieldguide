@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { FAQ } from "./public-copy";
 import {
   BRAND_NAME,
   HOME_FAQ,
@@ -50,7 +51,14 @@ describe("on-page seo copy", () => {
     expect(blob).toMatch(/\$0/);
     expect(blob).toMatch(/\$29\.99/);
     expect(blob).toMatch(/not live yet/);
-    expect(blob).toMatch(/does not compute a visibility score/);
+    expect(blob).toMatch(/Is there a free trial/);
+    expect(blob).toMatch(/How do I log back in to see my reports/);
+    expect(blob).toMatch(/not a trial of the Growth subscription/);
+    expect(blob).toMatch(/does not re-crawl or retest/);
+    expect(blob).not.toMatch(/Fix verification/);
+    expect(FAQ.find((item) => item.id === "q11")?.answer).toMatch(
+      /does not compute a visibility score/,
+    );
     expect(blob).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(blob).not.toMatch(/@Lovable/);
     expect(blob).not.toMatch(/Cited by ChatGPT/i);

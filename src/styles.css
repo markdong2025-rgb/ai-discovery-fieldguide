@@ -289,6 +289,13 @@
   }
 }
 
+summary.faq-summary::-webkit-details-marker {
+  display: none;
+}
+summary.faq-summary {
+  list-style: none;
+}
+
 @utility eyebrow {
   font-family: var(--font-mono);
   font-size: 0.7rem;

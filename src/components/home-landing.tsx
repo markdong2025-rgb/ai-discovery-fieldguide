@@ -3,6 +3,7 @@ import {
   BarChart3,
   Bell,
   Calendar,
+  Check,
   ChevronDown,
   ChevronRight,
   FileText,
@@ -27,9 +28,8 @@ import { FaqList } from "@/components/faq-list";
 import { PreviewEnvBadge } from "@/components/preview-env-badge";
 import { SampleEntryLink } from "@/components/sample-entry-link";
 import { HERO_BADGE, HERO_SELL_POINTS, HERO_SUBHEAD } from "@/lib/hero-sell";
-import { CONTACT_EMAIL, HOME_FAQ } from "@/lib/public-copy";
+import { APEX, CONTACT_EMAIL, HOME_FAQ } from "@/lib/public-copy";
 import { LOGIN_PATH } from "@/lib/login-path";
-import { sampleSignInHref } from "@/lib/sample-access";
 
 const START_HREF = LOGIN_PATH;
 
@@ -592,124 +592,147 @@ function VisibilitySample() {
   );
 }
 
+const SITE_HOST = APEX.replace(/^https:\/\//, "");
+
+const FREE_FEATURES = [
+  "1 free audit (Top-3 results)",
+  "Public-page summary",
+  "No credit card · not a Growth trial",
+] as const;
+
+const FIX_PACK_FEATURES = [
+  "Complete audit report",
+  "Suggested fixes you apply yourself",
+  "Self-check after you edit — Findora does not re-crawl or retest",
+  "Nothing is written to your site",
+] as const;
+
+const GROWTH_FEATURES = [
+  "Ongoing monitoring · Coming",
+  "Competitor tracking · Coming",
+  "Monthly summary report · Coming",
+] as const;
+
+function PlanFeature({ children }: { children: string }) {
+  return (
+    <li className="flex items-start gap-2.5 text-left">
+      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#6d4dff]" aria-hidden="true" />
+      <span>{children}</span>
+    </li>
+  );
+}
+
 function PricingCards() {
   return (
-    <div className="mt-8 grid items-stretch gap-4 lg:grid-cols-3">
+    <div className="mt-12 grid items-stretch gap-5 lg:grid-cols-3">
       <article
         aria-label="Free trial tier"
-        className="flex flex-col rounded-3xl border border-[#e7e4f4] bg-white p-6 text-left shadow-sm"
+        className="flex flex-col rounded-3xl border border-[#ece8f5] bg-white px-6 py-8 text-center shadow-[0_18px_40px_-32px_rgba(40,30,80,0.45)]"
       >
         <h3 className="text-lg font-semibold text-[#14132b]">Free trial</h3>
-        <p className="mt-3 text-4xl font-semibold text-[#14132b]">$0</p>
-        <ul className="mt-5 space-y-2 text-sm text-[#3c3758]">
-          <li>1 free Top-3 audit</li>
-          <li>Public-page summary</li>
-          <li>No credit card</li>
-          <li>Not a Growth trial</li>
+        <p className="mt-5 text-5xl font-bold tracking-tight text-[#14132b]">$0</p>
+        <p className="mt-2 text-sm text-[#6d698c]">One Top-3 free audit</p>
+        <ul className="mt-6 space-y-3 text-sm text-[#3c3758]">
+          {FREE_FEATURES.map((feature) => (
+            <PlanFeature key={feature}>{feature}</PlanFeature>
+          ))}
         </ul>
-        <a href={START_HREF} className="btn btn-outline mt-6">
-          Start free trial
-        </a>
+        <div className="mt-auto pt-8">
+          <a href={START_HREF} className="btn btn-outline w-full rounded-full py-2.5">
+            Start free trial
+          </a>
+        </div>
       </article>
       <article
         aria-label="Fix Pack tier"
-        className="relative flex flex-col rounded-3xl border-2 border-[#6d4dff] bg-white p-6 text-left shadow-[0_20px_50px_-30px_rgba(109,77,255,0.8)]"
+        className="relative z-10 flex flex-col rounded-3xl border-2 border-[#6d4dff] bg-white px-6 pb-8 pt-10 text-center shadow-[0_24px_50px_-28px_rgba(109,77,255,0.55)]"
       >
-        <p className="absolute -top-3 left-6 rounded-full bg-[#6d4dff] px-3 py-1 text-[11px] font-semibold text-white">
+        <p className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#6d4dff] px-3 py-1 text-[11px] font-semibold text-white">
           Most popular
         </p>
         <h3 className="text-lg font-semibold text-[#14132b]">Fix Pack</h3>
-        <p className="mt-3 text-4xl font-semibold text-[#14132b]">
-          $29.99 <span className="text-sm font-normal text-[#6d698c]">one-time</span>
+        <p className="mt-5 text-5xl font-bold tracking-tight text-[#14132b]">
+          $29.99 <span className="text-base font-medium text-[#8b87a6]">one-time</span>
         </p>
-        <ul className="mt-5 space-y-2 text-sm text-[#3c3758]">
-          <li>Full report unlock</li>
-          <li>Findings, suggested fixes, acceptance criteria</li>
-          <li>Does not edit your website</li>
-          <li>Checkout stays on the live report</li>
+        <p className="mt-2 text-sm text-[#6d698c]">Full findings, fixes, acceptance criteria</p>
+        <ul className="mt-6 space-y-3 text-sm text-[#3c3758]">
+          {FIX_PACK_FEATURES.map((feature) => (
+            <PlanFeature key={feature}>{feature}</PlanFeature>
+          ))}
         </ul>
-        <a href="/pricing#fix-pack" className="btn btn-home mt-6">
-          Unlock full report
-        </a>
+        <div className="mt-auto pt-8">
+          <a href="/pricing#fix-pack" className="btn btn-home w-full py-2.5">
+            Unlock after audit
+          </a>
+        </div>
       </article>
       <article
         aria-label="AI Visibility Growth tier"
-        className="flex flex-col rounded-3xl border border-[#e7e4f4] bg-white p-6 text-left shadow-sm"
+        className="flex flex-col rounded-3xl border border-[#ece8f5] bg-white px-6 py-8 text-center shadow-[0_18px_40px_-32px_rgba(40,30,80,0.45)]"
       >
         <h3 className="text-lg font-semibold text-[#14132b]">AI Visibility Growth</h3>
-        <p className="mt-3 text-4xl font-semibold text-[#14132b]">
-          $69.99 <span className="text-sm font-normal text-[#6d698c]">/mo</span>
+        <p className="mt-5 text-5xl font-bold tracking-tight text-[#14132b]">
+          $69.99 <span className="text-base font-medium text-[#8b87a6]">/mo</span>
         </p>
-        <ul className="mt-5 space-y-2 text-sm text-[#3c3758]">
-          <li>Ongoing monitoring · Coming</li>
-          <li>Checkout is disabled</li>
-          <li>Not included in the free trial</li>
+        <p className="mt-2 text-sm text-[#6d698c]">Weekly prompt tracking · Coming</p>
+        <ul className="mt-6 space-y-3 text-sm text-[#3c3758]">
+          {GROWTH_FEATURES.map((feature) => (
+            <PlanFeature key={feature}>{feature}</PlanFeature>
+          ))}
         </ul>
-        <button type="button" className="btn btn-outline mt-6" disabled>
-          Coming
-        </button>
+        <div className="mt-auto pt-8">
+          <button
+            type="button"
+            className="inline-flex w-full cursor-not-allowed items-center justify-center rounded-full border border-[#e4e1ef] bg-[#f3f2f6] px-4 py-2.5 text-sm font-medium text-[#9aa0b4]"
+            disabled
+          >
+            Coming soon
+          </button>
+        </div>
       </article>
     </div>
   );
 }
 
+const FOOTER_NAV = [
+  ["Home", "/"],
+  ["How it works", "/how-it-works"],
+  ["Pricing", "/pricing"],
+  ["Log in", START_HREF],
+] as const;
+
 function MarketingFooter() {
-  const columns = [
-    {
-      title: "Product",
-      links: [
-        ["How it works", "/how-it-works"],
-        ["Pricing", "/pricing"],
-        ["Sample report", sampleSignInHref()],
-        ["FAQ", "/faq"],
-      ],
-    },
-    {
-      title: "Guides",
-      links: [
-        ["AEO", "/aeo"],
-        ["GEO", "/geo"],
-        ["Methodology", "/methodology"],
-        ["SEO vs AEO vs GEO", "/guides/seo-vs-aeo-vs-geo"],
-      ],
-    },
-    {
-      title: "Company",
-      links: [
-        ["About", "/about"],
-        ["Contact", `mailto:${CONTACT_EMAIL}`],
-      ],
-    },
-  ] as const;
   return (
-    <footer className="mt-16 bg-[#10132b] text-[#c9cbe0]">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
+    <footer data-home-footer="" className="bg-[#0e1233] text-[#c9cbe0]">
+      <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1fr_auto_1fr]">
         <div>
-          <p className="flex items-center gap-2 text-white">
+          <p className="flex items-center gap-2 text-lg font-semibold text-white">
             <Star className="h-5 w-5 fill-[#8b7cff] text-[#8b7cff]" aria-hidden="true" />
-            <span className="font-semibold">Findora AI</span>
+            Findora AI
           </p>
-          <p className="mt-3 text-sm leading-relaxed">
-            AI search visibility audits. One free Top-3 audit. Not a Growth trial.
-          </p>
+          <p className="mt-2 text-sm text-[#b7bad4]">{SITE_HOST}</p>
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="mt-1 inline-block text-sm text-[#b7bad4] underline-offset-2 hover:text-white hover:underline"
+          >
+            {CONTACT_EMAIL}
+          </a>
         </div>
-        {columns.map((column) => (
-          <nav key={column.title} aria-label={column.title}>
-            <p className="text-sm font-semibold text-white">{column.title}</p>
-            <ul className="mt-3 space-y-2 text-sm">
-              {column.links.map(([label, href]) => (
-                <li key={href}>
-                  <a href={href} className="hover:text-white">
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
+        <nav
+          aria-label="Footer"
+          className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#d7d9ee] md:justify-center"
+        >
+          {FOOTER_NAV.map(([label, href]) => (
+            <a key={label} href={href} className="hover:text-white">
+              {label}
+            </a>
+          ))}
+        </nav>
+        {/* No public social profiles are published. Leave the column empty so the nav stays centered. */}
+        <div className="hidden md:block" aria-hidden="true" />
       </div>
-      <p className="mx-auto max-w-6xl px-4 pb-8 text-xs text-[#9aa0c0] sm:px-6">
-        {CONTACT_EMAIL}. Sign-in is the free-trial gate. An email in the address bar is not a login.
+      <p className="border-t border-white/10 px-4 py-4 text-center text-xs text-[#9aa0c0]">
+        © 2026 Findora AI. All rights reserved.
       </p>
     </footer>
   );
@@ -916,42 +939,74 @@ export function MarketingHome() {
 
         <section
           id="pricing"
+          data-home-pricing=""
           aria-labelledby="home-pricing-heading"
-          className="mx-auto max-w-6xl px-4 py-8 sm:px-6"
+          className="bg-white px-4 py-16 sm:px-6 sm:py-20"
         >
-          <h2
-            id="home-pricing-heading"
-            className="text-center text-4xl font-semibold tracking-tight text-[#14132b]"
-          >
-            Simple, transparent pricing
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-[#5c5878]">
-            Free is one Top-3 audit. Fix Pack is $29.99 once. Growth is $69.99/mo and is not for
-            sale yet.
-          </p>
-          <PricingCards />
-        </section>
-
-        <section className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <div>
-            <h2 className="text-4xl font-semibold tracking-tight text-[#14132b]">Got questions?</h2>
-            <p className="mt-3 text-sm text-[#5c5878]">
-              Short answers on what the audit checks, what it costs, and what it does not do.
+          <div className="mx-auto max-w-6xl">
+            <div className="text-center">
+              <p className="inline-flex items-center rounded-full bg-[#efe8ff] px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#5b45f0]">
+                PRICING
+              </p>
+              <h2
+                id="home-pricing-heading"
+                className="mt-4 text-4xl font-bold tracking-tight text-[#14132b] sm:text-5xl"
+              >
+                Simple, transparent pricing
+              </h2>
+              <p className="mx-auto mt-4 max-w-2xl text-base text-[#5c5878] sm:text-lg">
+                Choose the plan that fits your needs. Upgrade anytime.
+              </p>
+            </div>
+            <PricingCards />
+            <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-[#6d698c]">
+              Free trial is one audit, not a Growth subscription trial.
             </p>
           </div>
-          <FaqList items={HOME_FAQ} heading="Common questions" labelledBy="home-faq-heading" />
         </section>
 
-        <div className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#161433] px-6 py-5 text-white">
-            <p className="text-lg font-semibold">
-              Not sure where to start? Run one free Top-3 audit.
+        <section
+          data-home-faq=""
+          aria-labelledby="home-faq-heading"
+          className="bg-[#f7f6fb] px-4 py-16 sm:px-6 sm:py-20"
+        >
+          <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-14">
+            <div>
+              <p className="inline-flex items-center rounded-full bg-[#efe8ff] px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#5b45f0]">
+                FAQ
+              </p>
+              <h2
+                id="home-faq-heading"
+                className="mt-4 text-4xl font-bold tracking-tight text-[#14132b] sm:text-5xl"
+              >
+                Got questions?
+              </h2>
+              <p className="mt-4 max-w-sm text-base leading-relaxed text-[#5c5878]">
+                Here are some common questions about Findora AI.
+              </p>
+              <p className="mt-6 text-sm text-[#5c5878]">
+                Still have questions?{" "}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="font-semibold text-[#6d4dff] hover:underline"
+                >
+                  Contact us
+                  <span aria-hidden="true"> →</span>
+                </a>
+              </p>
+            </div>
+            <FaqList items={HOME_FAQ} embedded openFirst labelledBy="home-faq-heading" />
+          </div>
+          <div className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#efeaff] px-5 py-4 sm:px-6 sm:py-5">
+            <p className="text-base font-medium text-[#14132b] sm:text-lg">
+              See what AI finds on your site
             </p>
             <a href={START_HREF} className="btn btn-home px-5 py-2.5">
               Start free trial
+              <span aria-hidden="true">→</span>
             </a>
           </div>
-        </div>
+        </section>
         <MarketingFooter />
       </div>
     </div>
