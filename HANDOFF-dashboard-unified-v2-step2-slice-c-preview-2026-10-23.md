@@ -10,7 +10,8 @@ Preview only. Not deployed. Not merged to `main`. Growth checkout stays closed.
 | Stacked on | ui-preview v62 `e452c6f023bab15a447f73a5157f002f5203c26b` (FND-01 guides), which contains Slice B `6a1355b` |
 | Rollback | v62 / `e452c6f023bab15a447f73a5157f002f5203c26b` |
 | Guides | Kept. `src/routes/guides/**` was not edited. |
-| PR | Recorded in the follow-up commit after the PR opens. |
+| PR | https://github.com/markdong2025-rgb/ai-discovery-fieldguide/pull/51 |
+| Base | `cursor/guides-fnd01-preview-13f1` (v62 `e452c6f`), not `main` |
 | Deploy | Not run. |
 
 ## What changed
@@ -22,7 +23,7 @@ Four pages keep the Slice B shell and get their own primary chrome. `model.kpis`
 Priority list stays sorted High, Medium, Low in the sample. Evidence is not inline.
 
 - **View evidence** opens a right-hand dialog titled Evidence detail.
-- **Close evidence**, **Dismiss evidence** (the backdrop), and Escape close it. Opening the same row again toggles it shut.
+- **Close evidence** is above the backdrop and receives the click. **Dismiss evidence** (the backdrop) and Escape also close it. Opening the same row again toggles it shut.
 - Sample drawer is stamped **Sample · illustrative** and lists the illustrative evidence lines.
 - Live drawer is stamped **Stored only** and lists stored evidence. An empty evidence list says Insufficient data. It does not say Sample.
 
@@ -70,4 +71,6 @@ CJK=0 on these shells. Engines in the UI are Grok, Gemini, and Perplexity only. 
 
 ## Tests
 
-`vitest run` — 62 files, 384 tests, green on this tip before the PR-link follow-up.
+`vitest run` — 62 files, 384 tests, green at the implementation commit. A local 1280 browser pass then confirmed the drawer opens and closes (button hit target, then Escape), the citations explorer switches domains, the competitors matrix renders Sample cells, and the prompt window changes with the intent tree.
+
+Browser shots, 1280 wide: `recommendations-drawer-closed.png`, `recommendations-drawer-open.png`, `citations-explorer.png`, `competitors-matrix-sample.png`, `prompt-analysis-experiment.png`.

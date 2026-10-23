@@ -230,7 +230,7 @@ function EvidenceDrawer({
         aria-modal="true"
         aria-labelledby="evidence-drawer-title"
         data-testid="evidence-drawer"
-        className="absolute inset-y-0 right-0 flex w-full max-w-[420px] flex-col overflow-y-auto bg-white shadow-[0_24px_60px_-24px_rgba(22,19,43,0.45)]"
+        className="absolute inset-y-0 right-0 z-10 flex w-full max-w-[420px] flex-col overflow-y-auto bg-white shadow-[0_24px_60px_-24px_rgba(22,19,43,0.45)]"
       >
         <div className="flex items-start justify-between gap-3 border-b border-[#efeaf8] px-5 py-4">
           <div>
