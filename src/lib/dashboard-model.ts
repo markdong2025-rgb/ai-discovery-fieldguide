@@ -6,6 +6,7 @@
  * rate stays insufficient. Failed engines are not drawn as 0%.
  */
 import type { Audit, LiveEngineName, StageASnapshot } from "@/lib/audit-types";
+import type { StoredMentionRow } from "@/lib/dashboard-mentions";
 import { INSUFFICIENT_DATA, STAGE_A_ENGINE_LABELS } from "@/lib/stage-a-contract";
 
 export const DASHBOARD_NAV = [
@@ -227,7 +228,17 @@ export interface DashboardAuditSource {
 }
 
 export type DashboardBundle =
-  { mode: "sample" } | { mode: "live"; audits: DashboardAuditSource[]; warning: string | null };
+  | { mode: "sample" }
+  | {
+      mode: "live";
+      audits: DashboardAuditSource[];
+      warning: string | null;
+      /** Monitoring rows already fetched for this session. Absent means not loaded. */
+      monitoring?: StoredMentionRow[];
+      monitoringNote?: string | null;
+      /** Confirmed zero account runs and no local audit. Open the Stage A wizard. */
+      startWizard?: boolean;
+    };
 
 const BRAND_COLOR = "#6d5efc";
 const HARBOR_COLOR = "#3dcec4";
@@ -267,11 +278,6 @@ function card(
   };
 }
 
-function sampleInRange(range: DateRange): boolean {
-  const day = SAMPLE_AUDIT_AT.slice(0, 10);
-  return day >= range.start && day <= range.end;
-}
-
 export function projectOverview(bundle: DashboardBundle, range: DateRange): OverviewModel {
   if (bundle.mode === "sample") return projectSampleOverview(range);
   return projectLiveOverview(bundle.audits, range, bundle.warning);
@@ -285,27 +291,6 @@ function projectSampleOverview(range: DateRange): OverviewModel {
     disclaimer: SAMPLE_DISCLAIMER,
     ctaLabel: "View recommendations",
   };
-  if (!sampleInRange(range)) {
-    const sentence = `${INSUFFICIENT_DATA} No illustrative run falls in this date range.`;
-    return {
-      ...base,
-      populated: false,
-      latestLabel: "Latest audit",
-      latestState: "not-run",
-      latestWhen: null,
-      latestNote: "Illustrative chrome. This window has no sample run.",
-      cards: emptyCards(sentence),
-      chart: null,
-      chartNote: sentence,
-      insights: [],
-      insightsNote: sentence,
-      nextStep:
-        "Change the date range or run a first detection. This illustration does not promise traffic.",
-      ctaHref: "/welcome",
-      ctaLabel: "Run a first detection",
-      disclosure: null,
-    };
-  }
   return {
     ...base,
     populated: true,
@@ -387,7 +372,7 @@ function projectSampleOverview(range: DateRange): OverviewModel {
     insightsNote: null,
     nextStep: "Apply the sample recommendations in this illustration. Not a promise of traffic.",
     ctaHref: "/recommendations",
-    disclosure: null,
+    disclosure: `Illustrative figures stay on this page for ${formatRangeLabel(range)}. The date control does not remove them and does not make this a live audit.`,
   };
 }
 
@@ -396,13 +381,13 @@ interface TimedAudit {
   at: string;
 }
 
-function auditInstant(audit: DashboardAuditSource): string | null {
+export function auditInstant(audit: DashboardAuditSource): string | null {
   const stamps = audit.stageA?.module1.timestamps ?? [];
   const sorted = [...stamps].filter(Boolean).sort();
   return sorted.at(-1) ?? (audit.createdAt || null);
 }
 
-function inRange(iso: string, range: DateRange): boolean {
+export function inRange(iso: string, range: DateRange): boolean {
   const day = iso.slice(0, 10);
   return DAY.test(day) && day >= range.start && day <= range.end;
 }

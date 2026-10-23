@@ -859,7 +859,7 @@ export function StageAWizard({
               >
                 {DETECTION_CATEGORIES.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.label}
+                    {item.labelEn}
                   </option>
                 ))}
               </select>

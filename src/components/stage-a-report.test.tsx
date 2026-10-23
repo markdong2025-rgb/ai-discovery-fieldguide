@@ -29,9 +29,13 @@ describe("stage A first report", () => {
     );
     expect(screen.queryByRole("link", { name: "https://example.com/" })).not.toBeInTheDocument();
     expect(screen.getByTestId("stage-a-report").textContent ?? "").not.toMatch(/\d+(\.\d+)?%/);
-    expect(screen.queryByRole("heading", { name: /竞争对手对比/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /优先行动/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /后续监测/ })).not.toBeInTheDocument();
+    expect(screen.getByTestId("stage-a-report").textContent ?? "").not.toMatch(/\p{Script=Han}/u);
+    expect(
+      screen.getByRole("heading", { name: "1. AI recommendation status" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "3. Citations and content gaps" }),
+    ).toBeInTheDocument();
   });
 
   it("reads mention counts and citations from stage_a only", () => {

@@ -29,7 +29,9 @@ import {
 } from "@/lib/dashboard-model";
 import { loadDashboardBundle } from "@/lib/dashboard-load";
 import { DashboardOverview } from "@/components/dashboard-overview";
+import { DashboardMentions } from "@/components/dashboard-mentions";
 import { DashboardSection } from "@/components/dashboard-section";
+import { projectMentions } from "@/lib/dashboard-mentions";
 
 const ICONS = {
   overview: Home,
@@ -70,6 +72,16 @@ export function DashboardShell({
     };
   }, [bundle]);
 
+  useEffect(() => {
+    if (!loaded || loaded.mode !== "live" || !loaded.startWizard) return;
+    if (window.location.pathname.replace(/\/+$/, "") === "/welcome") return;
+    try {
+      window.location.assign("/welcome");
+    } catch {
+      /* The link below remains when the browser blocks navigation. */
+    }
+  }, [loaded]);
+
   function applyRange(next: DateRange) {
     setRange(next);
     writeDashboardRange(next);
@@ -94,7 +106,14 @@ export function DashboardShell({
             </div>
           ) : null}
           <main className="min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-8 lg:py-5">
-            {loaded ? (
+            {loaded?.mode === "live" && loaded.startWizard ? (
+              <p className="text-sm text-[#3c3758]">
+                This account has no stored audit.{" "}
+                <a className="font-medium text-[#5b46f5]" href="/welcome">
+                  Continue first detection
+                </a>
+              </p>
+            ) : loaded ? (
               <DashboardBody section={section} bundle={loaded} range={range} />
             ) : (
               <p role="status" className="text-sm text-[#6d698c]">
@@ -120,6 +139,9 @@ function DashboardBody({
 }) {
   if (section === "overview") {
     return <DashboardOverview model={projectOverview(bundle, range)} />;
+  }
+  if (section === "mentions") {
+    return <DashboardMentions model={projectMentions(bundle, range)} />;
   }
   if (section === "workspace" || section === "growth-engine" || section === "settings") {
     return <ComingPanel section={section} />;

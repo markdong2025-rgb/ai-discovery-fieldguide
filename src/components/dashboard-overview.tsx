@@ -107,9 +107,9 @@ function KpiCard({ card }: { card: KpiCardModel }) {
       </div>
       <div className="mt-3 flex items-end gap-2">
         <p
-          className={`text-[40px] font-semibold leading-none tracking-tight ${
-            behind ? "text-[#e23b4a]" : "text-[#1c1733]"
-          }`}
+          className={`font-semibold leading-none tracking-tight ${
+            (card.value ?? INSUFFICIENT_MARK).length > 6 ? "text-2xl" : "text-[40px]"
+          } ${behind ? "text-[#e23b4a]" : "text-[#1c1733]"}`}
         >
           {card.value ?? INSUFFICIENT_MARK}
         </p>

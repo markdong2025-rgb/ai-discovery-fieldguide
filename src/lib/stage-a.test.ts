@@ -214,8 +214,8 @@ describe("stage A audit request", () => {
   it("plans queries as selected prompts times the three engines", () => {
     expect(prompts.filter((prompt) => prompt.selected)).toHaveLength(3);
     expect(plannedQueryCount(3)).toBe(9);
-    expect(plannedQueryLine(3)).toBe("计划查询 9 次（3 条提示词 × 3 个引擎）");
-    expect(FREE_AUDIT_CONSUME_LINE).toBe("本次将消耗 1 次免费审计");
+    expect(plannedQueryLine(3)).toBe("Planned queries: 9 (3 prompts × 3 engines).");
+    expect(FREE_AUDIT_CONSUME_LINE).toBe("This run will use 1 free audit");
     const problem = selectedPromptProblem(prompts);
     expect(problem).toBeNull();
   });
@@ -378,6 +378,8 @@ describe("stored stage A modules", () => {
               recommends_brand: true,
               citation_urls: ["https://northwind.example/pricing"],
               prompt: "What is Northwind known for?",
+              answer: "Northwind is named in this stored reply.",
+              hit_snippet: "Northwind is named",
             },
             {
               engine: "gemini",
@@ -415,6 +417,19 @@ describe("stored stage A modules", () => {
       citationYes: 1,
     });
     expect(snapshot.module1.hiddenEngineReplies).toBe(1);
+    expect(snapshot.module1.replies.map((row) => row.engine)).toEqual([
+      "Grok",
+      "Gemini",
+      "Perplexity",
+    ]);
+    expect(snapshot.module1.replies[0]).toMatchObject({
+      mention: true,
+      recommendation: true,
+      answer: "Northwind is named in this stored reply.",
+      snippet: "Northwind is named",
+      measured: true,
+    });
+    expect(snapshot.module1.replies[1]?.measured).toBe(false);
     expect(JSON.stringify(snapshot)).not.toMatch(/chatgpt|claude/i);
   });
 });

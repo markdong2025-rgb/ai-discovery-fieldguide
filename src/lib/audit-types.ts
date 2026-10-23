@@ -274,6 +274,24 @@ export interface StageAReplySignals {
   citationYes: number;
 }
 
+/** One stored module_1 reply for Grok, Gemini, or Perplexity. */
+export interface StageAStoredReply {
+  engine: LiveEngineName;
+  question: string | null;
+  /** Raw answer text when the payload stored one. */
+  answer: string | null;
+  /** Hit snippet when the payload stored one. Not copied from the full answer. */
+  snippet: string | null;
+  /** Null when the reply did not store a mention flag. */
+  mention: boolean | null;
+  /** Null when the reply did not store a recommendation flag. Independent of mention. */
+  recommendation: boolean | null;
+  status: string;
+  answeredAt: string | null;
+  /** False for FAILED and NOT_EXECUTED. Those rows are not a measured non-mention. */
+  measured: boolean;
+}
+
 export interface StageAModule1 {
   /** False when this run did not store stage_a.module_1. */
   present: boolean;
@@ -295,6 +313,11 @@ export interface StageAModule1 {
   engineMentions: EngineMentionCount[] | null;
   /** Null when replies were not stored. */
   replySignals: StageAReplySignals | null;
+  /**
+   * Visible-engine reply rows copied from module_1.replies.
+   * Empty when that array was absent. Hidden engines are omitted.
+   */
+  replies: StageAStoredReply[];
   timestamps: string[];
   serviceStatus: string | null;
   serviceReason: string | null;

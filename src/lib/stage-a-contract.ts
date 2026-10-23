@@ -41,11 +41,11 @@ export const STAGE_A_MAX_PROMPTS = 5;
 
 export const STAGE_A_MAX_COMPETITORS = 3;
 
-export const FREE_AUDIT_CONSUME_LINE = "本次将消耗 1 次免费审计";
+export const FREE_AUDIT_CONSUME_LINE = "This run will use 1 free audit";
 
-export const INSUFFICIENT_MARK = "暂无证据";
+export const INSUFFICIENT_MARK = "Insufficient data";
 
-export const INSUFFICIENT_DATA = `${INSUFFICIENT_MARK}. Insufficient data.`;
+export const INSUFFICIENT_DATA = "Insufficient data.";
 
 export const STAGE_A_COUNTRIES = [
   { code: "US", label: "United States" },
@@ -62,12 +62,12 @@ export const STAGE_A_COUNTRIES = [
 
 export const STAGE_A_LANGUAGES = [
   { code: "en", label: "English" },
-  { code: "zh-Hans", label: "简体中文" },
-  { code: "zh-Hant", label: "繁體中文" },
-  { code: "ja", label: "日本語" },
-  { code: "de", label: "Deutsch" },
-  { code: "fr", label: "Français" },
-  { code: "es", label: "Español" },
+  { code: "zh-Hans", label: "Simplified Chinese" },
+  { code: "zh-Hant", label: "Traditional Chinese" },
+  { code: "ja", label: "Japanese" },
+  { code: "de", label: "German" },
+  { code: "fr", label: "French" },
+  { code: "es", label: "Spanish" },
 ] as const;
 
 export const DEFAULT_COUNTRY = "US";
@@ -75,10 +75,10 @@ export const DEFAULT_COUNTRY = "US";
 export const DEFAULT_ANSWER_LANGUAGE = "en";
 
 export const DETECTION_CATEGORIES = [
-  { id: "category_discovery", label: "品类发现", labelEn: "Category discovery" },
-  { id: "specific_need", label: "具体需求", labelEn: "Specific need" },
-  { id: "competitor_comparison", label: "竞品比较", labelEn: "Competitor comparison" },
-  { id: "brand_awareness", label: "品牌认知", labelEn: "Brand awareness" },
+  { id: "category_discovery", label: "Category discovery", labelEn: "Category discovery" },
+  { id: "specific_need", label: "Specific need", labelEn: "Specific need" },
+  { id: "competitor_comparison", label: "Competitor comparison", labelEn: "Competitor comparison" },
+  { id: "brand_awareness", label: "Brand awareness", labelEn: "Brand awareness" },
 ] as const;
 
 export type StageACountry = (typeof STAGE_A_COUNTRIES)[number]["code"];
@@ -105,5 +105,5 @@ export function isDetectionCategory(value: string): value is DetectionCategory {
 
 export function detectionCategoryLabel(id: string): string {
   const row = DETECTION_CATEGORIES.find((item) => item.id === id);
-  return row ? `${row.label} · ${row.labelEn}` : id;
+  return row?.labelEn ?? id;
 }

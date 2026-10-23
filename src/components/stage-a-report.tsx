@@ -33,7 +33,7 @@ function Module1({ snapshot }: { snapshot: StageASnapshot }) {
       aria-label="AI recommendation status"
       className="rounded-3xl border border-[#e7e4f4] bg-white p-5"
     >
-      <h2 className="text-lg font-semibold text-[#1b1733]">1. AI 推荐现状</h2>
+      <h2 className="text-lg font-semibold text-[#1b1733]">1. AI recommendation status</h2>
       <p className="mt-1 text-sm text-[#5c5878]">
         AI recommendation status stored on stage_a.module_1.
       </p>
@@ -126,7 +126,7 @@ function Module3({ snapshot }: { snapshot: StageASnapshot }) {
       aria-label="Citations and content gaps"
       className="rounded-3xl border border-[#e7e4f4] bg-white p-5"
     >
-      <h2 className="text-lg font-semibold text-[#1b1733]">3. 引用来源与内容缺口</h2>
+      <h2 className="text-lg font-semibold text-[#1b1733]">3. Citations and content gaps</h2>
       <p className="mt-1 text-sm text-[#5c5878]">
         Citations and content gaps stored on stage_a.module_3.
       </p>
@@ -226,6 +226,7 @@ function emptySnapshot(): StageASnapshot {
       mentions: null,
       engineMentions: null,
       replySignals: null,
+      replies: [],
       timestamps: [],
       serviceStatus: null,
       serviceReason: null,

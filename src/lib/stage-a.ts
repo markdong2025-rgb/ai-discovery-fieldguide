@@ -15,6 +15,7 @@ import type {
   StageAModule3,
   StageAReplySignals,
   StageASnapshot,
+  StageAStoredReply,
 } from "./audit-types";
 import { canonicalEngine, ENGINE_LABEL } from "./monitoring";
 import { isSpendBreakerPayload } from "./spend-breaker";
@@ -364,7 +365,7 @@ export function plannedQueryCount(selectedPrompts: number): number {
 
 export function plannedQueryLine(selectedPrompts: number): string {
   const queries = plannedQueryCount(selectedPrompts);
-  return `计划查询 ${queries} 次（${selectedPrompts} 条提示词 × ${STAGE_A_ENGINE_LABELS.length} 个引擎）`;
+  return `Planned queries: ${queries} (${selectedPrompts} prompts × ${STAGE_A_ENGINE_LABELS.length} engines).`;
 }
 
 export interface CompetitorDraft {
@@ -376,7 +377,7 @@ export interface CompetitorDraft {
 }
 
 export function competitorBasisLabel(entry: { includeInScan: boolean }): string {
-  return entry.includeInScan ? "扫描依据" : "用户添加";
+  return entry.includeInScan ? "Included in the page scan" : "Added by you";
 }
 
 export function parseCompetitorDomain(
@@ -571,6 +572,7 @@ const EMPTY_MODULE_1: StageAModule1 = {
   mentions: null,
   engineMentions: null,
   replySignals: null,
+  replies: [],
   timestamps: [],
   serviceStatus: null,
   serviceReason: null,
@@ -672,6 +674,21 @@ function readStoredModule1(raw: Record<string, unknown>): StageAModule1 {
     mentions,
     engineMentions: replyStats ? replyStats.engineMentions : null,
     replySignals: replyStats ? replyStats.replySignals : null,
+    replies: replyRows.flatMap((row) => {
+      if (!row.engine || row.hiddenEngine) return [];
+      const stored: StageAStoredReply = {
+        engine: row.engine,
+        question: row.prompt,
+        answer: row.answer,
+        snippet: row.snippet,
+        mention: row.mention,
+        recommendation: row.recommendation,
+        status: row.status,
+        answeredAt: row.answeredAt,
+        measured: countsTowardRate(row),
+      };
+      return [stored];
+    }),
     timestamps: [...timestamps],
     serviceStatus: text(raw, "status") || text(raw, "service_status"),
     serviceReason: text(raw, "reason") || text(raw, "service_reason"),
@@ -789,6 +806,8 @@ interface ParsedReply {
   engine: LiveEngineName | null;
   hiddenEngine: boolean;
   prompt: string | null;
+  answer: string | null;
+  snippet: string | null;
   status: string;
   explicitStatus: string | null;
   mention: boolean | null;
@@ -810,6 +829,8 @@ function parseReplyRows(rows: unknown[]): ParsedReply[] {
       engine,
       hiddenEngine: !!named && !engine,
       prompt: promptText(row),
+      answer: replyBody(row),
+      snippet: replySnippet(row),
       status: statusOf(row),
       explicitStatus: text(row, "status"),
       mention: mentionFlag(row),
@@ -970,6 +991,22 @@ function promptText(record: Record<string, unknown>): string | null {
     text(record, "prompt_text") ||
     text(record, "query_text")
   );
+}
+
+function replyBody(record: Record<string, unknown>): string | null {
+  for (const key of ["answer", "reply", "raw_reply", "response", "raw"]) {
+    const value = record[key];
+    if (typeof value === "string" && value.trim()) return value.trim().slice(0, 4000);
+  }
+  return null;
+}
+
+function replySnippet(record: Record<string, unknown>): string | null {
+  for (const key of ["snippet", "hit_snippet", "mention_snippet", "excerpt"]) {
+    const value = record[key];
+    if (typeof value === "string" && value.trim()) return value.trim().slice(0, 500);
+  }
+  return null;
 }
 
 function statusOf(record: Record<string, unknown>): string {
