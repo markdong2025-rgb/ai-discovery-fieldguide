@@ -723,6 +723,7 @@ function readStoredModule1(raw: Record<string, unknown>): StageAModule1 {
         status: row.status,
         answeredAt: row.answeredAt,
         measured: countsTowardRate(row),
+        citationUrls: row.citationUrls,
       };
       return [stored];
     }),
@@ -744,7 +745,7 @@ function tallyReplyRows(rows: ParsedReply[]): {
     citationYes: 0,
   };
   for (const row of rows) {
-    if (!countsTowardRate(row)) continue;
+    if (!countsTowardRate(row) || row.hiddenEngine) continue;
     if (row.engine && row.mention !== null) {
       const current = counts.get(row.engine) ?? { mentioned: 0, recorded: 0 };
       current.recorded += 1;
@@ -832,6 +833,7 @@ function readCitation(item: unknown): StageACitation | null {
   );
   if (!url) return null;
   const named = text(item, "engine") || text(item, "provider");
+  if (named && !liveEngine(named)) return null;
   return {
     url,
     engine: named ? liveEngine(named) : null,
