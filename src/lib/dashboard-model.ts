@@ -229,6 +229,30 @@ export interface DashboardAuditSource {
   planTitles: string[];
   websiteAnalysis?: string;
   pageCount: number;
+  /**
+   * Public pages the audit stored. Absent on older fixtures, which still
+   * expose `pageCount`. An empty array means the audit stored no pages.
+   */
+  auditPages?: DashboardAuditPage[];
+  /**
+   * Stored findings with category and page URL when the payload had them.
+   * Absent on older fixtures, which still expose `findingTitles`.
+   */
+  auditFindings?: DashboardAuditFinding[];
+}
+
+/** A public page already stored on a live audit. Not a score. */
+export interface DashboardAuditPage {
+  url: string;
+  ok: boolean;
+  httpStatus: number | null;
+}
+
+/** A stored finding. Category and page URL are omitted when the payload had none. */
+export interface DashboardAuditFinding {
+  title: string;
+  category: string | null;
+  pageUrl: string | null;
 }
 
 export type DashboardBundle =
@@ -826,6 +850,18 @@ export function auditToDashboardSource(audit: Audit): DashboardAuditSource | nul
     findingTitles: (audit.serviceFindings ?? []).map((finding) => finding.title).filter(Boolean),
     planTitles: (audit.servicePlan ?? []).map((item) => item.title).filter(Boolean),
     pageCount: audit.pages.length,
+    auditPages: audit.pages.flatMap((page) => {
+      const url = page.url?.trim();
+      if (!url) return [];
+      return [{ url, ok: page.ok, httpStatus: page.status }];
+    }),
+    auditFindings: (audit.serviceFindings ?? []).flatMap((finding) => {
+      const title = finding.title?.trim();
+      if (!title) return [];
+      const pageUrl = finding.evidence?.find((item) => item.url?.trim())?.url?.trim() || null;
+      const category = finding.category?.trim() || null;
+      return [{ title, category, pageUrl }];
+    }),
   };
   if (audit.slug) source.slug = audit.slug;
   if (audit.input.productName) source.productName = audit.input.productName;

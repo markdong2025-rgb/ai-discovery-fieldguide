@@ -36,6 +36,7 @@ import { DashboardRecommendations } from "@/components/dashboard-recommendations
 import { DashboardPromptAnalysis } from "@/components/dashboard-prompts";
 import { DashboardSection } from "@/components/dashboard-section";
 import { DashboardWebsiteAudit } from "@/components/dashboard-website-audit";
+import { projectWebsiteAudit } from "@/lib/dashboard-website-audit";
 import { projectCitations } from "@/lib/dashboard-citations";
 import { projectCompetitors } from "@/lib/dashboard-competitors";
 import { projectRecommendations } from "@/lib/dashboard-recommendations";
@@ -171,7 +172,7 @@ function DashboardBody({
     return <ComingPanel section={section} />;
   }
   if (section === "website-audit") {
-    return <DashboardWebsiteAudit model={projectSection(bundle, range, section)} />;
+    return <DashboardWebsiteAudit model={projectWebsiteAudit(bundle, range)} />;
   }
   return <DashboardSection model={projectSection(bundle, range, section)} />;
 }
