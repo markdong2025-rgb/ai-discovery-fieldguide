@@ -8,7 +8,11 @@ import {
   type PromptRunRecord,
   type PromptVersion,
 } from "@/lib/dashboard-prompts";
-import { INSUFFICIENT_DATA, INSUFFICIENT_MARK } from "@/lib/stage-a-contract";
+import {
+  INSUFFICIENT_DATA,
+  INSUFFICIENT_MARK,
+  STAGE_A_ENGINE_LABELS,
+} from "@/lib/stage-a-contract";
 
 const CARD = DASH_CARD;
 
@@ -17,12 +21,20 @@ export function DashboardPromptAnalysis({ model }: { model: PromptAnalysisModel 
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(
+    () =>
+      model.versions.find((item) => item.status === "active")?.id ?? model.versions[0]?.id ?? null,
+  );
+  const versionKey = `${model.mode}:${model.versions.map((item) => item.id).join("|")}`;
 
   useEffect(() => {
     setVersions(model.versions);
     setEditing(null);
     setError(null);
-  }, [model]);
+    setSelectedId(
+      model.versions.find((item) => item.status === "active")?.id ?? model.versions[0]?.id ?? null,
+    );
+  }, [versionKey, model]);
 
   const current = versions.filter((item) => item.status === "active" || item.status === "pending");
   const earlier = versions.filter((item) => item.status === "replaced");
@@ -67,49 +79,62 @@ export function DashboardPromptAnalysis({ model }: { model: PromptAnalysisModel 
         </div>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(260px,0.78fr)_minmax(0,1.35fr)]">
-        <IntentTree model={model} versions={versions} />
+      {/* model.kpis stay off this page. The tree and the experiment window are the chrome. */}
+      <div className="grid gap-3 lg:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
+        <IntentTree
+          model={model}
+          versions={versions}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+        />
 
-        <section id="prompt-list" aria-label="Top prompts" className={`${CARD} p-5`}>
-          <h2 className="text-[15px] font-semibold text-[#1a1630]">Top prompts</h2>
-          {model.listedNote ? (
-            <p className="mt-2 text-[12px] leading-5 text-[#9a96ad]">{model.listedNote}</p>
-          ) : null}
-          {current.length ? (
-            <ul className="mt-3 divide-y divide-[#f1eff7]">
-              {current.map((version) => (
-                <li key={version.id} className="py-3">
-                  <PromptCard
-                    version={version}
-                    editing={editing === version.id}
-                    draft={draft}
-                    onDraft={setDraft}
-                    onEdit={() => {
-                      setEditing(version.id);
-                      setDraft(version.text);
-                      setError(null);
-                    }}
-                    onCancel={() => {
-                      setEditing(null);
-                      setError(null);
-                    }}
-                    onSave={() => save(version.id)}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p role="status" className="mt-4 text-sm text-[#5c5878]">
-              {model.empty ?? INSUFFICIENT_DATA}
-            </p>
-          )}
-          {error ? (
-            <p role="alert" className="mt-3 text-sm text-[#8a2430]">
-              {error}
-            </p>
-          ) : null}
-        </section>
+        <ExperimentWindow
+          model={model}
+          versions={versions}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+        />
       </div>
+
+      <section id="prompt-list" aria-label="Top prompts" className={`${CARD} p-5`}>
+        <h2 className="text-[15px] font-semibold text-[#1a1630]">Top prompts</h2>
+        {model.listedNote ? (
+          <p className="mt-2 text-[12px] leading-5 text-[#9a96ad]">{model.listedNote}</p>
+        ) : null}
+        {current.length ? (
+          <ul className="mt-3 divide-y divide-[#f1eff7]">
+            {current.map((version) => (
+              <li key={version.id} className="py-3">
+                <PromptCard
+                  version={version}
+                  editing={editing === version.id}
+                  draft={draft}
+                  onDraft={setDraft}
+                  onEdit={() => {
+                    setEditing(version.id);
+                    setDraft(version.text);
+                    setError(null);
+                  }}
+                  onCancel={() => {
+                    setEditing(null);
+                    setError(null);
+                  }}
+                  onSave={() => save(version.id)}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p role="status" className="mt-4 text-sm text-[#5c5878]">
+            {model.empty ?? INSUFFICIENT_DATA}
+          </p>
+        )}
+        {error ? (
+          <p role="alert" className="mt-3 text-sm text-[#8a2430]">
+            {error}
+          </p>
+        ) : null}
+      </section>
 
       {model.monitoringNote ? (
         <p className="text-sm text-[#5c5878]">{model.monitoringNote}</p>
@@ -119,15 +144,6 @@ export function DashboardPromptAnalysis({ model }: { model: PromptAnalysisModel 
           {note}
         </p>
       ))}
-
-      <section aria-label="Single-question experiment" className={`${CARD} p-5`}>
-        <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
-          Single-question experiment
-        </h2>
-        <p className="mt-2 text-[13px] leading-5 text-[#7a7692]">
-          Not on this preview. A later slice can open one prompt and compare engines.
-        </p>
-      </section>
 
       <section aria-label="Run history" className={`${CARD} p-5`}>
         <h2 className="text-[15px] font-semibold text-[#1a1630]">Run history</h2>
@@ -184,12 +200,128 @@ export function DashboardPromptAnalysis({ model }: { model: PromptAnalysisModel 
   );
 }
 
-function IntentTree({
+function ExperimentWindow({
   model,
   versions,
+  selectedId,
+  onSelect,
 }: {
   model: PromptAnalysisModel;
   versions: PromptVersion[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+}) {
+  const selected = versions.find((item) => item.id === selectedId) ?? null;
+  const index = selected ? versions.findIndex((item) => item.id === selected.id) : -1;
+  const previous = index > 0 ? versions[index - 1] : null;
+  const next = index >= 0 && index < versions.length - 1 ? versions[index + 1] : null;
+  return (
+    <section
+      aria-label="Experiment window"
+      data-testid="experiment-window"
+      className={`${CARD} p-5`}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
+            Experiment window
+          </h2>
+          <p className="mt-2 text-[13px] leading-5 text-[#7a7692]">
+            One question. Engines are Grok, Gemini, and Perplexity. This window does not run a new
+            check.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className="rounded-full border border-[#e4e0f2] px-3 py-1.5 text-[12px] font-medium text-[#5c5878] disabled:opacity-40"
+            disabled={!previous}
+            onClick={() => previous && onSelect(previous.id)}
+          >
+            Previous question
+          </button>
+          <button
+            type="button"
+            className="rounded-full border border-[#e4e0f2] px-3 py-1.5 text-[12px] font-medium text-[#5c5878] disabled:opacity-40"
+            disabled={!next}
+            onClick={() => next && onSelect(next.id)}
+          >
+            Next question
+          </button>
+        </div>
+      </div>
+      {selected ? (
+        <div className="mt-4 space-y-4">
+          <div>
+            <p className="text-[12px] font-medium text-[#9a96ad]">
+              {model.mode === "sample" ? "Sample · illustrative" : "Stored replies only"} ·{" "}
+              {selected.intentLabel}
+            </p>
+            <p
+              data-testid="experiment-question"
+              className="mt-1 text-[15px] font-semibold leading-6 text-[#16132b]"
+            >
+              {selected.text}
+            </p>
+            <p className="mt-1 text-[12px] text-[#9a96ad]">
+              {selected.id}
+              {selected.status === "pending" ? " · Pending confirmation" : ""}
+              {selected.status === "replaced" ? " · Earlier wording" : ""}
+            </p>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-3" aria-label="Engines in this window">
+            {STAGE_A_ENGINE_LABELS.map((engine) => {
+              const rate = selected.engines.find((item) => item.engine === engine)?.rate ?? null;
+              const run = model.runs.find(
+                (item) => item.promptVersionId === selected.id && item.engine === engine,
+              );
+              return (
+                <li key={engine} className="rounded-xl bg-[#f7f6fb] px-3 py-3">
+                  <p className="text-[13px] font-semibold text-[#16132b]">{engine}</p>
+                  <p className="mt-2 text-[13px] leading-5 text-[#3c3758]">
+                    {rate === null
+                      ? INSUFFICIENT_DATA
+                      : model.mode === "sample"
+                        ? `${rate}% illustrative mention share`
+                        : `${rate}% stored mention share`}
+                  </p>
+                  <p className="mt-1 text-[12px] leading-5 text-[#7a7692]">
+                    {run
+                      ? `${run.measured ? (run.mention ? "Mention yes" : "Mention no") : "Not measured"} · ${
+                          run.recommendation === true
+                            ? "Recommend yes"
+                            : run.recommendation === false
+                              ? "Recommend no"
+                              : "Recommend not stored"
+                        }`
+                      : model.mode === "sample"
+                        ? "No illustrative reply on this engine."
+                        : INSUFFICIENT_DATA}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : (
+        <p role="status" className="mt-4 text-sm text-[#5c5878]">
+          {model.empty ?? INSUFFICIENT_DATA}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function IntentTree({
+  model,
+  versions,
+  selectedId,
+  onSelect,
+}: {
+  model: PromptAnalysisModel;
+  versions: PromptVersion[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
 }) {
   const labels = model.intents.length
     ? model.intents.map((item) => item.label)
@@ -235,7 +367,19 @@ function IntentTree({
                 <ul className="mt-1.5 space-y-1 border-l border-[#e6e1f4] pl-3">
                   {group.prompts.map((prompt) => (
                     <li key={prompt.id} className="text-[12px] leading-5 text-[#5c5878]">
-                      <span className="font-medium text-[#16132b]">{prompt.id}</span>
+                      <button
+                        type="button"
+                        aria-pressed={selectedId === prompt.id}
+                        aria-label={prompt.id}
+                        className={`text-left ${
+                          selectedId === prompt.id
+                            ? "font-semibold text-[#6d4dff]"
+                            : "font-medium text-[#16132b]"
+                        }`}
+                        onClick={() => onSelect(prompt.id)}
+                      >
+                        {prompt.id}
+                      </button>
                       {prompt.status === "replaced" ? " · earlier wording" : " · in the list"}
                     </li>
                   ))}

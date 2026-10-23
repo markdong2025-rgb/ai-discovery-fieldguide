@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { projectCitations } from "@/lib/dashboard-citations";
@@ -36,6 +36,20 @@ describe("citations page", () => {
     );
     expect(screen.queryByText(/ChatGPT|Claude/)).not.toBeInTheDocument();
     expect(screen.getByText(/A mention is not a citation/)).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Mention Rate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Performance trend" })).not.toBeInTheDocument();
+    const explorer = screen.getByRole("region", { name: "Source evidence explorer" });
+    expect(explorer).toHaveTextContent("yourbrand.example");
+    expect(explorer).toHaveTextContent("https://yourbrand.example/pricing");
+    expect(explorer).toHaveTextContent("Sample · illustrative");
+    fireEvent.click(screen.getByRole("button", { name: /harbor\.example/ }));
+    expect(explorer).toHaveTextContent("https://harbor.example/compare");
+    expect(explorer).toHaveTextContent("Gemini");
+    expect(explorer).not.toHaveTextContent("https://yourbrand.example/pricing");
+    expect(screen.getByRole("link", { name: "https://yourbrand.example/pricing" })).toHaveAttribute(
+      "href",
+      "https://yourbrand.example/pricing",
+    );
   });
 
   it("lists stored module_3 and Perplexity URLs without inventing a rate from a URL count", () => {

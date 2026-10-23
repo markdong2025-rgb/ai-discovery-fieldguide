@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRight, Sparkles } from "lucide-react";
 import { DASH_CARD, DASH_PILL, DASH_TITLE } from "@/components/dashboard-chrome";
 import type {
@@ -19,10 +19,26 @@ const PRIORITY_CLASS = {
 
 export function DashboardRecommendations({ model }: { model: RecommendationsModel }) {
   const [priority, setPriority] = useState<(typeof PRIORITY_FILTERS)[number]>("All");
+  const [openId, setOpenId] = useState<string | null>(null);
   const visible =
     priority === "All"
       ? model.opportunities
       : model.opportunities.filter((item) => item.priority === priority);
+  const openItem = model.opportunities.find((item) => item.id === openId) ?? null;
+
+  useEffect(() => {
+    setOpenId(null);
+  }, [model]);
+
+  useEffect(() => {
+    if (!openId) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpenId(null);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openId]);
+
   return (
     <section aria-label="Recommendations" className="mx-auto max-w-[1120px] space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -54,6 +70,7 @@ export function DashboardRecommendations({ model }: { model: RecommendationsMode
         </p>
       ))}
 
+      {/* model.kpis stay off this page. Evidence opens in the drawer, not as an Overview KPI row. */}
       <section aria-label="Opportunities" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
@@ -79,7 +96,14 @@ export function DashboardRecommendations({ model }: { model: RecommendationsMode
         </div>
         {model.opportunities.length ? (
           visible.length ? (
-            visible.map((item) => <Opportunity key={item.id} item={item} />)
+            visible.map((item) => (
+              <Opportunity
+                key={item.id}
+                item={item}
+                open={openId === item.id}
+                onOpen={() => setOpenId((current) => (current === item.id ? null : item.id))}
+              />
+            ))
           ) : (
             <p role="status" className={`${CARD} p-5 text-sm text-[#5c5878]`}>
               No rows in this priority.
@@ -124,11 +148,22 @@ export function DashboardRecommendations({ model }: { model: RecommendationsMode
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </a>
       </footer>
+      {openItem ? (
+        <EvidenceDrawer item={openItem} mode={model.mode} onClose={() => setOpenId(null)} />
+      ) : null}
     </section>
   );
 }
 
-function Opportunity({ item }: { item: RecommendationOpportunity }) {
+function Opportunity({
+  item,
+  open,
+  onOpen,
+}: {
+  item: RecommendationOpportunity;
+  open: boolean;
+  onOpen: () => void;
+}) {
   return (
     <article className={`${CARD} p-5`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -147,6 +182,16 @@ function Opportunity({ item }: { item: RecommendationOpportunity }) {
           <h3 className="mt-3 text-[15px] font-semibold leading-6 text-[#1a1630]">{item.title}</h3>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="inline-flex rounded-full bg-[#6d4dff] px-3 py-1.5 text-[12px] font-medium text-white"
+            aria-expanded={open}
+            aria-controls={open ? "evidence-drawer" : undefined}
+            aria-label={`View evidence for ${item.title}`}
+            onClick={onOpen}
+          >
+            View evidence
+          </button>
           <a
             href="/growth-engine"
             className="inline-flex rounded-full border border-[#d9d4f5] px-3 py-1.5 text-[12px] font-medium text-[#6d4dff]"
@@ -158,12 +203,98 @@ function Opportunity({ item }: { item: RecommendationOpportunity }) {
         </div>
       </div>
       <p className="mt-3 text-sm leading-6 text-[#3c3758]">{item.reason}</p>
-      <ul className="mt-3 space-y-1 text-[12px] leading-5 text-[#7a7692]">
-        {item.evidence.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      <p className="mt-3 text-[12px] leading-5 text-[#9a96ad]">{item.certainty}</p>
     </article>
+  );
+}
+
+function EvidenceDrawer({
+  item,
+  mode,
+  onClose,
+}: {
+  item: RecommendationOpportunity;
+  mode: RecommendationsModel["mode"];
+  onClose: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50">
+      <button
+        type="button"
+        aria-label="Dismiss evidence"
+        className="absolute inset-0 bg-[#16132b]/40"
+        onClick={onClose}
+      />
+      <aside
+        id="evidence-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="evidence-drawer-title"
+        data-testid="evidence-drawer"
+        className="absolute inset-y-0 right-0 z-10 flex w-full max-w-[420px] flex-col overflow-y-auto bg-white shadow-[0_24px_60px_-24px_rgba(22,19,43,0.45)]"
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-[#efeaf8] px-5 py-4">
+          <div>
+            <p className="text-[12px] font-medium text-[#9a96ad]">
+              {mode === "sample" ? "Sample · illustrative" : "Stored only"}
+            </p>
+            <h2
+              id="evidence-drawer-title"
+              className="mt-1 text-[18px] font-semibold text-[#16132b]"
+            >
+              Evidence detail
+            </h2>
+          </div>
+          <button
+            type="button"
+            className="rounded-full border border-[#e4e0f2] px-3 py-1.5 text-[12px] font-medium text-[#5c5878]"
+            autoFocus
+            onClick={onClose}
+          >
+            Close evidence
+          </button>
+        </div>
+        <div className="space-y-4 px-5 py-5">
+          {item.priority ? (
+            <p
+              className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${PRIORITY_CLASS[item.priority]}`}
+            >
+              {item.priority}
+            </p>
+          ) : (
+            <p className="inline-flex rounded-full bg-[#f3f1f8] px-2.5 py-1 text-[11px] font-semibold text-[#5c5878]">
+              Priority not stored
+            </p>
+          )}
+          <h3 className="text-[15px] font-semibold leading-6 text-[#1a1630]">{item.title}</h3>
+          <p className="text-sm leading-6 text-[#3c3758]">{item.reason}</p>
+          {mode === "sample" ? (
+            <p className="text-[12px] leading-5 text-[#9a96ad]">
+              Illustrative evidence. This drawer is not a stored audit.
+            </p>
+          ) : (
+            <p className="text-[12px] leading-5 text-[#9a96ad]">
+              Stored reply only. This drawer does not run a new check.
+            </p>
+          )}
+          {item.evidence.length ? (
+            <ul className="space-y-2" aria-label="Evidence lines">
+              {item.evidence.map((line) => (
+                <li
+                  key={line}
+                  className="rounded-xl bg-[#f7f6fb] px-3 py-2 text-[13px] leading-5 text-[#3c3758]"
+                >
+                  {line}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p role="status" className="text-sm text-[#5c5878]">
+              {INSUFFICIENT_DATA}
+            </p>
+          )}
+          <p className="text-[12px] leading-5 text-[#9a96ad]">{item.certainty}</p>
+        </div>
+      </aside>
+    </div>
   );
 }

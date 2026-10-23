@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { projectRecommendations } from "@/lib/dashboard-recommendations";
@@ -43,6 +43,24 @@ describe("recommendations page", () => {
     expect(
       document.querySelector('a[href*="stripe"], a[href*="checkout"], a[href="/upgrade"]'),
     ).toBeNull();
+    expect(screen.queryByRole("article", { name: "Mention Rate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Performance trend" })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("evidence-drawer")).not.toBeInTheDocument();
+    const openEvidence = screen.getByRole("button", {
+      name: "View evidence for Gemini recommends your brand on a purchase-intent prompt",
+    });
+    fireEvent.click(openEvidence);
+    const drawer = screen.getByRole("dialog", { name: "Evidence detail" });
+    expect(drawer).toHaveTextContent("Sample · illustrative");
+    expect(drawer).toHaveTextContent("Gemini");
+    expect(drawer).toHaveTextContent("Mention yes");
+    expect(drawer).toHaveTextContent("Recommend yes");
+    fireEvent.click(screen.getByRole("button", { name: "Close evidence" }));
+    expect(screen.queryByTestId("evidence-drawer")).not.toBeInTheDocument();
+    fireEvent.click(openEvidence);
+    expect(screen.getByTestId("evidence-drawer")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss evidence" }));
+    expect(screen.queryByTestId("evidence-drawer")).not.toBeInTheDocument();
   });
 
   it("lists stored flags and gaps without a score and keeps Fix Pack actions separate", () => {
@@ -137,6 +155,25 @@ describe("recommendations page", () => {
       /chatgpt|claude|openai|anthropic|findoraai|REAL DATA/i,
     );
     expect(JSON.stringify(shown)).not.toContain(hiddenTitle);
+
+    cleanup();
+    render(
+      <DashboardShell
+        section="recommendations"
+        bundle={{ mode: "live", audits: [audit], warning: null }}
+      />,
+    );
+    expect(screen.queryByText(/Sample · illustrative/)).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "View evidence for Grok recorded no recommendation" }),
+    );
+    const liveDrawer = screen.getByRole("dialog", { name: "Evidence detail" });
+    expect(liveDrawer).toHaveTextContent("Stored only");
+    expect(liveDrawer).toHaveTextContent("Grok");
+    expect(liveDrawer).toHaveTextContent("Harbor is recommended");
+    expect(liveDrawer).not.toHaveTextContent(/Sample/);
+    fireEvent.click(screen.getByRole("button", { name: "Close evidence" }));
+    expect(screen.queryByTestId("evidence-drawer")).not.toBeInTheDocument();
 
     const outside = projectRecommendations(
       { mode: "live", audits: [audit], warning: null },
