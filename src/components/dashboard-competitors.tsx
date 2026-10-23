@@ -4,15 +4,14 @@ import { DASH_CARD, DASH_PILL, DASH_TITLE } from "@/components/dashboard-chrome"
 import {
   addCompetitorCandidate,
   confirmCompetitor,
+  type CategoryMatrixModel,
   type CompetitorChart,
   type CompetitorEntity,
   type CompetitorsModel,
 } from "@/lib/dashboard-competitors";
-import { DETECTION_CATEGORIES, INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
+import { INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
 
 const CARD = DASH_CARD;
-
-const MATRIX_COLUMNS = DETECTION_CATEGORIES.map((item) => item.labelEn);
 
 export function DashboardCompetitors({ model }: { model: CompetitorsModel }) {
   const [entities, setEntities] = useState(model.entities);
@@ -78,7 +77,8 @@ export function DashboardCompetitors({ model }: { model: CompetitorsModel }) {
         </div>
       </div>
 
-      <CategoryMatrix names={matrixNames(entities)} />
+      {/* model.kpis stay off this page. The matrix is the category chrome, not the Overview KPI row. */}
+      <CategoryMatrix matrix={model.matrix} />
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.85fr)]">
         <section aria-label="Comparison by model" className={`${CARD} p-5`}>
@@ -254,42 +254,61 @@ export function DashboardCompetitors({ model }: { model: CompetitorsModel }) {
   );
 }
 
-function matrixNames(entities: CompetitorEntity[]): string[] {
-  const names = entities.map((entity) => entity.name);
-  return names.length ? names : ["Your brand"];
-}
-
-function CategoryMatrix({ names }: { names: string[] }) {
+function CategoryMatrix({ matrix }: { matrix: CategoryMatrixModel }) {
   return (
-    <section aria-label="Category matrix" className={`${CARD} overflow-x-auto p-5`}>
+    <section
+      aria-label="Category matrix"
+      data-testid="category-matrix"
+      className={`${CARD} overflow-x-auto p-5`}
+    >
       <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
         Brand by question category
       </h2>
-      <p className="mt-2 text-[13px] leading-5 text-[#7a7692]">
-        Columns are the Stage A catalog. Cell rates are not stored on this preview.
-      </p>
-      <table className="mt-4 w-full min-w-[640px] text-left text-[13px]">
+      <p className="mt-2 text-[13px] leading-5 text-[#7a7692]">{matrix.caption}</p>
+      <table className="mt-4 w-full min-w-[720px] border-separate border-spacing-0 text-left text-[13px]">
         <thead>
           <tr className="text-[12px] text-[#9a96ad]">
             <th className="pb-2 pr-3 font-medium">Brand</th>
-            {MATRIX_COLUMNS.map((column) => (
-              <th key={column} className="pb-2 pr-3 font-medium">
-                {column}
+            {matrix.columns.map((column) => (
+              <th key={column.id} className="pb-2 pr-3 font-medium">
+                {column.label}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {names.map((name) => (
-            <tr key={name} className="border-t border-[#f1eff7]">
-              <th className="py-2.5 pr-3 text-left font-medium text-[#16132b]">{name}</th>
-              {MATRIX_COLUMNS.map((column) => (
-                <td key={column} className="py-2.5 pr-3 text-[#8a86a3]">
-                  Not stored
-                </td>
-              ))}
+          {matrix.rows.length ? (
+            matrix.rows.map((row) => (
+              <tr key={row.name} className="border-t border-[#f1eff7]">
+                <th className="py-2.5 pr-3 text-left font-medium text-[#16132b]">{row.name}</th>
+                {row.cells.map((cell) => {
+                  const insufficient = cell.label === INSUFFICIENT_DATA;
+                  return (
+                    <td key={cell.columnId} className="py-2.5 pr-3">
+                      <span
+                        className={
+                          insufficient
+                            ? "text-[#8a86a3]"
+                            : "inline-flex rounded-lg bg-[#f3efff] px-2 py-1 font-semibold text-[#3b2f8f]"
+                        }
+                      >
+                        {cell.label}
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td
+                colSpan={matrix.columns.length + 1}
+                className="border-t border-[#f1eff7] py-4 text-[#5c5878]"
+              >
+                {INSUFFICIENT_DATA}
+              </td>
             </tr>
-          ))}
+          )}
         </tbody>
       </table>
     </section>

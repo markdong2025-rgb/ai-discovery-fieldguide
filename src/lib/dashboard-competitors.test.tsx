@@ -23,6 +23,21 @@ describe("competitors page", () => {
       "Harbor",
       "Keel",
     ]);
+    expect(shown.matrix.columns.map((column) => column.label)).toEqual([
+      "Category discovery",
+      "Specific need",
+      "Competitor comparison",
+      "Brand awareness",
+    ]);
+    expect(shown.matrix.rows.map((row) => row.name)).toEqual(["Your brand", "Harbor", "Keel"]);
+    expect(shown.matrix.rows[0]?.cells.map((cell) => cell.label)).toEqual([
+      "48%",
+      "33%",
+      "21%",
+      "44%",
+    ]);
+    expect(shown.matrix.caption).toMatch(/Sample · illustrative/);
+    expect(shown.matrix.rows.some((row) => row.name === "Northwind")).toBe(false);
     expect(shown.entities.find((item) => item.name === "Northwind")?.status).toBe("candidate");
     const confirmed = confirmCompetitor(shown.entities, "northwind");
     expect(confirmed.error).toBeNull();
@@ -122,6 +137,19 @@ describe("competitors page", () => {
     ]);
     expect(model.chart?.series.some((series) => series.name === "Harbor")).toBe(false);
     expect(model.chartNote).toMatch(/Competitor rates are not stored/);
+    expect(model.matrix.columns.map((column) => column.id)).toEqual([
+      "category_discovery",
+      "specific_need",
+      "competitor_comparison",
+      "brand_awareness",
+    ]);
+    expect(model.matrix.rows.map((row) => row.name)).toEqual(["Northwind", "Harbor", "Acme"]);
+    expect(
+      model.matrix.rows.every((row) =>
+        row.cells.every((cell) => cell.label === "Insufficient data."),
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(model.matrix)).not.toMatch(/\bSample\b/);
     expect(model.failedNotes.join(" ")).toMatch(/Gemini failed/);
     expect(model.compare?.rows.find((row) => row.engine === "Gemini")?.cells[0]?.label).toBe(
       "Not measured",
@@ -134,6 +162,8 @@ describe("competitors page", () => {
       { start: "2020-01-01", end: "2020-01-31" },
     );
     expect(outside.entities).toEqual([]);
+    expect(outside.matrix.rows).toEqual([]);
+    expect(outside.matrix.columns).toHaveLength(4);
     expect(outside.chart).toBeNull();
     expect(outside.empty).toMatch(/Insufficient data/);
     expect(outside.ctaHref).toBe("/welcome");

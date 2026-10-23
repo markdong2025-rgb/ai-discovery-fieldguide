@@ -14,7 +14,11 @@ import {
   type DashboardBundle,
   type DateRange,
 } from "@/lib/dashboard-model";
-import { INSUFFICIENT_DATA, STAGE_A_ENGINE_LABELS } from "@/lib/stage-a-contract";
+import {
+  DETECTION_CATEGORIES,
+  INSUFFICIENT_DATA,
+  STAGE_A_ENGINE_LABELS,
+} from "@/lib/stage-a-contract";
 
 export type CompetitorStatus = "confirmed" | "candidate";
 
@@ -68,6 +72,23 @@ export interface CompetitorTakeaway {
   body: string;
 }
 
+export interface CategoryMatrixCell {
+  columnId: string;
+  label: string;
+}
+
+export interface CategoryMatrixRow {
+  name: string;
+  cells: CategoryMatrixCell[];
+}
+
+/** Column axis is the Stage A catalog. Sample cells are illustrative. Live cells stay insufficient. */
+export interface CategoryMatrixModel {
+  columns: { id: string; label: string }[];
+  rows: CategoryMatrixRow[];
+  caption: string;
+}
+
 export interface CompetitorsModel {
   mode: "sample" | "live";
   title: string;
@@ -79,6 +100,7 @@ export interface CompetitorsModel {
   chartNote: string | null;
   sampleNote: string | null;
   entities: CompetitorEntity[];
+  matrix: CategoryMatrixModel;
   compare: PromptCompare | null;
   compareNote: string | null;
   takeaways: CompetitorTakeaway[];
@@ -136,6 +158,64 @@ const SAMPLE_CHART: CompetitorChart = {
   ],
   max: 60,
 };
+
+const SAMPLE_MATRIX_SHARES: Record<string, readonly string[]> = {
+  "Your brand": ["48%", "33%", "21%", "44%"],
+  Harbor: ["29%", "37%", "46%", "18%"],
+  Keel: ["16%", "22%", "31%", "14%"],
+};
+
+function matrixColumns(): CategoryMatrixModel["columns"] {
+  return DETECTION_CATEGORIES.map((item) => ({ id: item.id, label: item.labelEn }));
+}
+
+/** Illustration only. Northwind stays a candidate and is not given a cell. */
+export function sampleCategoryMatrix(): CategoryMatrixModel {
+  const columns = matrixColumns();
+  return {
+    columns,
+    rows: Object.entries(SAMPLE_MATRIX_SHARES).map(([name, shares]) => ({
+      name,
+      cells: columns.map((column, index) => ({
+        columnId: column.id,
+        label: shares[index] ?? INSUFFICIENT_DATA,
+      })),
+    })),
+    caption:
+      "Sample · illustrative. Columns are the Stage A catalog: Category discovery, Specific need, Competitor comparison, and Brand awareness. These cells are not stored rates.",
+  };
+}
+
+/** Category rates are not stored. Names may render; every cell stays insufficient. */
+export function insufficientCategoryMatrix(names: readonly string[]): CategoryMatrixModel {
+  const columns = matrixColumns();
+  return {
+    columns,
+    rows: names.map((name) => ({
+      name,
+      cells: columns.map((column) => ({
+        columnId: column.id,
+        label: INSUFFICIENT_DATA,
+      })),
+    })),
+    caption:
+      "Columns are the Stage A catalog. Category rates are not stored, so every cell stays Insufficient data.",
+  };
+}
+
+function liveMatrixNames(
+  productName: string | null | undefined,
+  entities: readonly CompetitorEntity[],
+) {
+  const names: string[] = [];
+  const brand = productName?.trim() || "Your brand";
+  names.push(brand);
+  for (const entity of entities) {
+    if (names.some((item) => item.toLowerCase() === entity.name.toLowerCase())) continue;
+    names.push(entity.name);
+  }
+  return names;
+}
 
 const SAMPLE_COMPARE: PromptCompare = {
   prompt: "Which tools should a team use to see if AI answers mention their brand?",
@@ -214,10 +294,12 @@ function projectSampleCompetitors(range: DateRange): CompetitorsModel {
       },
     ],
     chart: SAMPLE_CHART,
-    chartNote: "Same bars as the Overview illustration. Not a rank.",
+    chartNote:
+      "Illustrative mention shares by engine. This is not the Overview trend, and it is not a rank.",
     sampleNote:
       "The 42%, 31%, and 24% are illustrative headlines. The prompt table is one answer per model, not those headlines.",
     entities: SAMPLE_ENTITIES,
+    matrix: sampleCategoryMatrix(),
     compare: SAMPLE_COMPARE,
     compareNote:
       "Same prompt, same window, Grok, Gemini, and Perplexity. Each cell is one illustrative answer.",
@@ -378,6 +460,7 @@ function projectLiveCompetitors(
       chartNote: sentence,
       sampleNote: null,
       entities: [],
+      matrix: insufficientCategoryMatrix([]),
       compare: null,
       compareNote: null,
       takeaways: [],
@@ -430,6 +513,7 @@ function projectLiveCompetitors(
       : `${INSUFFICIENT_DATA} No per-model mention flag is stored.`,
     sampleNote: null,
     entities,
+    matrix: insufficientCategoryMatrix(liveMatrixNames(current?.productName, entities)),
     compare,
     compareNote: compare
       ? "Same stored prompt and model. Competitor mention flags are not stored. A failed reply is not a non-mention."

@@ -152,6 +152,9 @@ describe("dashboard shell gate", () => {
     render(<DashboardShell section="recommendations" bundle={{ mode: "sample" }} />);
     expect(screen.getByRole("region", { name: "Opportunities" })).toBeInTheDocument();
     expect(screen.queryByRole("article", { name: "Recommendation rate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Mention Rate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Performance trend" })).not.toBeInTheDocument();
+    expect(screen.queryByTestId("evidence-drawer")).not.toBeInTheDocument();
     expect(document.body.textContent ?? "").not.toMatch(cjk);
     expectClosedCheckout();
     cleanup();
@@ -159,7 +162,10 @@ describe("dashboard shell gate", () => {
     render(<DashboardShell section="citations" bundle={{ mode: "sample" }} />);
     expect(screen.getByRole("region", { name: "Citation domains" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Cited pages" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Source evidence explorer" })).toBeInTheDocument();
     expect(screen.queryByRole("article", { name: "Citation rate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Mention Rate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Performance trend" })).not.toBeInTheDocument();
     expect(document.body.textContent ?? "").not.toMatch(cjk);
     expectClosedCheckout();
     cleanup();
@@ -169,8 +175,12 @@ describe("dashboard shell gate", () => {
     for (const column of DETECTION_CATEGORIES.map((item) => item.labelEn)) {
       expect(within(matrix).getByRole("columnheader", { name: column })).toBeInTheDocument();
     }
-    expect(within(matrix).getAllByText("Not stored").length).toBeGreaterThan(0);
+    expect(within(matrix).getByText("48%")).toBeInTheDocument();
+    expect(within(matrix).getByText(/Sample · illustrative/)).toBeInTheDocument();
+    expect(within(matrix).queryByText("Not stored")).not.toBeInTheDocument();
     expect(screen.queryByRole("article", { name: "Your brand" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Mention Rate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Performance trend" })).not.toBeInTheDocument();
     expect(document.body.textContent ?? "").not.toMatch(cjk);
     expectClosedCheckout();
     cleanup();
@@ -178,10 +188,11 @@ describe("dashboard shell gate", () => {
     render(<DashboardShell section="prompt-analysis" bundle={{ mode: "sample" }} />);
     expect(screen.getByRole("region", { name: "Intent tree" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Top prompts" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Single-question experiment" })).toHaveTextContent(
-      /Not on this preview/,
-    );
+    expect(screen.getByRole("region", { name: "Experiment window" })).toBeInTheDocument();
+    expect(screen.queryByText(/Not on this preview/)).not.toBeInTheDocument();
     expect(screen.queryByRole("article", { name: "Your prompts" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Mention Rate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Performance trend" })).not.toBeInTheDocument();
     expect(document.body.textContent ?? "").not.toMatch(cjk);
     expectClosedCheckout();
     cleanup();

@@ -1,11 +1,21 @@
+import { useEffect, useState } from "react";
 import { ChevronRight, Sparkles } from "lucide-react";
 import { DASH_CARD, DASH_PILL, DASH_TITLE } from "@/components/dashboard-chrome";
-import type { CitationsModel, SourceSlice } from "@/lib/dashboard-citations";
+import type { CitationsModel, CitedPage, SourceSlice } from "@/lib/dashboard-citations";
 import { INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
 
 const CARD = DASH_CARD;
 
 export function DashboardCitations({ model }: { model: CitationsModel }) {
+  const [domain, setDomain] = useState(model.domains[0]?.domain ?? null);
+
+  useEffect(() => {
+    setDomain(model.domains[0]?.domain ?? null);
+  }, [model]);
+
+  const selected = model.domains.find((row) => row.domain === domain) ?? model.domains[0] ?? null;
+  const evidence = selected ? model.pages.filter((page) => page.domain === selected.domain) : [];
+
   return (
     <section aria-label="Citations" className="mx-auto max-w-[1120px] space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -33,32 +43,41 @@ export function DashboardCitations({ model }: { model: CitationsModel }) {
         </p>
       ) : null}
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.85fr)]">
-        <section aria-label="Citation domains" className={`${CARD} p-5`}>
+      {/* model.kpis stay off this page. The explorer is the primary interaction. */}
+      <div className="grid gap-3 lg:grid-cols-[minmax(240px,280px)_minmax(0,1fr)]">
+        <section aria-label="Citation domains" className={`${CARD} p-4`}>
           <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
             Citation domains
           </h2>
+          <p className="mt-2 text-[12px] leading-5 text-[#7a7692]">
+            Choose a domain to read its source evidence.
+          </p>
           {model.domains.length ? (
-            <table className="mt-3 w-full text-left text-[13px]">
-              <thead>
-                <tr className="text-[12px] text-[#9a96ad]">
-                  <th className="pb-2 font-medium">Domain</th>
-                  <th className="pb-2 font-medium">Citations</th>
-                  <th className="pb-2 font-medium">Share</th>
-                  <th className="pb-2 font-medium">Type</th>
-                </tr>
-              </thead>
-              <tbody>
-                {model.domains.map((row) => (
-                  <tr key={row.domain} className="border-t border-[#f1eff7]">
-                    <td className="py-2.5 font-medium text-[#1a1630]">{row.domain}</td>
-                    <td className="py-2.5 text-[#3c3758]">{row.count}</td>
-                    <td className="py-2.5 text-[#3c3758]">{row.share}</td>
-                    <td className="py-2.5 text-[#5c5878]">{row.type}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="mt-3 space-y-1.5" aria-label="Domain list">
+              {model.domains.map((row) => {
+                const active = selected?.domain === row.domain;
+                return (
+                  <li key={row.domain}>
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      aria-controls="source-evidence-explorer"
+                      className={`w-full rounded-xl px-3 py-2.5 text-left ${
+                        active ? "bg-[#f3efff] ring-1 ring-[#d9d0ff]" : "hover:bg-[#f7f6fb]"
+                      }`}
+                      onClick={() => setDomain(row.domain)}
+                    >
+                      <span className="block text-[13px] font-semibold text-[#1a1630]">
+                        {row.domain}
+                      </span>
+                      <span className="mt-0.5 block text-[12px] text-[#7a7692]">
+                        {row.type} · {row.count} · {row.share}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           ) : (
             <p role="status" className="mt-4 text-sm text-[#5c5878]">
               {model.empty ?? INSUFFICIENT_DATA}
@@ -69,18 +88,46 @@ export function DashboardCitations({ model }: { model: CitationsModel }) {
           ) : null}
         </section>
 
-        <section aria-label="Source type" className={`${CARD} p-5`}>
-          <h2 className="text-[15px] font-semibold text-[#1a1630]">Source type</h2>
-          <p className="mt-2 text-[13px] leading-5 text-[#7a7692]">
-            Owned, competitor, and other stored sources.
-          </p>
-          {model.sources.length ? (
-            <SourceChart slices={model.sources} />
+        <section
+          id="source-evidence-explorer"
+          aria-label="Source evidence explorer"
+          data-testid="source-evidence-explorer"
+          className={`${CARD} p-5`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
+                Source evidence explorer
+              </h2>
+              <p className="mt-2 text-[13px] leading-5 text-[#7a7692]">
+                {selected
+                  ? `${selected.domain} · ${selected.type}`
+                  : "Select a domain to inspect cited pages."}
+              </p>
+            </div>
+            <p className="text-[12px] leading-5 text-[#9a96ad]">
+              {model.mode === "sample"
+                ? "Sample · illustrative. URLs were not fetched."
+                : "Stored URLs only. This page did not fetch them."}
+            </p>
+          </div>
+          {selected && evidence.length ? (
+            <ul className="mt-4 space-y-3" aria-label="Evidence for this domain">
+              {evidence.map((page) => (
+                <EvidenceCard key={page.url} page={page} />
+              ))}
+            </ul>
           ) : (
             <p role="status" className="mt-4 text-sm text-[#5c5878]">
               {model.empty ?? INSUFFICIENT_DATA}
             </p>
           )}
+          {model.sources.length ? (
+            <div className="mt-5 border-t border-[#f1eff7] pt-4">
+              <h3 className="text-[13px] font-semibold text-[#1a1630]">Source type</h3>
+              <SourceChart slices={model.sources} />
+            </div>
+          ) : null}
         </section>
       </div>
 
@@ -157,6 +204,19 @@ export function DashboardCitations({ model }: { model: CitationsModel }) {
         </a>
       </footer>
     </section>
+  );
+}
+
+function EvidenceCard({ page }: { page: CitedPage }) {
+  return (
+    <li className="rounded-xl bg-[#f7f6fb] px-3 py-3">
+      <p className="text-[13px] font-medium text-[#1a1630]">{page.url}</p>
+      <p className="mt-1 text-[12px] leading-5 text-[#5c5878]">
+        {page.engine ?? "Model not stored"}
+        {page.prompt ? ` · ${page.prompt}` : ""}
+      </p>
+      <p className="mt-1 text-[12px] leading-5 text-[#9a96ad]">{page.note}</p>
+    </li>
   );
 }
 

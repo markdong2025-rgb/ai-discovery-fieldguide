@@ -49,6 +49,25 @@ describe("prompt analysis", () => {
 
     render(<DashboardShell section="prompt-analysis" bundle={{ mode: "sample" }} />);
     expect(screen.getByTestId("sample-disclaimer")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Experiment window" })).toBeInTheDocument();
+    expect(screen.queryByText(/Not on this preview/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Mention Rate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Performance trend" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("experiment-question")).toHaveTextContent(
+      "Which tools should a team use to see if AI answers mention their brand?",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "pa-compare-v1" }));
+    expect(screen.getByTestId("experiment-question")).toHaveTextContent(
+      "How should a buyer compare Harbor with a brand visibility tool?",
+    );
+    expect(screen.getByRole("region", { name: "Experiment window" })).toHaveTextContent("Grok");
+    expect(screen.getByRole("region", { name: "Experiment window" })).toHaveTextContent("Gemini");
+    expect(screen.getByRole("region", { name: "Experiment window" })).toHaveTextContent(
+      "Perplexity",
+    );
+    expect(screen.getByRole("region", { name: "Experiment window" })).toHaveTextContent(
+      "Sample · illustrative",
+    );
     expect(screen.getByText("3,420")).toBeInTheDocument();
     expect(screen.getByText("What tools track brand mentions?")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit pa-support-v2" }));
