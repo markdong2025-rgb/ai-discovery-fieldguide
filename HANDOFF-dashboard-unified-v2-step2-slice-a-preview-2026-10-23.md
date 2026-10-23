@@ -8,6 +8,8 @@ Preview only. Not deployed. Not merged to `main`. Growth checkout stays closed.
 |-------|-------|
 | Branch | `cursor/dashboard-unified-v2-shell-layouts-e241` |
 | Layout commit | `7923df3817bbf2b0f732dd2fa96531c11e5794a6` |
+| Tip | branch head on the PR |
+| PR | https://github.com/markdong2025-rgb/ai-discovery-fieldguide/pull/48 |
 | Baseline / rollback | ui-preview v59 `2499fccbe93a17400d998bcfec90a47cb0f61d75` |
 | Deploy | Not run. Parent deploys Preview. |
 
