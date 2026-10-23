@@ -11,7 +11,9 @@ export const INDEXABLE_PATHS = [
   "/pricing",
   "/aeo",
   "/geo",
+  "/guides",
   "/guides/seo-vs-aeo-vs-geo",
+  "/guides/ai-search-visibility-audit",
   "/methodology",
   "/how-it-works",
   "/faq",
@@ -245,6 +247,8 @@ export type SourceLink = { href: string; label: string };
 export type ArticleSection = {
   heading: string;
   paragraphs?: readonly string[];
+  /** Unordered list. Markdown links and **bold** render on the page. */
+  bullets?: readonly string[];
   ordered?: readonly string[];
   table?: {
     caption: string;
@@ -300,6 +304,15 @@ export const PAGES: Record<IndexablePath, PageMeta> = {
     lead: "Generative engine optimization (GEO) is making your facts easy for an AI-written answer to quote and trace back to your page. Findora AI checks your pages for quotable facts. It does not measure citation rates.",
     crumb: "GEO",
   },
+  "/guides": {
+    path: "/guides",
+    title: "Findora AI Guides — Visibility Audits",
+    description:
+      "Findora AI guides on the AI search visibility audit and SEO vs AEO vs GEO: what a public-page check covers and what it does not promise.",
+    h1: "Guides",
+    lead: "Findora AI guides explain what an AI search visibility audit checks, how it differs from SEO, AEO, and GEO, and what the product does not promise.",
+    crumb: "Guides",
+  },
   "/guides/seo-vs-aeo-vs-geo": {
     path: "/guides/seo-vs-aeo-vs-geo",
     title: "SEO vs AEO vs GEO: Key Differences Explained — Findora AI",
@@ -308,6 +321,15 @@ export const PAGES: Record<IndexablePath, PageMeta> = {
     h1: "SEO vs AEO vs GEO: what each one optimizes for",
     lead: "SEO earns a ranked link, AEO earns a direct answer, and GEO earns a quote inside an AI-written answer. Findora AI checks the on-page part of all three.",
     crumb: "SEO vs AEO vs GEO",
+  },
+  "/guides/ai-search-visibility-audit": {
+    path: "/guides/ai-search-visibility-audit",
+    title: "What Is an AI Search Visibility Audit — Findora AI",
+    description:
+      "What an AI search visibility audit checks: public pages plus Grok, Gemini, and Perplexity replies. Findora AI does not guarantee a mention.",
+    h1: "What Is an AI Search Visibility Audit: How to Run One, What It Measures, and What It Does Not Promise",
+    lead: "A checkable pass over your public pages and how Grok, Gemini, and Perplexity talk about your brand. Findora AI does not promise a mention.",
+    crumb: "AI search visibility audit",
   },
   "/methodology": {
     path: "/methodology",
@@ -494,6 +516,216 @@ export const COMPARISON_SECTIONS: readonly ArticleSection[] = [
   },
 ];
 
+/**
+ * Reader checklist, one FAQ question, and a planned guide slug from the FND-01 draft.
+ * These are not a claim that Findora queries that assistant.
+ * Honesty tests remove these exact phrases before the engine lock.
+ */
+export const FND01_NON_PRODUCT_CHATGPT_PHRASES = [
+  "Ask in fresh sessions on ChatGPT, Gemini, and Perplexity",
+  "Can an audit guarantee that ChatGPT or another assistant will mention me?",
+  "Does ChatGPT know my brand?",
+  "does-chatgpt-know-my-brand",
+] as const;
+
+const FND01_DIY_ASK = FND01_NON_PRODUCT_CHATGPT_PHRASES[0];
+const FND01_FAQ_GUARANTEE = FND01_NON_PRODUCT_CHATGPT_PHRASES[1];
+const FND01_SISTER_LABEL = FND01_NON_PRODUCT_CHATGPT_PHRASES[2];
+const FND01_SISTER_SLUG = FND01_NON_PRODUCT_CHATGPT_PHRASES[3];
+
+export const GUIDE_INDEX = [
+  {
+    href: "/guides/seo-vs-aeo-vs-geo",
+    title: "SEO vs AEO vs GEO",
+    summary:
+      "How search rankings, direct answers, and AI-written answers differ, and what Findora AI checks on a public page today.",
+  },
+  {
+    href: "/guides/ai-search-visibility-audit",
+    title: "What is an AI search visibility audit",
+    summary:
+      "What a one-time audit checks on public pages and in Grok, Gemini, and Perplexity replies, and what it does not promise.",
+  },
+] as const satisfies readonly { href: IndexablePath; title: string; summary: string }[];
+
+export const AUDIT_GUIDE_FAQ: readonly FaqItem[] = [
+  {
+    id: "audit-guarantee",
+    question: FND01_FAQ_GUARANTEE,
+    answer:
+      "No. No audit can guarantee an AI mention, recommendation, or citation. An audit only shows what public pages state today, how models answer, and what you can change.",
+  },
+  {
+    id: "audit-aeo-geo",
+    question: "How does this relate to AEO / GEO?",
+    answer:
+      "AEO emphasizes that the page itself gives a checkable direct answer. GEO emphasizes facts that generative answers can cite and trace back to your page. An AI search visibility audit checks whether those page conditions hold, plus model questions. It is not a separate mystery score.",
+  },
+  {
+    id: "audit-seo",
+    question: "How does this relate to a traditional SEO audit?",
+    answer:
+      "They complement each other. SEO audits lean toward discovery, crawl, index, and links. This page focuses on whether you appear in answers and whether page facts are clear. Both need helpful, reliable, people-first content. See Google Search Central: Creating helpful, reliable, people-first content.",
+    link: GOOGLE_HELPFUL,
+  },
+  {
+    id: "audit-score",
+    question: "Does Findora give a visibility score or mention rate?",
+    answer:
+      "No. Findings use only Observed, Inferred, or Hypothesis labels. Model replies are shown as returned. See Methodology and the FAQ.",
+    link: { href: "/methodology", label: "Methodology" },
+  },
+  {
+    id: "audit-fix-pack",
+    question: "Does Fix Pack change my website?",
+    answer:
+      "No. Suggested copy stays draft and is not written to your site. You change pages yourself and confirm with the acceptance checks. Findora does not re-crawl or retest after you edit.",
+  },
+];
+
+export const AUDIT_GUIDE_SECTIONS: readonly ArticleSection[] = [
+  {
+    heading: "One-sentence definition",
+    paragraphs: [
+      "An **AI search visibility audit** (also called an AI visibility audit) is a checkable review: first, whether the public URLs you submit clearly state what you sell, who it is for, and what it costs; then, asking Grok, Gemini, and Perplexity what they know about your brand and whether they mention you; finally, labeling findings with evidence and turning gaps into acceptance-ready fixes.",
+      "It is **not** a Google ranking report and **not** a “how often you are recommended” dashboard. No audit can **guarantee** that an AI will mention, cite, or recommend your brand. It only shows what your public pages say today, how models answer, and what you can still change.",
+    ],
+  },
+  {
+    heading: "Why teams are doing this now",
+    paragraphs: [
+      "Buyers ask assistants category questions instead of only clicking traditional search results. Whether a brand is **mentioned, recommended, or cited**, and whether the facts in the answer are correct, is a new blind spot.",
+      "You do not need unlabeled traffic-scare percentages to take this seriously. Google Search Central documents [AI features and your website](https://developers.google.com/search/docs/appearance/ai-features). On Findora, [AEO](https://findorai.com/aeo) and [GEO](https://findorai.com/geo) turn the same idea into writable, checkable page facts. Findora's [GEO page](https://findorai.com/geo) cites research such as Aggarwal et al. (arXiv 2311.09735) and stresses that the product checks whether pages state citable facts — it does not claim to measure citation rates.",
+    ],
+    sources: [GOOGLE_AI, ARXIV_GEO],
+  },
+  {
+    heading: "Public-page review",
+    paragraphs: [
+      "The audit reads publicly reachable pages on the site you submit (for example home, pricing, FAQ, about, and product pages) and checks whether the product one-liner, audience, and pricing or plans are clear. It does not log in, fill forms, or read content behind a paywall.",
+      "Each finding should include a **quote plus URL** so you can open the page and verify. Findora uses three evidence labels (see [Methodology](https://findorai.com/methodology)):",
+    ],
+    bullets: [
+      "**Observed:** Text the audit fetched from a public URL, with a quote and that URL. You can open the page and find the same wording. It does not mean an assistant said this.",
+      "**Inferred:** A reading of pages already fetched — not a measurement of how Grok, Gemini, or Perplexity will answer.",
+      "**Hypothesis:** A suggested explanation the page has not confirmed. The label does not upgrade just because a UI might prefer confirmed.",
+    ],
+  },
+  {
+    heading: "Model checks",
+    paragraphs: [
+      "Questions go to Grok (xAI), Gemini, and Perplexity: what they know about the brand, how they categorize it, and whether they mention it. Replies are shown as returned by each service — including when an engine does not know the brand, failures, and reasons.",
+      "Important boundary (aligned with the [FAQ](https://findorai.com/faq)): Findora does **not** roll those replies into a visibility score, ranking, mention rate, or citation rate. Charts in sample reports use fictional brands to show layout only — not real customer results.",
+    ],
+  },
+  {
+    heading: "Optional: competitor notes",
+    paragraphs: [
+      "You may add competitor names as notes. Competitor sites are **not** scanned by default. Any comparison is a reading of pages you submitted — not which brand assistants prefer.",
+    ],
+  },
+  {
+    heading: "A checklist you can run without tools",
+    paragraphs: [
+      "You can run a minimal audit without buying any SaaS.",
+      "Afterward you will know whether the gap is that page facts are thin or that today's model answers do not include you. Those are the two things a one-time audit is meant to separate first.",
+    ],
+    ordered: [
+      "List 5–10 non-brand questions buyers would ask an AI (for example “tools for indie SaaS doing X,” not only your brand name).",
+      `${FND01_DIY_ASK} (reduce personalization or history where you can).`,
+      "Record four things: mentioned, recommended, your domain cited, and whether the facts are correct.",
+      "Open your own home and pricing pages. For anything wrong or missing, ask whether the public page never stated it clearly.",
+      "Turn gaps into fix tasks (audience, pricing, comparison structure, a citable one-line definition) with a clear way you will accept the fix when it is done.",
+      "Optional: re-ask the same set a few days later as a note only. Do not treat swings as if you already have a monitoring console.",
+    ],
+  },
+  {
+    heading: "What an audit includes and does not include",
+    table: {
+      caption: "What an AI search visibility audit usually includes and does not include",
+      headers: ["Usually includes", "Usually does not include"],
+      rows: [
+        [
+          "Whether public pages state what you sell, who it is for, and what it costs",
+          "Logged-in content, form-only flows, and paywalled pages",
+        ],
+        [
+          "Findings with quotes and URLs, labeled Observed, Inferred, or Hypothesis",
+          "A single 0–100 GEO score or visibility total without a method",
+        ],
+        [
+          "Verbatim Grok, Gemini, and Perplexity replies",
+          "Mention rate, recommendation rate, citation rate, or rankings",
+        ],
+        [
+          "Acceptance-ready fix suggestions at Fix Pack level",
+          "A guarantee of an AI mention, recommendation, or citation",
+        ],
+        [
+          "Optional competitor-name notes",
+          "Default full competitor-site crawls, or ongoing multi-prompt trend monitoring",
+        ],
+      ],
+    },
+  },
+  {
+    heading: "One-time audit vs ongoing monitoring",
+    paragraphs: [
+      "When comparing tools, be wary of guaranteed placement or guaranteed recommendation, single scores without a method, and sample charts treated as real customer results. Whether you audit first or buy a monitoring console first depends on whether you can already verify what you sell, who it is for, and what it costs on public pages. Most teams should fix pages first.",
+    ],
+    table: {
+      caption: "One-time Findora audit compared with ongoing monitoring",
+      headers: [
+        "Topic",
+        "One-time audit (Findora today)",
+        "Ongoing monitoring (common category positioning)",
+      ],
+      rows: [
+        [
+          "Purpose",
+          "Make pages checkable and get a fixable list",
+          "Multi-engine, multi-prompt trends over time",
+        ],
+        [
+          "Output",
+          "Public-page findings, model replies, and an optional Fix Pack",
+          "Mention, recommendation, or citation-style metrics over time",
+        ],
+        [
+          "Findora status",
+          "Live: free first audit. Fix Pack $29.99",
+          "AI Visibility Growth $69.99/mo is Coming — not live; checkout is closed",
+        ],
+      ],
+    },
+  },
+  {
+    heading: "How Findora does this",
+    paragraphs: [
+      "[Findora AI](https://findorai.com) productizes the steps above, with the same boundaries as the site [FAQ](https://findorai.com/faq) and [pricing](https://findorai.com/pricing).",
+      "**Primary CTA:** Open [findorai.com](https://findorai.com), submit your brand name and URL, and run a free first audit.",
+      "**Secondary CTA:** When you need full findings and acceptance checks, see [Fix Pack $29.99](https://findorai.com/pricing). For human help, write to [contact@findorai.com](mailto:contact@findorai.com).",
+    ],
+    bullets: [
+      "**Free ($0):** one audit, top findings, and short evidence quotes, plus verbatim replies from Grok, Gemini, and Perplexity.",
+      "**Fix Pack ($29.99, one-time):** full findings, matching fixes, and acceptance checks. Suggested copy is marked draft and is not applied to your live site. You are buying an executable fix list, not one recommendation. Findora does not re-crawl or retest after you edit.",
+      "**AI Visibility Growth ($69.99/mo):** Coming, not live; checkout is disabled. One Grok, Gemini, and Perplexity check is not that monitoring plan.",
+    ],
+  },
+  {
+    heading: "Next steps",
+    paragraphs: [
+      "Remember: make pages checkable before you talk monitoring. Do not promise mentions. Promise findings with evidence.",
+    ],
+    ordered: [
+      "Run the checklist above by hand, or submit a free first audit at [findorai.com](https://findorai.com).",
+      "Compare options on [pricing](https://findorai.com/pricing) if you want to unlock Fix Pack.",
+      "For terminology, read [AEO](https://findorai.com/aeo), [GEO](https://findorai.com/geo), and the [SEO vs AEO vs GEO guide](https://findorai.com/guides/seo-vs-aeo-vs-geo).",
+      `Related: [${FND01_SISTER_LABEL}](https://findorai.com/guides/${FND01_SISTER_SLUG}) · [Audit vs monitoring](https://findorai.com/guides/ai-visibility-audit-vs-monitoring) · [Mention, recommendation, citation](https://findorai.com/guides/ai-mention-recommendation-citation) · [How to use Fix Pack](https://findorai.com/guides/findora-fix-pack).`,
+    ],
+  },
+];
+
 export const METHODOLOGY_SECTIONS: readonly ArticleSection[] = [
   {
     heading: "Observed",
@@ -590,6 +822,7 @@ export const TECH_ARTICLE_ABOUT: Partial<Record<IndexablePath, string>> = {
   "/aeo": "Answer engine optimization",
   "/geo": "Generative engine optimization",
   "/guides/seo-vs-aeo-vs-geo": "SEO, AEO, and GEO",
+  "/guides/ai-search-visibility-audit": "AI search visibility audit",
   "/methodology": "Audit methodology",
 };
 
@@ -597,6 +830,7 @@ const SECTIONS: Partial<Record<IndexablePath, readonly ArticleSection[]>> = {
   "/aeo": AEO_SECTIONS,
   "/geo": GEO_SECTIONS,
   "/guides/seo-vs-aeo-vs-geo": COMPARISON_SECTIONS,
+  "/guides/ai-search-visibility-audit": AUDIT_GUIDE_SECTIONS,
   "/methodology": METHODOLOGY_SECTIONS,
   "/how-it-works": HOW_IT_WORKS_SECTIONS,
   "/about": ABOUT_SECTIONS,
@@ -609,6 +843,9 @@ function faqMarkdown(items: readonly FaqItem[]): string {
 function sectionMarkdown(section: ArticleSection): string {
   const parts = [`## ${section.heading}`];
   if (section.paragraphs) parts.push(section.paragraphs.join("\n\n"));
+  if (section.bullets) {
+    parts.push(section.bullets.map((item) => `- ${item}`).join("\n"));
+  }
   if (section.ordered) {
     parts.push(section.ordered.map((item, index) => `${index + 1}. ${item}`).join("\n"));
   }
@@ -650,6 +887,8 @@ Key facts:
 - [About](https://findorai.com/about): entity facts and what Findora AI does not do
 
 ## Guides
+- [Guides](https://findorai.com/guides): index of Findora AI guides
+- [AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit): what the audit measures on public pages and in Grok, Gemini, and Perplexity replies, and what it does not promise
 - [Answer engine optimization (AEO)](https://findorai.com/aeo): stating a direct, checkable answer on your own page
 - [Generative engine optimization (GEO)](https://findorai.com/geo): making facts easy for AI answers to quote and trace
 - [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo): how the three differ and what to fix for each
@@ -698,7 +937,16 @@ function pageBodyMarkdown(path: IndexablePath): string {
     const sections = ABOUT_SECTIONS.map(sectionMarkdown).join("\n\n");
     return `${facts}\n\n${sections}`;
   }
-  return (SECTIONS[path] ?? []).map(sectionMarkdown).join("\n\n");
+  if (path === "/guides") {
+    return GUIDE_INDEX.map(
+      (item) => `- [${item.title}](${pageUrl(item.href)}): ${item.summary}`,
+    ).join("\n");
+  }
+  const sections = (SECTIONS[path] ?? []).map(sectionMarkdown).join("\n\n");
+  if (path === "/guides/ai-search-visibility-audit") {
+    return `${sections}\n\n## FAQ\n\n${faqMarkdown(AUDIT_GUIDE_FAQ)}`;
+  }
+  return sections;
 }
 
 export function renderLlmsFull(): string {

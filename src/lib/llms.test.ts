@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   CONTENT_UPDATED,
+  FND01_NON_PRODUCT_CHATGPT_PHRASES,
   INDEXABLE_PATHS,
   OVERCLAIM,
   PAGES,
@@ -44,11 +45,17 @@ describe("llms and sitemap generation", () => {
     expect(full).toMatch(/\$29\.99/);
     expect(full).toMatch(/\$69\.99/);
     expect(full).toMatch(/not live yet/);
-    expect(full).not.toMatch(/ChatGPT|Claude/);
+    const withoutPlannedGuideMentions = FND01_NON_PRODUCT_CHATGPT_PHRASES.reduce(
+      (text, phrase) => text.split(phrase).join(""),
+      full,
+    );
+    expect(withoutPlannedGuideMentions).not.toMatch(/ChatGPT|Claude/);
   });
 
   it("serves an IndexNow key file whose body is the key", () => {
-    const keys = readdirSync(join(root, "public")).filter((name) => /^[0-9a-f]{32}\.txt$/.test(name));
+    const keys = readdirSync(join(root, "public")).filter((name) =>
+      /^[0-9a-f]{32}\.txt$/.test(name),
+    );
     expect(keys).toHaveLength(1);
     const key = keys[0]!.slice(0, -4);
     expect(readFileSync(join(root, "public", keys[0]!), "utf8").trim()).toBe(key);

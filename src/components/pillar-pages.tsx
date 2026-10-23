@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import { ArticleSections } from "@/components/article-sections";
+import { FaqList } from "@/components/faq-list";
 import { SiteFooter, UpdatedDate } from "@/components/site-footer";
 import {
   AEO_SECTIONS,
+  AUDIT_GUIDE_FAQ,
+  AUDIT_GUIDE_SECTIONS,
   COMPARISON_SECTIONS,
   GEO_SECTIONS,
+  GUIDE_INDEX,
   HOW_IT_WORKS_SECTIONS,
   METHODOLOGY_SECTIONS,
 } from "@/lib/public-copy";
@@ -15,6 +19,8 @@ const RELATED = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/aeo", label: "AEO" },
   { href: "/geo", label: "GEO" },
+  { href: "/guides", label: "Guides" },
+  { href: "/guides/ai-search-visibility-audit", label: "AI search visibility audit" },
   { href: "/guides/seo-vs-aeo-vs-geo", label: "SEO vs AEO vs GEO" },
   { href: "/methodology", label: "Methodology" },
   { href: "/pricing", label: "Pricing" },
@@ -51,6 +57,14 @@ function PillarLayout({ page, children }: { page: PillarMeta; children: ReactNod
           <a href="/" className="hover:underline">
             Home
           </a>
+          {page.parent ? (
+            <>
+              <span aria-hidden="true"> / </span>
+              <a href={page.parent.href} className="hover:underline">
+                {page.parent.label}
+              </a>
+            </>
+          ) : null}
           <span aria-hidden="true"> / </span>
           {page.crumb}
         </p>
@@ -105,6 +119,35 @@ export function HowItWorksPage() {
   return (
     <PillarLayout page={PILLARS.howItWorks}>
       <ArticleSections sections={HOW_IT_WORKS_SECTIONS} />
+    </PillarLayout>
+  );
+}
+
+export function GuidesIndexPage() {
+  return (
+    <PillarLayout page={PILLARS.guides}>
+      <ul className="space-y-4">
+        {GUIDE_INDEX.map((item) => (
+          <li key={item.href} className="rounded-2xl border border-[#e7e4f4] bg-white px-5 py-4">
+            <a
+              href={item.href}
+              className="text-base font-semibold text-[#4338ca] underline-offset-2 hover:underline"
+            >
+              {item.title}
+            </a>
+            <p className="mt-2">{item.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </PillarLayout>
+  );
+}
+
+export function AiSearchVisibilityAuditPage() {
+  return (
+    <PillarLayout page={PILLARS.visibilityAudit}>
+      <ArticleSections sections={AUDIT_GUIDE_SECTIONS} />
+      <FaqList items={AUDIT_GUIDE_FAQ} heading="FAQ" labelledBy="audit-guide-faq" />
     </PillarLayout>
   );
 }

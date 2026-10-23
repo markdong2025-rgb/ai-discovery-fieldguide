@@ -21,6 +21,8 @@ Key facts:
 - [About](https://findorai.com/about): entity facts and what Findora AI does not do
 
 ## Guides
+- [Guides](https://findorai.com/guides): index of Findora AI guides
+- [AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit): what the audit measures on public pages and in Grok, Gemini, and Perplexity replies, and what it does not promise
 - [Answer engine optimization (AEO)](https://findorai.com/aeo): stating a direct, checkable answer on your own page
 - [Generative engine optimization (GEO)](https://findorai.com/geo): making facts easy for AI answers to quote and trace
 - [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo): how the three differ and what to fix for each

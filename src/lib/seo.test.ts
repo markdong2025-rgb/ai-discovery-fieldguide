@@ -16,6 +16,7 @@ import {
   canonicalUrl,
   faqPageJsonLd,
   indexableHead,
+  indexableRouteHead,
   isNoindexPath,
   jsonLdForPath,
   organizationJsonLd,
@@ -93,9 +94,26 @@ describe("on-page seo copy", () => {
   it("canonicalizes indexable paths and noindexes only shells plus the preview host", () => {
     expect(canonicalUrl("/")).toBe("https://findorai.com/");
     expect(canonicalUrl("/pricing/")).toBe("https://findorai.com/pricing");
+    expect(canonicalUrl("/guides")).toBe("https://findorai.com/guides");
     expect(canonicalUrl("/guides/seo-vs-aeo-vs-geo")).toBe(
       "https://findorai.com/guides/seo-vs-aeo-vs-geo",
     );
+    expect(canonicalUrl("/guides/ai-search-visibility-audit")).toBe(
+      "https://findorai.com/guides/ai-search-visibility-audit",
+    );
+    const guidesHead = indexableRouteHead("/guides");
+    expect(guidesHead.meta).toContainEqual({ title: "Findora AI Guides — Visibility Audits" });
+    expect(guidesHead.links).toEqual([{ rel: "canonical", href: "https://findorai.com/guides" }]);
+    expect(JSON.stringify(guidesHead)).not.toContain("noindex");
+    const auditHead = indexableRouteHead("/guides/ai-search-visibility-audit");
+    expect(auditHead.meta).toContainEqual({
+      title: "What Is an AI Search Visibility Audit — Findora AI",
+    });
+    expect(auditHead.links).toEqual([
+      { rel: "canonical", href: "https://findorai.com/guides/ai-search-visibility-audit" },
+    ]);
+    expect(JSON.stringify(auditHead)).not.toContain("noindex");
+    expect(JSON.stringify(auditHead)).toMatch(/Grok, Gemini, and Perplexity/);
     const head = indexableHead({
       title: `Pricing — ${BRAND_NAME}`,
       description: "Prices.",
@@ -248,7 +266,9 @@ describe("static seo files", () => {
       "src/routes/geo.tsx",
       "src/routes/methodology.tsx",
       "src/routes/how-it-works.tsx",
+      "src/routes/guides/index.tsx",
       "src/routes/guides/seo-vs-aeo-vs-geo.tsx",
+      "src/routes/guides/ai-search-visibility-audit.tsx",
       "src/components/home-landing.tsx",
       "src/components/public-pricing.tsx",
       "src/components/audit-ui.tsx",

@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
 import { Route as DashboardRoute } from "@/routes/dashboard";
+import { Route as AuditGuideRoute } from "@/routes/guides/ai-search-visibility-audit";
+import { Route as GuidesIndexRoute } from "@/routes/guides/index";
 
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
@@ -65,6 +67,30 @@ describe("App routing", () => {
     ]) {
       expect(router.matchRoutes(path).at(-1)?.routeId).not.toBe(rootRouteId);
     }
+  });
+
+  it("matches the guides index and the AI search visibility audit", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const indexId = router.matchRoutes("/guides").at(-1)?.routeId;
+    expect(indexId === "/guides" || indexId === "/guides/").toBe(true);
+    expect(router.matchRoutes("/guides/").at(-1)?.routeId).not.toBe(rootRouteId);
+    expect(router.matchRoutes("/guides/ai-search-visibility-audit").at(-1)?.routeId).toBe(
+      "/guides/ai-search-visibility-audit",
+    );
+
+    const indexHead = GuidesIndexRoute.options.head?.({} as never);
+    expect(JSON.stringify(indexHead)).toContain("Findora AI Guides — Visibility Audits");
+    expect(JSON.stringify(indexHead)).toContain("https://findorai.com/guides");
+    expect(JSON.stringify(indexHead)).not.toContain("noindex");
+
+    const articleHead = AuditGuideRoute.options.head?.({} as never);
+    expect(JSON.stringify(articleHead)).toContain(
+      "What Is an AI Search Visibility Audit — Findora AI",
+    );
+    expect(JSON.stringify(articleHead)).toContain(
+      "https://findorai.com/guides/ai-search-visibility-audit",
+    );
+    expect(JSON.stringify(articleHead)).not.toContain("noindex");
   });
 
   it("matches the indexable AEO and GEO pillars", () => {
