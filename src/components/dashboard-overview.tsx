@@ -8,7 +8,12 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
-import type { ChartModel, KpiCardModel, OverviewModel } from "@/lib/dashboard-model";
+import {
+  formatShortDay,
+  type ChartModel,
+  type KpiCardModel,
+  type OverviewModel,
+} from "@/lib/dashboard-model";
 import { INSUFFICIENT_DATA, INSUFFICIENT_MARK } from "@/lib/stage-a-contract";
 
 const KPI_ICONS = {
@@ -153,10 +158,10 @@ function KpiCard({ card }: { card: KpiCardModel }) {
 function ChartPanel({ chart, note }: { chart: ChartModel | null; note: string | null }) {
   return (
     <section
-      aria-label="Brand vs. competitors"
+      aria-label="Performance trend"
       className="rounded-2xl border border-[#eceaf5] bg-white p-5 shadow-[0_1px_2px_rgba(28,23,51,0.04),0_14px_32px_-22px_rgba(70,50,140,0.45)]"
     >
-      <h2 className="text-[15px] font-semibold text-[#1a1630]">Brand vs. competitors</h2>
+      <h2 className="text-[15px] font-semibold text-[#1a1630]">Performance trend</h2>
       {chart ? (
         <>
           <ul className="mt-3 flex flex-wrap gap-4 text-xs text-[#5c5878]">
@@ -171,59 +176,7 @@ function ChartPanel({ chart, note }: { chart: ChartModel | null; note: string | 
               </li>
             ))}
           </ul>
-          <div className="mt-4">
-            <div className="flex gap-2">
-              <div className="relative h-[168px] w-9 text-[11px] text-[#b0adc2]">
-                <span className="absolute top-0">{chart.max}%</span>
-                <span className="absolute top-1/3 -translate-y-1/2">
-                  {Math.round(chart.max * (2 / 3))}%
-                </span>
-                <span className="absolute top-2/3 -translate-y-1/2">
-                  {Math.round(chart.max / 3)}%
-                </span>
-                <span className="absolute bottom-0">0%</span>
-              </div>
-              <div className="relative h-[168px] flex-1">
-                <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
-                  <div className="border-t border-[#f3f1f8]" />
-                  <div className="border-t border-[#f3f1f8]" />
-                  <div className="border-t border-[#f3f1f8]" />
-                  <div className="border-t border-[#f0eef6]" />
-                </div>
-                <div className="absolute inset-0 flex items-end justify-around">
-                  {chart.engines.map((engine, index) => (
-                    <div key={engine} className="flex h-full items-end justify-center gap-1.5">
-                      {chart.series.map((series) => {
-                        const value = series.values[index];
-                        if (value == null) return null;
-                        return (
-                          <div key={series.name} className="relative w-8">
-                            <span className="absolute -top-4 left-1/2 -translate-x-1/2 text-[11px] font-medium text-[#3c3758]">
-                              {value}%
-                            </span>
-                            <div
-                              className="w-8 rounded-t-[6px]"
-                              style={{
-                                height: `${Math.max(4, (value / chart.max) * 168)}px`,
-                                background: series.color,
-                              }}
-                            />
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className="mt-2 flex pl-9">
-              {chart.engines.map((engine) => (
-                <p key={engine} className="flex-1 text-center text-[13px] text-[#7a7692]">
-                  {engine}
-                </p>
-              ))}
-            </div>
-          </div>
+          <PerformanceTrend chart={chart} />
           {chart.omitted.map((line) => (
             <p key={line} className="mt-3 text-xs text-[#8a2430]">
               {line}
@@ -237,6 +190,100 @@ function ChartPanel({ chart, note }: { chart: ChartModel | null; note: string | 
       )}
       {chart && note ? <p className="mt-3 text-xs text-[#8a86a3]">{note}</p> : null}
     </section>
+  );
+}
+
+function PerformanceTrend({ chart }: { chart: ChartModel }) {
+  const width = 640;
+  const height = 196;
+  const padL = 36;
+  const padR = 12;
+  const padT = 14;
+  const padB = 28;
+  const innerW = width - padL - padR;
+  const innerH = height - padT - padB;
+  const last = Math.max(1, chart.days.length - 1);
+  const x = (index: number) => padL + (index / last) * innerW;
+  const y = (value: number) => padT + innerH - (value / chart.max) * innerH;
+  const path = (values: (number | null)[]) => {
+    let drawn = "";
+    let pen = false;
+    values.forEach((value, index) => {
+      if (value == null) {
+        pen = false;
+        return;
+      }
+      drawn += `${pen ? "L" : "M"} ${x(index).toFixed(1)} ${y(value).toFixed(1)} `;
+      pen = true;
+    });
+    return drawn.trim();
+  };
+  const labelIndexes = chart.days
+    .map((_, index) => index)
+    .filter((index) => chart.days.length <= 6 || index % 2 === 0);
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className="mt-3 h-52 w-full"
+      role="img"
+      aria-label="Performance trend of mention rate"
+    >
+      {[0, 0.5, 1].map((tick) => (
+        <line
+          key={tick}
+          x1={padL}
+          x2={width - padR}
+          y1={padT + innerH * (1 - tick)}
+          y2={padT + innerH * (1 - tick)}
+          stroke="#f3f1f8"
+        />
+      ))}
+      <text x={4} y={padT + 4} fontSize="11" fill="#b0adc2">
+        {chart.max}%
+      </text>
+      <text x={4} y={padT + innerH / 2} fontSize="11" fill="#b0adc2">
+        {Math.round(chart.max / 2)}%
+      </text>
+      <text x={4} y={padT + innerH} fontSize="11" fill="#b0adc2">
+        0%
+      </text>
+      {chart.series.map((series) => (
+        <path
+          key={series.name}
+          d={path(series.values)}
+          fill="none"
+          stroke={series.color}
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+      ))}
+      {chart.series.map((series) =>
+        series.values.map((value, index) =>
+          value == null ? null : (
+            <circle
+              key={`${series.name}-${chart.days[index]}`}
+              cx={x(index)}
+              cy={y(value)}
+              r="3"
+              fill={series.color}
+            />
+          ),
+        ),
+      )}
+      {labelIndexes.map((index) => (
+        <text
+          key={chart.days[index]}
+          x={x(index)}
+          y={height - 6}
+          textAnchor="middle"
+          fontSize="11"
+          fill="#9a96ad"
+        >
+          {formatShortDay(chart.days[index] ?? "").replace(/, \d{4}$/, "")}
+        </text>
+      ))}
+    </svg>
   );
 }
 

@@ -127,7 +127,8 @@ describe("dashboard shell gate", () => {
       screen.queryByRole("heading", { name: "Brand Visibility Report" }),
     ).not.toBeInTheDocument();
     expect(screen.getByText("42%")).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Brand vs. competitors" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Performance trend" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Brand vs. competitors" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Top insights" })).toBeInTheDocument();
     expect(document.body.textContent ?? "").not.toMatch(cjk);
     expect(document.body.textContent ?? "").toMatch(/Grok/);
@@ -138,8 +139,11 @@ describe("dashboard shell gate", () => {
 
     render(<DashboardShell section="mentions" bundle={{ mode: "sample" }} />);
     expect(screen.getByRole("search", { name: "Search evidence" })).toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "Search evidence" })).toBeEnabled();
+    expect(screen.queryByText(/does not filter this list yet/)).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Evidence timeline" })).toBeInTheDocument();
     expect(screen.queryByRole("article", { name: "Mention rate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Mentions" })).not.toBeInTheDocument();
     expect(screen.queryByText("42%")).not.toBeInTheDocument();
     expect(document.body.textContent ?? "").not.toMatch(cjk);
     expectClosedCheckout();

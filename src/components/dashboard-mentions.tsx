@@ -4,13 +4,20 @@ import { DASH_CARD, DASH_PILL, DASH_TITLE } from "@/components/dashboard-chrome"
 import { formatShortDay } from "@/lib/dashboard-model";
 import {
   flagLabel,
+  mentionRowVisible,
+  type MentionEngineFilter,
   type MentionsModel,
   type MentionTrendPoint,
   type StoredMentionRow,
 } from "@/lib/dashboard-mentions";
-import { INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
+import { INSUFFICIENT_DATA, STAGE_A_ENGINE_LABELS } from "@/lib/stage-a-contract";
 
 const CARD = DASH_CARD;
+
+const ENGINE_FILTERS: { id: MentionEngineFilter; label: string }[] = [
+  { id: "all", label: "All models" },
+  ...STAGE_A_ENGINE_LABELS.map((engine) => ({ id: engine, label: engine })),
+];
 
 const ENGINE_COLOR = {
   Grok: "#6d5efc",
@@ -18,7 +25,12 @@ const ENGINE_COLOR = {
   Perplexity: "#f5a524",
 } as const;
 
+/** Search plus the evidence timeline. model.kpis stay off this page. */
 export function DashboardMentions({ model }: { model: MentionsModel }) {
+  const [query, setQuery] = useState("");
+  const [engineFilter, setEngineFilter] = useState<MentionEngineFilter>("all");
+  const visible = model.rows.filter((row) => mentionRowVisible(row, query, engineFilter));
+  const filtering = query.trim().length > 0 || engineFilter !== "all";
   return (
     <section aria-label="Mentions" className="mx-auto max-w-[1120px] space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -52,17 +64,38 @@ export function DashboardMentions({ model }: { model: MentionsModel }) {
         <input
           id="mention-search"
           type="search"
-          disabled
-          placeholder="Search questions and answers"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search questions, answers, and snippets"
           aria-describedby="mention-search-note"
-          className="mt-2 w-full rounded-xl border border-[#e7e4f2] bg-[#faf9fd] px-3 py-2.5 text-[14px] text-[#1a1630] placeholder:text-[#b0adc2]"
+          aria-controls="mention-timeline"
+          className="mt-2 w-full rounded-xl border border-[#e7e4f2] bg-white px-3 py-2.5 text-[14px] text-[#1a1630] outline-none placeholder:text-[#b0adc2] focus:border-[#6d4dff]"
         />
         <p id="mention-search-note" className="mt-2 text-[12px] leading-5 text-[#9a96ad]">
-          Search is a layout placeholder. It does not filter this list yet.
+          Filters this timeline by question, answer, or snippet. It does not search the engine name.
+          The trend below still counts every stored mention in this window.
         </p>
+        <div role="group" aria-label="Engine" className="mt-3 flex flex-wrap gap-2">
+          {ENGINE_FILTERS.map((option) => {
+            const selected = engineFilter === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setEngineFilter(option.id)}
+                className={`rounded-full px-3 py-1 text-[12px] font-medium ${
+                  selected ? "bg-[#6d4dff] text-white" : "bg-[#f4f2fb] text-[#5c5878]"
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
       </form>
 
-      <section aria-label="Evidence timeline" className={`${CARD} p-5`}>
+      <section id="mention-timeline" aria-label="Evidence timeline" className={`${CARD} p-5`}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
             Evidence timeline
@@ -72,11 +105,24 @@ export function DashboardMentions({ model }: { model: MentionsModel }) {
           </p>
         </div>
         {model.rows.length ? (
-          <ul className="mt-4 border-l border-[#e6e1f4] pl-4">
-            {model.rows.map((row, index) => (
-              <MentionRow key={`${row.engine}-${row.at ?? index}-${index}`} row={row} />
-            ))}
-          </ul>
+          <>
+            <p
+              data-testid="mention-filter-count"
+              role="status"
+              className="mt-3 text-[12px] text-[#9a96ad]"
+            >
+              {filtering && visible.length === 0
+                ? "No row matches this search."
+                : `${visible.length} of ${model.rows.length} rows`}
+            </p>
+            {visible.length ? (
+              <ul className="mt-4 border-l border-[#e6e1f4] pl-4">
+                {visible.map((row, index) => (
+                  <MentionRow key={`${row.engine}-${row.at ?? index}-${index}`} row={row} />
+                ))}
+              </ul>
+            ) : null}
+          </>
         ) : (
           <p role="status" className="mt-4 text-sm text-[#5c5878]">
             {model.empty ?? INSUFFICIENT_DATA}
