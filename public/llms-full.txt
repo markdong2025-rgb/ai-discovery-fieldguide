@@ -21,6 +21,8 @@ Key facts:
 - [About](https://findorai.com/about): entity facts and what Findora AI does not do
 
 ## Guides
+- [Guides](https://findorai.com/guides): index of Findora AI guides
+- [AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit): what the audit measures on public pages and in Grok, Gemini, and Perplexity replies, and what it does not promise
 - [Answer engine optimization (AEO)](https://findorai.com/aeo): stating a direct, checkable answer on your own page
 - [Generative engine optimization (GEO)](https://findorai.com/geo): making facts easy for AI answers to quote and trace
 - [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo): how the three differ and what to fix for each
@@ -204,6 +206,16 @@ Aggarwal and coauthors describe generative engine optimization as work that make
 - [Google Search Central: AI features and your website](https://developers.google.com/search/docs/appearance/ai-features)
 - [Perplexity crawlers](https://docs.perplexity.ai/guides/bots)
 
+# Guides
+
+URL: https://findorai.com/guides
+Last updated: 2026-10-21
+
+Findora AI guides explain what an AI search visibility audit checks, how it differs from SEO, AEO, and GEO, and what the product does not promise.
+
+- [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo): How search rankings, direct answers, and AI-written answers differ, and what Findora AI checks on a public page today.
+- [What is an AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit): What a one-time audit checks on public pages and in Grok, Gemini, and Perplexity replies, and what it does not promise.
+
 # SEO vs AEO vs GEO: what each one optimizes for
 
 URL: https://findorai.com/guides/seo-vs-aeo-vs-geo
@@ -234,6 +246,119 @@ Google's introduction to structured data and Bing's webmaster guidelines describ
 - [Google Search Central: Intro to structured data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data)
 - [Bing Webmaster Guidelines](https://www.bing.com/webmasters/help/webmasters-guidelines-30fba23a)
 - [Aggarwal et al., GEO: Generative Engine Optimization (arXiv 2311.09735)](https://arxiv.org/abs/2311.09735)
+
+# What Is an AI Search Visibility Audit: How to Run One, What It Measures, and What It Does Not Promise
+
+URL: https://findorai.com/guides/ai-search-visibility-audit
+Last updated: 2026-10-21
+
+A checkable pass over your public pages and how Grok, Gemini, and Perplexity talk about your brand. Findora AI does not promise a mention.
+
+## One-sentence definition
+
+An **AI search visibility audit** (also called an AI visibility audit) is a checkable review: first, whether the public URLs you submit clearly state what you sell, who it is for, and what it costs; then, asking Grok, Gemini, and Perplexity what they know about your brand and whether they mention you; finally, labeling findings with evidence and turning gaps into acceptance-ready fixes.
+
+It is **not** a Google ranking report and **not** a “how often you are recommended” dashboard. No audit can **guarantee** that an AI will mention, cite, or recommend your brand. It only shows what your public pages say today, how models answer, and what you can still change.
+
+## Why teams are doing this now
+
+Buyers ask assistants category questions instead of only clicking traditional search results. Whether a brand is **mentioned, recommended, or cited**, and whether the facts in the answer are correct, is a new blind spot.
+
+You do not need unlabeled traffic-scare percentages to take this seriously. Google Search Central documents [AI features and your website](https://developers.google.com/search/docs/appearance/ai-features). On Findora, [AEO](https://findorai.com/aeo) and [GEO](https://findorai.com/geo) turn the same idea into writable, checkable page facts. Findora's [GEO page](https://findorai.com/geo) cites research such as Aggarwal et al. (arXiv 2311.09735) and stresses that the product checks whether pages state citable facts — it does not claim to measure citation rates.
+
+- [Google Search Central: AI features and your website](https://developers.google.com/search/docs/appearance/ai-features)
+- [Aggarwal et al., GEO: Generative Engine Optimization (arXiv 2311.09735)](https://arxiv.org/abs/2311.09735)
+
+## Public-page review
+
+The audit reads publicly reachable pages on the site you submit (for example home, pricing, FAQ, about, and product pages) and checks whether the product one-liner, audience, and pricing or plans are clear. It does not log in, fill forms, or read content behind a paywall.
+
+Each finding should include a **quote plus URL** so you can open the page and verify. Findora uses three evidence labels (see [Methodology](https://findorai.com/methodology)):
+
+- **Observed:** Text the audit fetched from a public URL, with a quote and that URL. You can open the page and find the same wording. It does not mean an assistant said this.
+- **Inferred:** A reading of pages already fetched — not a measurement of how Grok, Gemini, or Perplexity will answer.
+- **Hypothesis:** A suggested explanation the page has not confirmed. The label does not upgrade just because a UI might prefer confirmed.
+
+## Model checks
+
+Questions go to Grok (xAI), Gemini, and Perplexity: what they know about the brand, how they categorize it, and whether they mention it. Replies are shown as returned by each service — including when an engine does not know the brand, failures, and reasons.
+
+Important boundary (aligned with the [FAQ](https://findorai.com/faq)): Findora does **not** roll those replies into a visibility score, ranking, mention rate, or citation rate. Charts in sample reports use fictional brands to show layout only — not real customer results.
+
+## Optional: competitor notes
+
+You may add competitor names as notes. Competitor sites are **not** scanned by default. Any comparison is a reading of pages you submitted — not which brand assistants prefer.
+
+## A checklist you can run without tools
+
+You can run a minimal audit without buying any SaaS.
+
+Afterward you will know whether the gap is that page facts are thin or that today's model answers do not include you. Those are the two things a one-time audit is meant to separate first.
+
+1. List 5–10 non-brand questions buyers would ask an AI (for example “tools for indie SaaS doing X,” not only your brand name).
+2. Ask in fresh sessions on ChatGPT, Gemini, and Perplexity (reduce personalization or history where you can).
+3. Record four things: mentioned, recommended, your domain cited, and whether the facts are correct.
+4. Open your own home and pricing pages. For anything wrong or missing, ask whether the public page never stated it clearly.
+5. Turn gaps into fix tasks (audience, pricing, comparison structure, a citable one-line definition) with a clear way you will accept the fix when it is done.
+6. Optional: re-ask the same set a few days later as a note only. Do not treat swings as if you already have a monitoring console.
+
+## What an audit includes and does not include
+
+| Usually includes | Usually does not include |
+| --- | --- |
+| Whether public pages state what you sell, who it is for, and what it costs | Logged-in content, form-only flows, and paywalled pages |
+| Findings with quotes and URLs, labeled Observed, Inferred, or Hypothesis | A single 0–100 GEO score or visibility total without a method |
+| Verbatim Grok, Gemini, and Perplexity replies | Mention rate, recommendation rate, citation rate, or rankings |
+| Acceptance-ready fix suggestions at Fix Pack level | A guarantee of an AI mention, recommendation, or citation |
+| Optional competitor-name notes | Default full competitor-site crawls, or ongoing multi-prompt trend monitoring |
+
+## One-time audit vs ongoing monitoring
+
+When comparing tools, be wary of guaranteed placement or guaranteed recommendation, single scores without a method, and sample charts treated as real customer results. Whether you audit first or buy a monitoring console first depends on whether you can already verify what you sell, who it is for, and what it costs on public pages. Most teams should fix pages first.
+
+| Topic | One-time audit (Findora today) | Ongoing monitoring (common category positioning) |
+| --- | --- | --- |
+| Purpose | Make pages checkable and get a fixable list | Multi-engine, multi-prompt trends over time |
+| Output | Public-page findings, model replies, and an optional Fix Pack | Mention, recommendation, or citation-style metrics over time |
+| Findora status | Live: free first audit. Fix Pack $29.99 | AI Visibility Growth $69.99/mo is Coming — not live; checkout is closed |
+
+## How Findora does this
+
+[Findora AI](https://findorai.com) productizes the steps above, with the same boundaries as the site [FAQ](https://findorai.com/faq) and [pricing](https://findorai.com/pricing).
+
+**Primary CTA:** Open [findorai.com](https://findorai.com), submit your brand name and URL, and run a free first audit.
+
+**Secondary CTA:** When you need full findings and acceptance checks, see [Fix Pack $29.99](https://findorai.com/pricing). For human help, write to [contact@findorai.com](mailto:contact@findorai.com).
+
+- **Free ($0):** one audit, top findings, and short evidence quotes, plus verbatim replies from Grok, Gemini, and Perplexity.
+- **Fix Pack ($29.99, one-time):** full findings, matching fixes, and acceptance checks. Suggested copy is marked draft and is not applied to your live site. You are buying an executable fix list, not one recommendation. Findora does not re-crawl or retest after you edit.
+- **AI Visibility Growth ($69.99/mo):** Coming, not live; checkout is disabled. One Grok, Gemini, and Perplexity check is not that monitoring plan.
+
+## Next steps
+
+Remember: make pages checkable before you talk monitoring. Do not promise mentions. Promise findings with evidence.
+
+1. Run the checklist above by hand, or submit a free first audit at [findorai.com](https://findorai.com).
+2. Compare options on [pricing](https://findorai.com/pricing) if you want to unlock Fix Pack.
+3. For terminology, read [AEO](https://findorai.com/aeo), [GEO](https://findorai.com/geo), and the [SEO vs AEO vs GEO guide](https://findorai.com/guides/seo-vs-aeo-vs-geo).
+4. Related: [Does ChatGPT know my brand?](https://findorai.com/guides/does-chatgpt-know-my-brand) · [Audit vs monitoring](https://findorai.com/guides/ai-visibility-audit-vs-monitoring) · [Mention, recommendation, citation](https://findorai.com/guides/ai-mention-recommendation-citation) · [How to use Fix Pack](https://findorai.com/guides/findora-fix-pack).
+
+## FAQ
+
+Q: Can an audit guarantee that ChatGPT or another assistant will mention me?
+A: No. No audit can guarantee an AI mention, recommendation, or citation. An audit only shows what public pages state today, how models answer, and what you can change.
+
+Q: How does this relate to AEO / GEO?
+A: AEO emphasizes that the page itself gives a checkable direct answer. GEO emphasizes facts that generative answers can cite and trace back to your page. An AI search visibility audit checks whether those page conditions hold, plus model questions. It is not a separate mystery score.
+
+Q: How does this relate to a traditional SEO audit?
+A: They complement each other. SEO audits lean toward discovery, crawl, index, and links. This page focuses on whether you appear in answers and whether page facts are clear. Both need helpful, reliable, people-first content. See Google Search Central: Creating helpful, reliable, people-first content.
+
+Q: Does Findora give a visibility score or mention rate?
+A: No. Findings use only Observed, Inferred, or Hypothesis labels. Model replies are shown as returned. See Methodology and the FAQ.
+
+Q: Does Fix Pack change my website?
+A: No. Suggested copy stays draft and is not written to your site. You change pages yourself and confirm with the acceptance checks. Findora does not re-crawl or retest after you edit.
 
 # Findora AI audit methodology: how every finding is labeled
 

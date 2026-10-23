@@ -3,6 +3,7 @@
  * is served from www, fly.dev, or the preview app. This wave does not 301 those hosts.
  */
 import {
+  AUDIT_GUIDE_FAQ,
   CONTACT_EMAIL,
   CONTENT_UPDATED,
   FAQ,
@@ -327,6 +328,25 @@ export function jsonLdForPath(path: IndexablePath): object[] {
       techArticleJsonLd(path),
       breadcrumbJsonLd([
         { name: "Home", path: "/" },
+        { name: page.crumb, path },
+      ]),
+    );
+  }
+  if (path === "/guides") {
+    nodes.push(
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: page.crumb, path },
+      ]),
+    );
+  }
+  if (path === "/guides/ai-search-visibility-audit") {
+    nodes.push(
+      techArticleJsonLd(path),
+      faqPageJsonLd(AUDIT_GUIDE_FAQ),
+      breadcrumbJsonLd([
+        { name: "Home", path: "/" },
+        { name: "Guides", path: "/guides" },
         { name: page.crumb, path },
       ]),
     );

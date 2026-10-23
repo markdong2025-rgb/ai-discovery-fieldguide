@@ -38,6 +38,8 @@ import { Route as StartRouteImport } from './routes/start'
 import { Route as WebsiteAuditRouteImport } from './routes/website-audit'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
+import { Route as GuidesIndexRouteImport } from './routes/guides/index'
+import { Route as GuidesAiSearchVisibilityAuditRouteImport } from './routes/guides/ai-search-visibility-audit'
 import { Route as GuidesSeoVsAeoVsGeoRouteImport } from './routes/guides/seo-vs-aeo-vs-geo'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as LoginGoogleRouteImport } from './routes/login/google'
@@ -195,6 +197,17 @@ const WorkspaceRoute = WorkspaceRouteImport.update({
   path: '/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesAiSearchVisibilityAuditRoute =
+  GuidesAiSearchVisibilityAuditRouteImport.update({
+    id: '/guides/ai-search-visibility-audit',
+    path: '/guides/ai-search-visibility-audit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GuidesSeoVsAeoVsGeoRoute = GuidesSeoVsAeoVsGeoRouteImport.update({
   id: '/guides/seo-vs-aeo-vs-geo',
   path: '/guides/seo-vs-aeo-vs-geo',
@@ -281,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/website-audit': typeof WebsiteAuditRoute
   '/welcome': typeof WelcomeRoute
   '/workspace': typeof WorkspaceRoute
+  '/guides/ai-search-visibility-audit': typeof GuidesAiSearchVisibilityAuditRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
   '/login/google': typeof LoginGoogleRoute
   '/sample/citations': typeof SampleCitationsRoute
@@ -290,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/sample/prompt-analysis': typeof SamplePromptAnalysisRoute
   '/sample/recommendations': typeof SampleRecommendationsRoute
   '/sample/website-audit': typeof SampleWebsiteAuditRoute
+  '/guides/': typeof GuidesIndexRoute
   '/login/': typeof LoginIndexRoute
   '/sample/': typeof SampleIndexRoute
 }
@@ -323,6 +338,7 @@ export interface FileRoutesByTo {
   '/website-audit': typeof WebsiteAuditRoute
   '/welcome': typeof WelcomeRoute
   '/workspace': typeof WorkspaceRoute
+  '/guides/ai-search-visibility-audit': typeof GuidesAiSearchVisibilityAuditRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
   '/login/google': typeof LoginGoogleRoute
   '/sample/citations': typeof SampleCitationsRoute
@@ -332,6 +348,7 @@ export interface FileRoutesByTo {
   '/sample/prompt-analysis': typeof SamplePromptAnalysisRoute
   '/sample/recommendations': typeof SampleRecommendationsRoute
   '/sample/website-audit': typeof SampleWebsiteAuditRoute
+  '/guides': typeof GuidesIndexRoute
   '/login': typeof LoginIndexRoute
   '/sample': typeof SampleIndexRoute
 }
@@ -366,6 +383,7 @@ export interface FileRoutesById {
   '/website-audit': typeof WebsiteAuditRoute
   '/welcome': typeof WelcomeRoute
   '/workspace': typeof WorkspaceRoute
+  '/guides/ai-search-visibility-audit': typeof GuidesAiSearchVisibilityAuditRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
   '/login/google': typeof LoginGoogleRoute
   '/sample/citations': typeof SampleCitationsRoute
@@ -375,6 +393,7 @@ export interface FileRoutesById {
   '/sample/prompt-analysis': typeof SamplePromptAnalysisRoute
   '/sample/recommendations': typeof SampleRecommendationsRoute
   '/sample/website-audit': typeof SampleWebsiteAuditRoute
+  '/guides/': typeof GuidesIndexRoute
   '/login/': typeof LoginIndexRoute
   '/sample/': typeof SampleIndexRoute
 }
@@ -410,6 +429,7 @@ export interface FileRouteTypes {
     | '/website-audit'
     | '/welcome'
     | '/workspace'
+    | '/guides/ai-search-visibility-audit'
     | '/guides/seo-vs-aeo-vs-geo'
     | '/login/google'
     | '/sample/citations'
@@ -419,6 +439,7 @@ export interface FileRouteTypes {
     | '/sample/prompt-analysis'
     | '/sample/recommendations'
     | '/sample/website-audit'
+    | '/guides/'
     | '/login/'
     | '/sample/'
   fileRoutesByTo: FileRoutesByTo
@@ -452,6 +473,7 @@ export interface FileRouteTypes {
     | '/website-audit'
     | '/welcome'
     | '/workspace'
+    | '/guides/ai-search-visibility-audit'
     | '/guides/seo-vs-aeo-vs-geo'
     | '/login/google'
     | '/sample/citations'
@@ -461,6 +483,7 @@ export interface FileRouteTypes {
     | '/sample/prompt-analysis'
     | '/sample/recommendations'
     | '/sample/website-audit'
+    | '/guides'
     | '/login'
     | '/sample'
   id:
@@ -494,6 +517,7 @@ export interface FileRouteTypes {
     | '/website-audit'
     | '/welcome'
     | '/workspace'
+    | '/guides/ai-search-visibility-audit'
     | '/guides/seo-vs-aeo-vs-geo'
     | '/login/google'
     | '/sample/citations'
@@ -503,6 +527,7 @@ export interface FileRouteTypes {
     | '/sample/prompt-analysis'
     | '/sample/recommendations'
     | '/sample/website-audit'
+    | '/guides/'
     | '/login/'
     | '/sample/'
   fileRoutesById: FileRoutesById
@@ -537,6 +562,7 @@ export interface RootRouteChildren {
   WebsiteAuditRoute: typeof WebsiteAuditRoute
   WelcomeRoute: typeof WelcomeRoute
   WorkspaceRoute: typeof WorkspaceRoute
+  GuidesAiSearchVisibilityAuditRoute: typeof GuidesAiSearchVisibilityAuditRoute
   GuidesSeoVsAeoVsGeoRoute: typeof GuidesSeoVsAeoVsGeoRoute
   LoginGoogleRoute: typeof LoginGoogleRoute
   SampleCitationsRoute: typeof SampleCitationsRoute
@@ -546,6 +572,7 @@ export interface RootRouteChildren {
   SamplePromptAnalysisRoute: typeof SamplePromptAnalysisRoute
   SampleRecommendationsRoute: typeof SampleRecommendationsRoute
   SampleWebsiteAuditRoute: typeof SampleWebsiteAuditRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
   LoginIndexRoute: typeof LoginIndexRoute
   SampleIndexRoute: typeof SampleIndexRoute
 }
@@ -755,6 +782,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/ai-search-visibility-audit': {
+      id: '/guides/ai-search-visibility-audit'
+      path: '/guides/ai-search-visibility-audit'
+      fullPath: '/guides/ai-search-visibility-audit'
+      preLoaderRoute: typeof GuidesAiSearchVisibilityAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/seo-vs-aeo-vs-geo': {
       id: '/guides/seo-vs-aeo-vs-geo'
       path: '/guides/seo-vs-aeo-vs-geo'
@@ -865,6 +906,7 @@ const rootRouteChildren: RootRouteChildren = {
   WebsiteAuditRoute: WebsiteAuditRoute,
   WelcomeRoute: WelcomeRoute,
   WorkspaceRoute: WorkspaceRoute,
+  GuidesAiSearchVisibilityAuditRoute: GuidesAiSearchVisibilityAuditRoute,
   GuidesSeoVsAeoVsGeoRoute: GuidesSeoVsAeoVsGeoRoute,
   LoginGoogleRoute: LoginGoogleRoute,
   SampleCitationsRoute: SampleCitationsRoute,
@@ -874,19 +916,10 @@ const rootRouteChildren: RootRouteChildren = {
   SamplePromptAnalysisRoute: SamplePromptAnalysisRoute,
   SampleRecommendationsRoute: SampleRecommendationsRoute,
   SampleWebsiteAuditRoute: SampleWebsiteAuditRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
   LoginIndexRoute: LoginIndexRoute,
   SampleIndexRoute: SampleIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -8,6 +8,8 @@ export const FOOTER_LINKS = [
   { href: "/about", label: "About" },
   { href: "/aeo", label: "AEO" },
   { href: "/geo", label: "GEO" },
+  { href: "/guides", label: "Guides" },
+  { href: "/guides/ai-search-visibility-audit", label: "AI search visibility audit" },
   { href: "/guides/seo-vs-aeo-vs-geo", label: "SEO vs AEO vs GEO" },
   { href: "/methodology", label: "Methodology" },
 ] as const;

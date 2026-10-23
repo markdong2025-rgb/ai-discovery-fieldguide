@@ -1,6 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { AeoPage, ComparisonPage, GeoPage, HowItWorksPage, MethodologyPage } from "./pillar-pages";
+import {
+  AeoPage,
+  AiSearchVisibilityAuditPage,
+  ComparisonPage,
+  GeoPage,
+  GuidesIndexPage,
+  HowItWorksPage,
+  MethodologyPage,
+} from "./pillar-pages";
+import { FND01_NON_PRODUCT_CHATGPT_PHRASES } from "@/lib/public-copy";
 import { PILLARS } from "@/lib/pillars";
 
 const PAGES = [
@@ -51,5 +60,66 @@ describe("pillar pages", () => {
     expect(document.body.textContent ?? "").not.toMatch(
       /ChatGPT|Claude|OpenAI|Anthropic|not connected yet/,
     );
+  });
+
+  it("lists the live guides and links the audit article", () => {
+    render(<GuidesIndexPage />);
+    expect(screen.getByRole("heading", { level: 1, name: PILLARS.guides.h1 })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "What is an AI search visibility audit" }),
+    ).toHaveAttribute("href", "/guides/ai-search-visibility-audit");
+    const comparison = screen.getAllByRole("link", { name: "SEO vs AEO vs GEO" });
+    expect(comparison.length).toBeGreaterThan(0);
+    for (const link of comparison) {
+      expect(link).toHaveAttribute("href", "/guides/seo-vs-aeo-vs-geo");
+    }
+    const auditLinks = screen.getAllByRole("link", { name: "AI search visibility audit" });
+    expect(auditLinks.length).toBeGreaterThan(0);
+    for (const link of auditLinks) {
+      expect(link).toHaveAttribute("href", "/guides/ai-search-visibility-audit");
+    }
+    const text = document.body.textContent ?? "";
+    expect(text).toMatch(/Findora AI/);
+    expect(text).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic|\/blog/);
+    expect(text).not.toMatch(/\d+(\.\d+)?%/);
+  });
+
+  it("renders the FND-01 audit guide with product locks and planned sister links", () => {
+    render(<AiSearchVisibilityAuditPage />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: PILLARS.visibilityAudit.h1 }),
+    ).toBeInTheDocument();
+    const guideLinks = screen.getAllByRole("link", { name: "Guides" });
+    expect(guideLinks.length).toBeGreaterThan(0);
+    for (const link of guideLinks) expect(link).toHaveAttribute("href", "/guides");
+    expect(screen.getByRole("link", { name: "Does ChatGPT know my brand?" })).toHaveAttribute(
+      "href",
+      "/guides/does-chatgpt-know-my-brand",
+    );
+    expect(screen.getByRole("link", { name: "Audit vs monitoring" })).toHaveAttribute(
+      "href",
+      "/guides/ai-visibility-audit-vs-monitoring",
+    );
+    expect(screen.getByRole("link", { name: "How to use Fix Pack" })).toHaveAttribute(
+      "href",
+      "/guides/findora-fix-pack",
+    );
+    const text = document.body.textContent ?? "";
+    expect(text).toMatch(/Grok, Gemini, and Perplexity/);
+    expect(text).toMatch(/\$29\.99/);
+    expect(text).toMatch(/\$69\.99/);
+    expect(text).toMatch(/not live/i);
+    expect(text).toMatch(/checkout is disabled/i);
+    expect(text).toMatch(/checkout is closed/i);
+    expect(text).toMatch(/visibility score/i);
+    expect(text).toMatch(/fictional brands/i);
+    expect(text).toMatch(/Observed/);
+    expect(text).not.toMatch(/\d+(\.\d+)?%/);
+    expect(text).not.toMatch(/\/blog/);
+    const stripped = FND01_NON_PRODUCT_CHATGPT_PHRASES.reduce(
+      (value, phrase) => value.split(phrase).join(""),
+      text,
+    );
+    expect(stripped).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic|not connected yet/);
   });
 });
