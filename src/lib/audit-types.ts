@@ -4,11 +4,38 @@ export interface AuditInput {
   url: string;
   email?: string;
   productName?: string;
+  /** Confirmed category. Omitted when the extract left it blank. */
+  category?: string;
   audience?: string;
   /** Legacy name list for the fictional demo only. Never treated as a scanned site. */
   competitors?: string;
   /** Public https competitor URLs submitted for a scan. At most 3. */
   competitorUrls?: string[];
+  /** ISO-like country or region code. Separate from answer language. */
+  country?: string;
+  /** Answer language code. Separate from country. */
+  answerLanguage?: string;
+  /** Selected detection prompts. At most the catalog cap, and never more than 5. */
+  prompts?: DetectionPromptInput[];
+  /** Competitor name and domain rows. The wire body is competitor_list without basis. */
+  competitorEntries?: CompetitorEntryInput[];
+  /** One key for this confirm click. Sent as Idempotency-Key and idempotency_key. */
+  idempotencyKey?: string;
+}
+
+export interface DetectionPromptInput {
+  id: string;
+  category: string;
+  /** Omitted when the row still matches a catalog template. */
+  text?: string;
+}
+
+export type CompetitorBasis = "user_added" | "scan_based";
+
+export interface CompetitorEntryInput {
+  name: string;
+  domain: string;
+  basis: CompetitorBasis;
 }
 
 export type GapConfidence =
@@ -215,6 +242,71 @@ export interface Audit {
   draftSeeds?: { copy?: string; faq?: string; jsonld?: string };
   /** Competitor URL scan. Empty requested means the user did not add URLs. */
   competitorScan?: CompetitorScan;
+  /**
+   * Module 1 and module 3 read from this run's stored payload.
+   * Absent only on audits cached before Stage A parsing.
+   */
+  stageA?: StageASnapshot;
+}
+
+export interface StageAFailedEngine {
+  engine: LiveEngineName;
+  prompt: string | null;
+  reason: string | null;
+}
+
+export interface StageAModule1 {
+  /** False when this run did not store stage_a.module_1. */
+  present: boolean;
+  /** Distinct stored prompt texts. Null when the module stored no question count. */
+  distinctQuestions: number | null;
+  storedReplies: number;
+  /** Stored sample_size. Null when the module omitted it. */
+  sampleSize: number | null;
+  engines: LiveEngineName[];
+  failed: StageAFailedEngine[];
+  /** Replies that named an engine other than Grok, Gemini, or Perplexity. The name is omitted. */
+  hiddenEngineReplies: number;
+  /** Null when the module stored no mention counts. */
+  mentions: { mentioned: number; recorded: number } | null;
+  timestamps: string[];
+  serviceStatus: string | null;
+  serviceReason: string | null;
+}
+
+export interface StageACitation {
+  url: string;
+  engine: LiveEngineName | null;
+  prompt: string | null;
+}
+
+export interface StageAContentGap {
+  title: string;
+  sourceUrl: string | null;
+  quote: string | null;
+  label: string | null;
+  kind: "content_gap" | "site_finding";
+}
+
+export interface StageACompetitorScene {
+  scene: string;
+  prompt: string | null;
+  engine: LiveEngineName | null;
+}
+
+export interface StageAModule3 {
+  /** False when this run did not store stage_a.module_3. */
+  present: boolean;
+  citations: StageACitation[];
+  gaps: StageAContentGap[];
+  competitorScenes: StageACompetitorScene[];
+  /** Count stored on module_3. Findings elsewhere are not added in. */
+  unsourcedFindings: number;
+}
+
+export interface StageASnapshot {
+  module1: StageAModule1;
+  module3: StageAModule3;
 }
 
 export type ReportTier = "legacy" | "free" | "unlocked";

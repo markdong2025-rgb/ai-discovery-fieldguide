@@ -292,8 +292,11 @@ describe("useAudit restore", () => {
   });
 
   it("stores the audit token from the homepage result and not inside the exported audit", () => {
-    const source = readFileSync(join(process.cwd(), "src/routes/welcome.tsx"), "utf8");
+    const source = readFileSync(join(process.cwd(), "src/components/customer-audit-run.tsx"), "utf8");
     expect(source).toMatch(/saveAccessToken\(result\.accessToken\)/);
+    expect(readFileSync(join(process.cwd(), "src/routes/welcome.tsx"), "utf8")).toMatch(
+      /useCustomerAuditRun/,
+    );
     expect(readFileSync(join(process.cwd(), "src/routes/__root.tsx"), "utf8")).toMatch(
       /exchangeCheckoutSession/,
     );

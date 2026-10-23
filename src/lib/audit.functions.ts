@@ -40,7 +40,7 @@ export const runAudit = createServerFn({ method: "POST" })
         body = null;
       }
     }
-    if (body == null && res.status !== 200) {
+    if (body == null && res.status !== 200 && res.status !== 409) {
       throw new Error(`The audit service returned HTTP ${res.status}. No analysis was performed.`);
     }
     return interpretAuditHttp(res.status, body, data.audit);

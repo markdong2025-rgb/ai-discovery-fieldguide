@@ -1,4 +1,11 @@
-import type { AuditInput } from "./audit-types";
+import type { AuditInput, CompetitorBasis, DetectionPromptInput } from "./audit-types";
+import {
+  isDetectionCategory,
+  isStageACountry,
+  isStageALanguage,
+  STAGE_A_MAX_COMPETITORS,
+  STAGE_A_MAX_PROMPTS,
+} from "./stage-a-contract";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -116,6 +123,69 @@ export function normalizeAuditInput(d: AuditInput): NormalizedAuditInput {
   const competitors = d.competitors?.trim();
   if (competitors) out.competitors = competitors;
   if (d.competitorUrls?.length) out.competitorUrls = normalizeCompetitorUrls(d.competitorUrls);
+  const country = d.country?.trim();
+  if (country) {
+    if (!isStageACountry(country)) throw new Error("Select a country or region.");
+    out.country = country;
+  }
+  const answerLanguage = d.answerLanguage?.trim();
+  if (answerLanguage) {
+    if (!isStageALanguage(answerLanguage)) throw new Error("Select an answer language.");
+    out.answerLanguage = answerLanguage;
+  }
+  const category = d.category?.trim();
+  if (category) out.category = category;
+  if (d.prompts?.length) out.prompts = normalizePrompts(d.prompts);
+  if (d.competitorEntries?.length) out.competitorEntries = normalizeCompetitorEntries(d.competitorEntries);
+  const idempotencyKey = d.idempotencyKey?.trim();
+  if (idempotencyKey) {
+    if (!/^[A-Za-z0-9_-]{8,80}$/.test(idempotencyKey)) {
+      throw new Error("Idempotency key is not valid.");
+    }
+    out.idempotencyKey = idempotencyKey;
+  }
+  return out;
+}
+
+function normalizePrompts(prompts: DetectionPromptInput[]): DetectionPromptInput[] {
+  if (prompts.length > STAGE_A_MAX_PROMPTS) throw new Error("Select at most 5 prompts.");
+  const out: DetectionPromptInput[] = [];
+  for (const prompt of prompts) {
+    const id = prompt.id.trim();
+    const category = prompt.category.trim();
+    const text = prompt.text?.trim();
+    if (!id || id.length > 40) throw new Error("Each selected prompt needs an id.");
+    if (!isDetectionCategory(category)) throw new Error("Each prompt needs a detection category.");
+    const row: DetectionPromptInput = { id, category };
+    if (text) {
+      if (text.length > 500) throw new Error("A prompt is too long.");
+      row.text = text;
+    }
+    out.push(row);
+  }
+  if (!out.length) throw new Error("Select at least one prompt.");
+  return out;
+}
+
+function normalizeCompetitorEntries(
+  entries: NonNullable<AuditInput["competitorEntries"]>,
+): NonNullable<AuditInput["competitorEntries"]> {
+  if (entries.length > STAGE_A_MAX_COMPETITORS) {
+    throw new Error("Add at most 3 competitors.");
+  }
+  const out: NonNullable<AuditInput["competitorEntries"]> = [];
+  for (const entry of entries) {
+    const name = entry.name.trim();
+    const domain = entry.domain.trim().toLowerCase();
+    if (!name || name.length > 80 || !domain || domain.length > 253) {
+      throw new Error("Each competitor needs a name and a domain.");
+    }
+    if (entry.basis !== "user_added" && entry.basis !== "scan_based") {
+      throw new Error("Competitor basis must be user-added or scan-based.");
+    }
+    const basis: CompetitorBasis = entry.basis;
+    out.push({ name, domain, basis });
+  }
   return out;
 }
 
@@ -129,5 +199,28 @@ export function auditPostBody(data: NormalizedAuditInput): Record<string, unknow
     target_audience: data.audience ?? null,
     competitors: data.competitors ?? null,
     ...(competitorUrls.length ? { competitor_urls: competitorUrls } : {}),
+    ...(data.country ? { country: data.country } : {}),
+    ...(data.answerLanguage ? { answer_language: data.answerLanguage } : {}),
+    ...(data.prompts?.length
+      ? {
+          prompts: data.prompts.map((prompt) => {
+            const row: { id: string; category: string; text?: string } = {
+              id: prompt.id,
+              category: prompt.category,
+            };
+            if (prompt.text) row.text = prompt.text;
+            return row;
+          }),
+        }
+      : {}),
+    ...(data.competitorEntries?.length
+      ? {
+          competitor_list: data.competitorEntries.map((entry) => ({
+            name: entry.name,
+            domain: entry.domain,
+          })),
+        }
+      : {}),
+    ...(data.idempotencyKey ? { idempotency_key: data.idempotencyKey } : {}),
   };
 }

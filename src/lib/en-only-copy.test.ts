@@ -28,12 +28,28 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/**
+ * Stage A P0 preview copy is bilingual by the approved gate:
+ * the consume line, the empty-state line, category labels, basis labels, and module headings.
+ * Those files are the exception. The rest of the UI stays English.
+ */
+const STAGE_A_BILINGUAL = new Set([
+  "src/lib/stage-a-contract.ts",
+  "src/lib/stage-a.ts",
+  "src/lib/stage-a.test.ts",
+  "src/lib/stage-a-catalog-snapshot.ts",
+  "src/components/stage-a-report.tsx",
+  "src/components/stage-a-report.test.tsx",
+  "src/components/stage-a-wizard.test.tsx",
+]);
+
 describe("English-only shipped copy", () => {
   it("keeps Han characters out of UI source and public text assets", () => {
     const root = process.cwd();
     const hits: string[] = [];
 
     for (const file of [...walk(join(root, "src")), ...walk(join(root, "public"))]) {
+      if (STAGE_A_BILINGUAL.has(relative(root, file))) continue;
       const text = readFileSync(file, "utf8");
       text.split(/\r?\n/).forEach((line, index) => {
         if (HAN.test(line)) hits.push(`${relative(root, file)}:${index + 1}`);
