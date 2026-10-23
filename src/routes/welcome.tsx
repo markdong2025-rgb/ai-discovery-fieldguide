@@ -1,17 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
+import { useCustomerAuditRun, useStageACatalog, useStageAExtract } from "@/components/customer-audit-run";
 import { OnboardingForm, SessionRefusal } from "@/components/customer-funnel";
 import { auditApiBase } from "@/lib/api-base";
-import { runAudit } from "@/lib/audit.functions";
-import type { AuditInput } from "@/lib/audit-types";
-import { saveAccessToken, saveAudit } from "@/lib/audit-store";
 import {
   fetchAccountRuns,
   readSessionEmail,
   readStoredSession,
-  rememberBrowserRun,
-  SESSION_REQUIRED,
   type RunsResult,
   type VerifiedSession,
 } from "@/lib/customer-session";
@@ -23,15 +18,17 @@ export const Route = createFileRoute("/welcome")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
   head: () =>
     previewHead(
-      "Brand and URL — Findora AI",
-      "New customers submit a brand and URL after a verified session. Anonymous visitors cannot run an audit.",
+      "Free audit — Findora AI",
+      "Enter a URL, confirm the extracted brand, country, language, and prompts, then run one free audit.",
     ),
   component: WelcomePage,
 });
 
 function WelcomePage() {
   const nav = useNavigate();
-  const audit = useServerFn(runAudit);
+  const run = useCustomerAuditRun();
+  const extract = useStageAExtract();
+  const loadCatalog = useStageACatalog();
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<VerifiedSession | null>(null);
   const [email, setEmail] = useState("");
@@ -69,25 +66,6 @@ function WelcomePage() {
     };
   }, [nav]);
 
-  async function run(input: AuditInput) {
-    const current = readStoredSession();
-    if (!current) throw new Error(SESSION_REQUIRED);
-    const result = await audit({ data: { ...input, accessToken: current.token } });
-    if (result.ok) {
-      saveAudit(result.audit);
-      if (result.accessToken) saveAccessToken(result.accessToken);
-      if (result.audit.slug) {
-        rememberBrowserRun({
-          slug: result.audit.slug,
-          kind: "live",
-          url: result.audit.origin,
-        });
-      }
-      await nav({ to: "/panel" });
-    }
-    return result;
-  }
-
   return (
     <main className="home-canvas min-h-screen">
       {!ready ? (
@@ -110,7 +88,13 @@ function WelcomePage() {
               {runs.message}
             </p>
           ) : null}
-          <OnboardingForm email={email} session={session} run={run} />
+          <OnboardingForm
+            email={email}
+            session={session}
+            run={run}
+            extract={extract}
+            loadCatalog={loadCatalog}
+          />
         </>
       )}
     </main>

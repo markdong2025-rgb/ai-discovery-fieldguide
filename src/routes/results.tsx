@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ResultsReport } from "@/components/results-report";
+import { StageAFirstReport } from "@/components/stage-a-report";
 import { EmptyState } from "@/components/audit-ui";
 import { auditApiBase } from "@/lib/api-base";
 import { useAudit } from "@/lib/audit-store";
@@ -70,6 +71,7 @@ function ResultsPage() {
           {free ? "View locked fix pack →" : "View action plan →"}
         </Link>
       </div>
+      {audit.mode === "live" ? <StageAFirstReport audit={audit} /> : null}
       <ResultsReport
         audit={audit}
         apiBase={auditApiBase()}

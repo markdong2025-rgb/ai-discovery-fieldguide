@@ -58,12 +58,13 @@ describe("customer route view", () => {
         }}
       />,
     );
-    expect(screen.getByRole("heading", { name: "Brand and URL" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Free audit" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Website URL" })).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toHaveValue("new@example.com");
     expect(screen.getByLabelText("Email")).toHaveAttribute("readonly");
-    expect(screen.getByLabelText("Brand")).toBeInTheDocument();
     expect(screen.getByLabelText("Website URL")).toBeInTheDocument();
-    expect(screen.getByText(/Optional/).closest("details")).not.toHaveAttribute("open");
+    expect(screen.queryByText(/Market is not sent/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Run free audit" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Control panel" })).not.toBeInTheDocument();
     unmount();
 
@@ -117,10 +118,10 @@ describe("customer route view", () => {
         runs={{ ok: true, runs: [] }}
       />,
     );
-    expect(screen.getByRole("link", { name: "Run your free audit" })).toHaveAttribute(
-      "href",
-      "/welcome",
-    );
+    expect(screen.getByRole("heading", { name: "Website URL" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Extract preview" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Run your free audit" })).not.toBeInTheDocument();
     expect(screen.queryByText(/free Top-3 audit is used/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$4\.99|\$19|\$39|\$79/)).not.toBeInTheDocument();
   });
 });

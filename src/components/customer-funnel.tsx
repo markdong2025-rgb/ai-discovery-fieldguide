@@ -1,16 +1,8 @@
 import { useState } from "react";
-import {
-  AuditProgress,
-  JourneyError,
-  auditStageLabel,
-  AUDIT_PROGRESS_STAGES,
-} from "@/components/entry-mode";
-import { SpendBreakerNotice } from "@/components/spend-breaker-notice";
-import { FreeExhaustedBanner } from "@/components/upgrade-cta";
+import { StageAWizard } from "@/components/stage-a-wizard";
 import { auditApiBase } from "@/lib/api-base";
-import { emailProblem, publicUrlProblem } from "@/lib/audit-input";
+import { emailProblem } from "@/lib/audit-input";
 import type { AuditInput } from "@/lib/audit-types";
-import { brandProblem, MARKETS, optionalNoteProblem } from "@/lib/check-design";
 import {
   BARE_EMAIL_REFUSAL,
   SESSION_REQUIRED,
@@ -21,7 +13,8 @@ import {
   type RunsResult,
   type VerifiedSession,
 } from "@/lib/customer-session";
-import { checkoutHref, type AuditServiceResult } from "@/lib/python-audit";
+import type { AuditServiceResult } from "@/lib/python-audit";
+import type { ExtractPreviewResult, PromptCatalogResult } from "@/lib/stage-a";
 
 export function SessionRefusal({ bareEmail = false }: { bareEmail?: boolean }) {
   return (
@@ -130,209 +123,23 @@ export function OnboardingForm({
   email,
   session,
   run,
+  extract,
+  loadCatalog,
 }: {
   email: string;
   session: VerifiedSession | null;
   run: (input: AuditInput) => Promise<AuditServiceResult>;
+  extract?: (url: string) => Promise<ExtractPreviewResult>;
+  loadCatalog?: () => Promise<PromptCatalogResult>;
 }) {
-  const [brandName, setBrandName] = useState("");
-  const [url, setUrl] = useState("");
-  const [accountEmail, setAccountEmail] = useState(email);
-  const [market, setMarket] = useState("");
-  const [competitors, setCompetitors] = useState("");
-  const [audience, setAudience] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [stage, setStage] = useState(0);
-  const [fieldError, setFieldError] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [quotaFull, setQuotaFull] = useState(false);
-  const [upgrade, setUpgrade] = useState<Extract<
-    AuditServiceResult,
-    { ok: false; code: "free_exhausted" }
-  > | null>(null);
-
-  if (!session) return <SessionRefusal />;
-
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setFieldError(null);
-    setError(null);
-    setQuotaFull(false);
-    setUpgrade(null);
-    const brand = brandProblem(brandName);
-    const site = publicUrlProblem(url);
-    const mail = emailProblem(accountEmail);
-    const notes = optionalNoteProblem(competitors, "Competitors");
-    const who = optionalNoteProblem(audience, "Audience");
-    const problem = brand || site || mail || notes || who;
-    if (problem) {
-      setFieldError(problem);
-      return;
-    }
-    const input: AuditInput = {
-      url: url.trim(),
-      email: accountEmail.trim(),
-      productName: brandName.trim(),
-    };
-    if (audience.trim()) input.audience = audience.trim();
-    if (competitors.trim()) input.competitors = competitors.trim();
-    setBusy(true);
-    setStage(0);
-    const timer = setInterval(
-      () => setStage((current) => Math.min(current + 1, AUDIT_PROGRESS_STAGES.length - 1)),
-      2200,
-    );
-    try {
-      const result = await run(input);
-      if (!result.ok) {
-        if (result.code === "spend_breaker") {
-          setQuotaFull(true);
-          return;
-        }
-        setUpgrade(result);
-        return;
-      }
-      return result;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "The audit failed. No analysis was performed.");
-      return undefined;
-    } finally {
-      clearInterval(timer);
-      setBusy(false);
-    }
-  }
-
-  const lockedEmail = email.length > 0;
-  const payHref = upgrade ? checkoutHref(upgrade.upgrade) : undefined;
-
   return (
-    <section aria-label="New customer audit" className="mx-auto max-w-lg px-4 py-16">
-      <p className="text-xs font-medium tracking-[0.14em] text-[#6d4dff]">NEW CUSTOMER</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#14132b]">Brand and URL</h1>
-      <p className="mt-3 text-sm leading-relaxed text-[#5c5878]">
-        One free Top-3 audit. No credit card. Not a Growth trial. Market, competitors, and audience
-        stay optional.
-      </p>
-      <form
-        onSubmit={submit}
-        className="mt-6 rounded-3xl border border-[#e7e4f4] bg-white p-5 shadow-sm"
-        noValidate
-      >
-        <label className="block text-sm font-medium text-[#1b1733]" htmlFor="trial-email">
-          Email
-        </label>
-        <input
-          id="trial-email"
-          className="field mt-2"
-          type="email"
-          value={accountEmail}
-          onChange={(event) => setAccountEmail(event.target.value)}
-          readOnly={lockedEmail}
-          disabled={busy}
-        />
-        <p className="mt-1 text-xs text-[#6d698c]">
-          Prefilled from the verified session. The address is sent so the server can apply the
-          free-run cap. It is not a login by itself.
-        </p>
-        <label className="mt-4 block text-sm font-medium text-[#1b1733]" htmlFor="trial-brand">
-          Brand
-        </label>
-        <input
-          id="trial-brand"
-          className="field mt-2"
-          value={brandName}
-          onChange={(event) => setBrandName(event.target.value)}
-          disabled={busy}
-          autoComplete="organization"
-        />
-        <label className="mt-4 block text-sm font-medium text-[#1b1733]" htmlFor="trial-url">
-          Website URL
-        </label>
-        <input
-          id="trial-url"
-          className="field mt-2"
-          inputMode="url"
-          placeholder="https://example.com"
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-          disabled={busy}
-        />
-        <details className="mt-4 rounded-2xl border border-[#eeeaf8] bg-[#faf9ff] px-4 py-3">
-          <summary className="cursor-pointer text-sm font-medium text-[#1b1733]">
-            Optional · Market, competitors, audience
-          </summary>
-          <label className="mt-3 block text-xs font-medium text-[#5c5878]" htmlFor="trial-market">
-            Market
-          </label>
-          <select
-            id="trial-market"
-            className="field mt-1"
-            value={market}
-            onChange={(event) => setMarket(event.target.value)}
-            disabled={busy}
-          >
-            <option value="">No market selected</option>
-            {MARKETS.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-          <p className="mt-1 text-xs text-[#6d698c]">
-            Market is not sent as a score. The audit service has no market field.
-          </p>
-          <label
-            className="mt-3 block text-xs font-medium text-[#5c5878]"
-            htmlFor="trial-competitors"
-          >
-            Competitor notes
-          </label>
-          <input
-            id="trial-competitors"
-            className="field mt-1"
-            value={competitors}
-            onChange={(event) => setCompetitors(event.target.value)}
-            disabled={busy}
-          />
-          <label className="mt-3 block text-xs font-medium text-[#5c5878]" htmlFor="trial-audience">
-            Audience
-          </label>
-          <input
-            id="trial-audience"
-            className="field mt-1"
-            value={audience}
-            onChange={(event) => setAudience(event.target.value)}
-            disabled={busy}
-          />
-        </details>
-        <button
-          type="submit"
-          className="btn btn-home mt-5 w-full py-2.5"
-          disabled={busy || !session}
-        >
-          {busy ? "Running audit…" : "Run audit"}
-        </button>
-        {busy ? <AuditProgress active={auditStageLabel(stage)} /> : null}
-      </form>
-      {fieldError ? (
-        <p role="alert" className="mt-4 text-sm text-[#8a2430]">
-          {fieldError}
-        </p>
-      ) : null}
-      {quotaFull ? <SpendBreakerNotice scope="audit" /> : null}
-      {error ? <JourneyError message={error} /> : null}
-      {upgrade ? (
-        <FreeExhaustedBanner
-          apiBase={auditApiBase()}
-          message={upgrade.message}
-          note={upgrade.upgrade.note}
-          label={upgrade.upgrade.label}
-          {...(payHref ? { checkoutUrl: payHref } : {})}
-          {...(upgrade.upgrade.priceDisplay ? { priceDisplay: upgrade.upgrade.priceDisplay } : {})}
-          sessionEmail={accountEmail}
-        />
-      ) : null}
-    </section>
+    <StageAWizard
+      email={email}
+      session={session}
+      run={run}
+      {...(extract ? { extract } : {})}
+      {...(loadCatalog ? { loadCatalog } : {})}
+    />
   );
 }
 
@@ -365,11 +172,17 @@ export function CustomerPanel({
   email,
   runs,
   browserRuns = [],
+  run,
+  extract,
+  loadCatalog,
 }: {
   session: VerifiedSession | null;
   email: string;
   runs: RunsResult | null;
   browserRuns?: readonly AccountRun[];
+  run?: (input: AuditInput) => Promise<AuditServiceResult>;
+  extract?: (url: string) => Promise<ExtractPreviewResult>;
+  loadCatalog?: () => Promise<PromptCatalogResult>;
 }) {
   if (!session) return <SessionRefusal />;
   const live = runs?.ok ? runs.runs : [];
@@ -405,12 +218,22 @@ export function CustomerPanel({
         ) : (
           <>
             <p className="mt-2 text-sm text-[#5c5878]">
-              One free Top-3 audit per account. The server enforces that cap and the daily spend
-              breaker. No credit card. Not a Growth trial.
+              One free audit per account. The server enforces that cap and the daily spend breaker.
+              No credit card. Growth checkout stays off.
             </p>
-            <a href="/welcome" className="btn btn-home mt-4 px-5 py-2.5">
-              Run your free audit
-            </a>
+            <StageAWizard
+              email={email}
+              session={session}
+              embedded
+              run={
+                run ??
+                (async () => {
+                  throw new Error(SESSION_REQUIRED);
+                })
+              }
+              {...(extract ? { extract } : {})}
+              {...(loadCatalog ? { loadCatalog } : {})}
+            />
           </>
         )}
       </section>
@@ -512,6 +335,7 @@ export function CustomerRouteView({
   browserRuns = [],
   request,
   run,
+  extract,
 }: {
   destination: CustomerDestination;
   email: string;
@@ -520,6 +344,7 @@ export function CustomerRouteView({
   browserRuns?: readonly AccountRun[];
   request?: (email: string) => Promise<MagicLinkResult>;
   run?: (input: AuditInput) => Promise<AuditServiceResult>;
+  extract?: (url: string) => Promise<ExtractPreviewResult>;
 }) {
   if (destination.to === "gate") {
     return (
@@ -537,6 +362,7 @@ export function CustomerRouteView({
             throw new Error(SESSION_REQUIRED);
           })
         }
+        {...(extract ? { extract } : {})}
       />
     );
   }
@@ -545,6 +371,13 @@ export function CustomerRouteView({
       ? { ok: false as const, code: "unavailable" as const, message: destination.message }
       : runs;
   return (
-    <CustomerPanel session={session} email={email} runs={panelRuns} browserRuns={browserRuns} />
+    <CustomerPanel
+      session={session}
+      email={email}
+      runs={panelRuns}
+      browserRuns={browserRuns}
+      {...(run ? { run } : {})}
+      {...(extract ? { extract } : {})}
+    />
   );
 }

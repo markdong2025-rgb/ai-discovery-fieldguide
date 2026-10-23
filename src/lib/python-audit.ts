@@ -18,6 +18,7 @@ import type {
 } from "./audit-types";
 import { readCompetitorScan } from "./clarity";
 import { modelTestState } from "./honesty-copy";
+import { readStageASnapshot } from "./stage-a";
 import {
   applyUpgradeIdentity,
   upgradeHref,
@@ -34,7 +35,8 @@ export type UpgradeOffer = CheckoutOffer;
 export type AuditServiceResult =
   | { ok: true; audit: Audit; accessToken?: StoredAccessToken }
   | { ok: false; code: "free_exhausted"; message: string; upgrade: UpgradeOffer }
-  | { ok: false; code: "spend_breaker"; message: string };
+  | { ok: false; code: "spend_breaker"; message: string }
+  | { ok: false; code: "audit_in_progress"; message: string };
 
 type DraftSeeds = NonNullable<Audit["draftSeeds"]>;
 
@@ -840,6 +842,12 @@ export function adaptPythonAudit(
     : [];
   const requestedUrls = request.competitorUrls?.length ? request.competitorUrls : echoedUrls;
   if (requestedUrls.length) input.competitorUrls = requestedUrls;
+  const country = str(apiInput["country"]);
+  if (country) input.country = country;
+  const answerLanguage = str(apiInput["answer_language"]);
+  if (answerLanguage) input.answerLanguage = answerLanguage;
+  const category = str(apiInput["category"]);
+  if (category) input.category = category;
 
   const audit: Audit = {
     id: str(payload["slug"]) ? `live-${str(payload["slug"])}` : `live-${Date.now()}`,
@@ -872,6 +880,7 @@ export function adaptPythonAudit(
         }
       : scan;
   audit.reportAccess = access;
+  audit.stageA = readStageASnapshot(payload);
   const website = str(banner["website_analysis"])?.toUpperCase();
   audit.websiteAnalysis = website === "EXECUTED" ? "EXECUTED" : website || "NOT_EXECUTED";
   return audit;
@@ -951,6 +960,17 @@ export function interpretAuditHttp(
         str(body["message"]) ??
         "This email has used its free audit. Unlock the full report to continue.",
       upgrade,
+    };
+  }
+  if (status === 409) {
+    const error = isRecord(body) ? str(body["error"]) : undefined;
+    return {
+      ok: false,
+      code: "audit_in_progress",
+      message:
+        !error || error === "audit_in_progress"
+          ? "An audit for this account is already running. This request did not start another one."
+          : `The audit service returned HTTP 409 (${error}). This request did not start another one.`,
     };
   }
   if (status !== 200) throw new Error(auditHttpError(status, body));

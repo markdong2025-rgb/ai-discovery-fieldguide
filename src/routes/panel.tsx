@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useCustomerAuditRun, useStageACatalog, useStageAExtract } from "@/components/customer-audit-run";
 import { CustomerPanel, SessionRefusal } from "@/components/customer-funnel";
 import { auditApiBase } from "@/lib/api-base";
 import {
@@ -29,6 +30,9 @@ export const Route = createFileRoute("/panel")({
 
 function PanelPage() {
   const nav = useNavigate();
+  const run = useCustomerAuditRun();
+  const extract = useStageAExtract();
+  const loadCatalog = useStageACatalog();
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<VerifiedSession | null>(null);
   const [email, setEmail] = useState("");
@@ -87,7 +91,15 @@ function PanelPage() {
           <SessionRefusal />
         </>
       ) : (
-        <CustomerPanel session={session} email={email} runs={runs} browserRuns={browserRuns} />
+        <CustomerPanel
+          session={session}
+          email={email}
+          runs={runs}
+          browserRuns={browserRuns}
+          run={run}
+          extract={extract}
+          loadCatalog={loadCatalog}
+        />
       )}
     </main>
   );

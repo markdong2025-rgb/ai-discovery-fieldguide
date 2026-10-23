@@ -444,13 +444,15 @@ export function customerAuditRequest(call: CustomerAuditCall): {
   const body = auditPostBody(call.audit);
   delete body["access_token"];
   delete body["accessToken"];
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    accept: "application/json",
+    Authorization: `Bearer ${call.token}`,
+  };
+  if (call.audit.idempotencyKey) headers["Idempotency-Key"] = call.audit.idempotencyKey;
   return {
     path: "/api/audit",
-    headers: {
-      "content-type": "application/json",
-      accept: "application/json",
-      Authorization: `Bearer ${call.token}`,
-    },
+    headers,
     body,
   };
 }
