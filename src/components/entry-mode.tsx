@@ -6,12 +6,56 @@ import type { CheckDesign, CheckDesignDraft } from "@/lib/check-design";
 import { MARKETS, readEntryForm } from "@/lib/check-design";
 import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
 
-export const ANALYZE_CTA = "Run my free audit";
+export const ANALYZE_CTA = "Run My Free Audit";
 
 export const CTA_PATH_NOTE =
-  "We read the public pages at your URL and ask Grok, Gemini, and Perplexity about your brand. Free, no credit card.";
+  "Public-page audit plus Grok, Gemini, and Perplexity (about 3 prompts each). Not a visibility score and not ongoing monitoring. Free, no credit card.";
+
+export const AUDIT_PROGRESS_STAGES = [
+  "Reading public pages",
+  "Asking Grok, Gemini, and Perplexity",
+  "Collecting site findings",
+  "Preparing your results",
+] as const;
+
+export function auditStageLabel(index: number): string {
+  const safe = Math.min(Math.max(index, 0), AUDIT_PROGRESS_STAGES.length - 1);
+  return `${AUDIT_PROGRESS_STAGES[safe]}…`;
+}
 
 export const HONESTY_STRIP = `${GROK_SCOPE_LINE} Ongoing monitoring is not live yet.`;
+
+export function AuditProgress({ active }: { active?: string }) {
+  const current = AUDIT_PROGRESS_STAGES.findIndex((label) => active?.startsWith(label));
+  return (
+    <ol aria-label="Audit progress" role="status" className="mt-4 space-y-1 text-sm">
+      {AUDIT_PROGRESS_STAGES.map((label, index) => (
+        <li key={label} aria-current={index === current ? "step" : undefined}>
+          <span className={index === current ? "font-medium" : "text-muted-foreground"}>
+            {index < current ? "Done. " : index === current ? "Now. " : "Next. "}
+            {label}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function JourneyError({ message }: { message: string }) {
+  return (
+    <div
+      role="alert"
+      className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
+    >
+      <p className="font-medium">The audit did not finish</p>
+      <p className="mt-1">{message}</p>
+      <p className="mt-1">
+        No new site findings were saved from this attempt. A model-check failure on a finished audit
+        still keeps the public-page findings.
+      </p>
+    </div>
+  );
+}
 
 export function HonestyStrip() {
   return (
@@ -84,7 +128,7 @@ export function EntryCheckForm({
 
   return (
     <form onSubmit={design} className="home-form card p-4 sm:p-5" noValidate>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <div>
           <label className="block text-xs font-medium text-[#5c5878]" htmlFor="brand">
             Brand name <span className="text-destructive">*</span>
@@ -141,7 +185,7 @@ export function EntryCheckForm({
         </div>
       </div>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <div>
           <label className="block text-xs font-medium text-[#5c5878]" htmlFor="notes">
             Competitors <span className="font-normal text-muted-foreground">optional</span>
@@ -310,7 +354,8 @@ export function CheckPlanCard({
         <div>
           <dt className="font-medium">Ongoing monitoring</dt>
           <dd className="mt-1 text-muted-foreground">
-            Coming — monitoring not live yet. Not part of this check.
+            Coming — monitoring not live yet. Scheduled mention sampling is a separate plan. Not
+            part of this check.
           </dd>
         </div>
       </dl>
@@ -318,15 +363,16 @@ export function CheckPlanCard({
         {busy ? (
           <>
             <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent motion-reduce:animate-none" />
-            {stage}
+            Running
           </>
         ) : (
-          "Run public-page diagnosis"
+          ANALYZE_CTA
         )}
       </button>
+      {busy ? <AuditProgress active={stage} /> : null}
       <p className="mt-3 text-xs text-muted-foreground">
-        Run public-page diagnosis reads public pages and can include Grok, Gemini, and Perplexity
-        model checks. It is not ongoing recommendation monitoring.
+        {ANALYZE_CTA} reads public pages and asks Grok, Gemini, and Perplexity (about 3 prompts
+        each). It is not ongoing monitoring.
       </p>
       <button type="button" className="btn btn-outline mt-4" onClick={onEdit} disabled={busy}>
         Edit check design
@@ -350,8 +396,8 @@ export function DiagnosisLead({ design }: { design?: CheckDesign }) {
       </p>
       {design ? (
         <p className="mt-2 text-sm text-muted-foreground">
-          Check design for {design.brandName}. Market context: {design.market}. Ongoing monitoring:
-          Coming — monitoring not live yet.
+          Check design for {design.brandName}. Market context: {design.market}. Scheduled mention
+          sampling is separate. Ongoing monitoring: Coming — monitoring not live yet.
         </p>
       ) : null}
     </section>
@@ -377,132 +423,6 @@ export function FixPackModule({
         </p>
       </div>
       {children}
-    </section>
-  );
-}
-
-const TRACKER_MODELS = ["Grok", "Gemini", "Perplexity"] as const;
-
-const TRACKER_LABELS = [
-  "Overview",
-  "AI Recommendation",
-  "Competitor notes",
-  "Action plan",
-  "Retest",
-  "Reports",
-] as const;
-
-const TRACKER_SLOTS = [
-  ["Mentioned", "Not measured"],
-  ["Explicit recommendation", "Not measured"],
-  ["Citations", "Not measured"],
-] as const;
-
-export function TrackerShell() {
-  const [noted, setNoted] = useState(false);
-  return (
-    <section
-      className="overflow-hidden rounded-3xl border border-[#e4e1f5] bg-white shadow-[0_30px_80px_-42px_rgba(67,56,202,0.55)]"
-      aria-labelledby="tracker-heading"
-    >
-      <div className="flex items-center justify-between gap-3 border-b border-[#eeeaf8] bg-[#faf9ff] px-4 py-3">
-        <p className="text-xs font-medium text-[#5c5878]">Illustrative product shell</p>
-        <p className="rounded-full bg-[#efeaff] px-2.5 py-0.5 font-mono text-[11px] text-[#4338ca]">
-          Coming soon
-        </p>
-      </div>
-      <div className="grid md:grid-cols-[9.5rem_minmax(0,1fr)]">
-        <div
-          className="border-b border-[#eeeaf8] bg-[#fcfbff] p-3 md:border-b-0 md:border-r"
-          aria-label="Illustrative labels"
-        >
-          <p className="px-2 text-[10px] font-medium uppercase tracking-[0.14em] text-[#8b87a8]">
-            Labels only
-          </p>
-          <ul className="mt-1 space-y-0.5">
-            {TRACKER_LABELS.map((label) => (
-              <li
-                key={label}
-                className={
-                  label === "AI Recommendation"
-                    ? "rounded-lg bg-[#efeaff] px-2 py-1 text-xs font-medium text-[#4338ca]"
-                    : "rounded-lg px-2 py-1 text-xs text-[#8b87a8]"
-                }
-              >
-                {label}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 px-2 text-[11px] leading-snug text-[#8b87a8]">
-            Not navigation. No data behind these labels.
-          </p>
-        </div>
-        <div className="p-4">
-          <h2 id="tracker-heading" className="text-base font-semibold text-[#1b1733]">
-            AI Recommendation Tracker
-          </h2>
-          <p className="mt-1 text-sm font-medium">
-            Illustrative. No simulated AI recommendation performance.
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Illustrative shell. Ongoing monitoring is not live yet. Nothing in this shell was
-            queried. One-shot checks for Grok, Gemini, and Perplexity are separate and are not shown
-            here.
-          </p>
-          <ul className="mt-3 flex flex-wrap gap-1.5">
-            {TRACKER_MODELS.map((model) => (
-              <li
-                key={model}
-                className="rounded-full border border-[#e6e3f5] bg-white px-2.5 py-1 text-xs text-[#6d698c]"
-              >
-                <span className="text-[#1b1733]/70">{model}</span>
-                <span> · not queried</span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#e6e3f5] bg-[#f7f6fb] px-3 py-2 text-sm text-[#6d698c]">
-            <span className="min-w-0 flex-1">No question is sent</span>
-            <span className="shrink-0 rounded-lg bg-[#eceaf5] px-2 py-1 text-xs">Not run</span>
-          </div>
-          <ul className="mt-3 grid grid-cols-3 gap-2" aria-label="Empty tracker slots">
-            {TRACKER_SLOTS.map(([label, state]) => (
-              <li
-                key={label}
-                className="rounded-xl border border-dashed border-[#e0dcf0] bg-[#faf9ff] px-2 py-3 text-center"
-              >
-                <p className="text-[11px] leading-tight text-[#6d698c]">{label}</p>
-                <p className="mt-1 text-sm font-semibold text-[#6d698c]">Coming</p>
-                <p className="text-[11px] text-[#8b87a8]">{state}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm">No live samples yet.</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Test run: Coming soon. No question is sent. Retest: Coming soon. No chart is drawn in
-            this version.
-          </p>
-          {noted ? (
-            <p className="mt-4 text-sm">
-              Interest noted. Live tracking is not running, and this is not a payment.
-            </p>
-          ) : (
-            <form
-              className="mt-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                setNoted(true);
-              }}
-            >
-              <button type="submit" className="btn btn-outline">
-                Notify me when live tracking ships
-              </button>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Waitlist only. This does not open checkout.
-              </p>
-            </form>
-          )}
-        </div>
-      </div>
     </section>
   );
 }

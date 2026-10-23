@@ -1,8 +1,9 @@
 import { QueryClient } from "@tanstack/react-query";
-import { createRouter, rootRouteId } from "@tanstack/react-router";
+import { createRouter, isRedirect, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
+import { Route as DashboardRoute } from "@/routes/dashboard";
 
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
@@ -19,6 +20,7 @@ describe("App routing", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
     for (const path of [
       "/overview",
+      "/dashboard",
       "/prompts",
       "/competitors",
       "/website-audit",
@@ -26,8 +28,25 @@ describe("App routing", () => {
       "/history",
       "/pricing",
       "/account",
+      "/login",
+      "/login/google",
+      "/start",
+      "/workspace",
+      "/growth-engine",
+      "/settings",
     ]) {
       expect(router.matchRoutes(path).at(-1)?.routeId).not.toBe(rootRouteId);
+    }
+  });
+
+  it("sends the /dashboard deep link to Overview", () => {
+    try {
+      DashboardRoute.options.beforeLoad?.({} as never);
+      throw new Error("expected a redirect");
+    } catch (error) {
+      expect(isRedirect(error)).toBe(true);
+      if (!isRedirect(error)) return;
+      expect(error).toMatchObject({ options: { to: "/overview" } });
     }
   });
 

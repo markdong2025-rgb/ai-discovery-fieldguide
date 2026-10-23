@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/app-shell";
+import { GrowthGate } from "@/components/growth-gate";
+import { GrowthVisibility } from "@/components/growth-visibility";
 import { PromptsAnswers } from "@/components/prompts-answers";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
@@ -16,8 +17,10 @@ export const Route = createFileRoute("/prompts")({
 
 function PromptsPage() {
   return (
-    <AppShell currentPath="/prompts">
-      <PromptsAnswers />
-    </AppShell>
+    <GrowthGate
+      currentPath="/prompts"
+      sample={<PromptsAnswers />}
+      live={(token) => <GrowthVisibility token={token} />}
+    />
   );
 }

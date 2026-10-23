@@ -2,12 +2,17 @@ import { useState } from "react";
 import type { Audit, ReportAccess } from "@/lib/audit-types";
 import { actionsLockedLine } from "@/lib/free-findings";
 import { sendCheckoutStart, sendRescanWaitlist, type CheckoutStartSource } from "@/lib/funnel";
-import { ENGINES_THAT_RAN, MODEL_REPLY_NOT_SCORE, GROK_SCOPE_LINE } from "@/lib/honesty-copy";
+import {
+  ENGINES_THAT_RAN,
+  FINDINGS_KEPT_WHEN_MODELS_FAIL,
+  MODEL_REPLY_NOT_SCORE,
+  GROK_SCOPE_LINE,
+} from "@/lib/honesty-copy";
 import { checkoutHref } from "@/lib/python-audit";
 import { hiddenFindingCount, presentUnlockLabel } from "@/lib/report-access";
 
 export function HonestyBanner({ audit }: { audit: Audit }) {
-  const website = audit.mode === "demo" ? "NOT_EXECUTED" : (audit.websiteAnalysis ?? "EXECUTED");
+  const website = audit.mode === "demo" ? "NOT_EXECUTED" : audit.websiteAnalysis || "NOT_EXECUTED";
   const model = audit.aiModelTests || "NOT_EXECUTED";
   return (
     <section
@@ -19,7 +24,9 @@ export function HonestyBanner({ audit }: { audit: Audit }) {
         Website analysis: <span className="font-mono">{website}</span>.
         {website === "EXECUTED"
           ? " Public pages were read for this report."
-          : " This view did not read a live website."}
+          : website === "NOT_EXECUTED"
+            ? " This view did not read a live website."
+            : " This status is not an executed website analysis."}
       </p>
       <p className="mt-1">
         Model checks: <span className="font-mono">{model}</span>. {GROK_SCOPE_LINE}{" "}
@@ -29,6 +36,11 @@ export function HonestyBanner({ audit }: { audit: Audit }) {
       {audit.aiModelReason ? <p className="mt-1">Reason: {audit.aiModelReason}</p> : null}
       {audit.aiNote && audit.mode === "live" ? (
         <p className="mt-1 text-muted-foreground">Service note: {audit.aiNote}</p>
+      ) : null}
+      {audit.mode === "live" && model !== "EXECUTED" ? (
+        <p className="mt-1 font-medium" role="status">
+          {FINDINGS_KEPT_WHEN_MODELS_FAIL}
+        </p>
       ) : null}
     </section>
   );

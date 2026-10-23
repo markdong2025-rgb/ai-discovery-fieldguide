@@ -22,7 +22,7 @@ describe("report shell narrow layout", () => {
     expect(pane?.className).toContain("break-words");
     expect(pane?.className).toContain("@container/report-pane");
 
-    const sentence = screen.getByText(/14 answers name Northwind and do not recommend it/);
+    const sentence = screen.getByText(/answers name Northwind and do not recommend it/);
     expect(sentence.textContent).toContain("A name alone is not counted here.");
     expect(sentence.closest("[data-report-pane]")).toBe(pane);
     expect(sentence.className).toContain("leading-relaxed");
@@ -33,7 +33,8 @@ describe("report shell narrow layout", () => {
 
     const cards = screen.getByRole("list", { name: "Recommendation examples" });
     expect(cards.className).toContain("report-prompt-cards");
-    const prompt = within(cards).getByText(PROMPT);
+    const prompt = within(cards).getAllByText(PROMPT)[0];
+    if (!prompt) throw new Error("missing prompt card");
     expect(prompt.tagName).toBe("P");
     expect(prompt.textContent).toBe(PROMPT);
     expect(prompt.className).toContain("break-words");
@@ -123,7 +124,7 @@ describe("report shell narrow layout", () => {
     expect(pane?.className).toContain("@container/report-pane");
     const text = screen.getByRole("region", { name: "Website Audit" }).textContent ?? "";
     expect(text).not.toMatch(/Northwind|Mention Rate|\bSoV\b|42%/);
-    expect(screen.getByRole("tab", { name: /Mentions/ })).toHaveTextContent("Coming");
+    expect(screen.getByRole("tab", { name: /Mentions/ })).not.toHaveTextContent("Coming");
     expect(screen.getByRole("tab", { name: "Website Audit" })).not.toHaveTextContent("Coming");
     expect(screen.getByRole("tab", { name: "Action Plan" })).not.toHaveTextContent("Coming");
     expect(

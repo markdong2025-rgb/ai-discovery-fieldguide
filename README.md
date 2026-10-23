@@ -104,7 +104,7 @@ Demo mode never calls the API. A live audit can include Grok, Gemini, and Perple
 
 ### Fly preview (this UI only)
 
-`fly.toml` targets a separate app, `wi-audit-ui-preview`, not the Python app `wi-audit-gomin`. The image builds the Nitro `node-server` output and listens on `PORT` (Fly uses 8080). `WI_API_BASE_URL` is set in `fly.toml` `[env]` for the server process.
+`fly.toml` targets `wi-audit-ui-preview` and sets `WI_API_BASE_URL=https://wi-audit-gomin-preview.fly.dev`. That value is the preview Python API. Do not change it to production `https://wi-audit-gomin.fly.dev`. The image builds the Nitro `node-server` output and listens on `PORT` (Fly uses 8080). The unset code default remains the production host; only this preview file overrides it. Scheduled mention sampling calls that same host from the server. `INTERNAL_TOKEN` stays a Fly secret on `wi-audit-ui-preview`. The browser never receives it. An anonymous visitor does not get `X-Internal-Token`, even for an allowlisted host. Manual samples run only for hosts in `MONITORING_SITE_ALLOWLIST` (default `findorai.com`) or when the caller presents `MONITORING_ACCESS_TOKEN`. That access token is a separate server secret, not the internal token, and a bare email is not accepted. Neither secret is written into this file. A refused host is not sent to the API. If a call is allowed and the API still returns 401, the page shows that refusal and does not invent rows.
 
 ```sh
 fly deploy --ha=false

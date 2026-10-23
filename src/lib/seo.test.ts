@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { FAQ } from "./public-copy";
 import {
   BRAND_NAME,
   HOME_FAQ,
@@ -35,7 +36,9 @@ describe("on-page seo copy", () => {
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/public pages/i);
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/Grok \(xAI\)/);
     expect(PRODUCT_CLARITY_DEFINITION).toMatch(/Grok \(xAI\), Gemini, and Perplexity/);
-    expect(PRODUCT_CLARITY_DEFINITION).not.toMatch(/ChatGPT|Claude|OpenAI|Anthropic|not connected yet/);
+    expect(PRODUCT_CLARITY_DEFINITION).not.toMatch(
+      /ChatGPT|Claude|OpenAI|Anthropic|not connected yet/,
+    );
   });
 
   it("answers the homepage FAQ questions without citation promises", () => {
@@ -48,7 +51,14 @@ describe("on-page seo copy", () => {
     expect(blob).toMatch(/\$0/);
     expect(blob).toMatch(/\$29\.99/);
     expect(blob).toMatch(/not live yet/);
-    expect(blob).toMatch(/does not compute a visibility score/);
+    expect(blob).toMatch(/Is there a free trial/);
+    expect(blob).toMatch(/How do I log back in to see my reports/);
+    expect(blob).toMatch(/not a trial of the Growth subscription/);
+    expect(blob).toMatch(/does not re-crawl or retest/);
+    expect(blob).not.toMatch(/Fix verification/);
+    expect(FAQ.find((item) => item.id === "q11")?.answer).toMatch(
+      /does not compute a visibility score/,
+    );
     expect(blob).not.toMatch(/Model tests stay NOT_EXECUTED/);
     expect(blob).not.toMatch(/@Lovable/);
     expect(blob).not.toMatch(/Cited by ChatGPT/i);
@@ -113,8 +123,13 @@ describe("on-page seo copy", () => {
     expect(isNoindexPath("/sample/prompt-analysis")).toBe(true);
     expect(isNoindexPath("/sample/website-audit")).toBe(true);
     expect(isNoindexPath("/results/")).toBe(true);
+    expect(isNoindexPath("/login")).toBe(true);
+    expect(isNoindexPath("/login/")).toBe(true);
+    expect(isNoindexPath("/login/google")).toBe(true);
+    expect(isNoindexPath("/start")).toBe(true);
     for (const path of [
       "/overview",
+      "/dashboard",
       "/prompts",
       "/mentions",
       "/recommendations",
@@ -249,7 +264,10 @@ describe("static seo files", () => {
     const overview = readFileSync(join(root, "src/routes/overview.tsx"), "utf8");
     expect(overview).toContain("previewHead");
     const sample = readFileSync(join(root, "src/routes/sample-report.tsx"), "utf8");
-    expect(sample).toContain("noindexMeta");
+    expect(sample).toContain("sampleIndexHead");
+    const sampleHead = readFileSync(join(root, "src/lib/sample-report.ts"), "utf8");
+    expect(sampleHead).toContain("noindexMeta");
+    expect(sampleHead).toContain("Illustrative sample — not a live audit");
   });
 
   it("ships a 1200×630 PNG and drops the Lovable twitter handle from the shell", () => {

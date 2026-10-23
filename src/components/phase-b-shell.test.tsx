@@ -26,15 +26,12 @@ describe("Phase B preview shells", () => {
     const overview = screen.getByRole("region", { name: "Report Overview" });
     for (const node of [home, overview]) {
       const text = node.textContent ?? "";
-      expect(text).toMatch(/42%/);
-      expect(text).toMatch(/28%/);
-      expect(text).toMatch(/19%/);
-      expect(text).toMatch(/−12%/);
+      for (const rate of SAMPLE_RATES) expect(text).toContain(rate.value);
       expect(text).not.toMatch(/34%/);
       expect(text).not.toMatch(/Verified/);
     }
     const homeText = home.textContent ?? "";
-    expect(homeText.match(/Sample report · fictional brands, illustrative data/g)).toHaveLength(1);
+    expect(homeText.match(/Illustrative sample data — not a live audit/g)).toHaveLength(1);
     expect(homeText).not.toMatch(/\bDEMO\b/);
     expect(homeText).not.toMatch(/NOT_EXECUTED/);
     expect(overview.textContent ?? "").toMatch(/DEMO/);
@@ -44,7 +41,9 @@ describe("Phase B preview shells", () => {
     const { unmount } = render(<CompetitorAnalysis />);
     const sample = screen.getByRole("region", { name: "Competitor Analysis" });
     expect(sample.textContent ?? "").toMatch(/DEMO/);
-    expect(sample.textContent ?? "").toMatch(/−12%/);
+    expect(sample.textContent ?? "").toContain(
+      SAMPLE_RATES.find((rate) => rate.id === "gap")?.value,
+    );
     expect(sample.textContent ?? "").toMatch(/does not scan/);
     expect(sample.textContent ?? "").not.toMatch(/\b[0-9]\s*\/\s*4\b/);
     unmount();
@@ -53,7 +52,9 @@ describe("Phase B preview shells", () => {
     const empty = screen.getByRole("region", { name: "Competitor Analysis" });
     expect(empty.textContent ?? "").toMatch(/—/);
     expect(empty.textContent ?? "").toMatch(/not 0%/);
-    expect(empty.textContent ?? "").not.toMatch(/−12%/);
+    expect(empty.textContent ?? "").not.toContain(
+      SAMPLE_RATES.find((rate) => rate.id === "gap")?.value,
+    );
   });
 
   it("keeps the illustrative audit score off Brand Visibility rates and off the empty state", () => {
@@ -69,6 +70,8 @@ describe("Phase B preview shells", () => {
     expect(text).toMatch(/not a guarantee/);
     expect(text).not.toMatch(/42%/);
     expect(text).not.toMatch(/Mention Rate/);
+    expect(text).not.toMatch(/\bObserved\b/);
+    expect(text).not.toMatch(/\bInferred\b/);
     expect(screen.getByText("Verified")).toBeInTheDocument();
     expect(screen.getByText("Hypothesis")).toBeInTheDocument();
     expect(screen.getAllByText("Unverified").length).toBeGreaterThan(0);

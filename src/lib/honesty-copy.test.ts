@@ -44,6 +44,10 @@ describe("Grok honesty copy", () => {
       reason: "402 spending limit",
       note: "refused",
     });
+    expect(modelTestState("FAILED", "EXECUTED", "402 spending limit", "partial").status).toBe(
+      "FAILED",
+    );
+    expect(modelTestState("EXECUTED", "FAILED", undefined, undefined).status).toBe("FAILED");
     expect(modelTestState("skipped", undefined, undefined, undefined).status).toBe("SKIPPED");
   });
 

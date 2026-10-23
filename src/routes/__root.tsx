@@ -14,8 +14,10 @@ import { Header } from "../components/audit-ui";
 import { PreviewStaleBanner } from "../components/preview-stale-banner";
 import { Toaster } from "../components/ui/sonner";
 import appCss from "../styles.css?url";
-import { apiBaseStampScript } from "../lib/api-base";
+import { auditApiBase, apiBaseStampScript } from "../lib/api-base";
+import { exchangeCheckoutSession, followCheckoutLanding } from "../lib/audit-store";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportLookup } from "../lib/report-hydrate";
 import { PAGES } from "../lib/public-copy";
 import { shareImageMeta, verificationMeta } from "../lib/seo";
 
@@ -39,7 +41,10 @@ function NotFoundComponent() {
           >
             How it works
           </Link>
-          <Link to="/pricing" className="font-medium text-primary underline-offset-2 hover:underline">
+          <Link
+            to="/pricing"
+            className="font-medium text-primary underline-offset-2 hover:underline"
+          >
             Pricing
           </Link>
           <Link to="/faq" className="font-medium text-primary underline-offset-2 hover:underline">
@@ -110,7 +115,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
@@ -136,11 +141,35 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Stores the checkout account token. This is not a sign-in screen. */
+function CheckoutReturnBridge() {
+  useEffect(() => {
+    const lookup = reportLookup(window.location.search);
+    if (!lookup.sessionId) return;
+    const sessionId = lookup.sessionId;
+    let cancelled = false;
+    void exchangeCheckoutSession(auditApiBase(), sessionId)
+      .then((result) => {
+        if (cancelled) return;
+        followCheckoutLanding(window.location.pathname, sessionId, result.slug ?? lookup.slug);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        followCheckoutLanding(window.location.pathname, sessionId);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return null;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
+      <CheckoutReturnBridge />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <PreviewStaleBanner />
       <Header />

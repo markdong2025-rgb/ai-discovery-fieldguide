@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ResultsReport } from "@/components/results-report";
+import { StageAFirstReport } from "@/components/stage-a-report";
 import { EmptyState } from "@/components/audit-ui";
 import { auditApiBase } from "@/lib/api-base";
 import { useAudit } from "@/lib/audit-store";
 import { checkDesignMatchesOrigin, loadCheckDesign, type CheckDesign } from "@/lib/check-design";
 import { isFreeReport } from "@/lib/report-access";
+import { reportHeadline } from "@/lib/report-headline";
 import { NOINDEX_ROBOTS, noindexMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/results")({
@@ -48,7 +50,7 @@ function ResultsPage() {
     ) : null;
   }
   if (!audit) return <EmptyState {...(error ? { detail: error } : {})} />;
-  const name = audit.fields.find((f) => f.key === "name")?.value;
+  const name = reportHeadline(audit);
   const free = isFreeReport(audit);
   const matched = design && checkDesignMatchesOrigin(design, audit.origin) ? design : null;
 
@@ -69,6 +71,7 @@ function ResultsPage() {
           {free ? "View locked fix pack →" : "View action plan →"}
         </Link>
       </div>
+      {audit.mode === "live" ? <StageAFirstReport audit={audit} /> : null}
       <ResultsReport
         audit={audit}
         apiBase={auditApiBase()}

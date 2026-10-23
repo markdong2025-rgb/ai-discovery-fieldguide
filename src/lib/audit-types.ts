@@ -4,11 +4,38 @@ export interface AuditInput {
   url: string;
   email?: string;
   productName?: string;
+  /** Confirmed category. Omitted when the extract left it blank. */
+  category?: string;
   audience?: string;
   /** Legacy name list for the fictional demo only. Never treated as a scanned site. */
   competitors?: string;
   /** Public https competitor URLs submitted for a scan. At most 3. */
   competitorUrls?: string[];
+  /** ISO-like country or region code. Separate from answer language. */
+  country?: string;
+  /** Answer language code. Separate from country. */
+  answerLanguage?: string;
+  /** Selected detection prompts. At most the catalog cap, and never more than 5. */
+  prompts?: DetectionPromptInput[];
+  /** Competitor name and domain rows. The wire body is competitor_list without basis. */
+  competitorEntries?: CompetitorEntryInput[];
+  /** One key for this confirm click. Sent as Idempotency-Key and idempotency_key. */
+  idempotencyKey?: string;
+}
+
+export interface DetectionPromptInput {
+  id: string;
+  category: string;
+  /** Omitted when the row still matches a catalog template. */
+  text?: string;
+}
+
+export type CompetitorBasis = "user_added" | "scan_based";
+
+export interface CompetitorEntryInput {
+  name: string;
+  domain: string;
+  basis: CompetitorBasis;
 }
 
 export type GapConfidence =
@@ -77,6 +104,51 @@ export interface Evidence {
   snippet?: string;
 }
 
+/** Finding confidence. These three words are the stable labels. Not an accuracy rate. */
+export const FINDING_CONFIDENCE_LABELS = ["Observed", "Inferred", "Hypothesis"] as const;
+export type FindingConfidence = (typeof FINDING_CONFIDENCE_LABELS)[number];
+
+/** Engines a live audit may name. Any other engine name is not stored on a finding. */
+export const LIVE_ENGINE_NAMES = ["Grok", "Gemini", "Perplexity"] as const;
+export type LiveEngineName = (typeof LIVE_ENGINE_NAMES)[number];
+
+export type FindingEvidenceKind = "url" | "excerpt" | "engine_reply";
+
+/**
+ * A pointer at something the audit payload already stored.
+ * URLs, excerpts, and engine reply ids are copied. They are never written here.
+ */
+export interface FindingEvidenceRef {
+  /** Stable for the same stored pointer. Not a random id. */
+  id: string;
+  kind: FindingEvidenceKind;
+  url?: string;
+  excerpt?: string;
+  engineReplyId?: string;
+  engine?: LiveEngineName;
+}
+
+/**
+ * Stable finding shape for the free-audit and report UI.
+ * The same stored finding produces the same id, title, summary, category,
+ * confidence, and evidence refs on every render.
+ */
+export interface ReportFinding {
+  id: string;
+  title: string;
+  /** Service judgment when one was stored. Empty when the payload had none. */
+  summary: string;
+  /** Service category when one was stored. Empty when the payload had none. */
+  category: string;
+  confidence: FindingConfidence;
+  evidence: FindingEvidenceRef[];
+  /**
+   * Sample or demo fiction. Confidence is not a live claim, and evidence is
+   * empty so a fictional quote is not cited as a stored audit payload.
+   */
+  illustrative: boolean;
+}
+
 export interface PageResult {
   url: string;
   kind: string;
@@ -116,6 +188,12 @@ export interface ServiceFinding {
   judgment?: string;
   /** Present when the API sent a quote, including when it sent no source URL. */
   quote?: string;
+  /** Raw service `label`, such as observed, inferred, hypothesis, not_found, or unknown. */
+  serviceLabel?: string;
+  /** Engine reply id copied from the payload. Omitted when the payload had none. */
+  engineReplyId?: string;
+  /** Live engine named on that reply. Only Grok, Gemini, or Perplexity. */
+  engine?: LiveEngineName;
   evidence: Evidence[];
   /** Action-pack priority for an action that cites this finding. Omitted when none does. */
   priority?: Priority;
@@ -150,8 +228,11 @@ export interface Audit {
   slug?: string;
   /** Service note. Passed through for EXECUTED, FAILED, and NOT_EXECUTED. */
   aiNote?: string;
-  /** `banner.website_analysis` from the API. Live audits default to EXECUTED. */
-  websiteAnalysis?: "EXECUTED" | "NOT_EXECUTED";
+  /**
+   * Uppercased `banner.website_analysis`. EXECUTED only when the service
+   * sent that token. Missing stays NOT_EXECUTED. FAILED stays FAILED.
+   */
+  websiteAnalysis?: string;
   /** Free vs one-time unlock. Absent on the fictional demo. */
   reportAccess?: ReportAccess;
   /** Findings from the API, with source URL, quote, judgment, and severity. */
@@ -161,6 +242,122 @@ export interface Audit {
   draftSeeds?: { copy?: string; faq?: string; jsonld?: string };
   /** Competitor URL scan. Empty requested means the user did not add URLs. */
   competitorScan?: CompetitorScan;
+  /**
+   * Module 1 and module 3 read from this run's stored payload.
+   * Absent only on audits cached before Stage A parsing.
+   */
+  stageA?: StageASnapshot;
+}
+
+export interface StageAFailedEngine {
+  engine: LiveEngineName;
+  prompt: string | null;
+  reason: string | null;
+}
+
+/** Mention flags on stored replies for one visible engine. Failed replies are omitted. */
+export interface EngineMentionCount {
+  engine: LiveEngineName;
+  mentioned: number;
+  recorded: number;
+}
+
+/**
+ * Recommendation and citation flags read from stage_a.module_1.replies.
+ * Null when the module stored no reply rows. A zero recorded count means the
+ * flag was not on those rows — it is not a measured 0%.
+ */
+export interface StageAReplySignals {
+  recommendationRecorded: number;
+  recommendationYes: number;
+  citationRecorded: number;
+  citationYes: number;
+}
+
+/** One stored module_1 reply for Grok, Gemini, or Perplexity. */
+export interface StageAStoredReply {
+  engine: LiveEngineName;
+  question: string | null;
+  /** Raw answer text when the payload stored one. */
+  answer: string | null;
+  /** Hit snippet when the payload stored one. Not copied from the full answer. */
+  snippet: string | null;
+  /** Null when the reply did not store a mention flag. */
+  mention: boolean | null;
+  /** Null when the reply did not store a recommendation flag. Independent of mention. */
+  recommendation: boolean | null;
+  status: string;
+  answeredAt: string | null;
+  /** False for FAILED and NOT_EXECUTED. Those rows are not a measured non-mention. */
+  measured: boolean;
+  /** HTTP citation URLs stored on this reply. Empty when the reply stored none. */
+  citationUrls: string[];
+}
+
+export interface StageAModule1 {
+  /** False when this run did not store stage_a.module_1. */
+  present: boolean;
+  /** Distinct stored prompt texts. Null when the module stored no question count. */
+  distinctQuestions: number | null;
+  storedReplies: number;
+  /** Stored sample_size. Null when the module omitted it. */
+  sampleSize: number | null;
+  engines: LiveEngineName[];
+  failed: StageAFailedEngine[];
+  /** Replies that named an engine other than Grok, Gemini, or Perplexity. The name is omitted. */
+  hiddenEngineReplies: number;
+  /** Null when the module stored no mention counts. */
+  mentions: { mentioned: number; recorded: number } | null;
+  /**
+   * Per-engine mention flags from replies. Null when replies were not stored.
+   * An empty list means replies were stored without per-engine mention flags.
+   */
+  engineMentions: EngineMentionCount[] | null;
+  /** Null when replies were not stored. */
+  replySignals: StageAReplySignals | null;
+  /**
+   * Visible-engine reply rows copied from module_1.replies.
+   * Empty when that array was absent. Hidden engines are omitted.
+   */
+  replies: StageAStoredReply[];
+  timestamps: string[];
+  serviceStatus: string | null;
+  serviceReason: string | null;
+}
+
+export interface StageACitation {
+  url: string;
+  engine: LiveEngineName | null;
+  prompt: string | null;
+}
+
+export interface StageAContentGap {
+  title: string;
+  sourceUrl: string | null;
+  quote: string | null;
+  label: string | null;
+  kind: "content_gap" | "site_finding";
+}
+
+export interface StageACompetitorScene {
+  scene: string;
+  prompt: string | null;
+  engine: LiveEngineName | null;
+}
+
+export interface StageAModule3 {
+  /** False when this run did not store stage_a.module_3. */
+  present: boolean;
+  citations: StageACitation[];
+  gaps: StageAContentGap[];
+  competitorScenes: StageACompetitorScene[];
+  /** Count stored on module_3. Findings elsewhere are not added in. */
+  unsourcedFindings: number;
+}
+
+export interface StageASnapshot {
+  module1: StageAModule1;
+  module3: StageAModule3;
 }
 
 export type ReportTier = "legacy" | "free" | "unlocked";

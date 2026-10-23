@@ -28,12 +28,20 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/**
+ * Customer-facing preview copy is English.
+ * The published prompt-catalog fixture keeps the API's Chinese labels.
+ * The wizard shows label_en through detectionCategoryLabel, not those fields.
+ */
+const API_FIXTURE = new Set(["src/lib/stage-a-catalog-snapshot.ts"]);
+
 describe("English-only shipped copy", () => {
   it("keeps Han characters out of UI source and public text assets", () => {
     const root = process.cwd();
     const hits: string[] = [];
 
     for (const file of [...walk(join(root, "src")), ...walk(join(root, "public"))]) {
+      if (API_FIXTURE.has(relative(root, file))) continue;
       const text = readFileSync(file, "utf8");
       text.split(/\r?\n/).forEach((line, index) => {
         if (HAN.test(line)) hits.push(`${relative(root, file)}:${index + 1}`);

@@ -5,7 +5,7 @@ import { GROWTH_STAMP, PRICING_TIERS } from "@/lib/pricing-sample";
 
 export function PublicPricing({
   headingLevel = "h2",
-  ctaHref = "/#check",
+  ctaHref = "/login",
   showUpdated = false,
 }: {
   headingLevel?: "h1" | "h2";
@@ -55,8 +55,9 @@ export function PublicPricing({
             {tier.kind === "coming" ? (
               <>
                 <p className="mt-3 text-xs text-[#6d698c]">
-                  Checkout is disabled. Ongoing monitoring is not live yet. A one-shot check of
-                  Grok, Gemini, and Perplexity is separate from this plan.
+                  Checkout is disabled. Scheduled mention sampling is the Growth plan. Ongoing
+                  monitoring is not live yet. A one-shot check of Grok, Gemini, and Perplexity is
+                  separate from this plan. A one-time audit stays a one-time audit.
                 </p>
                 <button type="button" className="btn btn-outline mt-4" disabled>
                   {tier.button}

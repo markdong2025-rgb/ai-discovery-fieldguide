@@ -49,6 +49,7 @@ const NOINDEX_PATHS = new Set([
   "/plan",
   "/sample-report",
   "/overview",
+  "/dashboard",
   "/prompts",
   "/mentions",
   "/recommendations",
@@ -59,6 +60,14 @@ const NOINDEX_PATHS = new Set([
   "/action-plan",
   "/history",
   "/account",
+  "/start",
+  "/login",
+  "/login/google",
+  "/welcome",
+  "/panel",
+  "/workspace",
+  "/growth-engine",
+  "/settings",
 ]);
 
 /** Session, sample report, and preview shell pages are thin and must not be indexed. */
@@ -193,7 +202,8 @@ export function softwareApplicationJsonLd() {
         name: "Fix Pack",
         price: "29.99",
         priceCurrency: "USD",
-        description: "One-time unlock: full findings, fixes, and acceptance checks.",
+        description:
+          "One-time unlock of the full report: findings, suggested fixes, and acceptance criteria.",
         url: `${PUBLIC_SITE_ORIGIN}/pricing`,
       },
     ],
@@ -276,7 +286,7 @@ export function howToJsonLd() {
         "@type": "HowToStep",
         position: 4,
         name: "Unlock the Fix Pack (optional)",
-        text: "Pay $29.99 once for the full findings, fixes, and acceptance checks.",
+        text: "Pay $29.99 once. Payment unlocks the full report: findings, suggested fixes, and acceptance criteria.",
       },
     ],
   };
