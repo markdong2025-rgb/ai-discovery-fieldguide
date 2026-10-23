@@ -6,6 +6,7 @@
  * rate stays insufficient. Failed engines are not drawn as 0%.
  */
 import type { Audit, LiveEngineName, StageASnapshot } from "@/lib/audit-types";
+import { customerCategoryText, customerPromptText } from "@/lib/stage-a";
 import type { StoredMentionRow } from "@/lib/dashboard-mentions";
 import { INSUFFICIENT_DATA, STAGE_A_ENGINE_LABELS } from "@/lib/stage-a-contract";
 
@@ -218,7 +219,7 @@ export interface DashboardAuditSource {
   createdAt: string;
   origin: string;
   productName?: string;
-  prompts: { text: string }[];
+  prompts: { id?: string; category?: string; text: string }[];
   competitors: { name: string }[];
   stageA?: StageASnapshot;
   findingTitles: string[];
@@ -803,9 +804,12 @@ export function auditToDashboardSource(audit: Audit): DashboardAuditSource | nul
   const source: DashboardAuditSource = {
     createdAt: audit.createdAt,
     origin: audit.origin,
-    prompts: (audit.input.prompts ?? [])
-      .map((prompt) => ({ text: prompt.text?.trim() || prompt.category }))
-      .filter((prompt) => prompt.text),
+    prompts: (audit.input.prompts ?? []).flatMap((prompt) => {
+      const text = customerPromptText(prompt.text, prompt.category);
+      if (!text) return [];
+      const category = customerCategoryText(prompt.category);
+      return [{ id: prompt.id, category: category || undefined, text }];
+    }),
     competitors: (audit.input.competitorEntries ?? [])
       .map((entry) => ({ name: entry.name.trim() }))
       .filter((entry) => entry.name),

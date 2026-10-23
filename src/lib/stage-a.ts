@@ -26,6 +26,7 @@ import {
   type DetectionCategory,
   FREE_AUDIT_CONSUME_LINE,
   INSUFFICIENT_DATA,
+  detectionCategoryLabel,
   isDetectionCategory,
   isStageACountry,
   isStageALanguage,
@@ -243,6 +244,42 @@ export function embeddedPromptCatalog(): Extract<PromptCatalogResult, { ok: true
 
 export function buildDefaultPrompts(): DetectionPrompt[] {
   return embeddedPromptCatalog().prompts;
+}
+
+const HAN_CATALOG_LABEL = /\p{Script=Han}/u;
+
+/**
+ * Customer copy for a catalog category. Uses the English label.
+ * A Chinese `label` / `category_label` from the published fixture is mapped
+ * through that fixture and never returned.
+ */
+export function customerCategoryText(value: string | undefined | null): string {
+  const raw = (value ?? "").trim();
+  if (!raw) return "";
+  if (isDetectionCategory(raw)) return detectionCategoryLabel(raw);
+  const body = PUBLISHED_STAGE_A_CATALOG;
+  if (isRecord(body) && Array.isArray(body["categories"])) {
+    for (const item of body["categories"]) {
+      if (!isRecord(item)) continue;
+      const id = text(item, "id") ?? "";
+      const label = text(item, "label") ?? "";
+      const labelEn = text(item, "label_en") ?? "";
+      if (!labelEn || HAN_CATALOG_LABEL.test(labelEn)) continue;
+      if (raw === id || raw === label || raw === labelEn) return labelEn;
+    }
+  }
+  if (HAN_CATALOG_LABEL.test(raw)) return "";
+  return raw;
+}
+
+/** Prompt sentence for the customer. A Chinese catalog label is not shown. */
+export function customerPromptText(
+  promptText: string | undefined | null,
+  category: string | undefined | null,
+): string {
+  const raw = (promptText ?? "").trim();
+  if (raw && !HAN_CATALOG_LABEL.test(raw)) return raw;
+  return customerCategoryText(category) || customerCategoryText(raw);
 }
 
 function promptsFromCatalog(body: Record<string, unknown>): {
