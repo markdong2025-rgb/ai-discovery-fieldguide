@@ -40,16 +40,17 @@ describe("Google OAuth preview contract", () => {
     expect(googleSignInNext("/sample/mentions")).toBe("/sample/mentions");
     expect(googleSignInNext("/sample")).toBe("/sample/overview");
     expect(googleSignInNext("/panel")).toBe("/panel");
-    expect(googleSignInNext("https://evil.example/phish")).toBe("/panel");
-    expect(googleSignInNext("//evil.example")).toBe("/panel");
-    expect(googleSignInNext("/welcome/../panel")).toBe("/panel");
+    expect(googleSignInNext("/overview")).toBe("/overview");
+    expect(googleSignInNext("https://evil.example/phish")).toBe("/overview");
+    expect(googleSignInNext("//evil.example")).toBe("/overview");
+    expect(googleSignInNext("/welcome/../panel")).toBe("/overview");
 
     const start = googleAuthStartUrl("https://wi-audit-gomin-preview.fly.dev/", "/sample/overview");
     expect(start).toBe(
       `https://wi-audit-gomin-preview.fly.dev${GOOGLE_AUTH_START_PATH}?next=%2Fsample%2Foverview`,
     );
     const fallback = googleAuthStartUrl("https://audit.example", "https://evil.example");
-    expect(fallback).toBe(`https://audit.example${GOOGLE_AUTH_START_PATH}?next=%2Fpanel`);
+    expect(fallback).toBe(`https://audit.example${GOOGLE_AUTH_START_PATH}?next=%2Foverview`);
     expect(fallback).not.toContain("return_to");
     expect(fallback).not.toContain("intent=");
     expect(fallback).not.toMatch(/client_secret|GOOGLE_CLIENT/);

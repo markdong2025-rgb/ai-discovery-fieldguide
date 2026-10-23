@@ -43,7 +43,7 @@ describe("login visit", () => {
     expect(sessionStorage.getItem("aiva:access")).toBeNull();
   });
 
-  it("sends an existing session to the panel and does not call the API", async () => {
+  it("sends an existing session to Overview and does not call the API", async () => {
     saveAccessToken({ token: SESSION, purpose: "session" });
     const result = await resolveLoginVisit({
       search: "",
@@ -52,7 +52,7 @@ describe("login visit", () => {
       origin: ORIGIN,
       fetchImpl: refuseNetwork(),
     });
-    expect(result).toEqual({ type: "navigate", to: "/panel" });
+    expect(result).toEqual({ type: "navigate", to: "/overview" });
   });
 
   it("sends an existing session to the sample path it asked for", async () => {
@@ -108,7 +108,7 @@ describe("login visit", () => {
         return new Response(JSON.stringify({ runs: [{ slug: "rpt_live" }] }), { status: 200 });
       },
     });
-    expect(panel).toEqual({ type: "navigate", to: "/panel" });
+    expect(panel).toEqual({ type: "navigate", to: "/overview" });
   });
 
   it("does not store a session when the magic link is refused", async () => {

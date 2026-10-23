@@ -107,7 +107,8 @@ export function grantedSessionFromSearch(
   const params = searchParams(search);
   const purpose = params.get("purpose");
   if (purpose !== "session" && purpose !== "account") return undefined;
-  const token = cleanAccessToken(params.get("access")) ?? cleanAccessToken(params.get("access_token"));
+  const token =
+    cleanAccessToken(params.get("access")) ?? cleanAccessToken(params.get("access_token"));
   if (!token) return undefined;
   const body: Record<string, unknown> = { access_token: token, purpose };
   const email = params.get("email");
@@ -148,10 +149,15 @@ export function decideCustomerRoute(input: {
   return { to: "panel" };
 }
 
-/** Where a fresh magic-link or Google sign-in sends the browser. */
-export function startTarget(decision: CustomerDestination): "/welcome" | "/panel" | null {
+/**
+ * Where a fresh magic-link or Google sign-in sends the browser.
+ * A new customer still opens the Stage A wizard. A returning customer, and a
+ * session whose report list could not be read, opens Overview. `/panel` stays
+ * a direct wizard URL and is not this landing.
+ */
+export function startTarget(decision: CustomerDestination): "/welcome" | "/overview" | null {
   if (decision.to === "onboarding") return "/welcome";
-  if (decision.to === "panel" || decision.to === "unresolved") return "/panel";
+  if (decision.to === "panel" || decision.to === "unresolved") return "/overview";
   return null;
 }
 

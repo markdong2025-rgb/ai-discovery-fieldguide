@@ -13,6 +13,7 @@ import {
   type RunsResult,
   type VerifiedSession,
 } from "@/lib/customer-session";
+import { overviewHref } from "@/lib/dashboard-model";
 import type { AuditServiceResult } from "@/lib/python-audit";
 import type { ExtractPreviewResult, PromptCatalogResult } from "@/lib/stage-a";
 
@@ -125,12 +126,14 @@ export function OnboardingForm({
   run,
   extract,
   loadCatalog,
+  onFinished,
 }: {
   email: string;
   session: VerifiedSession | null;
   run: (input: AuditInput) => Promise<AuditServiceResult>;
   extract?: (url: string) => Promise<ExtractPreviewResult>;
   loadCatalog?: () => Promise<PromptCatalogResult>;
+  onFinished?: (slug: string) => void;
 }) {
   return (
     <StageAWizard
@@ -139,6 +142,7 @@ export function OnboardingForm({
       run={run}
       {...(extract ? { extract } : {})}
       {...(loadCatalog ? { loadCatalog } : {})}
+      {...(onFinished ? { onFinished } : {})}
     />
   );
 }
@@ -175,6 +179,7 @@ export function CustomerPanel({
   run,
   extract,
   loadCatalog,
+  onFinished,
 }: {
   session: VerifiedSession | null;
   email: string;
@@ -183,19 +188,26 @@ export function CustomerPanel({
   run?: (input: AuditInput) => Promise<AuditServiceResult>;
   extract?: (url: string) => Promise<ExtractPreviewResult>;
   loadCatalog?: () => Promise<PromptCatalogResult>;
+  onFinished?: (slug: string) => void;
 }) {
   if (!session) return <SessionRefusal />;
   const live = runs?.ok ? runs.runs : [];
   const first = live[0] ?? browserRuns[0];
 
   return (
-    <section aria-label="Customer control panel" className="mx-auto max-w-3xl px-4 py-12">
-      <p className="text-xs font-medium tracking-[0.14em] text-[#6d4dff]">YOUR ACCOUNT</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#14132b]">Control panel</h1>
+    <section aria-label="Audit wizard" className="mx-auto max-w-3xl px-4 py-12">
+      <p className="text-xs font-medium tracking-[0.14em] text-[#6d4dff]">DETECTION TOOLS</p>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[#14132b]">Audit wizard</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5c5878]">
-        Free audit, report list, and Fix Pack unlock. This is not the full Growth workspace.
+        First-detection wizard and report list. This is not the dashboard.
         {email ? ` Signed-in email: ${email}.` : ""}
       </p>
+      <a
+        href="/overview"
+        className="mt-3 inline-flex text-sm font-medium text-[#4338ca] underline-offset-2 hover:underline"
+      >
+        Open Overview
+      </a>
 
       <section
         aria-label="Free audit"
@@ -233,6 +245,7 @@ export function CustomerPanel({
               }
               {...(extract ? { extract } : {})}
               {...(loadCatalog ? { loadCatalog } : {})}
+              {...(onFinished ? { onFinished } : {})}
             />
           </>
         )}
@@ -363,6 +376,9 @@ export function CustomerRouteView({
           })
         }
         {...(extract ? { extract } : {})}
+        onFinished={(slug) => {
+          window.location.assign(overviewHref(slug));
+        }}
       />
     );
   }
@@ -378,6 +394,9 @@ export function CustomerRouteView({
       browserRuns={browserRuns}
       {...(run ? { run } : {})}
       {...(extract ? { extract } : {})}
+      onFinished={(slug) => {
+        window.location.assign(overviewHref(slug));
+      }}
     />
   );
 }

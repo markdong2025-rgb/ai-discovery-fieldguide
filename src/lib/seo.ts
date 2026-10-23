@@ -49,6 +49,7 @@ const NOINDEX_PATHS = new Set([
   "/plan",
   "/sample-report",
   "/overview",
+  "/dashboard",
   "/prompts",
   "/mentions",
   "/recommendations",
@@ -64,6 +65,9 @@ const NOINDEX_PATHS = new Set([
   "/login/google",
   "/welcome",
   "/panel",
+  "/workspace",
+  "/growth-engine",
+  "/settings",
 ]);
 
 /** Session, sample report, and preview shell pages are thin and must not be indexed. */

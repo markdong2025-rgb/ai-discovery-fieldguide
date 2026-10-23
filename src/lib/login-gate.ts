@@ -1,10 +1,10 @@
 /**
  * Shared sign-in visit for `/login`, `/login/google`, and the `/start` alias.
  *
- * A stored session goes to the sample return path or `/panel` and does not
+ * A stored session goes to the sample return path or `/overview` and does not
  * send another email. A fresh magic-link token, including one the Google API
  * callback redirects back with, still uses `startTarget`: new customers go to
- * `/welcome`, returning customers to `/panel`.
+ * `/welcome`, returning customers to `/overview`.
  */
 import {
   decideCustomerRoute,
@@ -33,7 +33,7 @@ import {
 
 export type LoginNavigation =
   | { type: "assign"; href: string }
-  | { type: "navigate"; to: "/welcome" | "/panel" }
+  | { type: "navigate"; to: "/welcome" | "/overview" }
   | { type: "stay"; bareEmail: boolean; notice: string | null };
 
 async function routeAfterFreshAuth(input: {
@@ -107,7 +107,7 @@ export async function resolveLoginVisit(input: {
       clearSampleNext();
       return { type: "assign", href: sampleNext };
     }
-    return { type: "navigate", to: "/panel" };
+    return { type: "navigate", to: "/overview" };
   }
 
   return { type: "stay", bareEmail, notice: null };
@@ -118,7 +118,14 @@ export type MagicLinkReturn =
   | { status: "verified"; session: VerifiedSession; email?: string }
   | { status: "rejected"; message: string };
 
-const AUTH_QUERY_KEYS = ["access", "access_token", "token", "purpose", "email", "expires_in"] as const;
+const AUTH_QUERY_KEYS = [
+  "access",
+  "access_token",
+  "token",
+  "purpose",
+  "email",
+  "expires_in",
+] as const;
 
 function stripAuthParams() {
   if (typeof window === "undefined") return;

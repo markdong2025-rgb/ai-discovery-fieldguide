@@ -28,7 +28,8 @@ export const GOOGLE_OAUTH_REDIRECT_URIS = [
   `${PREVIEW_API_ORIGIN}${GOOGLE_AUTH_CALLBACK_PATH}`,
 ] as const;
 
-export const GOOGLE_PANEL_NEXT = "/panel";
+/** Default return after Google sign-in. Overview is the dashboard. */
+export const GOOGLE_PANEL_NEXT = "/overview";
 
 export const GOOGLE_AUTH_MISSING =
   "The preview API has no Google sign-in endpoint. No session was created.";
@@ -46,13 +47,13 @@ export type GoogleProbe =
   | { ok: true; startUrl: string }
   | { ok: false; code: "unavailable" | "blocked" | "unreachable"; message: string };
 
-const APP_NEXT = new Set(["/panel", "/welcome", "/login", "/start"]);
+const APP_NEXT = new Set(["/overview", "/panel", "/welcome", "/login", "/start"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
-/** Relative in-app path only. Absolute and off-site values become `/panel`. */
+/** Relative in-app path only. Absolute and off-site values become `/overview`. */
 export function googleSignInNext(candidate: string | null | undefined): string {
   const raw = (candidate ?? "").trim();
   if (

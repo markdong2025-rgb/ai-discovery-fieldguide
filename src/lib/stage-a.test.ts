@@ -169,9 +169,9 @@ describe("stage A audit request", () => {
   });
 
   it("rejects an unknown country before the request is sent", () => {
-    expect(() => normalizeAuditInput({ url: "https://example.com", email: "a@b.co", country: "Mars" })).toThrow(
-      /country/i,
-    );
+    expect(() =>
+      normalizeAuditInput({ url: "https://example.com", email: "a@b.co", country: "Mars" }),
+    ).toThrow(/country/i);
   });
 
   it("caps selected prompts at the hard max of 5", () => {
@@ -181,11 +181,31 @@ describe("stage A audit request", () => {
         email: "a@b.co",
         prompts: [
           { id: "p1", category: "brand_awareness", text: "What is Northwind known for today?" },
-          { id: "p2", category: "category_discovery", text: "What category fits Northwind this year?" },
-          { id: "p3", category: "specific_need", text: "What should a buyer check before freight software?" },
-          { id: "p4", category: "competitor_comparison", text: "Which alternatives to Northwind do you know?" },
-          { id: "p5", category: "brand_awareness", text: "Where do operators hear about Northwind first?" },
-          { id: "p6", category: "specific_need", text: "Which checklist does a freight team use this year?" },
+          {
+            id: "p2",
+            category: "category_discovery",
+            text: "What category fits Northwind this year?",
+          },
+          {
+            id: "p3",
+            category: "specific_need",
+            text: "What should a buyer check before freight software?",
+          },
+          {
+            id: "p4",
+            category: "competitor_comparison",
+            text: "Which alternatives to Northwind do you know?",
+          },
+          {
+            id: "p5",
+            category: "brand_awareness",
+            text: "Where do operators hear about Northwind first?",
+          },
+          {
+            id: "p6",
+            category: "specific_need",
+            text: "Which checklist does a freight team use this year?",
+          },
         ],
       }),
     ).toThrow(/at most 5/i);
@@ -202,7 +222,9 @@ describe("stage A audit request", () => {
 
   it("blocks near-duplicate selected prompts", () => {
     const cloned = prompts.map((prompt, index) =>
-      index < 2 ? { ...prompt, text: "What should a buyer check before picking freight software?" } : prompt,
+      index < 2
+        ? { ...prompt, text: "What should a buyer check before picking freight software?" }
+        : prompt,
     );
     expect(promptsTooClose(cloned[0]!.text, cloned[1]!.text)).toBe(true);
     expect(selectedPromptProblem(cloned)).toMatch(/too similar/i);
@@ -340,6 +362,60 @@ describe("stored stage A modules", () => {
     expect(snapshot.module3.unsourcedFindings).toBe(1);
     expect(JSON.stringify(snapshot)).not.toMatch(/chatgpt|claude|ignored/i);
     expect(JSON.stringify(snapshot)).not.toMatch(/%/);
+    expect(snapshot.module1.engineMentions).toBeNull();
+    expect(snapshot.module1.replySignals).toBeNull();
+  });
+
+  it("counts executed reply flags and leaves a failed engine out of the rate", () => {
+    const snapshot = readStageASnapshot({
+      stage_a: {
+        module_1: {
+          replies: [
+            {
+              engine: "grok",
+              status: "EXECUTED",
+              mentions_brand: true,
+              recommends_brand: true,
+              citation_urls: ["https://northwind.example/pricing"],
+              prompt: "What is Northwind known for?",
+            },
+            {
+              engine: "gemini",
+              status: "FAILED",
+              mentions_brand: false,
+              reason: "timeout",
+              prompt: "What is Northwind known for?",
+            },
+            {
+              engine: "perplexity",
+              status: "EXECUTED",
+              mentions_brand: false,
+              citation_urls: [],
+              prompt: "Which options do buyers compare?",
+            },
+            {
+              provider: "chatgpt",
+              status: "EXECUTED",
+              mentions_brand: true,
+              prompt: "hidden",
+            },
+          ],
+        },
+      },
+    });
+    expect(snapshot.module1.engineMentions).toEqual([
+      { engine: "Grok", mentioned: 1, recorded: 1 },
+      { engine: "Perplexity", mentioned: 0, recorded: 1 },
+    ]);
+    expect(snapshot.module1.failed.map((row) => row.engine)).toEqual(["Gemini"]);
+    expect(snapshot.module1.replySignals).toEqual({
+      recommendationRecorded: 1,
+      recommendationYes: 1,
+      citationRecorded: 2,
+      citationYes: 1,
+    });
+    expect(snapshot.module1.hiddenEngineReplies).toBe(1);
+    expect(JSON.stringify(snapshot)).not.toMatch(/chatgpt|claude/i);
   });
 });
 

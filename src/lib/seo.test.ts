@@ -129,6 +129,7 @@ describe("on-page seo copy", () => {
     expect(isNoindexPath("/start")).toBe(true);
     for (const path of [
       "/overview",
+      "/dashboard",
       "/prompts",
       "/mentions",
       "/recommendations",

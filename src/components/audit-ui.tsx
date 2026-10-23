@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { isDashboardPath } from "@/lib/dashboard-model";
 import { LOGIN_GOOGLE_PATH, LOGIN_PATH, normalizeLoginPath } from "@/lib/login-path";
 import { Star } from "lucide-react";
 import { useState } from "react";
@@ -157,7 +158,13 @@ const NAV = [
 export function Header() {
   const path = normalizeLoginPath(useRouterState({ select: (s) => s.location.pathname }));
   const [open, setOpen] = useState(false);
-  if (path === "/" || path === LOGIN_PATH || path === LOGIN_GOOGLE_PATH || path === "/start") {
+  if (
+    path === "/" ||
+    path === LOGIN_PATH ||
+    path === LOGIN_GOOGLE_PATH ||
+    path === "/start" ||
+    isDashboardPath(path)
+  ) {
     return null;
   }
   return (
