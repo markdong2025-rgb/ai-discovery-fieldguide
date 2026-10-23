@@ -220,7 +220,7 @@ export interface DashboardAuditSource {
   origin: string;
   productName?: string;
   prompts: { id?: string; category?: string; text: string }[];
-  competitors: { name: string }[];
+  competitors: { name: string; domain?: string; basis?: "user_added" | "scan_based" }[];
   stageA?: StageASnapshot;
   findingTitles: string[];
   planTitles: string[];
@@ -810,9 +810,12 @@ export function auditToDashboardSource(audit: Audit): DashboardAuditSource | nul
       const category = customerCategoryText(prompt.category);
       return [{ id: prompt.id, category: category || undefined, text }];
     }),
-    competitors: (audit.input.competitorEntries ?? [])
-      .map((entry) => ({ name: entry.name.trim() }))
-      .filter((entry) => entry.name),
+    competitors: (audit.input.competitorEntries ?? []).flatMap((entry) => {
+      const name = entry.name.trim();
+      if (!name) return [];
+      const domain = entry.domain.trim().toLowerCase();
+      return [{ name, domain: domain || undefined, basis: entry.basis }];
+    }),
     findingTitles: (audit.serviceFindings ?? []).map((finding) => finding.title).filter(Boolean),
     planTitles: (audit.servicePlan ?? []).map((item) => item.title).filter(Boolean),
     pageCount: audit.pages.length,
