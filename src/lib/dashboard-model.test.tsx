@@ -281,13 +281,24 @@ describe("mentions page", () => {
   it("keeps the illustrative list on every date range and separates mention from recommendation", () => {
     const shown = projectMentions({ mode: "sample" }, { start: "2020-01-01", end: "2020-01-31" });
     expect(shown.disclaimer).toBe(SAMPLE_DISCLAIMER);
-    expect(shown.rows.map((row) => row.engine)).toEqual(["Grok", "Gemini", "Perplexity"]);
+    expect(shown.rows.map((row) => row.engine)).toEqual([
+      "Grok",
+      "Gemini",
+      "Perplexity",
+      "Grok",
+      "Gemini",
+      "Perplexity",
+    ]);
     const grok = shown.rows.find((row) => row.engine === "Grok");
     expect(grok).toMatchObject({ mention: true, recommendation: false });
     expect(shown.engines.find((row) => row.engine === "Grok")).toMatchObject({
-      mentions: 1,
-      recommendations: 0,
+      mentions: 18,
+      recommendations: 10,
     });
+    expect(shown.kpis.map((kpi) => kpi.value)).toEqual(["42%", "42", "28%", "100"]);
+    expect(
+      shown.series.reduce((sum, point) => sum + point.Grok + point.Gemini + point.Perplexity, 0),
+    ).toBe(42);
     expect(JSON.stringify(shown)).not.toMatch(
       /chatgpt|claude|openai|anthropic|findoraai|REAL DATA/i,
     );

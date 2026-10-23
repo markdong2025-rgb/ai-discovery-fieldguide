@@ -241,8 +241,8 @@ export type DashboardBundle =
     };
 
 const BRAND_COLOR = "#6d5efc";
-const HARBOR_COLOR = "#3dcec4";
-const KEEL_COLOR = "#f0b429";
+const HARBOR_COLOR = "#2ec4b6";
+const KEEL_COLOR = "#f5a524";
 
 const SAMPLE_BARS: Record<LiveEngineName, [number, number, number]> = {
   Grok: [32, 28, 21],
@@ -372,7 +372,7 @@ function projectSampleOverview(range: DateRange): OverviewModel {
     insightsNote: null,
     nextStep: "Apply the sample recommendations in this illustration. Not a promise of traffic.",
     ctaHref: "/recommendations",
-    disclosure: `Illustrative figures stay on this page for ${formatRangeLabel(range)}. The date control does not remove them and does not make this a live audit.`,
+    disclosure: null,
   };
 }
 
