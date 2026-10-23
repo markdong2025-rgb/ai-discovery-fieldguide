@@ -32,10 +32,12 @@ import { DashboardOverview } from "@/components/dashboard-overview";
 import { DashboardMentions } from "@/components/dashboard-mentions";
 import { DashboardCitations } from "@/components/dashboard-citations";
 import { DashboardCompetitors } from "@/components/dashboard-competitors";
+import { DashboardRecommendations } from "@/components/dashboard-recommendations";
 import { DashboardPromptAnalysis } from "@/components/dashboard-prompts";
 import { DashboardSection } from "@/components/dashboard-section";
 import { projectCitations } from "@/lib/dashboard-citations";
 import { projectCompetitors } from "@/lib/dashboard-competitors";
+import { projectRecommendations } from "@/lib/dashboard-recommendations";
 import { projectMentions } from "@/lib/dashboard-mentions";
 import { projectPromptAnalysis } from "@/lib/dashboard-prompts";
 
@@ -160,6 +162,9 @@ function DashboardBody({
   }
   if (section === "citations") {
     return <DashboardCitations model={projectCitations(bundle, range)} />;
+  }
+  if (section === "recommendations") {
+    return <DashboardRecommendations model={projectRecommendations(bundle, range)} />;
   }
   if (section === "workspace" || section === "growth-engine" || section === "settings") {
     return <ComingPanel section={section} />;

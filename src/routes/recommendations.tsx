@@ -8,7 +8,7 @@ export const Route = createFileRoute("/recommendations")({
   head: () =>
     previewHead(
       "Recommendations — Findora AI",
-      "Stored actions from an audit. No recommendation list is invented. Checkout stays on the report.",
+      "Stored recommendation flags and evidence. A mention is not a recommendation. Checkout is not open.",
     ),
   component: function RecommendationsPage() {
     return <DashboardShell section="recommendations" />;
