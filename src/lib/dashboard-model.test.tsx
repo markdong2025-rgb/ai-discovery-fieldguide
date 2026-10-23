@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { saveAccessToken } from "@/lib/audit-store";
+import { projectMentions } from "@/lib/dashboard-mentions";
 import { loadDashboardBundle } from "@/lib/dashboard-load";
 import {
   projectOverview,
@@ -62,7 +63,7 @@ beforeEach(() => {
 });
 
 describe("dashboard overview model", () => {
-  it("keeps illustrative rates inside the sample window and drops them outside it", () => {
+  it("keeps the full illustrative report on every date range", () => {
     const shown = projectOverview({ mode: "sample" }, SAMPLE_WINDOW);
     expect(shown.disclaimer).toBe(SAMPLE_DISCLAIMER);
     expect(shown.cards.map((card) => card.value)).toEqual(["42%", "28%", "19%", "-12%"]);
@@ -77,11 +78,11 @@ describe("dashboard overview model", () => {
       /chatgpt|claude|openai|anthropic|findoraai|REAL DATA/i,
     );
 
-    const empty = projectOverview({ mode: "sample" }, { start: "2020-01-01", end: "2020-01-31" });
-    expect(empty.disclaimer).toBe(SAMPLE_DISCLAIMER);
-    expect(empty.populated).toBe(false);
-    expect(empty.cards.every((card) => card.value === null && card.delta === null)).toBe(true);
-    expect(JSON.stringify(empty)).not.toMatch(/42%/);
+    const other = projectOverview({ mode: "sample" }, { start: "2020-01-01", end: "2020-01-31" });
+    expect(other.disclaimer).toBe(SAMPLE_DISCLAIMER);
+    expect(other.populated).toBe(true);
+    expect(other.cards.map((card) => card.value)).toEqual(["42%", "28%", "19%", "-12%"]);
+    expect(other.chart?.engines).toEqual(["Grok", "Gemini", "Perplexity"]);
   });
 
   it("reads a stored audit without a sample badge, a fake delta, or a zero for a failed engine", () => {
@@ -210,17 +211,15 @@ describe("dashboard shell", () => {
     ).toBeNull();
   });
 
-  it("clears illustrative rates when the date range misses the sample run", () => {
+  it("keeps illustrative rates when the date range changes", () => {
     render(<DashboardShell section="overview" bundle={{ mode: "sample" }} />);
     fireEvent.click(screen.getByRole("button", { name: /Date range/ }));
     fireEvent.change(screen.getByLabelText("Start"), { target: { value: "2020-01-01" } });
     fireEvent.change(screen.getByLabelText("End"), { target: { value: "2020-01-31" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply range" }));
-    expect(screen.queryByText("42%")).not.toBeInTheDocument();
+    expect(screen.getByText("42%")).toBeInTheDocument();
     expect(screen.getByTestId("sample-disclaimer")).toBeInTheDocument();
-    expect(
-      screen.getAllByText(/No illustrative run falls in this date range/).length,
-    ).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /Date range/ })).toHaveTextContent("Jan 1, 2020");
   });
 
   it("renders a live audit without the sample disclaimer", () => {
@@ -264,9 +263,126 @@ describe("dashboard load", () => {
         return new Response(JSON.stringify({ runs: [] }), { status: 200 });
       },
     });
-    expect(empty).toEqual({ mode: "live", audits: [], warning: null });
+    expect(empty).toEqual({
+      mode: "live",
+      audits: [],
+      warning: null,
+      monitoring: [],
+      monitoringNote: null,
+      startWizard: true,
+    });
     const projected = projectOverview(empty, SAMPLE_WINDOW);
     expect(projected.disclaimer).toBeNull();
     expect(projected.cards.every((card) => card.value === null)).toBe(true);
+  });
+});
+
+describe("mentions page", () => {
+  it("keeps the illustrative list on every date range and separates mention from recommendation", () => {
+    const shown = projectMentions({ mode: "sample" }, { start: "2020-01-01", end: "2020-01-31" });
+    expect(shown.disclaimer).toBe(SAMPLE_DISCLAIMER);
+    expect(shown.rows.map((row) => row.engine)).toEqual([
+      "Grok",
+      "Gemini",
+      "Perplexity",
+      "Grok",
+      "Gemini",
+      "Perplexity",
+    ]);
+    const grok = shown.rows.find((row) => row.engine === "Grok");
+    expect(grok).toMatchObject({ mention: true, recommendation: false });
+    expect(shown.engines.find((row) => row.engine === "Grok")).toMatchObject({
+      mentions: 18,
+      recommendations: 10,
+    });
+    expect(shown.kpis.map((kpi) => kpi.value)).toEqual(["42%", "42", "28%", "100"]);
+    expect(
+      shown.series.reduce((sum, point) => sum + point.Grok + point.Gemini + point.Perplexity, 0),
+    ).toBe(42);
+    expect(JSON.stringify(shown)).not.toMatch(
+      /chatgpt|claude|openai|anthropic|findoraai|REAL DATA/i,
+    );
+
+    render(<DashboardShell section="mentions" bundle={{ mode: "sample" }} />);
+    expect(screen.getByTestId("sample-disclaimer")).toBeInTheDocument();
+    expect(screen.getAllByText(/Mention: Yes/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Recommendation: No/).length).toBeGreaterThan(0);
+  });
+
+  it("reads stored replies and monitoring rows without turning a recommendation into a mention", () => {
+    const audit: DashboardAuditSource = {
+      ...liveAudit,
+      stageA: readStageASnapshot({
+        stage_a: {
+          module_1: {
+            timestamps: ["2026-10-23T02:01:00.000Z"],
+            replies: [
+              {
+                engine: "grok",
+                status: "EXECUTED",
+                mentions_brand: false,
+                recommends_brand: true,
+                prompt: "What is Northwind known for?",
+                answer: "A stored answer that recommends without a mention flag.",
+                hit_snippet: "recommends without a mention flag",
+              },
+              {
+                engine: "gemini",
+                status: "FAILED",
+                mentions_brand: false,
+                prompt: "Second question",
+                reason: "timeout",
+              },
+            ],
+          },
+        },
+      }),
+    };
+    const model = projectMentions(
+      {
+        mode: "live",
+        audits: [audit],
+        warning: null,
+        monitoring: [
+          {
+            source: "monitoring",
+            engine: "Perplexity",
+            question: "Who should a buyer use?",
+            answer: "stored monitoring reply",
+            snippet: null,
+            mention: true,
+            recommendation: false,
+            status: "EXECUTED",
+            at: "2026-10-22T00:00:00.000Z",
+            measured: true,
+          },
+        ],
+      },
+      SAMPLE_WINDOW,
+    );
+    expect(model.disclaimer).toBeNull();
+    expect(model.rows.find((row) => row.engine === "Grok")).toMatchObject({
+      mention: false,
+      recommendation: true,
+      snippet: "recommends without a mention flag",
+    });
+    expect(model.engines.find((row) => row.engine === "Grok")).toMatchObject({
+      mentions: 0,
+      recommendations: 1,
+    });
+    expect(model.rows.find((row) => row.engine === "Gemini")?.measured).toBe(false);
+    expect(model.rows.find((row) => row.source === "monitoring")?.answer).toBe(
+      "stored monitoring reply",
+    );
+    expect(JSON.stringify(model)).not.toMatch(/\bSample\b/);
+    expect(JSON.stringify(model)).not.toMatch(/chatgpt|claude/i);
+
+    const outside = projectMentions(
+      { mode: "live", audits: [audit], warning: null },
+      { start: "2020-01-01", end: "2020-01-31" },
+    );
+    expect(outside.rows).toEqual([]);
+    expect(outside.empty).toMatch(/Insufficient data/);
+    expect(outside.disclaimer).toBeNull();
   });
 });

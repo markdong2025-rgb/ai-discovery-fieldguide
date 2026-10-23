@@ -29,19 +29,11 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 /**
- * Stage A P0 preview copy is bilingual by the approved gate:
- * the consume line, the empty-state line, category labels, basis labels, and module headings.
- * Those files are the exception. The rest of the UI stays English.
+ * Customer-facing preview copy is English.
+ * The published prompt-catalog fixture keeps the API's Chinese labels.
+ * The wizard shows label_en through detectionCategoryLabel, not those fields.
  */
-const STAGE_A_BILINGUAL = new Set([
-  "src/lib/stage-a-contract.ts",
-  "src/lib/stage-a.ts",
-  "src/lib/stage-a.test.ts",
-  "src/lib/stage-a-catalog-snapshot.ts",
-  "src/components/stage-a-report.tsx",
-  "src/components/stage-a-report.test.tsx",
-  "src/components/stage-a-wizard.test.tsx",
-]);
+const API_FIXTURE = new Set(["src/lib/stage-a-catalog-snapshot.ts"]);
 
 describe("English-only shipped copy", () => {
   it("keeps Han characters out of UI source and public text assets", () => {
@@ -49,7 +41,7 @@ describe("English-only shipped copy", () => {
     const hits: string[] = [];
 
     for (const file of [...walk(join(root, "src")), ...walk(join(root, "public"))]) {
-      if (STAGE_A_BILINGUAL.has(relative(root, file))) continue;
+      if (API_FIXTURE.has(relative(root, file))) continue;
       const text = readFileSync(file, "utf8");
       text.split(/\r?\n/).forEach((line, index) => {
         if (HAN.test(line)) hits.push(`${relative(root, file)}:${index + 1}`);

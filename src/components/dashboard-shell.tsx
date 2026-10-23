@@ -29,7 +29,9 @@ import {
 } from "@/lib/dashboard-model";
 import { loadDashboardBundle } from "@/lib/dashboard-load";
 import { DashboardOverview } from "@/components/dashboard-overview";
+import { DashboardMentions } from "@/components/dashboard-mentions";
 import { DashboardSection } from "@/components/dashboard-section";
+import { projectMentions } from "@/lib/dashboard-mentions";
 
 const ICONS = {
   overview: Home,
@@ -70,15 +72,28 @@ export function DashboardShell({
     };
   }, [bundle]);
 
+  useEffect(() => {
+    if (!loaded || loaded.mode !== "live" || !loaded.startWizard) return;
+    if (window.location.pathname.replace(/\/+$/, "") === "/welcome") return;
+    try {
+      window.location.assign("/welcome");
+    } catch {
+      /* The link below remains when the browser blocks navigation. */
+    }
+  }, [loaded]);
+
   function applyRange(next: DateRange) {
     setRange(next);
     writeDashboardRange(next);
   }
 
   return (
-    <div data-testid="dashboard-shell" className="min-h-screen bg-[#f6f5fb] text-[#1c1733]">
+    <div
+      data-testid="dashboard-shell"
+      className="min-h-screen bg-[#f6f5fb] font-[Inter,'Instrument_Sans',ui-sans-serif,system-ui,sans-serif] text-[#1a1630]"
+    >
       <div className="flex min-h-screen">
-        <aside className="hidden w-[232px] shrink-0 flex-col border-r border-[#eceaf6] bg-white md:flex">
+        <aside className="hidden w-[220px] shrink-0 flex-col border-r border-[#eceaf5] bg-white md:flex">
           <Sidebar section={section} />
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -93,8 +108,15 @@ export function DashboardShell({
               <Sidebar section={section} onNavigate={() => setNavOpen(false)} />
             </div>
           ) : null}
-          <main className="min-w-0 flex-1 px-4 py-4 sm:px-6 lg:px-8 lg:py-5">
-            {loaded ? (
+          <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+            {loaded?.mode === "live" && loaded.startWizard ? (
+              <p className="text-sm text-[#3c3758]">
+                This account has no stored audit.{" "}
+                <a className="font-medium text-[#5b46f5]" href="/welcome">
+                  Continue first detection
+                </a>
+              </p>
+            ) : loaded ? (
               <DashboardBody section={section} bundle={loaded} range={range} />
             ) : (
               <p role="status" className="text-sm text-[#6d698c]">
@@ -120,6 +142,9 @@ function DashboardBody({
 }) {
   if (section === "overview") {
     return <DashboardOverview model={projectOverview(bundle, range)} />;
+  }
+  if (section === "mentions") {
+    return <DashboardMentions model={projectMentions(bundle, range)} />;
   }
   if (section === "workspace" || section === "growth-engine" || section === "settings") {
     return <ComingPanel section={section} />;
@@ -150,10 +175,10 @@ function Sidebar({
               href={item.href}
               aria-current={current ? "page" : undefined}
               onClick={onNavigate}
-              className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm ${
+              className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] ${
                 current
-                  ? "bg-[#efeaff] font-medium text-[#5b46f5]"
-                  : "text-[#5c5878] hover:bg-[#f7f6fb]"
+                  ? "bg-[#f1ecff] font-semibold text-[#6d4dff]"
+                  : "text-[#6a6684] hover:bg-[#f7f6fb]"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -184,7 +209,7 @@ function Sidebar({
                 ) : null}
                 <span className="truncate">{item.label}</span>
                 {item.pro ? (
-                  <span className="rounded-full bg-[#efeaff] px-1.5 py-0.5 text-[10px] font-semibold text-[#6d4dff]">
+                  <span className="rounded-full bg-[#6d4dff] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
                     Pro
                   </span>
                 ) : null}
@@ -229,9 +254,7 @@ function TopBar({
         <a href="/growth-engine" className="inline-flex items-center gap-1.5 text-[#5c5878]">
           <Sparkles className="h-3.5 w-3.5 text-[#6d4dff]" aria-hidden="true" />
           Growth Engine
-          <span className="rounded-full bg-[#f3f1ea] px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-[#8a86a3]">
-            COMING
-          </span>
+          <span className="text-[10px] font-medium tracking-[0.08em] text-[#a29eb8]">COMING</span>
         </a>
       </div>
       <DateRangeControl range={range} onApply={onApply} />
@@ -261,7 +284,7 @@ function DateRangeControl({
     <div className="relative">
       <button
         type="button"
-        className="inline-flex items-center gap-2 rounded-xl border border-[#e6e3f2] bg-white px-3 py-2 text-sm text-[#3c3758] shadow-sm"
+        className="inline-flex items-center gap-2 rounded-xl border border-[#e7e4f2] bg-white px-3 py-2 text-[13px] text-[#3c3758] shadow-[0_1px_2px_rgba(28,23,51,0.04)]"
         aria-expanded={open}
         aria-controls="dashboard-date-range"
         aria-label={`Date range, ${label}`}

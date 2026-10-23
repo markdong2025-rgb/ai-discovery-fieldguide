@@ -8,7 +8,7 @@ export const Route = createFileRoute("/mentions")({
   head: () =>
     previewHead(
       "Mentions — Findora AI",
-      "Mention flags from a stored audit. An empty window stays insufficient. Sample does not fill a table.",
+      "Mention flags from a stored audit or monitoring row. An empty window stays insufficient. Sample rows are illustrative.",
     ),
   component: function MentionsPage() {
     return <DashboardShell section="mentions" />;

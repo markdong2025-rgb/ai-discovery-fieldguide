@@ -6,12 +6,14 @@
 import { auditApiBase } from "@/lib/api-base";
 import { readCachedAudit } from "@/lib/audit-store";
 import { fetchAccountRuns, readBrowserRuns, readStoredSession } from "@/lib/customer-session";
+import { monitoringToMentionRows, type StoredMentionRow } from "@/lib/dashboard-mentions";
 import {
   auditToDashboardSource,
   type DashboardAuditSource,
   type DashboardBundle,
 } from "@/lib/dashboard-model";
 import { acceptMagicLinkReturn } from "@/lib/login-gate";
+import { fetchMonitoringRuns } from "@/lib/monitoring";
 import { fetchReportSlice } from "@/lib/report-hydrate";
 
 const SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]{0,120}$/;
@@ -39,7 +41,8 @@ export async function loadDashboardBundle(options?: {
   if (runs.ok) {
     for (const run of runs.runs) slugs.push(run.slug);
   }
-  for (const run of readBrowserRuns()) slugs.push(run.slug);
+  const browserRuns = readBrowserRuns();
+  for (const run of browserRuns) slugs.push(run.slug);
   const cached = readCachedAudit();
   if (cached?.mode === "live" && cached.slug) slugs.push(cached.slug);
 
@@ -70,5 +73,47 @@ export async function loadDashboardBundle(options?: {
     if (source) audits.push(source);
   }
 
-  return { mode: "live", audits, warning: warnings[0] ?? null };
+  const monitored = await loadMonitoring(audits, fetchImpl);
+  const startWizard =
+    runs.ok &&
+    runs.runs.length === 0 &&
+    browserRuns.length === 0 &&
+    !requested &&
+    audits.length === 0;
+
+  return {
+    mode: "live",
+    audits,
+    warning: warnings[0] ?? null,
+    monitoring: monitored.rows,
+    monitoringNote: monitored.note,
+    startWizard,
+  };
+}
+
+function siteHost(origin: string): string | null {
+  try {
+    const host = new URL(origin).hostname.toLowerCase().replace(/^www\./, "");
+    if (!host || host === "localhost" || host.endsWith(".local")) return null;
+    return host;
+  } catch {
+    return null;
+  }
+}
+
+async function loadMonitoring(
+  audits: DashboardAuditSource[],
+  fetchImpl: typeof fetch,
+): Promise<{ rows: StoredMentionRow[]; note: string | null }> {
+  const host = audits.map((audit) => siteHost(audit.origin)).find((value) => value) ?? null;
+  if (!host) return { rows: [], note: null };
+  try {
+    const listed = await fetchMonitoringRuns(auditApiBase(), host, fetchImpl);
+    return { rows: monitoringToMentionRows(listed.runs), note: null };
+  } catch (err) {
+    return {
+      rows: [],
+      note: err instanceof Error ? err.message : "Monitoring runs could not be loaded.",
+    };
+  }
 }

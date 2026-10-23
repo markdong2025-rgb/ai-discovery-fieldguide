@@ -27,13 +27,13 @@ function setup(options?: {
   extract?: (url: string) => Promise<ExtractPreviewResult>;
   run?: (input: AuditInput) => Promise<AuditServiceResult>;
 }) {
-  const run = options?.run ?? (async () => {
-    throw new Error("run was not expected");
-  });
+  const run =
+    options?.run ??
+    (async () => {
+      throw new Error("run was not expected");
+    });
   const extract = options?.extract ?? (async () => EXTRACTED);
-  render(
-    <StageAWizard email="new@example.com" session={SESSION} extract={extract} run={run} />,
-  );
+  render(<StageAWizard email="new@example.com" session={SESSION} extract={extract} run={run} />);
 }
 
 async function reachGate() {
@@ -85,7 +85,7 @@ describe("stage A wizard", () => {
     await reachGate();
     const scope = screen.getByRole("region", { name: "Run scope" });
     expect(scope).toHaveTextContent(FREE_AUDIT_CONSUME_LINE);
-    expect(scope).toHaveTextContent("计划查询 9 次（3 条提示词 × 3 个引擎）");
+    expect(scope).toHaveTextContent("Planned queries: 9 (3 prompts × 3 engines).");
     expect(scope).toHaveTextContent("Grok");
     expect(scope).toHaveTextContent("Gemini");
     expect(scope).toHaveTextContent("Perplexity");
@@ -149,7 +149,9 @@ describe("stage A wizard", () => {
       target: { value: "What do people look for when they need freight software?" },
     });
     fireEvent.change(prompts[1]!, {
-      target: { value: "What should a buyer check before picking a way to handle freight software?" },
+      target: {
+        value: "What should a buyer check before picking a way to handle freight software?",
+      },
     });
     fireEvent.change(screen.getByLabelText("Prompt text"), {
       target: { value: "Where do operators hear about Northwind before they compare tools?" },
@@ -187,8 +189,8 @@ describe("stage A wizard", () => {
       target: { value: "https://acme.example" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Add competitor" }));
-    expect(screen.getByText("用户添加")).toBeInTheDocument();
-    expect(screen.queryByText("扫描依据")).not.toBeInTheDocument();
+    expect(screen.getByText("Added by you")).toBeInTheDocument();
+    expect(screen.queryByText("Included in the page scan")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Edit Acme" }));
     fireEvent.change(screen.getByLabelText("Competitor name"), { target: { value: "Acme North" } });
     fireEvent.click(screen.getByRole("button", { name: "Save competitor" }));

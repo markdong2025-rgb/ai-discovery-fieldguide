@@ -1,4 +1,13 @@
-import { ArrowUpRight, Bell, ChevronRight, Link2, Quote, Sparkles, Users } from "lucide-react";
+import {
+  Bell,
+  ChevronRight,
+  Lightbulb,
+  Link2,
+  Quote,
+  Sparkles,
+  TrendingUp,
+  Users,
+} from "lucide-react";
 import type { ChartModel, KpiCardModel, OverviewModel } from "@/lib/dashboard-model";
 import { INSUFFICIENT_DATA, INSUFFICIENT_MARK } from "@/lib/stage-a-contract";
 
@@ -11,13 +20,18 @@ const KPI_ICONS = {
 
 export function DashboardOverview({ model }: { model: OverviewModel }) {
   return (
-    <section aria-label="Brand Visibility Report" className="mx-auto max-w-[1100px] space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 max-w-2xl">
-          <h1 className="text-[28px] font-semibold tracking-tight text-[#1c1733]">{model.title}</h1>
-          <p className="mt-2 text-sm leading-6 text-[#6d698c]">{model.subtitle}</p>
+    <section aria-label="Brand Visibility Report" className="mx-auto max-w-[1120px] space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-6">
+        <div className="min-w-0 max-w-[640px]">
+          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#1a1630]">
+            {model.title}
+          </h1>
+          <p className="mt-2 text-[14px] leading-6 text-[#7a7692]">{model.subtitle}</p>
           {model.disclaimer ? (
-            <p data-testid="sample-disclaimer" className="mt-3 text-xs leading-5 text-[#8a86a3]">
+            <p
+              data-testid="sample-disclaimer"
+              className="mt-2.5 text-[12px] leading-5 text-[#9a96ad]"
+            >
               {model.disclaimer}
             </p>
           ) : null}
@@ -28,7 +42,7 @@ export function DashboardOverview({ model }: { model: OverviewModel }) {
         <LatestAudit model={model} />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {model.cards.map((item) => (
           <KpiCard key={item.id} card={item} />
         ))}
@@ -41,7 +55,7 @@ export function DashboardOverview({ model }: { model: OverviewModel }) {
 
       <footer
         data-testid="next-step"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#f3efff] px-5 py-4"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#f3efff] px-5 py-4 shadow-[0_8px_24px_-18px_rgba(109,77,255,0.45)]"
       >
         <div className="flex min-w-0 items-start gap-3">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#6d4dff]" aria-hidden="true" />
@@ -52,7 +66,7 @@ export function DashboardOverview({ model }: { model: OverviewModel }) {
         </div>
         <a
           href={model.ctaHref}
-          className="inline-flex items-center gap-2 rounded-full bg-[#6d4dff] px-5 py-2.5 text-sm font-medium text-white"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#6d4dff] px-5 py-2.5 text-sm font-medium text-white shadow-[0_8px_18px_-10px_rgba(109,77,255,0.9)]"
         >
           {model.ctaLabel}
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -65,8 +79,8 @@ export function DashboardOverview({ model }: { model: OverviewModel }) {
 function LatestAudit({ model }: { model: OverviewModel }) {
   const completed = model.latestState === "completed";
   return (
-    <div data-testid="latest-audit" className="text-right">
-      <p className="text-xs text-[#8a86a3]">
+    <div data-testid="latest-audit" className="shrink-0 text-right">
+      <p className="text-[12px] text-[#9a96ad]">
         {model.latestLabel}{" "}
         <span className={completed ? "font-medium text-[#15956a]" : "font-medium text-[#6d698c]"}>
           <span
@@ -95,39 +109,43 @@ function KpiCard({ card }: { card: KpiCardModel }) {
     <article
       aria-label={card.label}
       data-testid={`kpi-${card.id}`}
-      className={`rounded-2xl border p-4 shadow-[0_8px_24px_-20px_rgba(40,30,80,0.45)] ${
-        behind ? "border-[#f3d4d4] bg-[#fff4f4]" : "border-[#eceaf6] bg-white"
+      className={`rounded-2xl border p-4 shadow-[0_1px_2px_rgba(28,23,51,0.04),0_14px_32px_-22px_rgba(70,50,140,0.45)] ${
+        behind ? "border-[#f6d5d8] bg-[#fff6f6]" : "border-[#eceaf5] bg-white"
       }`}
     >
-      <div className="flex items-center gap-2 text-sm text-[#6d698c]">
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#f4f2fb] text-[#6d698c]">
+      <div className="flex items-center gap-2 text-[13px] text-[#7a7692]">
+        <span
+          className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${
+            behind ? "bg-[#ffe8ea] text-[#e15b66]" : "bg-[#f4f2fb] text-[#8a86a3]"
+          }`}
+        >
           <Icon className="h-3.5 w-3.5" aria-hidden="true" />
         </span>
         {card.label}
       </div>
       <div className="mt-3 flex items-end gap-2">
         <p
-          className={`text-[40px] font-semibold leading-none tracking-tight ${
-            behind ? "text-[#e23b4a]" : "text-[#1c1733]"
-          }`}
+          className={`font-semibold leading-none tracking-[-0.03em] ${
+            (card.value ?? INSUFFICIENT_MARK).length > 6 ? "text-[22px]" : "text-[32px]"
+          } ${behind ? "text-[#e23d4a]" : "text-[#1a1630]"}`}
         >
           {card.value ?? INSUFFICIENT_MARK}
         </p>
         {card.delta ? (
           <span
-            className={`mb-1 inline-flex items-center text-sm font-medium ${
-              card.deltaDirection === "down" ? "text-[#e23b4a]" : "text-[#15956a]"
+            className={`mb-1 inline-flex items-center gap-0.5 text-[13px] font-medium ${
+              card.deltaDirection === "down" ? "text-[#e23d4a]" : "text-[#15956a]"
             }`}
           >
-            <ArrowUpRight
-              className={`h-3.5 w-3.5 ${card.deltaDirection === "down" ? "rotate-90" : ""}`}
+            <TrendingUp
+              className={`h-3.5 w-3.5 ${card.deltaDirection === "down" ? "scale-y-[-1]" : ""}`}
               aria-hidden="true"
             />
             {card.delta}
           </span>
         ) : null}
       </div>
-      <p className="mt-3 text-sm leading-5 text-[#6d698c]">{card.sentence}</p>
+      <p className="mt-3 text-[13px] leading-5 text-[#7a7692]">{card.sentence}</p>
     </article>
   );
 }
@@ -135,10 +153,10 @@ function KpiCard({ card }: { card: KpiCardModel }) {
 function ChartPanel({ chart, note }: { chart: ChartModel | null; note: string | null }) {
   return (
     <section
-      aria-label="Brand vs competitors"
-      className="rounded-2xl border border-[#eceaf6] bg-white p-5"
+      aria-label="Brand vs. competitors"
+      className="rounded-2xl border border-[#eceaf5] bg-white p-5 shadow-[0_1px_2px_rgba(28,23,51,0.04),0_14px_32px_-22px_rgba(70,50,140,0.45)]"
     >
-      <h2 className="text-base font-semibold text-[#1c1733]">Brand vs competitors</h2>
+      <h2 className="text-[15px] font-semibold text-[#1a1630]">Brand vs. competitors</h2>
       {chart ? (
         <>
           <ul className="mt-3 flex flex-wrap gap-4 text-xs text-[#5c5878]">
@@ -153,41 +171,56 @@ function ChartPanel({ chart, note }: { chart: ChartModel | null; note: string | 
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex gap-3">
-            <div className="flex h-40 flex-col justify-between text-[11px] text-[#a29eb8]">
-              <span>{chart.max}%</span>
-              <span>{Math.round(chart.max * 0.66)}%</span>
-              <span>{Math.round(chart.max * 0.33)}%</span>
-              <span>0%</span>
-            </div>
-            <div className="flex flex-1 items-end justify-around gap-2 border-b border-[#f0eef6]">
-              {chart.engines.map((engine, index) => (
-                <div key={engine} className="flex flex-1 flex-col items-center">
-                  <div className="flex h-36 items-end justify-center gap-1.5">
-                    {chart.series.map((series) => {
-                      const value = series.values[index];
-                      if (value == null) return null;
-                      return (
-                        <div
-                          key={series.name}
-                          className="flex w-7 flex-col items-center justify-end"
-                        >
-                          <span className="mb-1 text-[11px] font-medium text-[#3c3758]">
-                            {value}%
-                          </span>
-                          <div
-                            className="w-7 rounded-t-md"
-                            style={{
-                              height: `${Math.max(4, (value / chart.max) * 108)}px`,
-                              background: series.color,
-                            }}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <p className="mt-2 text-sm text-[#6d698c]">{engine}</p>
+          <div className="mt-4">
+            <div className="flex gap-2">
+              <div className="relative h-[168px] w-9 text-[11px] text-[#b0adc2]">
+                <span className="absolute top-0">{chart.max}%</span>
+                <span className="absolute top-1/3 -translate-y-1/2">
+                  {Math.round(chart.max * (2 / 3))}%
+                </span>
+                <span className="absolute top-2/3 -translate-y-1/2">
+                  {Math.round(chart.max / 3)}%
+                </span>
+                <span className="absolute bottom-0">0%</span>
+              </div>
+              <div className="relative h-[168px] flex-1">
+                <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
+                  <div className="border-t border-[#f3f1f8]" />
+                  <div className="border-t border-[#f3f1f8]" />
+                  <div className="border-t border-[#f3f1f8]" />
+                  <div className="border-t border-[#f0eef6]" />
                 </div>
+                <div className="absolute inset-0 flex items-end justify-around">
+                  {chart.engines.map((engine, index) => (
+                    <div key={engine} className="flex h-full items-end justify-center gap-1.5">
+                      {chart.series.map((series) => {
+                        const value = series.values[index];
+                        if (value == null) return null;
+                        return (
+                          <div key={series.name} className="relative w-8">
+                            <span className="absolute -top-4 left-1/2 -translate-x-1/2 text-[11px] font-medium text-[#3c3758]">
+                              {value}%
+                            </span>
+                            <div
+                              className="w-8 rounded-t-[6px]"
+                              style={{
+                                height: `${Math.max(4, (value / chart.max) * 168)}px`,
+                                background: series.color,
+                              }}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="mt-2 flex pl-9">
+              {chart.engines.map((engine) => (
+                <p key={engine} className="flex-1 text-center text-[13px] text-[#7a7692]">
+                  {engine}
+                </p>
               ))}
             </div>
           </div>
@@ -209,8 +242,14 @@ function ChartPanel({ chart, note }: { chart: ChartModel | null; note: string | 
 
 function InsightsPanel({ model }: { model: OverviewModel }) {
   return (
-    <section aria-label="Top insights" className="rounded-2xl border border-[#eceaf6] bg-white p-5">
-      <h2 className="text-base font-semibold text-[#1c1733]">Top insights</h2>
+    <section
+      aria-label="Top insights"
+      className="rounded-2xl border border-[#eceaf5] bg-white p-5 shadow-[0_1px_2px_rgba(28,23,51,0.04),0_14px_32px_-22px_rgba(70,50,140,0.45)]"
+    >
+      <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#1a1630]">
+        <Lightbulb className="h-4 w-4 text-[#6d4dff]" aria-hidden="true" />
+        Top insights
+      </h2>
       {model.insights.length ? (
         <ol className="mt-4 space-y-4">
           {model.insights.map((insight, index) => (
