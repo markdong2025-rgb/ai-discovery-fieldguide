@@ -1,23 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/components/app-shell";
-import { CompetitorAnalysis } from "@/components/competitor-analysis";
+import { DashboardShell } from "@/components/dashboard-shell";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
 
-const title = "Competitor Analysis — Sample — AI Discovery";
-const description =
-  "Preview shell. Competitor rows are Sample and Illustrative. They are not a scan. This sample is not a live model-check result.";
-
 export const Route = createFileRoute("/competitors")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
-  head: () => previewHead(title, description),
-  component: CompetitorsPage,
+  head: () =>
+    previewHead(
+      "Competitors — Findora AI",
+      "Names added on the detection form and names stored in replies. No rank is invented.",
+    ),
+  component: function CompetitorsPage() {
+    return <DashboardShell section="competitors" />;
+  },
 });
-
-function CompetitorsPage() {
-  return (
-    <AppShell currentPath="/competitors">
-      <CompetitorAnalysis />
-    </AppShell>
-  );
-}

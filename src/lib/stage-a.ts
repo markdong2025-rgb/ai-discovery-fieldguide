@@ -6,12 +6,14 @@ import { canonicalHttpsUrl, competitorUrlProblem, publicUrlProblem } from "./aud
 import type {
   AuditInput,
   CompetitorBasis,
+  EngineMentionCount,
   LiveEngineName,
   StageACitation,
   StageACompetitorScene,
   StageAContentGap,
   StageAModule1,
   StageAModule3,
+  StageAReplySignals,
   StageASnapshot,
 } from "./audit-types";
 import { canonicalEngine, ENGINE_LABEL } from "./monitoring";
@@ -201,8 +203,7 @@ export function interpretPromptCatalogHttp(status: number, body: unknown): Promp
     return {
       ok: false,
       code: "unpublished",
-      message:
-        "Prompt catalog is not published on this API yet. No catalog prompts were loaded.",
+      message: "Prompt catalog is not published on this API yet. No catalog prompts were loaded.",
     };
   }
   if (status !== 200 || !isRecord(body)) {
@@ -568,6 +569,8 @@ const EMPTY_MODULE_1: StageAModule1 = {
   failed: [],
   hiddenEngineReplies: 0,
   mentions: null,
+  engineMentions: null,
+  replySignals: null,
   timestamps: [],
   serviceStatus: null,
   serviceReason: null,
@@ -657,6 +660,7 @@ function readStoredModule1(raw: Record<string, unknown>): StageAModule1 {
     }
   }
   const hiddenField = nonNegInt(raw["hidden_engine_replies"]);
+  const replyStats = replyRows.length > 0 ? tallyReplyRows(replyRows) : null;
   return {
     present: true,
     distinctQuestions,
@@ -666,10 +670,56 @@ function readStoredModule1(raw: Record<string, unknown>): StageAModule1 {
     failed,
     hiddenEngineReplies: hiddenField ?? hiddenFromRows,
     mentions,
+    engineMentions: replyStats ? replyStats.engineMentions : null,
+    replySignals: replyStats ? replyStats.replySignals : null,
     timestamps: [...timestamps],
     serviceStatus: text(raw, "status") || text(raw, "service_status"),
     serviceReason: text(raw, "reason") || text(raw, "service_reason"),
   };
+}
+
+function tallyReplyRows(rows: ParsedReply[]): {
+  engineMentions: EngineMentionCount[];
+  replySignals: StageAReplySignals;
+} {
+  const counts = new Map<LiveEngineName, { mentioned: number; recorded: number }>();
+  const replySignals: StageAReplySignals = {
+    recommendationRecorded: 0,
+    recommendationYes: 0,
+    citationRecorded: 0,
+    citationYes: 0,
+  };
+  for (const row of rows) {
+    if (!countsTowardRate(row)) continue;
+    if (row.engine && row.mention !== null) {
+      const current = counts.get(row.engine) ?? { mentioned: 0, recorded: 0 };
+      current.recorded += 1;
+      if (row.mention) current.mentioned += 1;
+      counts.set(row.engine, current);
+    }
+    if (row.recommendation !== null) {
+      replySignals.recommendationRecorded += 1;
+      if (row.recommendation) replySignals.recommendationYes += 1;
+    }
+    if (row.cited !== null) {
+      replySignals.citationRecorded += 1;
+      if (row.cited) replySignals.citationYes += 1;
+    }
+  }
+  return {
+    engineMentions: STAGE_A_ENGINE_LABELS.flatMap((engine) => {
+      const count = counts.get(engine);
+      return count ? [{ engine, mentioned: count.mentioned, recorded: count.recorded }] : [];
+    }),
+    replySignals,
+  };
+}
+
+/** Failed and not-executed replies are not a measured zero. */
+function countsTowardRate(row: ParsedReply): boolean {
+  if (!row.explicitStatus) return true;
+  const status = row.explicitStatus.toUpperCase();
+  return status !== "FAILED" && status !== "NOT_EXECUTED";
 }
 
 function readStoredModule3(raw: Record<string, unknown>): StageAModule3 {
@@ -740,7 +790,10 @@ interface ParsedReply {
   hiddenEngine: boolean;
   prompt: string | null;
   status: string;
+  explicitStatus: string | null;
   mention: boolean | null;
+  recommendation: boolean | null;
+  cited: boolean | null;
   citationUrls: string[];
   scenes: string[];
   answeredAt: string | null;
@@ -758,7 +811,10 @@ function parseReplyRows(rows: unknown[]): ParsedReply[] {
       hiddenEngine: !!named && !engine,
       prompt: promptText(row),
       status: statusOf(row),
+      explicitStatus: text(row, "status"),
       mention: mentionFlag(row),
+      recommendation: recommendationFlag(row),
+      cited: citationFlag(row),
       citationUrls: citationUrls(row),
       scenes: [
         ...stringList(row["competitor_scenes"]),
@@ -859,8 +915,11 @@ function responseCalledEngine(record: Record<string, unknown>): boolean {
   return false;
 }
 
-function failureCode(value: unknown): "fetch_failed" | "extract_failed" | "invalid_url" | "rejected" {
-  if (value === "fetch_failed" || value === "extract_failed" || value === "invalid_url") return value;
+function failureCode(
+  value: unknown,
+): "fetch_failed" | "extract_failed" | "invalid_url" | "rejected" {
+  if (value === "fetch_failed" || value === "extract_failed" || value === "invalid_url")
+    return value;
   return "rejected";
 }
 
@@ -931,6 +990,22 @@ function mentionFlag(record: Record<string, unknown>): boolean | null {
     const flag = asFlag(signals[key]);
     if (flag !== null) return flag;
   }
+  return null;
+}
+
+function recommendationFlag(record: Record<string, unknown>): boolean | null {
+  for (const key of ["recommends_brand", "brand_recommended", "recommended", "recommendation"]) {
+    if (!(key in record)) continue;
+    const flag = asFlag(record[key]);
+    if (flag !== null) return flag;
+  }
+  return null;
+}
+
+/** True when a citation list is present and non-empty. False when the list is present and empty. */
+function citationFlag(record: Record<string, unknown>): boolean | null {
+  if (Array.isArray(record["citation_urls"])) return record["citation_urls"].length > 0;
+  if (Array.isArray(record["citations"])) return record["citations"].length > 0;
   return null;
 }
 
@@ -1010,7 +1085,8 @@ function normalizePromptKey(text: string): string {
 }
 
 function nonNegInt(value: unknown): number | null {
-  if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 10000) return null;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 10000)
+    return null;
   return value;
 }
 

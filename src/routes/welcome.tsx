@@ -1,6 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useCustomerAuditRun, useStageACatalog, useStageAExtract } from "@/components/customer-audit-run";
+import {
+  useCustomerAuditRun,
+  useStageACatalog,
+  useStageAExtract,
+} from "@/components/customer-audit-run";
 import { OnboardingForm, SessionRefusal } from "@/components/customer-funnel";
 import { auditApiBase } from "@/lib/api-base";
 import {
@@ -11,6 +15,7 @@ import {
   type VerifiedSession,
 } from "@/lib/customer-session";
 import { acceptMagicLinkReturn } from "@/lib/login-gate";
+import { overviewHref } from "@/lib/dashboard-model";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
 
@@ -55,7 +60,7 @@ function WelcomePage() {
       const result = await fetchAccountRuns(auditApiBase(), current.token);
       if (cancelled) return;
       if (result.ok && result.runs.length > 0) {
-        await nav({ to: "/panel" });
+        await nav({ to: "/overview" });
         return;
       }
       setRuns(result);
@@ -94,6 +99,9 @@ function WelcomePage() {
             run={run}
             extract={extract}
             loadCatalog={loadCatalog}
+            onFinished={(slug) => {
+              window.location.assign(overviewHref(slug));
+            }}
           />
         </>
       )}

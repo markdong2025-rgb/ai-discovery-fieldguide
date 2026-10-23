@@ -43,7 +43,9 @@ export const STAGE_A_MAX_COMPETITORS = 3;
 
 export const FREE_AUDIT_CONSUME_LINE = "本次将消耗 1 次免费审计";
 
-export const INSUFFICIENT_DATA = "暂无证据. Insufficient data.";
+export const INSUFFICIENT_MARK = "暂无证据";
+
+export const INSUFFICIENT_DATA = `${INSUFFICIENT_MARK}. Insufficient data.`;
 
 export const STAGE_A_COUNTRIES = [
   { code: "US", label: "United States" },

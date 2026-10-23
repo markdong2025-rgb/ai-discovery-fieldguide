@@ -82,13 +82,13 @@ describe("auth gate credentials", () => {
       runs: { ok: true, runs: [{ slug: "rpt_live", kind: "live" }] },
     });
     expect(returning).toEqual({ to: "panel" });
-    expect(startTarget(returning)).toBe("/panel");
+    expect(startTarget(returning)).toBe("/overview");
     const missing = decideCustomerRoute({
       session,
       runs: { ok: false, code: "unavailable", message: RUNS_MISSING },
     });
     expect(missing.to).toBe("unresolved");
-    expect(startTarget(missing)).toBe("/panel");
+    expect(startTarget(missing)).toBe("/overview");
     expect(startTarget({ to: "gate", reason: "anonymous" })).toBeNull();
   });
 });

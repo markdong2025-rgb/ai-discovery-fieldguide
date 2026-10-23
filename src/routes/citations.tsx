@@ -1,14 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PreviewComing } from "@/components/preview-coming";
-import { PREVIEW_COMING, previewHead } from "@/lib/report-nav";
+import { DashboardShell } from "@/components/dashboard-shell";
+import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
-
-const page = PREVIEW_COMING.citations;
 
 export const Route = createFileRoute("/citations")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
-  head: () => previewHead(page.title, page.description),
-  component: function CitationsPreview() {
-    return <PreviewComing page={page} />;
+  head: () =>
+    previewHead(
+      "Citations — Findora AI",
+      "Citation URLs stored on stage_a.module_3. A missing list stays insufficient.",
+    ),
+  component: function CitationsPage() {
+    return <DashboardShell section="citations" />;
   },
 });

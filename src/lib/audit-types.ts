@@ -255,6 +255,25 @@ export interface StageAFailedEngine {
   reason: string | null;
 }
 
+/** Mention flags on stored replies for one visible engine. Failed replies are omitted. */
+export interface EngineMentionCount {
+  engine: LiveEngineName;
+  mentioned: number;
+  recorded: number;
+}
+
+/**
+ * Recommendation and citation flags read from stage_a.module_1.replies.
+ * Null when the module stored no reply rows. A zero recorded count means the
+ * flag was not on those rows — it is not a measured 0%.
+ */
+export interface StageAReplySignals {
+  recommendationRecorded: number;
+  recommendationYes: number;
+  citationRecorded: number;
+  citationYes: number;
+}
+
 export interface StageAModule1 {
   /** False when this run did not store stage_a.module_1. */
   present: boolean;
@@ -269,6 +288,13 @@ export interface StageAModule1 {
   hiddenEngineReplies: number;
   /** Null when the module stored no mention counts. */
   mentions: { mentioned: number; recorded: number } | null;
+  /**
+   * Per-engine mention flags from replies. Null when replies were not stored.
+   * An empty list means replies were stored without per-engine mention flags.
+   */
+  engineMentions: EngineMentionCount[] | null;
+  /** Null when replies were not stored. */
+  replySignals: StageAReplySignals | null;
   timestamps: string[];
   serviceStatus: string | null;
   serviceReason: string | null;

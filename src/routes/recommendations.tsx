@@ -1,14 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PreviewComing } from "@/components/preview-coming";
-import { PREVIEW_COMING, previewHead } from "@/lib/report-nav";
+import { DashboardShell } from "@/components/dashboard-shell";
+import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
-
-const page = PREVIEW_COMING.recommendations;
 
 export const Route = createFileRoute("/recommendations")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
-  head: () => previewHead(page.title, page.description),
-  component: function RecommendationsPreview() {
-    return <PreviewComing page={page} />;
+  head: () =>
+    previewHead(
+      "Recommendations — Findora AI",
+      "Stored actions from an audit. No recommendation list is invented. Checkout stays on the report.",
+    ),
+  component: function RecommendationsPage() {
+    return <DashboardShell section="recommendations" />;
   },
 });

@@ -29,9 +29,14 @@ function Module1({ snapshot }: { snapshot: StageASnapshot }) {
   const module1 = snapshot.module1;
   const empty = !module1.present || module1.storedReplies === 0;
   return (
-    <section aria-label="AI recommendation status" className="rounded-3xl border border-[#e7e4f4] bg-white p-5">
+    <section
+      aria-label="AI recommendation status"
+      className="rounded-3xl border border-[#e7e4f4] bg-white p-5"
+    >
       <h2 className="text-lg font-semibold text-[#1b1733]">1. AI 推荐现状</h2>
-      <p className="mt-1 text-sm text-[#5c5878]">AI recommendation status stored on stage_a.module_1.</p>
+      <p className="mt-1 text-sm text-[#5c5878]">
+        AI recommendation status stored on stage_a.module_1.
+      </p>
       {module1.present && module1.serviceStatus ? (
         <p className="mt-3 text-sm text-[#1b1733]">
           Service model-check status: <span className="font-mono">{module1.serviceStatus}</span>
@@ -117,78 +122,91 @@ function Module1({ snapshot }: { snapshot: StageASnapshot }) {
 function Module3({ snapshot }: { snapshot: StageASnapshot }) {
   const module3 = snapshot.module3;
   return (
-    <section aria-label="Citations and content gaps" className="rounded-3xl border border-[#e7e4f4] bg-white p-5">
+    <section
+      aria-label="Citations and content gaps"
+      className="rounded-3xl border border-[#e7e4f4] bg-white p-5"
+    >
       <h2 className="text-lg font-semibold text-[#1b1733]">3. 引用来源与内容缺口</h2>
-      <p className="mt-1 text-sm text-[#5c5878]">Citations and content gaps stored on stage_a.module_3.</p>
+      <p className="mt-1 text-sm text-[#5c5878]">
+        Citations and content gaps stored on stage_a.module_3.
+      </p>
       {!module3.present ? (
         <p role="status" className="mt-3 text-sm text-[#1b1733]">
           {INSUFFICIENT_DATA} This run did not store stage_a.module_3.
         </p>
       ) : (
         <>
-      <h3 className="mt-4 text-sm font-semibold text-[#1b1733]">Observed citations</h3>
-      {module3.citations.length === 0 ? (
-        <p role="status" className="mt-1 text-sm text-[#1b1733]">
-          {INSUFFICIENT_DATA}
-        </p>
-      ) : (
-        <ul className="mt-2 space-y-2 text-sm">
-          {module3.citations.map((citation) => (
-            <li key={`${citation.url}-${citation.engine ?? ""}-${citation.prompt ?? ""}`}>
-              <a className="text-[#4338ca] underline-offset-2 hover:underline" href={citation.url}>
-                {citation.url}
-              </a>
-              <span className="text-[#6d698c]">
-                {citation.engine ? ` · ${citation.engine}` : ""}
-                {citation.prompt ? ` · ${citation.prompt}` : ""}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <h3 className="mt-4 text-sm font-semibold text-[#1b1733]">Content gaps</h3>
-      {module3.gaps.length === 0 ? (
-        <p role="status" className="mt-1 text-sm text-[#1b1733]">
-          {INSUFFICIENT_DATA}
-        </p>
-      ) : (
-        <ul className="mt-2 space-y-2 text-sm text-[#1b1733]">
-          {module3.gaps.map((gap) => (
-            <li key={`${gap.kind}-${gap.sourceUrl ?? ""}-${gap.title}`}>
-              <p className="font-medium">{gap.title}</p>
-              {gap.label ? <p className="text-xs text-[#6d698c]">{gap.label}</p> : null}
-              {gap.sourceUrl ? (
-                <a className="text-[#4338ca] underline-offset-2 hover:underline" href={gap.sourceUrl}>
-                  {gap.sourceUrl}
-                </a>
-              ) : (
-                <p>{INSUFFICIENT_DATA}</p>
-              )}
-              {gap.quote ? <p className="mt-1 text-[#3c3758]">{gap.quote}</p> : null}
-            </li>
-          ))}
-        </ul>
-      )}
-      {module3.unsourcedFindings > 0 ? (
-        <p className="mt-2 text-sm text-[#1b1733]">
-          Stored findings without a source URL: {module3.unsourcedFindings}. {INSUFFICIENT_DATA}
-        </p>
-      ) : null}
-      <h3 className="mt-4 text-sm font-semibold text-[#1b1733]">Competitor scenes in stored replies</h3>
-      {module3.competitorScenes.length === 0 ? (
-        <p role="status" className="mt-1 text-sm text-[#1b1733]">
-          {INSUFFICIENT_DATA}
-        </p>
-      ) : (
-        <ul className="mt-2 space-y-1 text-sm text-[#1b1733]">
-          {module3.competitorScenes.map((scene, index) => (
-            <li key={`${scene.scene}-${index}`}>
-              {scene.scene}
-              {scene.engine ? ` · ${scene.engine}` : ""}
-            </li>
-          ))}
-        </ul>
-      )}
+          <h3 className="mt-4 text-sm font-semibold text-[#1b1733]">Observed citations</h3>
+          {module3.citations.length === 0 ? (
+            <p role="status" className="mt-1 text-sm text-[#1b1733]">
+              {INSUFFICIENT_DATA}
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-2 text-sm">
+              {module3.citations.map((citation) => (
+                <li key={`${citation.url}-${citation.engine ?? ""}-${citation.prompt ?? ""}`}>
+                  <a
+                    className="text-[#4338ca] underline-offset-2 hover:underline"
+                    href={citation.url}
+                  >
+                    {citation.url}
+                  </a>
+                  <span className="text-[#6d698c]">
+                    {citation.engine ? ` · ${citation.engine}` : ""}
+                    {citation.prompt ? ` · ${citation.prompt}` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <h3 className="mt-4 text-sm font-semibold text-[#1b1733]">Content gaps</h3>
+          {module3.gaps.length === 0 ? (
+            <p role="status" className="mt-1 text-sm text-[#1b1733]">
+              {INSUFFICIENT_DATA}
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-2 text-sm text-[#1b1733]">
+              {module3.gaps.map((gap) => (
+                <li key={`${gap.kind}-${gap.sourceUrl ?? ""}-${gap.title}`}>
+                  <p className="font-medium">{gap.title}</p>
+                  {gap.label ? <p className="text-xs text-[#6d698c]">{gap.label}</p> : null}
+                  {gap.sourceUrl ? (
+                    <a
+                      className="text-[#4338ca] underline-offset-2 hover:underline"
+                      href={gap.sourceUrl}
+                    >
+                      {gap.sourceUrl}
+                    </a>
+                  ) : (
+                    <p>{INSUFFICIENT_DATA}</p>
+                  )}
+                  {gap.quote ? <p className="mt-1 text-[#3c3758]">{gap.quote}</p> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          {module3.unsourcedFindings > 0 ? (
+            <p className="mt-2 text-sm text-[#1b1733]">
+              Stored findings without a source URL: {module3.unsourcedFindings}. {INSUFFICIENT_DATA}
+            </p>
+          ) : null}
+          <h3 className="mt-4 text-sm font-semibold text-[#1b1733]">
+            Competitor scenes in stored replies
+          </h3>
+          {module3.competitorScenes.length === 0 ? (
+            <p role="status" className="mt-1 text-sm text-[#1b1733]">
+              {INSUFFICIENT_DATA}
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-1 text-sm text-[#1b1733]">
+              {module3.competitorScenes.map((scene, index) => (
+                <li key={`${scene.scene}-${index}`}>
+                  {scene.scene}
+                  {scene.engine ? ` · ${scene.engine}` : ""}
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </section>
@@ -206,6 +224,8 @@ function emptySnapshot(): StageASnapshot {
       failed: [],
       hiddenEngineReplies: 0,
       mentions: null,
+      engineMentions: null,
+      replySignals: null,
       timestamps: [],
       serviceStatus: null,
       serviceReason: null,

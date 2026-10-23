@@ -1,6 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useCustomerAuditRun, useStageACatalog, useStageAExtract } from "@/components/customer-audit-run";
+import {
+  useCustomerAuditRun,
+  useStageACatalog,
+  useStageAExtract,
+} from "@/components/customer-audit-run";
 import { CustomerPanel, SessionRefusal } from "@/components/customer-funnel";
 import { auditApiBase } from "@/lib/api-base";
 import {
@@ -15,6 +19,7 @@ import {
   type VerifiedSession,
 } from "@/lib/customer-session";
 import { acceptMagicLinkReturn } from "@/lib/login-gate";
+import { overviewHref } from "@/lib/dashboard-model";
 import { previewHead } from "@/lib/report-nav";
 import { NOINDEX_ROBOTS } from "@/lib/seo";
 
@@ -22,8 +27,8 @@ export const Route = createFileRoute("/panel")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
   head: () =>
     previewHead(
-      "Control panel — Findora AI",
-      "Reports, the free Top-3 audit, and Fix Pack unlock. Growth checkout stays off.",
+      "Audit wizard — Findora AI",
+      "First-detection wizard and report list. The dashboard is Overview. Growth checkout stays off.",
     ),
   component: PanelPage,
 });
@@ -62,8 +67,8 @@ function PanelPage() {
       if (cancelled) return;
       if (accepted.status === "verified") {
         const target = startTarget(decideCustomerRoute({ session: current, runs: result }));
-        if (target === "/welcome") {
-          await nav({ to: "/welcome" });
+        if (target) {
+          await nav({ to: target });
           return;
         }
       }
@@ -99,6 +104,9 @@ function PanelPage() {
           run={run}
           extract={extract}
           loadCatalog={loadCatalog}
+          onFinished={(slug) => {
+            window.location.assign(overviewHref(slug));
+          }}
         />
       )}
     </main>

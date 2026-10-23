@@ -137,6 +137,7 @@ export function StageAWizard({
   extract = unconnectedExtract,
   loadCatalog = unconnectedCatalog,
   embedded = false,
+  onFinished,
 }: {
   email: string;
   session: VerifiedSession | null;
@@ -144,6 +145,8 @@ export function StageAWizard({
   extract?: (url: string) => Promise<ExtractPreviewResult>;
   loadCatalog?: () => Promise<PromptCatalogResult>;
   embedded?: boolean;
+  /** After a stored slug exists, the wizard leaves the first-detection flow. */
+  onFinished?: (slug: string) => void;
 }) {
   const [draft, setDraft] = useState(() => initialState(email));
   const [busy, setBusy] = useState(false);
@@ -446,7 +449,9 @@ export function StageAWizard({
       }
       if (!result.audit.slug) {
         setError("The audit finished without a stored report id. No module was filled in.");
+        return;
       }
+      onFinished?.(result.audit.slug);
     } catch (err) {
       setError(err instanceof Error ? err.message : "The audit failed. No analysis was performed.");
     } finally {
