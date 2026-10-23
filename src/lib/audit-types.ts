@@ -290,6 +290,8 @@ export interface StageAStoredReply {
   answeredAt: string | null;
   /** False for FAILED and NOT_EXECUTED. Those rows are not a measured non-mention. */
   measured: boolean;
+  /** HTTP citation URLs stored on this reply. Empty when the reply stored none. */
+  citationUrls: string[];
 }
 
 export interface StageAModule1 {
