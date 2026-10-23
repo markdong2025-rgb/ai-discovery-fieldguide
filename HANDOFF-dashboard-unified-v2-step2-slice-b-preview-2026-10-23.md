@@ -7,10 +7,11 @@ Preview only. Not deployed. Not merged to `main`. Growth checkout stays closed.
 | Field | Value |
 |-------|-------|
 | Branch | `cursor/dashboard-unified-v2-overview-mentions-ia-b82b` |
+| Implementation | `5744d3eb851bbb90a5f211ef05382d14a8316695` |
 | Stacked on | Slice A / ui-preview v60 `32781e271cb5544e188f438ce3cdd429819d4723` |
 | Rollback | `32781e271cb5544e188f438ce3cdd429819d4723` |
 | Tip | branch head on the PR |
-| PR | filled after the PR opens |
+| PR | https://github.com/markdong2025-rgb/ai-discovery-fieldguide/pull/49 |
 | Deploy | Not run. Parent deploys Preview. |
 
 ## What changed
@@ -47,4 +48,4 @@ CJK=0 on these shells. Engines in the UI are Grok, Gemini, and Perplexity only. 
 
 ## Tests
 
-`vitest run` on the dashboard model, shell gate, citations, competitors, prompts, recommendations, and home sample dashboard tests: green on this tip's parent revision before the handoff link update.
+`vitest run` on the dashboard model, shell gate, citations, competitors, prompts, recommendations, and home sample dashboard tests: green at `5744d3eb851bbb90a5f211ef05382d14a8316695`. This follow-up only records the PR link.
