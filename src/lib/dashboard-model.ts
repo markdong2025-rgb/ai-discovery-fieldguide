@@ -1,14 +1,16 @@
 /**
  * Dashboard Overview view model.
  *
- * Sample numbers exist only on the illustrative path and only inside the
- * sample run's date. Live numbers come from stored Stage A modules. A missing
- * rate stays insufficient. Failed engines are not drawn as 0%.
+ * Sample numbers exist only on the illustrative path. Live numbers come from
+ * stored Stage A modules. The performance trend is a time series: sample days
+ * are illustrative, and a live line needs stored mention rates on at least two
+ * days. A missing rate stays insufficient. Failed engines are not drawn as 0%.
+ * Competitor lines are not invented when no competitor mention rate is stored.
  */
-import type { Audit, LiveEngineName, StageASnapshot } from "@/lib/audit-types";
+import type { Audit, StageASnapshot } from "@/lib/audit-types";
 import { customerCategoryText, customerPromptText } from "@/lib/stage-a";
 import type { StoredMentionRow } from "@/lib/dashboard-mentions";
-import { INSUFFICIENT_DATA, STAGE_A_ENGINE_LABELS } from "@/lib/stage-a-contract";
+import { INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
 
 export const DASHBOARD_NAV = [
   { href: "/overview", id: "overview", label: "Overview" },
@@ -160,12 +162,13 @@ export interface KpiCardModel {
 export interface ChartSeriesModel {
   name: string;
   color: string;
-  /** One value per engine, or null when that engine was not recorded. */
+  /** One mention-rate percent per day, or null when that day was not stored. */
   values: (number | null)[];
 }
 
 export interface ChartModel {
-  engines: readonly ["Grok", "Gemini", "Perplexity"];
+  /** Calendar days, oldest first. */
+  days: string[];
   series: ChartSeriesModel[];
   omitted: string[];
   max: number;
@@ -245,11 +248,22 @@ const BRAND_COLOR = "#6d5efc";
 const HARBOR_COLOR = "#2ec4b6";
 const KEEL_COLOR = "#f5a524";
 
-const SAMPLE_BARS: Record<LiveEngineName, [number, number, number]> = {
-  Grok: [32, 28, 21],
-  Gemini: [38, 31, 24],
-  Perplexity: [26, 22, 16],
-};
+/** Illustrative mention rates. The last day matches the 42% card and the 12-point Harbor gap. */
+const SAMPLE_TREND_DAYS = [
+  "2026-10-02",
+  "2026-10-06",
+  "2026-10-09",
+  "2026-10-13",
+  "2026-10-16",
+  "2026-10-20",
+  "2026-10-23",
+  "2026-10-27",
+  "2026-10-30",
+];
+
+const SAMPLE_BRAND_TREND = [28, 30, 33, 34, 36, 38, 39, 41, 42];
+const SAMPLE_HARBOR_TREND = [40, 42, 44, 46, 48, 50, 51, 53, 54];
+const SAMPLE_KEEL_TREND = [18, 19, 20, 21, 22, 22, 23, 24, 24];
 
 function emptyCards(sentence: string): KpiCardModel[] {
   return [
@@ -334,28 +348,17 @@ function projectSampleOverview(range: DateRange): OverviewModel {
       ),
     ],
     chart: {
-      engines: STAGE_A_ENGINE_LABELS,
+      days: SAMPLE_TREND_DAYS,
       series: [
-        {
-          name: "Your brand",
-          color: BRAND_COLOR,
-          values: STAGE_A_ENGINE_LABELS.map((engine) => SAMPLE_BARS[engine][0]),
-        },
-        {
-          name: "Harbor",
-          color: HARBOR_COLOR,
-          values: STAGE_A_ENGINE_LABELS.map((engine) => SAMPLE_BARS[engine][1]),
-        },
-        {
-          name: "Keel",
-          color: KEEL_COLOR,
-          values: STAGE_A_ENGINE_LABELS.map((engine) => SAMPLE_BARS[engine][2]),
-        },
+        { name: "Your brand", color: BRAND_COLOR, values: SAMPLE_BRAND_TREND },
+        { name: "Harbor", color: HARBOR_COLOR, values: SAMPLE_HARBOR_TREND },
+        { name: "Keel", color: KEEL_COLOR, values: SAMPLE_KEEL_TREND },
       ],
       omitted: [],
       max: 60,
     },
-    chartNote: null,
+    chartNote:
+      "Illustrative daily mention rates. Engines in this sample are Grok, Gemini, and Perplexity.",
     insights: [
       {
         title: "You're mentioned in 42% of 100 answers.",
@@ -540,7 +543,7 @@ function projectLiveOverview(
       "neutral",
     ),
   ];
-  const chart = chartFromAudit(current.audit);
+  const chart = trendFromAudits(inWindow);
   const insights = liveInsights(current.audit).slice(0, 3);
   const hasModule = Boolean(module1?.present || module3?.present);
   return {
@@ -563,45 +566,49 @@ function projectLiveOverview(
   };
 }
 
-function chartFromAudit(audit: DashboardAuditSource): {
+function trendFromAudits(audits: TimedAudit[]): {
   chart: ChartModel | null;
   note: string | null;
 } {
-  const module1 = audit.stageA?.module1;
-  const counts = module1?.engineMentions;
-  if (!module1?.present) {
-    return { chart: null, note: `${INSUFFICIENT_DATA} This run did not store stage_a.module_1.` };
+  const byDay = new Map<string, { rate: number; audit: DashboardAuditSource }>();
+  for (const item of audits) {
+    const day = item.at.slice(0, 10);
+    if (byDay.has(day)) continue;
+    const mentions = item.audit.stageA?.module1?.mentions;
+    if (!mentions || mentions.recorded <= 0) continue;
+    byDay.set(day, {
+      rate: Math.round((mentions.mentioned / mentions.recorded) * 100),
+      audit: item.audit,
+    });
   }
-  if (!counts) {
+  const days = [...byDay.keys()].sort();
+  if (days.length < 2) {
     return {
       chart: null,
-      note: `${INSUFFICIENT_DATA} This run stored aggregate counts only. Per-engine bars were not stored.`,
+      note:
+        days.length === 0
+          ? `${INSUFFICIENT_DATA} Stored audits in this window have no mention rate, so a performance trend is not drawn.`
+          : "One stored day is in this window. A performance trend is not drawn from a single day.",
     };
   }
-  if (counts.length === 0) {
-    return {
-      chart: null,
-      note: `${INSUFFICIENT_DATA} Stored replies did not include mention flags per engine.`,
-    };
-  }
-  const values = STAGE_A_ENGINE_LABELS.map((engine) => {
-    const row = counts.find((item) => item.engine === engine);
-    if (!row || row.recorded <= 0) return null;
-    return Math.round((row.mentioned / row.recorded) * 100);
-  });
-  const omitted = module1.failed.map(
-    (row) => `${row.engine} failed${row.reason ? ` (${row.reason})` : ""}. Not recorded as 0%.`,
-  );
+  const values = days.map((day) => byDay.get(day)?.rate ?? null);
   const peak = Math.max(10, ...values.filter((value): value is number => value !== null));
   const max = Math.max(10, Math.ceil(peak / 10) * 10);
+  const omitted: string[] = [];
+  for (const day of days) {
+    for (const failed of byDay.get(day)?.audit.stageA?.module1.failed ?? []) {
+      const line = `${failed.engine} failed${failed.reason ? ` (${failed.reason})` : ""}. Not recorded as 0%.`;
+      if (!omitted.includes(line)) omitted.push(line);
+    }
+  }
   return {
     chart: {
-      engines: STAGE_A_ENGINE_LABELS,
+      days,
       series: [{ name: "Your brand", color: BRAND_COLOR, values }],
       omitted,
       max,
     },
-    note: "Competitor bars are omitted. No competitor mention rate is stored.",
+    note: "Each point is that day's stored mention rate. Competitor lines are omitted. No competitor mention rate is stored.",
   };
 }
 

@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { saveAccessToken } from "@/lib/audit-store";
-import { projectMentions } from "@/lib/dashboard-mentions";
+import { mentionRowMatches, mentionRowVisible, projectMentions } from "@/lib/dashboard-mentions";
 import { loadDashboardBundle } from "@/lib/dashboard-load";
 import {
   projectOverview,
@@ -73,7 +73,12 @@ describe("dashboard overview model", () => {
       "Harbor",
       "Keel",
     ]);
-    expect(shown.chart?.engines).toEqual(["Grok", "Gemini", "Perplexity"]);
+    expect(shown.chart?.days[0]).toBe("2026-10-02");
+    expect(shown.chart?.days.at(-1)).toBe("2026-10-30");
+    expect(shown.chart?.series[0]?.values.at(-1)).toBe(42);
+    expect(shown.chart?.series[1]?.values.at(-1)).toBe(54);
+    expect(shown.chart?.series[2]?.values.at(-1)).toBe(24);
+    expect(shown.chartNote).toMatch(/Grok, Gemini, and Perplexity/);
     expect(JSON.stringify(shown)).not.toMatch(
       /chatgpt|claude|openai|anthropic|findoraai|REAL DATA/i,
     );
@@ -82,7 +87,7 @@ describe("dashboard overview model", () => {
     expect(other.disclaimer).toBe(SAMPLE_DISCLAIMER);
     expect(other.populated).toBe(true);
     expect(other.cards.map((card) => card.value)).toEqual(["42%", "28%", "19%", "-12%"]);
-    expect(other.chart?.engines).toEqual(["Grok", "Gemini", "Perplexity"]);
+    expect(other.chart?.days).toEqual(shown.chart?.days);
   });
 
   it("reads a stored audit without a sample badge, a fake delta, or a zero for a failed engine", () => {
@@ -95,7 +100,7 @@ describe("dashboard overview model", () => {
     expect(model.cards.find((card) => card.id === "citation")?.value).toBeNull();
     expect(model.cards.find((card) => card.id === "gap")?.value).toBeNull();
     expect(model.chart).toBeNull();
-    expect(model.chartNote).toMatch(/Per-engine bars were not stored/);
+    expect(model.chartNote).toMatch(/not drawn from a single day/);
     expect(model.insights.map((item) => item.title).join(" ")).toMatch(/Gemini failed/);
     expect(model.insights.map((item) => item.body).join(" ")).toMatch(/not recorded as 0%/);
     expect(model.disclosure).toMatch(/Oct 1, 2026 – Oct 31, 2026/);
@@ -134,6 +139,39 @@ describe("dashboard overview model", () => {
     );
     expect(model.cards.find((card) => card.id === "mention")?.delta).toBe("+25%");
     expect(model.cards.find((card) => card.id === "recommendation")?.delta).toBeNull();
+    expect(model.cards.find((card) => card.id === "gap")?.value).toBeNull();
+    expect(model.chart).toBeNull();
+    expect(model.chartNote).toMatch(/not drawn from a single day/);
+  });
+
+  it("draws a performance trend from stored mention rates and omits competitor lines", () => {
+    const earlierInWindow: DashboardAuditSource = {
+      ...liveAudit,
+      slug: "rpt_oct_10",
+      createdAt: "2026-10-10T00:00:00.000Z",
+      stageA: readStageASnapshot({
+        stage_a: {
+          module_1: {
+            brand_mention_count: 1,
+            mention_recorded_count: 4,
+            timestamps: ["2026-10-10T00:00:00.000Z"],
+            stored_replies: 4,
+            engines: ["grok", "gemini", "perplexity"],
+          },
+        },
+      }),
+    };
+    const model = projectOverview(
+      { mode: "live", audits: [liveAudit, earlierInWindow], warning: null },
+      SAMPLE_WINDOW,
+    );
+    expect(model.chart?.days).toEqual(["2026-10-10", "2026-10-23"]);
+    expect(model.chart?.series.map((series) => series.name)).toEqual(["Your brand"]);
+    expect(model.chart?.series[0]?.values).toEqual([25, 50]);
+    expect(model.chartNote).toMatch(/Competitor lines are omitted/);
+    expect(model.chart?.omitted.join(" ")).toMatch(/Gemini failed/);
+    expect(model.chart?.omitted.join(" ")).toMatch(/Not recorded as 0%/);
+    expect(JSON.stringify(model.chart?.series)).not.toMatch(/Harbor|Keel/);
     expect(model.cards.find((card) => card.id === "gap")?.value).toBeNull();
   });
 
@@ -307,6 +345,65 @@ describe("mentions page", () => {
     expect(screen.getByTestId("sample-disclaimer")).toBeInTheDocument();
     expect(screen.getAllByText(/Mention: Yes/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Recommendation: No/).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("article", { name: "Mention rate" })).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Sentiment and entity disambiguation are not stored/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Positive|Negative/)).not.toBeInTheDocument();
+
+    const search = screen.getByRole("searchbox", { name: "Search evidence" });
+    expect(search).toBeEnabled();
+    fireEvent.change(search, { target: { value: "  HARBOR " } });
+    expect(screen.getByText(/compare their brand with Harbor/)).toBeInTheDocument();
+    expect(screen.queryByText(/check citations in AI answers/)).not.toBeInTheDocument();
+    expect(screen.getByTestId("mention-filter-count")).toHaveTextContent("1 of 6 rows");
+
+    fireEvent.change(search, { target: { value: "Grok" } });
+    expect(screen.getByTestId("mention-filter-count")).toHaveTextContent(
+      "No row matches this search.",
+    );
+    expect(screen.queryByText(/Insufficient data/)).not.toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: "citations" } });
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Engine" })).getByRole("button", { name: "Grok" }),
+    );
+    expect(screen.getByTestId("mention-filter-count")).toHaveTextContent(
+      "No row matches this search.",
+    );
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Engine" })).getByRole("button", {
+        name: "Perplexity",
+      }),
+    );
+    expect(screen.getByText(/check citations in AI answers/)).toBeInTheDocument();
+    expect(screen.queryByText(/compare their brand with Harbor/)).not.toBeInTheDocument();
+    expect(screen.getByTestId("mention-filter-count")).toHaveTextContent("1 of 6 rows");
+    expect(screen.getByRole("region", { name: "Mention trend" })).toBeInTheDocument();
+  });
+
+  it("matches a snippet even when the question and answer do not, and ignores the engine name", () => {
+    const row = {
+      source: "audit" as const,
+      engine: "Gemini" as const,
+      question: "Stored question",
+      answer: "Stored answer",
+      snippet: "unique-snippet-token",
+      mention: true,
+      recommendation: false,
+      status: "EXECUTED",
+      at: "2026-10-23T00:00:00.000Z",
+      measured: true,
+    };
+    expect(mentionRowMatches(row, "unique-snippet")).toBe(true);
+    expect(mentionRowMatches(row, "stored question")).toBe(true);
+    expect(mentionRowMatches(row, "STORED ANSWER")).toBe(true);
+    expect(mentionRowMatches(row, "   ")).toBe(true);
+    expect(mentionRowMatches(row, "missing-token")).toBe(false);
+    expect(mentionRowMatches(row, "Gemini")).toBe(false);
+    expect(mentionRowVisible(row, "unique-snippet", "Gemini")).toBe(true);
+    expect(mentionRowVisible(row, "unique-snippet", "Grok")).toBe(false);
+    expect(mentionRowVisible(row, "", "all")).toBe(true);
   });
 
   it("reads stored replies and monitoring rows without turning a recommendation into a mention", () => {

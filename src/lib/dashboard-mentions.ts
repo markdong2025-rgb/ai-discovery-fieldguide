@@ -225,6 +225,29 @@ export function flagLabel(value: boolean | null, measured: boolean): string {
   return value ? "Yes" : "No";
 }
 
+export type MentionEngineFilter = LiveEngineName | "all";
+
+/**
+ * Timeline search. Matches question, answer, or snippet only.
+ * The engine name is not part of the haystack, and a recommendation flag is not a mention.
+ */
+export function mentionRowMatches(row: StoredMentionRow, query: string): boolean {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return true;
+  return [row.question, row.answer, row.snippet].some((part) =>
+    (part ?? "").toLowerCase().includes(needle),
+  );
+}
+
+export function mentionRowVisible(
+  row: StoredMentionRow,
+  query: string,
+  engine: MentionEngineFilter,
+): boolean {
+  if (engine !== "all" && row.engine !== engine) return false;
+  return mentionRowMatches(row, query);
+}
+
 export function monitoringToMentionRows(runs: readonly MonitoringRun[]): StoredMentionRow[] {
   const rows: StoredMentionRow[] = [];
   for (const run of runs) {
