@@ -1,13 +1,15 @@
+import { useState } from "react";
 import { ChevronRight, Sparkles } from "lucide-react";
+import { DASH_CARD, DASH_PILL, DASH_TITLE } from "@/components/dashboard-chrome";
 import type {
-  RecommendationKpi,
   RecommendationOpportunity,
   RecommendationsModel,
 } from "@/lib/dashboard-recommendations";
-import { INSUFFICIENT_DATA, INSUFFICIENT_MARK } from "@/lib/stage-a-contract";
+import { INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
 
-const CARD =
-  "rounded-2xl border border-[#eceaf5] bg-white shadow-[0_1px_2px_rgba(28,23,51,0.04),0_14px_32px_-22px_rgba(70,50,140,0.45)]";
+const CARD = DASH_CARD;
+
+const PRIORITY_FILTERS = ["All", "High", "Medium", "Low"] as const;
 
 const PRIORITY_CLASS = {
   High: "bg-[#fde8ea] text-[#8a2430]",
@@ -16,13 +18,16 @@ const PRIORITY_CLASS = {
 } as const;
 
 export function DashboardRecommendations({ model }: { model: RecommendationsModel }) {
+  const [priority, setPriority] = useState<(typeof PRIORITY_FILTERS)[number]>("All");
+  const visible =
+    priority === "All"
+      ? model.opportunities
+      : model.opportunities.filter((item) => item.priority === priority);
   return (
     <section aria-label="Recommendations" className="mx-auto max-w-[1120px] space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 max-w-[640px]">
-          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#1a1630]">
-            {model.title}
-          </h1>
+          <h1 className={DASH_TITLE}>{model.title}</h1>
           <p className="mt-2 text-[14px] leading-6 text-[#7a7692]">{model.lede}</p>
           {model.disclaimer ? (
             <p
@@ -36,15 +41,7 @@ export function DashboardRecommendations({ model }: { model: RecommendationsMode
             <p className="mt-2 text-[12px] leading-5 text-[#7a7692]">{model.disclosure}</p>
           ) : null}
         </div>
-        <p className="rounded-full border border-[#e7e4f2] bg-white px-3 py-1.5 text-[12px] font-medium text-[#5c5878]">
-          All models · Grok, Gemini, Perplexity
-        </p>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {model.kpis.map((kpi) => (
-          <Kpi key={kpi.id} kpi={kpi} />
-        ))}
+        <p className={DASH_PILL}>All models · Grok, Gemini, Perplexity</p>
       </div>
 
       <p className="rounded-2xl bg-[#f7f6fb] px-4 py-3 text-[13px] leading-5 text-[#5c5878]">
@@ -58,9 +55,36 @@ export function DashboardRecommendations({ model }: { model: RecommendationsMode
       ))}
 
       <section aria-label="Opportunities" className="space-y-3">
-        <h2 className="text-[15px] font-semibold text-[#1a1630]">Opportunities</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
+            Opportunities
+          </h2>
+          <div className="flex flex-wrap gap-1.5" aria-label="Priority">
+            {PRIORITY_FILTERS.map((filter) => (
+              <button
+                key={filter}
+                type="button"
+                aria-pressed={priority === filter}
+                className={`rounded-full px-3 py-1 text-[12px] font-medium ${
+                  priority === filter
+                    ? "bg-[#6d4dff] text-white"
+                    : "bg-white text-[#5c5878] ring-1 ring-[#e4e0f2]"
+                }`}
+                onClick={() => setPriority(filter)}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+        </div>
         {model.opportunities.length ? (
-          model.opportunities.map((item) => <Opportunity key={item.id} item={item} />)
+          visible.length ? (
+            visible.map((item) => <Opportunity key={item.id} item={item} />)
+          ) : (
+            <p role="status" className={`${CARD} p-5 text-sm text-[#5c5878]`}>
+              No rows in this priority.
+            </p>
+          )
         ) : (
           <p role="status" className={`${CARD} p-5 text-sm text-[#5c5878]`}>
             {model.empty ?? INSUFFICIENT_DATA}
@@ -101,27 +125,6 @@ export function DashboardRecommendations({ model }: { model: RecommendationsMode
         </a>
       </footer>
     </section>
-  );
-}
-
-function Kpi({ kpi }: { kpi: RecommendationKpi }) {
-  return (
-    <article aria-label={kpi.label} className={`${CARD} p-4`}>
-      <p className="text-[13px] text-[#7a7692]">{kpi.label}</p>
-      <p
-        className={`mt-3 font-semibold leading-none tracking-[-0.03em] text-[#1a1630] ${
-          (kpi.value ?? INSUFFICIENT_MARK).length > 6 ? "text-[22px]" : "text-[32px]"
-        }`}
-      >
-        {kpi.value ?? INSUFFICIENT_MARK}
-        {kpi.delta ? (
-          <span className="ml-2 align-middle text-[13px] font-medium text-[#15956a]">
-            {kpi.delta}
-          </span>
-        ) : null}
-      </p>
-      <p className="mt-3 text-[13px] leading-5 text-[#7a7692]">{kpi.sentence}</p>
-    </article>
   );
 }
 

@@ -20,10 +20,10 @@ const KPI_ICONS = {
 
 export function DashboardOverview({ model }: { model: OverviewModel }) {
   return (
-    <section aria-label="Brand Visibility Report" className="mx-auto max-w-[1120px] space-y-4">
+    <section aria-label="Overview" className="mx-auto max-w-[1120px] space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div className="min-w-0 max-w-[640px]">
-          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#1a1630]">
+          <h1 className="text-[22px] font-semibold leading-7 tracking-[-0.03em] text-[#16132b]">
             {model.title}
           </h1>
           <p className="mt-2 text-[14px] leading-6 text-[#7a7692]">{model.subtitle}</p>

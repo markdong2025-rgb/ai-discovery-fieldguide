@@ -1,9 +1,11 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { WEBSITE_AUDIT_SAMPLE_SCORE } from "@/components/dashboard-website-audit";
 import { SAMPLE_DISCLAIMER, type DashboardAuditSource } from "@/lib/dashboard-model";
 import { PRICING_TIERS } from "@/lib/pricing-sample";
 import { readStageASnapshot } from "@/lib/stage-a";
+import { DETECTION_CATEGORIES } from "@/lib/stage-a-contract";
 
 const NO_CHECKOUT = 'a[href*="stripe"], a[href*="checkout"], a[href="/upgrade"]';
 
@@ -81,8 +83,11 @@ describe("dashboard shell gate", () => {
     );
     expect(screen.getByRole("heading", { name: "Website Audit" })).toBeInTheDocument();
     expect(screen.getByTestId("sample-disclaimer")).toHaveTextContent(SAMPLE_DISCLAIMER);
-    expect(screen.getByText(/Insufficient data/)).toBeInTheDocument();
+    expect(screen.getByTestId("website-audit-score")).toHaveTextContent(WEBSITE_AUDIT_SAMPLE_SCORE);
+    expect(screen.getAllByText(/Sample · illustrative/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("region", { name: "Checks" })).toBeInTheDocument();
     expect(screen.queryByText("42%")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Insufficient data/)).not.toBeInTheDocument();
     expectClosedCheckout();
     cleanup();
 
@@ -106,9 +111,81 @@ describe("dashboard shell gate", () => {
       />,
     );
     expect(screen.queryByTestId("sample-disclaimer")).not.toBeInTheDocument();
+    expect(screen.getByText(/Insufficient data/)).toBeInTheDocument();
+    expect(screen.queryByText(WEBSITE_AUDIT_SAMPLE_SCORE)).not.toBeInTheDocument();
     expect(screen.getByText("Homepage finding stays on Website Audit")).toBeInTheDocument();
     expect(screen.getByText("Pages stored")).toBeInTheDocument();
     expect(screen.queryByText("Rewrite the homepage")).not.toBeInTheDocument();
+    expectClosedCheckout();
+  });
+
+  it("keeps Slice A layouts distinct, English, and on Grok, Gemini, and Perplexity", () => {
+    const cjk = /[\u3400-\u9fff]/;
+    render(<DashboardShell section="overview" bundle={{ mode: "sample" }} />);
+    expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Brand Visibility Report" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("42%")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Brand vs. competitors" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Top insights" })).toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(cjk);
+    expect(document.body.textContent ?? "").toMatch(/Grok/);
+    expect(document.body.textContent ?? "").toMatch(/Gemini/);
+    expect(document.body.textContent ?? "").toMatch(/Perplexity/);
+    expectClosedCheckout();
+    cleanup();
+
+    render(<DashboardShell section="mentions" bundle={{ mode: "sample" }} />);
+    expect(screen.getByRole("search", { name: "Search evidence" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Evidence timeline" })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Mention rate" })).not.toBeInTheDocument();
+    expect(screen.queryByText("42%")).not.toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(cjk);
+    expectClosedCheckout();
+    cleanup();
+
+    render(<DashboardShell section="recommendations" bundle={{ mode: "sample" }} />);
+    expect(screen.getByRole("region", { name: "Opportunities" })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Recommendation rate" })).not.toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(cjk);
+    expectClosedCheckout();
+    cleanup();
+
+    render(<DashboardShell section="citations" bundle={{ mode: "sample" }} />);
+    expect(screen.getByRole("region", { name: "Citation domains" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Cited pages" })).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Citation rate" })).not.toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(cjk);
+    expectClosedCheckout();
+    cleanup();
+
+    render(<DashboardShell section="competitors" bundle={{ mode: "sample" }} />);
+    const matrix = screen.getByRole("region", { name: "Category matrix" });
+    for (const column of DETECTION_CATEGORIES.map((item) => item.labelEn)) {
+      expect(within(matrix).getByRole("columnheader", { name: column })).toBeInTheDocument();
+    }
+    expect(within(matrix).getAllByText("Not stored").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("article", { name: "Your brand" })).not.toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(cjk);
+    expectClosedCheckout();
+    cleanup();
+
+    render(<DashboardShell section="prompt-analysis" bundle={{ mode: "sample" }} />);
+    expect(screen.getByRole("region", { name: "Intent tree" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Top prompts" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Single-question experiment" })).toHaveTextContent(
+      /Not on this preview/,
+    );
+    expect(screen.queryByRole("article", { name: "Your prompts" })).not.toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(cjk);
+    expectClosedCheckout();
+    cleanup();
+
+    render(<DashboardShell section="growth-engine" bundle={{ mode: "sample" }} />);
+    expect(screen.queryByText(/To Do|In Progress|Sample task/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Weekly tasks are not part of this preview/)).toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(cjk);
     expectClosedCheckout();
   });
 });

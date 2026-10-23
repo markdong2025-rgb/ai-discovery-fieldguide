@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { ChevronRight, Sparkles, TrendingUp } from "lucide-react";
+import { ChevronRight, Sparkles } from "lucide-react";
+import { DASH_CARD, DASH_PILL, DASH_TITLE } from "@/components/dashboard-chrome";
 import { formatShortDay } from "@/lib/dashboard-model";
 import {
   flagLabel,
-  type MentionKpi,
   type MentionsModel,
   type MentionTrendPoint,
   type StoredMentionRow,
 } from "@/lib/dashboard-mentions";
-import { INSUFFICIENT_DATA, INSUFFICIENT_MARK } from "@/lib/stage-a-contract";
+import { INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
 
-const CARD =
-  "rounded-2xl border border-[#eceaf5] bg-white shadow-[0_1px_2px_rgba(28,23,51,0.04),0_14px_32px_-22px_rgba(70,50,140,0.45)]";
+const CARD = DASH_CARD;
 
 const ENGINE_COLOR = {
   Grok: "#6d5efc",
@@ -24,9 +23,7 @@ export function DashboardMentions({ model }: { model: MentionsModel }) {
     <section aria-label="Mentions" className="mx-auto max-w-[1120px] space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 max-w-[640px]">
-          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#1a1630]">
-            {model.title}
-          </h1>
+          <h1 className={DASH_TITLE}>{model.title}</h1>
           <p className="mt-2 text-[14px] leading-6 text-[#7a7692]">{model.lede}</p>
           {model.disclaimer ? (
             <p
@@ -40,16 +37,52 @@ export function DashboardMentions({ model }: { model: MentionsModel }) {
             <p className="mt-2 text-[12px] leading-5 text-[#7a7692]">{model.disclosure}</p>
           ) : null}
         </div>
-        <p className="rounded-full border border-[#e7e4f2] bg-white px-3 py-1.5 text-[12px] font-medium text-[#5c5878]">
-          All models · Grok, Gemini, Perplexity
-        </p>
+        <p className={DASH_PILL}>All models · Grok, Gemini, Perplexity</p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {model.kpis.map((kpi) => (
-          <Kpi key={kpi.id} kpi={kpi} />
-        ))}
-      </div>
+      <form
+        role="search"
+        aria-label="Search evidence"
+        className={`${CARD} p-4`}
+        onSubmit={(event) => event.preventDefault()}
+      >
+        <label htmlFor="mention-search" className="text-[12px] font-semibold text-[#5c5878]">
+          Search evidence
+        </label>
+        <input
+          id="mention-search"
+          type="search"
+          disabled
+          placeholder="Search questions and answers"
+          aria-describedby="mention-search-note"
+          className="mt-2 w-full rounded-xl border border-[#e7e4f2] bg-[#faf9fd] px-3 py-2.5 text-[14px] text-[#1a1630] placeholder:text-[#b0adc2]"
+        />
+        <p id="mention-search-note" className="mt-2 text-[12px] leading-5 text-[#9a96ad]">
+          Search is a layout placeholder. It does not filter this list yet.
+        </p>
+      </form>
+
+      <section aria-label="Evidence timeline" className={`${CARD} p-5`}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
+            Evidence timeline
+          </h2>
+          <p className="text-[12px] text-[#9a96ad]">
+            Sentiment and entity disambiguation are not stored on these rows.
+          </p>
+        </div>
+        {model.rows.length ? (
+          <ul className="mt-4 border-l border-[#e6e1f4] pl-4">
+            {model.rows.map((row, index) => (
+              <MentionRow key={`${row.engine}-${row.at ?? index}-${index}`} row={row} />
+            ))}
+          </ul>
+        ) : (
+          <p role="status" className="mt-4 text-sm text-[#5c5878]">
+            {model.empty ?? INSUFFICIENT_DATA}
+          </p>
+        )}
+      </section>
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.8fr)]">
         <section aria-label="Mention trend" className={`${CARD} p-5`}>
@@ -110,26 +143,6 @@ export function DashboardMentions({ model }: { model: MentionsModel }) {
         </p>
       ))}
 
-      <section aria-label="Recent mentions" className={`${CARD} p-5`}>
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-[15px] font-semibold text-[#1a1630]">Recent mentions</h2>
-          <p className="text-[12px] text-[#9a96ad]">
-            Sentiment and entity disambiguation are not stored on these rows.
-          </p>
-        </div>
-        {model.rows.length ? (
-          <ul className="mt-4 divide-y divide-[#f1eff7]">
-            {model.rows.map((row, index) => (
-              <MentionRow key={`${row.engine}-${row.at ?? index}-${index}`} row={row} />
-            ))}
-          </ul>
-        ) : (
-          <p role="status" className="mt-4 text-sm text-[#5c5878]">
-            {model.empty ?? INSUFFICIENT_DATA}
-          </p>
-        )}
-      </section>
-
       <footer className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#f3efff] px-5 py-4 shadow-[0_8px_24px_-18px_rgba(109,77,255,0.45)]">
         <div className="flex min-w-0 items-start gap-3">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#6d4dff]" aria-hidden="true" />
@@ -151,30 +164,6 @@ export function DashboardMentions({ model }: { model: MentionsModel }) {
         </a>
       </footer>
     </section>
-  );
-}
-
-function Kpi({ kpi }: { kpi: MentionKpi }) {
-  return (
-    <article aria-label={kpi.label} className={`${CARD} p-4`}>
-      <p className="text-[13px] text-[#7a7692]">{kpi.label}</p>
-      <div className="mt-3 flex items-end gap-2">
-        <p
-          className={`font-semibold leading-none tracking-[-0.03em] text-[#1a1630] ${
-            (kpi.value ?? INSUFFICIENT_MARK).length > 6 ? "text-[22px]" : "text-[32px]"
-          }`}
-        >
-          {kpi.value ?? INSUFFICIENT_MARK}
-        </p>
-        {kpi.delta ? (
-          <span className="mb-1 inline-flex items-center gap-0.5 text-[13px] font-medium text-[#15956a]">
-            <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
-            {kpi.delta}
-          </span>
-        ) : null}
-      </div>
-      <p className="mt-3 text-[13px] leading-5 text-[#7a7692]">{kpi.sentence}</p>
-    </article>
   );
 }
 
@@ -256,7 +245,11 @@ function MentionRow({ row }: { row: StoredMentionRow }) {
   const [open, setOpen] = useState(false);
   const when = row.at ? formatShortDay(row.at.slice(0, 10)) : "Date not stored";
   return (
-    <li className="py-3">
+    <li className="relative py-3">
+      <span
+        className="absolute -left-[21px] top-5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#6d4dff]"
+        aria-hidden="true"
+      />
       <button
         type="button"
         className="flex w-full items-start gap-3 text-left"

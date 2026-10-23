@@ -287,7 +287,7 @@ export function projectOverview(bundle: DashboardBundle, range: DateRange): Over
 function projectSampleOverview(range: DateRange): OverviewModel {
   const base = {
     mode: "sample" as const,
-    title: "Brand Visibility Report",
+    title: "Overview",
     subtitle: REPORT_SUBTITLE,
     disclaimer: SAMPLE_DISCLAIMER,
     ctaLabel: "View recommendations",
@@ -434,7 +434,7 @@ function projectLiveOverview(
   const windowLabel = formatRangeLabel(range);
   const base = {
     mode: "live" as const,
-    title: "Brand Visibility Report",
+    title: "Overview",
     subtitle: REPORT_SUBTITLE,
     disclaimer: null,
     ctaLabel: "View recommendations",

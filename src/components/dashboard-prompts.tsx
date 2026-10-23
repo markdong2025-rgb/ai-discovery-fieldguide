@@ -1,18 +1,16 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, Sparkles } from "lucide-react";
+import { DASH_CARD, DASH_PILL, DASH_TITLE } from "@/components/dashboard-chrome";
 import { formatShortDay } from "@/lib/dashboard-model";
 import {
   revisePromptVersion,
   type PromptAnalysisModel,
-  type PromptIntentSlice,
-  type PromptKpi,
   type PromptRunRecord,
   type PromptVersion,
 } from "@/lib/dashboard-prompts";
 import { INSUFFICIENT_DATA, INSUFFICIENT_MARK } from "@/lib/stage-a-contract";
 
-const CARD =
-  "rounded-2xl border border-[#eceaf5] bg-white shadow-[0_1px_2px_rgba(28,23,51,0.04),0_14px_32px_-22px_rgba(70,50,140,0.45)]";
+const CARD = DASH_CARD;
 
 export function DashboardPromptAnalysis({ model }: { model: PromptAnalysisModel }) {
   const [versions, setVersions] = useState(model.versions);
@@ -44,9 +42,7 @@ export function DashboardPromptAnalysis({ model }: { model: PromptAnalysisModel 
     <section aria-label="Prompt Analysis" className="mx-auto max-w-[1120px] space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 max-w-[640px]">
-          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#1a1630]">
-            {model.title}
-          </h1>
+          <h1 className={DASH_TITLE}>{model.title}</h1>
           <p className="mt-2 text-[14px] leading-6 text-[#7a7692]">{model.lede}</p>
           {model.disclaimer ? (
             <p
@@ -61,9 +57,7 @@ export function DashboardPromptAnalysis({ model }: { model: PromptAnalysisModel 
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <p className="rounded-full border border-[#e7e4f2] bg-white px-3 py-1.5 text-[12px] font-medium text-[#5c5878]">
-            All models · Grok, Gemini, Perplexity
-          </p>
+          <p className={DASH_PILL}>All models · Grok, Gemini, Perplexity</p>
           <a
             href="#prompt-list"
             className="inline-flex items-center rounded-full bg-[#6d4dff] px-4 py-2 text-[13px] font-medium text-white"
@@ -73,43 +67,8 @@ export function DashboardPromptAnalysis({ model }: { model: PromptAnalysisModel 
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {model.kpis.map((kpi) => (
-          <Kpi key={kpi.id} kpi={kpi} />
-        ))}
-      </div>
-
       <div className="grid gap-3 lg:grid-cols-[minmax(260px,0.78fr)_minmax(0,1.35fr)]">
-        <section aria-label="Intent categories" className={`${CARD} p-5`}>
-          <h2 className="text-[15px] font-semibold text-[#1a1630]">Intent categories</h2>
-          {model.intents.length && model.donutTotal !== null ? (
-            <>
-              <Donut slices={model.intents} total={model.donutTotal} unit={model.donutUnit} />
-              {model.donutNote ? (
-                <p className="mt-2 text-[12px] leading-5 text-[#9a96ad]">{model.donutNote}</p>
-              ) : null}
-              <ul className="mt-3 space-y-2">
-                {model.intents.map((slice) => (
-                  <li key={slice.label} className="flex items-center justify-between text-[13px]">
-                    <span className="inline-flex items-center gap-2 text-[#3c3758]">
-                      <span
-                        className="h-2 w-2 rounded-full"
-                        style={{ background: slice.color }}
-                        aria-hidden="true"
-                      />
-                      {slice.label}
-                    </span>
-                    <span className="font-medium text-[#1a1630]">{slice.share}%</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p role="status" className="mt-4 text-sm text-[#5c5878]">
-              {model.empty ?? INSUFFICIENT_DATA}
-            </p>
-          )}
-        </section>
+        <IntentTree model={model} versions={versions} />
 
         <section id="prompt-list" aria-label="Top prompts" className={`${CARD} p-5`}>
           <h2 className="text-[15px] font-semibold text-[#1a1630]">Top prompts</h2>
@@ -160,6 +119,15 @@ export function DashboardPromptAnalysis({ model }: { model: PromptAnalysisModel 
           {note}
         </p>
       ))}
+
+      <section aria-label="Single-question experiment" className={`${CARD} p-5`}>
+        <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
+          Single-question experiment
+        </h2>
+        <p className="mt-2 text-[13px] leading-5 text-[#7a7692]">
+          Not on this preview. A later slice can open one prompt and compare engines.
+        </p>
+      </section>
 
       <section aria-label="Run history" className={`${CARD} p-5`}>
         <h2 className="text-[15px] font-semibold text-[#1a1630]">Run history</h2>
@@ -216,71 +184,74 @@ export function DashboardPromptAnalysis({ model }: { model: PromptAnalysisModel 
   );
 }
 
-function Kpi({ kpi }: { kpi: PromptKpi }) {
-  return (
-    <article aria-label={kpi.label} className={`${CARD} p-4`}>
-      <p className="text-[13px] text-[#7a7692]">{kpi.label}</p>
-      <p
-        className={`mt-3 font-semibold leading-none tracking-[-0.03em] text-[#1a1630] ${
-          (kpi.value ?? INSUFFICIENT_MARK).length > 6 ? "text-[22px]" : "text-[32px]"
-        }`}
-      >
-        {kpi.value ?? INSUFFICIENT_MARK}
-        {kpi.delta ? (
-          <span className="ml-2 align-middle text-[13px] font-medium text-[#15956a]">
-            {kpi.delta}
-          </span>
-        ) : null}
-      </p>
-      <p className="mt-3 text-[13px] leading-5 text-[#7a7692]">{kpi.sentence}</p>
-    </article>
-  );
-}
-
-function Donut({
-  slices,
-  total,
-  unit,
+function IntentTree({
+  model,
+  versions,
 }: {
-  slices: PromptIntentSlice[];
-  total: number;
-  unit: string;
+  model: PromptAnalysisModel;
+  versions: PromptVersion[];
 }) {
-  const radius = 54;
-  const circumference = 2 * Math.PI * radius;
-  let offset = 0;
+  const labels = model.intents.length
+    ? model.intents.map((item) => item.label)
+    : [...new Set(versions.map((item) => item.intentLabel))];
+  const groups = labels.map((label) => ({
+    label,
+    share: model.intents.find((item) => item.label === label)?.share ?? null,
+    color: model.intents.find((item) => item.label === label)?.color ?? "#6d5efc",
+    prompts: versions.filter((item) => item.intentLabel === label),
+  }));
   return (
-    <div className="mt-4 flex justify-center">
-      <svg viewBox="0 0 160 160" className="h-40 w-40" role="img" aria-label={`${total} ${unit}`}>
-        <g transform="rotate(-90 80 80)">
-          {slices.map((slice) => {
-            const length = (slice.share / 100) * circumference;
-            const dash = `${length} ${circumference - length}`;
-            const circle = (
-              <circle
-                key={slice.label}
-                cx="80"
-                cy="80"
-                r={radius}
-                fill="none"
-                stroke={slice.color}
-                strokeWidth="16"
-                strokeDasharray={dash}
-                strokeDashoffset={-offset}
-              />
-            );
-            offset += length;
-            return circle;
-          })}
-        </g>
-        <text x="80" y="78" textAnchor="middle" fontSize="18" fontWeight="600" fill="#1a1630">
-          {total.toLocaleString("en-US")}
-        </text>
-        <text x="80" y="96" textAnchor="middle" fontSize="11" fill="#9a96ad">
-          {unit}
-        </text>
-      </svg>
-    </div>
+    <section aria-label="Intent tree" className={`${CARD} p-5`}>
+      <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">Intent tree</h2>
+      {model.donutTotal !== null ? (
+        <p className="mt-3 text-[13px] text-[#7a7692]">
+          <span className="text-[22px] font-semibold tracking-[-0.03em] text-[#16132b]">
+            {model.donutTotal.toLocaleString("en-US")}
+          </span>{" "}
+          {model.donutUnit}
+        </p>
+      ) : null}
+      {model.donutNote ? (
+        <p className="mt-2 text-[12px] leading-5 text-[#9a96ad]">{model.donutNote}</p>
+      ) : null}
+      {groups.length ? (
+        <ul className="mt-4 space-y-3">
+          {groups.map((group) => (
+            <li key={group.label}>
+              <p className="flex items-center justify-between text-[13px] font-semibold text-[#16132b]">
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{ background: group.color }}
+                    aria-hidden="true"
+                  />
+                  {group.label}
+                </span>
+                {group.share !== null ? (
+                  <span className="font-medium text-[#6a6684]">{group.share}%</span>
+                ) : null}
+              </p>
+              {group.prompts.length ? (
+                <ul className="mt-1.5 space-y-1 border-l border-[#e6e1f4] pl-3">
+                  {group.prompts.map((prompt) => (
+                    <li key={prompt.id} className="text-[12px] leading-5 text-[#5c5878]">
+                      <span className="font-medium text-[#16132b]">{prompt.id}</span>
+                      {prompt.status === "replaced" ? " · earlier wording" : " · in the list"}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 pl-3 text-[12px] text-[#9a96ad]">No prompts in this branch.</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p role="status" className="mt-4 text-sm text-[#5c5878]">
+          {model.empty ?? INSUFFICIENT_DATA}
+        </p>
+      )}
+    </section>
   );
 }
 

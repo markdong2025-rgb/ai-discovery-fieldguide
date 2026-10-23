@@ -196,7 +196,7 @@ describe("dashboard shell", () => {
       "/settings",
     );
     expect(within(account).getAllByText("COMING")).toHaveLength(3);
-    expect(screen.getByRole("heading", { name: "Brand Visibility Report" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
     expect(screen.getByTestId("sample-disclaimer")).toHaveTextContent(SAMPLE_DISCLAIMER);
     expect(screen.getByRole("link", { name: /View recommendations/ })).toHaveAttribute(
       "href",

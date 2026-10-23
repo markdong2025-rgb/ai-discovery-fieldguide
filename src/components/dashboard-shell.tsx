@@ -35,6 +35,7 @@ import { DashboardCompetitors } from "@/components/dashboard-competitors";
 import { DashboardRecommendations } from "@/components/dashboard-recommendations";
 import { DashboardPromptAnalysis } from "@/components/dashboard-prompts";
 import { DashboardSection } from "@/components/dashboard-section";
+import { DashboardWebsiteAudit } from "@/components/dashboard-website-audit";
 import { projectCitations } from "@/lib/dashboard-citations";
 import { projectCompetitors } from "@/lib/dashboard-competitors";
 import { projectRecommendations } from "@/lib/dashboard-recommendations";
@@ -98,10 +99,10 @@ export function DashboardShell({
   return (
     <div
       data-testid="dashboard-shell"
-      className="min-h-screen bg-[#f6f5fb] font-[Inter,'Instrument_Sans',ui-sans-serif,system-ui,sans-serif] text-[#1a1630]"
+      className="min-h-screen bg-[#f3f1fa] font-[Inter,'Instrument_Sans',ui-sans-serif,system-ui,sans-serif] text-[#16132b]"
     >
       <div className="flex min-h-screen">
-        <aside className="hidden w-[220px] shrink-0 flex-col border-r border-[#eceaf5] bg-white md:flex">
+        <aside className="hidden w-[236px] shrink-0 flex-col border-r border-[#ebe7f4] bg-white md:flex">
           <Sidebar section={section} />
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -116,7 +117,7 @@ export function DashboardShell({
               <Sidebar section={section} onNavigate={() => setNavOpen(false)} />
             </div>
           ) : null}
-          <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+          <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
             {loaded?.mode === "live" && loaded.startWizard ? (
               <p className="text-sm text-[#3c3758]">
                 This account has no stored audit.{" "}
@@ -169,6 +170,9 @@ function DashboardBody({
   if (section === "workspace" || section === "growth-engine" || section === "settings") {
     return <ComingPanel section={section} />;
   }
+  if (section === "website-audit") {
+    return <DashboardWebsiteAudit model={projectSection(bundle, range, section)} />;
+  }
   return <DashboardSection model={projectSection(bundle, range, section)} />;
 }
 
@@ -181,8 +185,10 @@ function Sidebar({
 }) {
   return (
     <div className="flex h-full flex-col px-3 py-4">
-      <p className="flex items-center gap-2 px-3 pb-4 text-[15px] font-semibold tracking-tight text-[#1c1733]">
-        <Star className="h-4 w-4 fill-[#6d4dff] text-[#6d4dff]" aria-hidden="true" />
+      <p className="flex items-center gap-2.5 px-2 pb-5 text-[15px] font-semibold tracking-[-0.02em] text-[#16132b]">
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#6d4dff] text-white shadow-[0_6px_14px_-8px_rgba(109,77,255,0.9)]">
+          <Star className="h-3.5 w-3.5 fill-white text-white" aria-hidden="true" />
+        </span>
         Findora AI
       </p>
       <nav aria-label="Dashboard" className="space-y-0.5">
@@ -195,10 +201,10 @@ function Sidebar({
               href={item.href}
               aria-current={current ? "page" : undefined}
               onClick={onNavigate}
-              className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-[14px] ${
+              className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] leading-5 ${
                 current
-                  ? "bg-[#f1ecff] font-semibold text-[#6d4dff]"
-                  : "text-[#6a6684] hover:bg-[#f7f6fb]"
+                  ? "bg-[#efeaff] font-semibold text-[#5b3df5]"
+                  : "font-medium text-[#6a6684] hover:bg-[#f7f6fb]"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -257,7 +263,7 @@ function TopBar({
   onToggleNav: () => void;
 }) {
   return (
-    <header className="flex flex-wrap items-center gap-3 border-b border-[#eceaf6] bg-white px-4 py-3 sm:px-6">
+    <header className="flex flex-wrap items-center gap-3 border-b border-[#ebe7f4] bg-white px-4 py-3 sm:px-6">
       <button
         type="button"
         className="rounded-md px-2 py-1 text-sm text-[#1c1733] md:hidden"
@@ -304,13 +310,13 @@ function DateRangeControl({
     <div className="relative">
       <button
         type="button"
-        className="inline-flex items-center gap-2 rounded-xl border border-[#e7e4f2] bg-white px-3 py-2 text-[13px] text-[#3c3758] shadow-[0_1px_2px_rgba(28,23,51,0.04)]"
+        className="inline-flex items-center gap-2 rounded-full border border-[#e4e0f2] bg-white px-3.5 py-2 text-[13px] font-medium text-[#3c3758] shadow-[0_1px_2px_rgba(28,23,51,0.04)]"
         aria-expanded={open}
         aria-controls="dashboard-date-range"
         aria-label={`Date range, ${label}`}
         onClick={() => setOpen((value) => !value)}
       >
-        <Calendar className="h-4 w-4 text-[#6d698c]" aria-hidden="true" />
+        <Calendar className="h-4 w-4 text-[#6d4dff]" aria-hidden="true" />
         {label}
         <ChevronDown className="h-4 w-4 text-[#6d698c]" aria-hidden="true" />
       </button>
@@ -391,7 +397,7 @@ function ComingPanel({ section }: { section: "workspace" | "growth-engine" | "se
   return (
     <section
       aria-label={copy.title}
-      className="mx-auto max-w-2xl rounded-3xl border border-[#eceaf6] bg-white p-6"
+      className="mx-auto max-w-2xl rounded-2xl border border-[#e8e4f4] bg-white p-6 shadow-[0_1px_2px_rgba(28,23,51,0.04),0_16px_36px_-26px_rgba(90,60,170,0.45)]"
     >
       <p className="text-[11px] font-medium tracking-wide text-[#8a86a3]">COMING</p>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight">{copy.title}</h1>

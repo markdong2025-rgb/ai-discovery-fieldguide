@@ -1,18 +1,16 @@
 import { ChevronRight, Sparkles } from "lucide-react";
-import type { CitationKpi, CitationsModel, SourceSlice } from "@/lib/dashboard-citations";
-import { INSUFFICIENT_DATA, INSUFFICIENT_MARK } from "@/lib/stage-a-contract";
+import { DASH_CARD, DASH_PILL, DASH_TITLE } from "@/components/dashboard-chrome";
+import type { CitationsModel, SourceSlice } from "@/lib/dashboard-citations";
+import { INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
 
-const CARD =
-  "rounded-2xl border border-[#eceaf5] bg-white shadow-[0_1px_2px_rgba(28,23,51,0.04),0_14px_32px_-22px_rgba(70,50,140,0.45)]";
+const CARD = DASH_CARD;
 
 export function DashboardCitations({ model }: { model: CitationsModel }) {
   return (
     <section aria-label="Citations" className="mx-auto max-w-[1120px] space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 max-w-[640px]">
-          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#1a1630]">
-            {model.title}
-          </h1>
+          <h1 className={DASH_TITLE}>{model.title}</h1>
           <p className="mt-2 text-[14px] leading-6 text-[#7a7692]">{model.lede}</p>
           {model.disclaimer ? (
             <p
@@ -26,15 +24,7 @@ export function DashboardCitations({ model }: { model: CitationsModel }) {
             <p className="mt-2 text-[12px] leading-5 text-[#7a7692]">{model.disclosure}</p>
           ) : null}
         </div>
-        <p className="rounded-full border border-[#e7e4f2] bg-white px-3 py-1.5 text-[12px] font-medium text-[#5c5878]">
-          All models · Grok, Gemini, Perplexity
-        </p>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {model.kpis.map((kpi) => (
-          <Kpi key={kpi.id} kpi={kpi} />
-        ))}
+        <p className={DASH_PILL}>All models · Grok, Gemini, Perplexity</p>
       </div>
 
       {model.honesty ? (
@@ -44,8 +34,10 @@ export function DashboardCitations({ model }: { model: CitationsModel }) {
       ) : null}
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.85fr)]">
-        <section aria-label="Domain rank" className={`${CARD} p-5`}>
-          <h2 className="text-[15px] font-semibold text-[#1a1630]">Domain rank</h2>
+        <section aria-label="Citation domains" className={`${CARD} p-5`}>
+          <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
+            Citation domains
+          </h2>
           {model.domains.length ? (
             <table className="mt-3 w-full text-left text-[13px]">
               <thead>
@@ -104,26 +96,39 @@ export function DashboardCitations({ model }: { model: CitationsModel }) {
           A listed URL can be opened. This page does not treat a mention as a citation.
         </p>
         {model.pages.length ? (
-          <ul className="mt-3 divide-y divide-[#f1eff7]">
-            {model.pages.map((page) => (
-              <li key={page.url} className="py-3">
-                <a
-                  href={page.url}
-                  className="text-sm font-medium text-[#6d4dff] underline-offset-2 hover:underline"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {page.url}
-                </a>
-                <p className="mt-1 text-[12px] text-[#7a7692]">
-                  {page.domain} · {page.type}
-                  {page.engine ? ` · ${page.engine}` : " · Model not stored"}
-                  {page.prompt ? ` · ${page.prompt}` : ""}
-                </p>
-                <p className="mt-1 text-[12px] text-[#9a96ad]">{page.note}</p>
-              </li>
-            ))}
-          </ul>
+          <table className="mt-3 w-full text-left text-[13px]">
+            <thead>
+              <tr className="text-[12px] text-[#9a96ad]">
+                <th className="pb-2 font-medium">Page</th>
+                <th className="pb-2 font-medium">Domain</th>
+                <th className="pb-2 font-medium">Type</th>
+                <th className="pb-2 font-medium">Model</th>
+              </tr>
+            </thead>
+            <tbody>
+              {model.pages.map((page) => (
+                <tr key={page.url} className="border-t border-[#f1eff7]">
+                  <td className="py-2.5">
+                    <a
+                      href={page.url}
+                      className="font-medium text-[#6d4dff] underline-offset-2 hover:underline"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {page.url}
+                    </a>
+                    <p className="mt-1 text-[12px] text-[#9a96ad]">{page.note}</p>
+                  </td>
+                  <td className="py-2.5 text-[#3c3758]">{page.domain}</td>
+                  <td className="py-2.5 text-[#5c5878]">{page.type}</td>
+                  <td className="py-2.5 text-[#5c5878]">
+                    {page.engine ?? "Model not stored"}
+                    {page.prompt ? ` · ${page.prompt}` : ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         ) : (
           <p role="status" className="mt-4 text-sm text-[#5c5878]">
             {model.empty ?? INSUFFICIENT_DATA}
@@ -152,27 +157,6 @@ export function DashboardCitations({ model }: { model: CitationsModel }) {
         </a>
       </footer>
     </section>
-  );
-}
-
-function Kpi({ kpi }: { kpi: CitationKpi }) {
-  return (
-    <article aria-label={kpi.label} className={`${CARD} p-4`}>
-      <p className="text-[13px] text-[#7a7692]">{kpi.label}</p>
-      <p
-        className={`mt-3 font-semibold leading-none tracking-[-0.03em] text-[#1a1630] ${
-          (kpi.value ?? INSUFFICIENT_MARK).length > 6 ? "text-[22px]" : "text-[32px]"
-        }`}
-      >
-        {kpi.value ?? INSUFFICIENT_MARK}
-        {kpi.delta ? (
-          <span className="ml-2 align-middle text-[13px] font-medium text-[#15956a]">
-            {kpi.delta}
-          </span>
-        ) : null}
-      </p>
-      <p className="mt-3 text-[13px] leading-5 text-[#7a7692]">{kpi.sentence}</p>
-    </article>
   );
 }
 

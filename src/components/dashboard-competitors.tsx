@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, Sparkles } from "lucide-react";
+import { DASH_CARD, DASH_PILL, DASH_TITLE } from "@/components/dashboard-chrome";
 import {
   addCompetitorCandidate,
   confirmCompetitor,
   type CompetitorChart,
   type CompetitorEntity,
-  type CompetitorKpi,
   type CompetitorsModel,
 } from "@/lib/dashboard-competitors";
-import { INSUFFICIENT_DATA, INSUFFICIENT_MARK } from "@/lib/stage-a-contract";
+import { DETECTION_CATEGORIES, INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
 
-const CARD =
-  "rounded-2xl border border-[#eceaf5] bg-white shadow-[0_1px_2px_rgba(28,23,51,0.04),0_14px_32px_-22px_rgba(70,50,140,0.45)]";
+const CARD = DASH_CARD;
+
+const MATRIX_COLUMNS = DETECTION_CATEGORIES.map((item) => item.labelEn);
 
 export function DashboardCompetitors({ model }: { model: CompetitorsModel }) {
   const [entities, setEntities] = useState(model.entities);
@@ -51,9 +52,7 @@ export function DashboardCompetitors({ model }: { model: CompetitorsModel }) {
     <section aria-label="Competitors" className="mx-auto max-w-[1120px] space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 max-w-[640px]">
-          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[#1a1630]">
-            {model.title}
-          </h1>
+          <h1 className={DASH_TITLE}>{model.title}</h1>
           <p className="mt-2 text-[14px] leading-6 text-[#7a7692]">{model.lede}</p>
           {model.disclaimer ? (
             <p
@@ -68,9 +67,7 @@ export function DashboardCompetitors({ model }: { model: CompetitorsModel }) {
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <p className="rounded-full border border-[#e7e4f2] bg-white px-3 py-1.5 text-[12px] font-medium text-[#5c5878]">
-            All models · Grok, Gemini, Perplexity
-          </p>
+          <p className={DASH_PILL}>All models · Grok, Gemini, Perplexity</p>
           <button
             type="button"
             className="inline-flex items-center rounded-full bg-[#6d4dff] px-4 py-2 text-[13px] font-medium text-white"
@@ -81,11 +78,7 @@ export function DashboardCompetitors({ model }: { model: CompetitorsModel }) {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {model.kpis.map((kpi) => (
-          <Kpi key={kpi.id} kpi={kpi} />
-        ))}
-      </div>
+      <CategoryMatrix names={matrixNames(entities)} />
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(260px,0.85fr)]">
         <section aria-label="Comparison by model" className={`${CARD} p-5`}>
@@ -261,24 +254,45 @@ export function DashboardCompetitors({ model }: { model: CompetitorsModel }) {
   );
 }
 
-function Kpi({ kpi }: { kpi: CompetitorKpi }) {
+function matrixNames(entities: CompetitorEntity[]): string[] {
+  const names = entities.map((entity) => entity.name);
+  return names.length ? names : ["Your brand"];
+}
+
+function CategoryMatrix({ names }: { names: string[] }) {
   return (
-    <article aria-label={kpi.label} className={`${CARD} p-4`}>
-      <p className="text-[13px] text-[#7a7692]">{kpi.label}</p>
-      <p
-        className={`mt-3 font-semibold leading-none tracking-[-0.03em] text-[#1a1630] ${
-          (kpi.value ?? INSUFFICIENT_MARK).length > 6 ? "text-[22px]" : "text-[32px]"
-        }`}
-      >
-        {kpi.value ?? INSUFFICIENT_MARK}
-        {kpi.delta ? (
-          <span className="ml-2 align-middle text-[13px] font-medium text-[#15956a]">
-            {kpi.delta}
-          </span>
-        ) : null}
+    <section aria-label="Category matrix" className={`${CARD} overflow-x-auto p-5`}>
+      <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#16132b]">
+        Brand by question category
+      </h2>
+      <p className="mt-2 text-[13px] leading-5 text-[#7a7692]">
+        Columns are the Stage A catalog. Cell rates are not stored on this preview.
       </p>
-      <p className="mt-3 text-[13px] leading-5 text-[#7a7692]">{kpi.sentence}</p>
-    </article>
+      <table className="mt-4 w-full min-w-[640px] text-left text-[13px]">
+        <thead>
+          <tr className="text-[12px] text-[#9a96ad]">
+            <th className="pb-2 pr-3 font-medium">Brand</th>
+            {MATRIX_COLUMNS.map((column) => (
+              <th key={column} className="pb-2 pr-3 font-medium">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {names.map((name) => (
+            <tr key={name} className="border-t border-[#f1eff7]">
+              <th className="py-2.5 pr-3 text-left font-medium text-[#16132b]">{name}</th>
+              {MATRIX_COLUMNS.map((column) => (
+                <td key={column} className="py-2.5 pr-3 text-[#8a86a3]">
+                  Not stored
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 

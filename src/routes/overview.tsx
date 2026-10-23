@@ -7,7 +7,7 @@ export const Route = createFileRoute("/overview")({
   headers: () => ({ "X-Robots-Tag": NOINDEX_ROBOTS }),
   head: () =>
     previewHead(
-      "Brand Visibility Report — Findora AI",
+      "Overview — Findora AI",
       "Overview of mention, recommendation, and citation rates. Sample figures are illustrative. Live rates come from a stored audit.",
     ),
   component: function OverviewPage() {
