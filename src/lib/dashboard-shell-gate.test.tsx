@@ -2,6 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { WEBSITE_AUDIT_SAMPLE_SCORE } from "@/components/dashboard-website-audit";
+import { WEBSITE_AUDIT_FIX_PACK_HREF } from "@/lib/dashboard-website-audit";
 import { SAMPLE_DISCLAIMER, type DashboardAuditSource } from "@/lib/dashboard-model";
 import { PRICING_TIERS } from "@/lib/pricing-sample";
 import { readStageASnapshot } from "@/lib/stage-a";
@@ -12,6 +13,18 @@ const NO_CHECKOUT = 'a[href*="stripe"], a[href*="checkout"], a[href="/upgrade"]'
 function expectClosedCheckout() {
   expect(document.querySelector(NO_CHECKOUT)).toBeNull();
   expect(screen.queryByText(/\$29\.99|\$69\.99|\$4\.99|\$19|\$39|\$79/)).not.toBeInTheDocument();
+  expect(document.body.textContent ?? "").not.toMatch(
+    /chatgpt|claude|openai|anthropic|findoraai|REAL DATA/i,
+  );
+}
+
+function expectWebsiteAuditFixPack() {
+  expect(document.querySelector(NO_CHECKOUT)).toBeNull();
+  const cta = screen.getByTestId("fix-pack-cta");
+  expect(cta).toHaveAttribute("href", WEBSITE_AUDIT_FIX_PACK_HREF);
+  expect(cta).toHaveTextContent("Fix Pack");
+  expect(cta).toHaveTextContent("$29.99");
+  expect(screen.queryByText(/\$69\.99|\$4\.99|\$19|\$39|\$79/)).not.toBeInTheDocument();
   expect(document.body.textContent ?? "").not.toMatch(
     /chatgpt|claude|openai|anthropic|findoraai|REAL DATA/i,
   );
@@ -86,9 +99,18 @@ describe("dashboard shell gate", () => {
     expect(screen.getByTestId("website-audit-score")).toHaveTextContent(WEBSITE_AUDIT_SAMPLE_SCORE);
     expect(screen.getAllByText(/Sample · illustrative/).length).toBeGreaterThan(0);
     expect(screen.getByRole("region", { name: "Checks" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Top issues" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Page performance" })).toBeInTheDocument();
+    expect(screen.getByText("Crawling & indexing")).toBeInTheDocument();
+    expect(screen.getByText("Content quality")).toBeInTheDocument();
+    expect(screen.getByText("Schema & structured data")).toBeInTheDocument();
+    expect(screen.getByText("Missing FAQ schema")).toBeInTheDocument();
+    expect(screen.getByText("Homepage")).toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Mention Rate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Performance trend" })).not.toBeInTheDocument();
     expect(screen.queryByText("42%")).not.toBeInTheDocument();
     expect(screen.queryByText(/Insufficient data/)).not.toBeInTheDocument();
-    expectClosedCheckout();
+    expectWebsiteAuditFixPack();
     cleanup();
 
     const audit: DashboardAuditSource = {
@@ -111,12 +133,34 @@ describe("dashboard shell gate", () => {
       />,
     );
     expect(screen.queryByTestId("sample-disclaimer")).not.toBeInTheDocument();
-    expect(screen.getByText(/Insufficient data/)).toBeInTheDocument();
+    expect(screen.getByTestId("website-audit-insufficient")).toHaveTextContent(/Insufficient data/);
+    expect(screen.queryByTestId("website-audit-score")).not.toBeInTheDocument();
     expect(screen.queryByText(WEBSITE_AUDIT_SAMPLE_SCORE)).not.toBeInTheDocument();
+    expect(screen.queryByText("Missing FAQ schema")).not.toBeInTheDocument();
+    expect(screen.queryByText("88")).not.toBeInTheDocument();
     expect(screen.getByText("Homepage finding stays on Website Audit")).toBeInTheDocument();
     expect(screen.getByText("Pages stored")).toBeInTheDocument();
     expect(screen.queryByText("Rewrite the homepage")).not.toBeInTheDocument();
-    expectClosedCheckout();
+    expect(screen.queryByRole("region", { name: "Performance trend" })).not.toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(/\bSample\b/);
+    expectWebsiteAuditFixPack();
+    cleanup();
+
+    render(
+      <DashboardShell
+        section="website-audit"
+        bundle={{ mode: "live", audits: [], warning: null }}
+      />,
+    );
+    expect(screen.getByTestId("website-audit-insufficient")).toHaveTextContent(/Insufficient data/);
+    expect(screen.queryByTestId("website-audit-score")).not.toBeInTheDocument();
+    expect(screen.queryByText(WEBSITE_AUDIT_SAMPLE_SCORE)).not.toBeInTheDocument();
+    expect(screen.queryByText("Missing FAQ schema")).not.toBeInTheDocument();
+    expect(screen.queryByText("Homepage")).not.toBeInTheDocument();
+    expect(screen.queryByText("Pages stored")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("sample-disclaimer")).not.toBeInTheDocument();
+    expect(document.body.textContent ?? "").not.toMatch(/\bSample\b/);
+    expectWebsiteAuditFixPack();
   });
 
   it("keeps Slice A layouts distinct, English, and on Grok, Gemini, and Perplexity", () => {
