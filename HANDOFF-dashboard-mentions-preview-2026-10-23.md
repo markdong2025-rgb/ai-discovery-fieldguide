@@ -1,6 +1,6 @@
 # Handoff — Mentions page and English Dashboard copy — 2026-10-23
 
-Draft PR only. Not merged. `wi-audit-ui-preview` was not deployed from this tip. Growth, Settings, and My workspace Pro stay Coming. Checkout is not open. Engines shown are Grok, Gemini, and Perplexity.
+Intermediate tip — not for Mark deep-link yet. Draft PR only. Not merged. `wi-audit-ui-preview` was not deployed from this tip. Later Phase 1 pages land on subsequent tips before any Mark demo. Growth, Settings, and My workspace Pro stay Coming. Checkout is not open. Engines shown are Grok, Gemini, and Perplexity.
 
 Stacks on Overview tip `0d4aabf607b23f52ef41dcbc976a9fba2fcf3f38` (`cursor/dashboard-overview-shell-65ec`, PR #41).
 
