@@ -171,8 +171,13 @@ export function DashboardMentions({ model }: { model: MentionsModel }) {
                   {engine.engine}
                 </p>
                 <p className="mt-1 text-[13px] leading-5 text-[#5c5878]">
-                  Mention {engine.mentions} of {engine.measured}. Recommendation{" "}
-                  {engine.recommendations} of {engine.recommendationMeasured}.
+                  {engine.measured === null || engine.mentions === null
+                    ? "Insufficient data. Not recorded as 0%."
+                    : `Mention ${engine.mentions} of ${engine.measured}. Recommendation ${
+                        engine.recommendationMeasured === null || engine.recommendations === null
+                          ? "Insufficient data"
+                          : `${engine.recommendations} of ${engine.recommendationMeasured}`
+                      }.`}
                 </p>
               </li>
             ))}

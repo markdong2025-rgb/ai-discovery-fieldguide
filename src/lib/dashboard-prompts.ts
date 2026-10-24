@@ -1,14 +1,14 @@
 /**
  * Prompt Analysis view model.
  * Sample figures are an illustration and stay on every date range.
- * Live figures come from stored prompts and module_1 replies.
- * Editing a wording appends a new version id. Older runs keep the previous id.
+ * Live prompt rows use the same window as `projectLiveEvidence`.
+ * A per-prompt share is not Mention Rate. Editing a wording appends a new
+ * version id. Older runs keep the previous id.
  */
 import type { LiveEngineName } from "@/lib/audit-types";
+import { formatRate, percentOf, projectLiveEvidence, RATE_SCOPE } from "@/lib/dashboard-evidence";
 import {
-  auditInstant,
   formatRangeLabel,
-  inRange,
   SAMPLE_DISCLAIMER,
   type DashboardBundle,
   type DateRange,
@@ -21,7 +21,10 @@ export type PromptVersionStatus = "active" | "replaced" | "pending";
 
 export interface PromptEngineRate {
   engine: LiveEngineName;
-  /** Mention rate for measured replies. Null when this engine was not measured. */
+  /**
+   * Share of measured replies for this prompt that mention the brand.
+   * Null when this engine was not measured. This is not Mention Rate.
+   */
   rate: number | null;
 }
 
@@ -340,60 +343,58 @@ function projectLivePrompts(
   bundle: Extract<DashboardBundle, { mode: "live" }>,
   range: DateRange,
 ): PromptAnalysisModel {
+  const evidence = projectLiveEvidence(bundle, range);
   const versions: PromptVersion[] = [];
   const runs: PromptRunRecord[] = [];
   const failedNotes: string[] = [];
-  for (const audit of bundle.audits) {
-    const auditAt = auditInstant(audit);
-    const auditInRange = !!auditAt && inRange(auditAt, range);
-    if (auditInRange) {
-      for (const prompt of audit.prompts) {
-        const text = customerPromptText(prompt.text, prompt.category);
-        if (!text) continue;
-        const id = (prompt.id || familyIdFromText(text)).slice(0, 80);
-        if (versions.some((item) => item.id === id)) continue;
-        versions.push(
-          blankVersion(id, text, customerCategoryText(prompt.category) || "Not stored"),
-        );
-      }
-      for (const failed of audit.stageA?.module1.failed ?? []) {
-        failedNotes.push(
-          `${failed.engine} failed${failed.reason ? ` (${failed.reason})` : ""}. Not recorded as a non-mention.`,
-        );
-      }
-      const hidden = audit.stageA?.module1.hiddenEngineReplies ?? 0;
-      if (hidden > 0) {
-        failedNotes.push(
-          hidden === 1
-            ? "1 reply from another engine is omitted."
-            : `${hidden} replies from other engines are omitted.`,
-        );
-      }
-    }
-    for (const reply of audit.stageA?.module1.replies ?? []) {
-      const at = reply.answeredAt ?? auditAt;
-      if (!at || !inRange(at, range)) continue;
-      const text = customerPromptText(reply.question, null);
+  for (const { audit } of evidence.audits) {
+    for (const prompt of audit.prompts) {
+      const text = customerPromptText(prompt.text, prompt.category);
       if (!text) continue;
-      const version = ensureVersion(versions, text);
-      runs.push({
-        id: `audit-${version.id}-${reply.engine}-${at}`,
-        promptVersionId: version.id,
-        at,
-        engine: reply.engine,
-        mention: reply.measured ? reply.mention : null,
-        recommendation: reply.measured ? reply.recommendation : null,
-        status: reply.status,
-        measured: reply.measured,
-        answer: reply.answer,
-        source: "audit",
-      });
+      const id = (prompt.id || familyIdFromText(text)).slice(0, 80);
+      if (versions.some((item) => item.id === id)) continue;
+      versions.push(blankVersion(id, text, customerCategoryText(prompt.category) || "Not stored"));
+    }
+    for (const failed of audit.stageA?.module1.failed ?? []) {
+      failedNotes.push(
+        `${failed.engine} failed${failed.reason ? ` (${failed.reason})` : ""}. Not recorded as a non-mention.`,
+      );
+    }
+    const hidden = audit.stageA?.module1.hiddenEngineReplies ?? 0;
+    if (hidden > 0) {
+      failedNotes.push(
+        hidden === 1
+          ? "1 reply from another engine is omitted."
+          : `${hidden} replies from other engines are omitted.`,
+      );
     }
   }
-  for (const row of bundle.monitoring ?? []) {
-    pushMonitoring(versions, runs, row, range);
+  for (const row of evidence.evidenceRows) {
+    if (row.source === "monitoring") {
+      pushMonitoring(versions, runs, row);
+      continue;
+    }
+    const text = customerPromptText(row.question, null);
+    if (!text || !row.at) continue;
+    const version = ensureVersion(versions, text);
+    runs.push({
+      id: `audit-${version.id}-${row.engine}-${row.at}`,
+      promptVersionId: version.id,
+      at: row.at,
+      engine: row.engine,
+      mention: row.mention,
+      recommendation: row.recommendation,
+      status: row.status,
+      measured: row.measured,
+      answer: row.answer,
+      source: "audit",
+    });
   }
   applyRates(versions, runs);
+  const shownRate = formatRate(evidence.mention);
+  const rateLine = shownRate
+    ? `Mention Rate for the latest stored audit is ${shownRate}.`
+    : `${INSUFFICIENT_DATA} Mention Rate is not stored on the latest audit.`;
   const base = {
     mode: "live" as const,
     title: "Prompt Analysis",
@@ -408,7 +409,7 @@ function projectLivePrompts(
       : `${INSUFFICIENT_DATA} No stored prompt or reply falls in ${formatRangeLabel(range)}.`;
     return {
       ...base,
-      disclosure: `Window ${formatRangeLabel(range)}.`,
+      disclosure: `Window ${formatRangeLabel(range)}. ${rateLine} A per-prompt share is not Mention Rate. ${RATE_SCOPE}`,
       kpis: emptyKpis(sentence),
       intents: [],
       donutTotal: null,
@@ -427,7 +428,7 @@ function projectLivePrompts(
   const measured = active.filter((item) => item.engines.some((engine) => engine.rate !== null));
   return {
     ...base,
-    disclosure: `Window ${formatRangeLabel(range)}. Ids are the ids stored on the audit. A failed reply is not a non-mention.`,
+    disclosure: `Window ${formatRangeLabel(range)}. Ids are the ids stored on the audit. A failed reply is not a non-mention. ${rateLine} A per-prompt share is not Mention Rate. ${RATE_SCOPE}`,
     kpis: [
       {
         id: "prompts",
@@ -495,13 +496,8 @@ function ensureVersion(versions: PromptVersion[], text: string): PromptVersion {
   return created;
 }
 
-function pushMonitoring(
-  versions: PromptVersion[],
-  runs: PromptRunRecord[],
-  row: StoredMentionRow,
-  range: DateRange,
-) {
-  if (!row.at || !inRange(row.at, range)) return;
+function pushMonitoring(versions: PromptVersion[], runs: PromptRunRecord[], row: StoredMentionRow) {
+  if (!row.at) return;
   const text = customerPromptText(row.question, null);
   if (!text) return;
   const version = ensureVersion(versions, text);
@@ -528,7 +524,7 @@ function applyRates(versions: PromptVersion[], runs: PromptRunRecord[]) {
       );
       if (!rows.length) return { engine, rate: null };
       const mentions = rows.filter((item) => item.mention).length;
-      return { engine, rate: Math.round((mentions / rows.length) * 100) };
+      return { engine, rate: percentOf(mentions, rows.length) };
     });
     const measured = mine.filter((item) => item.measured && item.mention !== null);
     version.gap = measured.length > 0 && measured.every((item) => item.mention === false);
@@ -543,7 +539,7 @@ function intentSlices(versions: PromptVersion[]): PromptIntentSlice[] {
   const total = versions.length || 1;
   return [...counts.entries()].map(([label, count], index) => ({
     label,
-    share: Math.round((count / total) * 100),
+    share: percentOf(count, total) ?? 0,
     color: INTENT_COLORS[index % INTENT_COLORS.length] ?? "#6d5efc",
   }));
 }

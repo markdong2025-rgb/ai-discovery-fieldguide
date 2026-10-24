@@ -2,13 +2,13 @@
  * Citations page view model.
  * Sample figures are an illustration and stay on every date range.
  * Live URLs come from stage_a.module_3 and Perplexity citation_urls.
- * A mention rate is not a citation rate. A URL list is not a rate.
+ * Citation Rate comes from `projectLiveEvidence`. A mention rate is not a
+ * citation rate. A URL list is not a rate.
  */
 import type { LiveEngineName } from "@/lib/audit-types";
+import { formatRate, percentOf, projectLiveEvidence, RATE_SCOPE } from "@/lib/dashboard-evidence";
 import {
-  auditInstant,
   formatRangeLabel,
-  inRange,
   SAMPLE_DISCLAIMER,
   type DashboardAuditSource,
   type DashboardBundle,
@@ -198,14 +198,9 @@ function projectLiveCitations(
   bundle: Extract<DashboardBundle, { mode: "live" }>,
   range: DateRange,
 ): CitationsModel {
-  const dated = bundle.audits
-    .map((audit) => ({ audit, at: auditInstant(audit) }))
-    .filter(
-      (item): item is { audit: DashboardAuditSource; at: string } =>
-        !!item.at && inRange(item.at, range),
-    )
-    .sort((a, b) => (a.at < b.at ? 1 : -1));
-  const current = dated[0]?.audit ?? null;
+  const evidence = projectLiveEvidence(bundle, range);
+  const dated = evidence.audits;
+  const current = evidence.current?.audit ?? null;
   const listed: ListedUrl[] = [];
   const seen = new Set<string>();
   const failedNotes: string[] = [];
@@ -235,16 +230,8 @@ function projectLiveCitations(
       );
     }
   }
-  const signals = current?.stageA?.module1.replySignals ?? null;
-  const citationRate =
-    signals && signals.citationRecorded > 0
-      ? Math.round((signals.citationYes / signals.citationRecorded) * 100)
-      : null;
-  const mentions = current?.stageA?.module1.mentions ?? null;
-  const mentionRate =
-    mentions && mentions.recorded > 0
-      ? Math.round((mentions.mentioned / mentions.recorded) * 100)
-      : null;
+  const citation = evidence.citation;
+  const citationRate = citation.percent;
   const ownedHost = siteHost(current?.origin ?? dated[0]?.audit.origin ?? "");
   const competitorHosts = competitorHostsFrom(dated.map((item) => item.audit));
   const pages = listed.map((item) => {
@@ -273,7 +260,7 @@ function projectLiveCitations(
       : `${INSUFFICIENT_DATA} No stored citation URL or citation flag falls in ${formatRangeLabel(range)}.`;
     return {
       ...base,
-      disclosure: `Window ${formatRangeLabel(range)}.`,
+      disclosure: `Window ${formatRangeLabel(range)}. ${RATE_SCOPE}`,
       kpis: emptyKpis(sentence),
       domains: [],
       sources: [],
@@ -287,19 +274,19 @@ function projectLiveCitations(
     };
   }
   const rateSentence =
-    signals && signals.citationRecorded > 0
-      ? `${signals.citationYes} of ${signals.citationRecorded} stored replies included a citation list`
+    citation.numerator !== null && citation.denominator !== null
+      ? `${citation.numerator} of ${citation.denominator} stored replies included a citation list`
       : INSUFFICIENT_DATA;
-  const honesty = liveHonesty(mentionRate, mentions, citationRate, signals, pages.length);
+  const honesty = liveHonesty(evidence.mention, citation, pages.length);
   return {
     ...base,
-    disclosure: `Window ${formatRangeLabel(range)}. Citation rate is the latest stored run in this window.`,
+    disclosure: `Window ${formatRangeLabel(range)}. Citation rate is the latest stored run in this window. ${RATE_SCOPE}`,
     kpis: [
       {
         id: "rate",
         label: "Citation rate",
-        value: citationRate === null ? null : `${citationRate}%`,
-        delta: null,
+        value: formatRate(citation),
+        delta: evidence.deltas.citation?.text ?? null,
         sentence: rateSentence,
       },
       {
@@ -339,25 +326,23 @@ function projectLiveCitations(
 }
 
 function liveHonesty(
-  mentionRate: number | null,
-  mentions: { mentioned: number; recorded: number } | null,
-  citationRate: number | null,
-  signals: { citationYes: number; citationRecorded: number } | null,
+  mention: { percent: number | null; numerator: number | null; denominator: number | null },
+  citation: { percent: number | null; numerator: number | null; denominator: number | null },
   urlCount: number,
 ): string {
-  const mention =
-    mentionRate !== null && mentions
-      ? `${mentions.mentioned} of ${mentions.recorded} stored replies mention your brand (${mentionRate}%).`
+  const mentionLine =
+    mention.percent !== null && mention.numerator !== null && mention.denominator !== null
+      ? `${mention.numerator} of ${mention.denominator} stored replies mention your brand (${mention.percent}%).`
       : "No mention rate is stored on the latest run.";
-  const citation =
-    citationRate !== null && signals
-      ? `${signals.citationYes} of ${signals.citationRecorded} stored replies included a citation list (${citationRate}%).`
+  const citationLine =
+    citation.percent !== null && citation.numerator !== null && citation.denominator !== null
+      ? `${citation.numerator} of ${citation.denominator} stored replies included a citation list (${citation.percent}%).`
       : "No citation rate is stored.";
   const urls =
     urlCount > 0
       ? `${urlCount} stored URL${urlCount === 1 ? "" : "s"} ${urlCount === 1 ? "is" : "are"} listed from module_3 and Perplexity replies.`
       : "No citation URL is stored.";
-  return `${mention} ${citation} ${urls} A mention is not a citation.`;
+  return `${mentionLine} ${citationLine} ${urls} A mention is not a citation.`;
 }
 
 function pushUrl(
@@ -384,7 +369,7 @@ function rankDomains(pages: CitedPage[]): DomainRow[] {
     .map(([domain, row]) => ({
       domain,
       count: row.count,
-      share: total ? `${Math.round((row.count / total) * 100)}%` : "0%",
+      share: shareText(row.count, total),
       type: row.type,
     }))
     .sort((a, b) => b.count - a.count || a.domain.localeCompare(b.domain));
@@ -402,7 +387,7 @@ function sourceSlices(pages: CitedPage[]): SourceSlice[] {
       {
         label,
         count,
-        share: total ? `${Math.round((count / total) * 100)}%` : "0%",
+        share: shareText(count, total),
         color: colorFor(label),
       },
     ];
@@ -412,7 +397,12 @@ function sourceSlices(pages: CitedPage[]): SourceSlice[] {
 function shareLabel(pages: CitedPage[], type: string): string | null {
   if (!pages.length) return null;
   const count = pages.filter((page) => page.type === type).length;
-  return `${Math.round((count / pages.length) * 100)}%`;
+  return shareText(count, pages.length);
+}
+
+function shareText(part: number, whole: number): string {
+  const percent = percentOf(part, whole);
+  return percent === null ? INSUFFICIENT_DATA : `${percent}%`;
 }
 
 function colorFor(label: string): string {
