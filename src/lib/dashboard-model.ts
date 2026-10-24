@@ -1,16 +1,24 @@
 /**
  * Dashboard Overview view model.
  *
- * Sample numbers exist only on the illustrative path. Live numbers come from
- * stored Stage A modules. The performance trend is a time series: sample days
- * are illustrative, and a live line needs stored mention rates on at least two
- * days. A missing rate stays insufficient. Failed engines are not drawn as 0%.
+ * Sample numbers exist only on the illustrative path. Live rates, the
+ * performance trend, and the selected audit come from `projectLiveEvidence`.
+ * A missing rate stays insufficient. Failed engines are not drawn as 0%.
  * Competitor lines are not invented when no competitor mention rate is stored.
  */
 import type { Audit, StageASnapshot } from "@/lib/audit-types";
 import { customerCategoryText, customerPromptText } from "@/lib/stage-a";
 import type { StoredMentionRow } from "@/lib/dashboard-mentions";
 import { INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
+import {
+  auditInstant,
+  formatRate,
+  inRange,
+  projectLiveEvidence,
+  RATE_SCOPE,
+} from "@/lib/dashboard-evidence";
+
+export { auditInstant, inRange };
 
 export const DASHBOARD_NAV = [
   { href: "/overview", id: "overview", label: "Overview" },
@@ -404,60 +412,12 @@ function projectSampleOverview(range: DateRange): OverviewModel {
   };
 }
 
-interface TimedAudit {
-  audit: DashboardAuditSource;
-  at: string;
-}
-
-export function auditInstant(audit: DashboardAuditSource): string | null {
-  const stamps = audit.stageA?.module1.timestamps ?? [];
-  const sorted = [...stamps].filter(Boolean).sort();
-  return sorted.at(-1) ?? (audit.createdAt || null);
-}
-
-export function inRange(iso: string, range: DateRange): boolean {
-  const day = iso.slice(0, 10);
-  return DAY.test(day) && day >= range.start && day <= range.end;
-}
-
-function percent(part: number, whole: number): number | null {
-  if (whole <= 0) return null;
-  return (part / whole) * 100;
-}
-
-function formatPercent(value: number): string {
-  const rounded = Math.round(value);
-  return `${rounded}%`;
-}
-
-function formatDelta(
-  current: number,
-  previous: number,
-): { text: string; direction: "up" | "down" } | null {
-  const points = Math.round(current - previous);
-  if (points === 0) return { text: "0%", direction: "up" };
-  if (points > 0) return { text: `+${points}%`, direction: "up" };
-  return { text: `${points}%`, direction: "down" };
-}
-
 function projectLiveOverview(
   audits: DashboardAuditSource[],
   range: DateRange,
   warning: string | null,
 ): OverviewModel {
-  const dated: TimedAudit[] = [];
-  let undated = 0;
-  for (const audit of audits) {
-    const at = auditInstant(audit);
-    if (!at) {
-      undated += 1;
-      continue;
-    }
-    dated.push({ audit, at });
-  }
-  dated.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
-  const inWindow = dated.filter((item) => inRange(item.at, range));
-  const current = inWindow[0];
+  const evidence = projectLiveEvidence({ mode: "live", audits, warning }, range);
   const windowLabel = formatRangeLabel(range);
   const base = {
     mode: "live" as const,
@@ -466,11 +426,12 @@ function projectLiveOverview(
     disclaimer: null,
     ctaLabel: "View recommendations",
   };
+  const current = evidence.current;
   if (!current) {
     const sentence =
-      undated > 0
+      evidence.undated > 0
         ? `${INSUFFICIENT_DATA} A stored audit has no timestamp, so it is not placed in ${windowLabel}.`
-        : dated.length
+        : evidence.datedCount
           ? `${INSUFFICIENT_DATA} No stored audit falls in ${windowLabel}.`
           : `${INSUFFICIENT_DATA} No stored audit yet.`;
     const detail = warning ? `${sentence} ${warning}` : sentence;
@@ -494,65 +455,41 @@ function projectLiveOverview(
         : `Window ${windowLabel}. Failed engines are not counted as zero.`,
     };
   }
-  const previous = dated.find((item) => item.at < current.at);
   const module1 = current.audit.stageA?.module1;
   const module3 = current.audit.stageA?.module3;
-  const mentions = module1?.mentions ?? null;
-  const mentionRate = mentions ? percent(mentions.mentioned, mentions.recorded) : null;
-  const previousMentions = previous?.audit.stageA?.module1.mentions ?? null;
-  const previousMentionRate = previousMentions
-    ? percent(previousMentions.mentioned, previousMentions.recorded)
-    : null;
-  const mentionDelta =
-    mentionRate !== null && previousMentionRate !== null
-      ? formatDelta(mentionRate, previousMentionRate)
-      : null;
-  const signals = module1?.replySignals ?? null;
-  const recommendationRate = signals
-    ? percent(signals.recommendationYes, signals.recommendationRecorded)
-    : null;
-  const previousSignals = previous?.audit.stageA?.module1.replySignals ?? null;
-  const previousRecommendation = previousSignals
-    ? percent(previousSignals.recommendationYes, previousSignals.recommendationRecorded)
-    : null;
-  const citationRate = signals ? percent(signals.citationYes, signals.citationRecorded) : null;
-  const previousCitation = previousSignals
-    ? percent(previousSignals.citationYes, previousSignals.citationRecorded)
-    : null;
   const engines = module1?.engines.length ? module1.engines.join(", ") : "not stored";
   const storedReplies = module1?.present ? String(module1.storedReplies) : "not stored";
+  const mention = evidence.mention;
+  const recommendation = evidence.recommendation;
+  const citation = evidence.citation;
   const cards: KpiCardModel[] = [
     card(
       "mention",
       "Mention Rate",
-      mentionRate === null ? null : formatPercent(mentionRate),
-      mentionDelta,
-      mentions && mentions.recorded > 0
-        ? `${mentions.mentioned} of ${mentions.recorded} stored replies recorded a mention flag`
+      formatRate(mention),
+      evidence.deltas.mention,
+      mention.numerator !== null && mention.denominator !== null
+        ? `${mention.numerator} of ${mention.denominator} stored replies recorded a mention flag`
         : `${INSUFFICIENT_DATA} stage_a.module_1 stored no mention counts.`,
       "neutral",
     ),
     card(
       "recommendation",
       "Recommendation Rate",
-      recommendationRate === null ? null : formatPercent(recommendationRate),
-      recommendationRate !== null && previousRecommendation !== null
-        ? formatDelta(recommendationRate, previousRecommendation)
-        : null,
-      signals && signals.recommendationRecorded > 0
-        ? `${signals.recommendationYes} of ${signals.recommendationRecorded} stored replies recorded a recommendation flag`
+      formatRate(recommendation),
+      evidence.deltas.recommendation,
+      recommendation.numerator !== null && recommendation.denominator !== null
+        ? `${recommendation.numerator} of ${recommendation.denominator} stored replies recorded a recommendation flag`
         : `${INSUFFICIENT_DATA} No recommendation flag is stored on stage_a.module_1.`,
       "neutral",
     ),
     card(
       "citation",
       "Citation Rate",
-      citationRate === null ? null : formatPercent(citationRate),
-      citationRate !== null && previousCitation !== null
-        ? formatDelta(citationRate, previousCitation)
-        : null,
-      signals && signals.citationRecorded > 0
-        ? `${signals.citationYes} of ${signals.citationRecorded} stored replies included a citation list`
+      formatRate(citation),
+      evidence.deltas.citation,
+      citation.numerator !== null && citation.denominator !== null
+        ? `${citation.numerator} of ${citation.denominator} stored replies included a citation list`
         : module3?.present
           ? `${module3.citations.length} citation URLs are stored. A citation rate needs a recorded numerator and denominator. ${INSUFFICIENT_DATA}`
           : `${INSUFFICIENT_DATA} This run did not store stage_a.module_3.`,
@@ -561,13 +498,13 @@ function projectLiveOverview(
     card(
       "gap",
       "Competitor Gap",
-      null,
-      null,
+      formatRate(evidence.competitorGap),
+      evidence.deltas.competitorGap,
       `${INSUFFICIENT_DATA} No competitor mention rate is stored, so a gap is not calculated.`,
       "neutral",
     ),
   ];
-  const chart = trendFromAudits(inWindow);
+  const chart = overviewChart(evidence.trend);
   const insights = liveInsights(current.audit).slice(0, 3);
   const hasModule = Boolean(module1?.present || module3?.present);
   return {
@@ -586,53 +523,29 @@ function projectLiveOverview(
       : `${INSUFFICIENT_DATA} Nothing stored supports an insight.`,
     nextStep: "Review what this audit stored. This is not a promise of traffic.",
     ctaHref: "/recommendations",
-    disclosure: `Window ${windowLabel}. Providers: ${engines}. Stored replies: ${storedReplies}. Failed engines are not counted as zero.`,
+    disclosure: `Window ${windowLabel}. Providers: ${engines}. Stored replies: ${storedReplies}. Failed engines are not counted as zero. ${RATE_SCOPE}`,
   };
 }
 
-function trendFromAudits(audits: TimedAudit[]): {
+function overviewChart(trend: ReturnType<typeof projectLiveEvidence>["trend"]): {
   chart: ChartModel | null;
   note: string | null;
 } {
-  const byDay = new Map<string, { rate: number; audit: DashboardAuditSource }>();
-  for (const item of audits) {
-    const day = item.at.slice(0, 10);
-    if (byDay.has(day)) continue;
-    const mentions = item.audit.stageA?.module1?.mentions;
-    if (!mentions || mentions.recorded <= 0) continue;
-    byDay.set(day, {
-      rate: Math.round((mentions.mentioned / mentions.recorded) * 100),
-      audit: item.audit,
-    });
-  }
-  const days = [...byDay.keys()].sort();
-  if (days.length < 2) {
-    return {
-      chart: null,
-      note:
-        days.length === 0
-          ? `${INSUFFICIENT_DATA} Stored audits in this window have no mention rate, so a performance trend is not drawn.`
-          : "One stored day is in this window. A performance trend is not drawn from a single day.",
-    };
-  }
-  const values = days.map((day) => byDay.get(day)?.rate ?? null);
-  const peak = Math.max(10, ...values.filter((value): value is number => value !== null));
-  const max = Math.max(10, Math.ceil(peak / 10) * 10);
-  const omitted: string[] = [];
-  for (const day of days) {
-    for (const failed of byDay.get(day)?.audit.stageA?.module1.failed ?? []) {
-      const line = `${failed.engine} failed${failed.reason ? ` (${failed.reason})` : ""}. Not recorded as 0%.`;
-      if (!omitted.includes(line)) omitted.push(line);
-    }
-  }
+  if (trend.max === null) return { chart: null, note: trend.note };
   return {
     chart: {
-      days,
-      series: [{ name: "Your brand", color: BRAND_COLOR, values }],
-      omitted,
-      max,
+      days: trend.points.map((point) => point.day),
+      series: [
+        {
+          name: "Your brand",
+          color: BRAND_COLOR,
+          values: trend.points.map((point) => point.percent),
+        },
+      ],
+      omitted: trend.omitted,
+      max: trend.max,
     },
-    note: "Each point is that day's stored mention rate. Competitor lines are omitted. No competitor mention rate is stored.",
+    note: trend.note,
   };
 }
 
@@ -707,6 +620,7 @@ export function projectSection(
       ctaLabel: "Run a first detection",
     };
   }
+  const evidence = projectLiveEvidence(bundle, range);
   const overview = projectLiveOverview(bundle.audits, range, bundle.warning);
   if (!overview.populated) {
     return {
@@ -720,7 +634,7 @@ export function projectSection(
       ctaLabel: "Run a first detection",
     };
   }
-  const current = selectCurrent(bundle.audits, range);
+  const current = evidence.current?.audit ?? null;
   const items = current ? sectionItems(section, current) : [];
   return {
     mode: "live",
@@ -732,20 +646,6 @@ export function projectSection(
     ctaHref: current?.slug ? `/results?slug=${encodeURIComponent(current.slug)}` : "/results",
     ctaLabel: "Open the stored report",
   };
-}
-
-function selectCurrent(
-  audits: DashboardAuditSource[],
-  range: DateRange,
-): DashboardAuditSource | null {
-  const dated = audits
-    .map((audit) => ({ audit, at: auditInstant(audit) }))
-    .filter(
-      (item): item is { audit: DashboardAuditSource; at: string } =>
-        !!item.at && inRange(item.at, range),
-    )
-    .sort((a, b) => (a.at < b.at ? 1 : -1));
-  return dated[0]?.audit ?? null;
 }
 
 function sectionItems(

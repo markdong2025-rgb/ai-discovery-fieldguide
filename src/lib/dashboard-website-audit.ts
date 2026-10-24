@@ -8,12 +8,13 @@
  * because no page score is stored.
  *
  * This page does not render Overview KPI cards or the performance trend.
+ * The selected audit is the same window as `projectLiveEvidence`. The
+ * illustrative score is never read from that projection.
  */
+import { projectLiveEvidence } from "@/lib/dashboard-evidence";
 import { LISTED_FIX_PACK_PRICE } from "@/lib/free-findings";
 import {
-  auditInstant,
   formatRangeLabel,
-  inRange,
   SAMPLE_DISCLAIMER,
   type DashboardAuditFinding,
   type DashboardAuditPage,
@@ -164,7 +165,7 @@ function projectLiveWebsiteAudit(
   bundle: Extract<DashboardBundle, { mode: "live" }>,
   range: DateRange,
 ): WebsiteAuditModel {
-  const current = selectCurrent(bundle.audits, range);
+  const current = projectLiveEvidence(bundle, range).current?.audit ?? null;
   const windowLabel = formatRangeLabel(range);
   const base = {
     mode: "live" as const,
@@ -340,20 +341,6 @@ function normalizePage(url: string): string {
   } catch {
     return url.replace(/\/+$/, "");
   }
-}
-
-function selectCurrent(
-  audits: DashboardAuditSource[],
-  range: DateRange,
-): DashboardAuditSource | null {
-  const dated = audits
-    .map((audit) => ({ audit, at: auditInstant(audit) }))
-    .filter(
-      (item): item is { audit: DashboardAuditSource; at: string } =>
-        !!item.at && inRange(item.at, range),
-    )
-    .sort((a, b) => (a.at < b.at ? 1 : -1));
-  return dated[0]?.audit ?? null;
 }
 
 /** Sample page scores. Tests use this so a live render cannot quietly adopt them. */

@@ -2,15 +2,13 @@
  * Recommendations page view model.
  * Sample priorities are illustration labels and stay on every date range.
  * Live rows repeat stored reply flags, content gaps, and competitor names.
- * A priority is not invented. A mention is not a recommendation.
- * Website Fix Pack actions stay a different list.
+ * Rates come from `projectLiveEvidence`. A priority is not invented.
+ * A mention is not a recommendation. Website Fix Pack actions stay a different list.
  */
+import { formatRate, projectLiveEvidence, RATE_SCOPE } from "@/lib/dashboard-evidence";
 import {
-  auditInstant,
   formatRangeLabel,
-  inRange,
   SAMPLE_DISCLAIMER,
-  type DashboardAuditSource,
   type DashboardBundle,
   type DateRange,
 } from "@/lib/dashboard-model";
@@ -163,14 +161,9 @@ function projectLiveRecommendations(
   bundle: Extract<DashboardBundle, { mode: "live" }>,
   range: DateRange,
 ): RecommendationsModel {
-  const dated = bundle.audits
-    .map((audit) => ({ audit, at: auditInstant(audit) }))
-    .filter(
-      (item): item is { audit: DashboardAuditSource; at: string } =>
-        !!item.at && inRange(item.at, range),
-    )
-    .sort((a, b) => (a.at < b.at ? 1 : -1));
-  const current = dated[0]?.audit ?? null;
+  const evidence = projectLiveEvidence(bundle, range);
+  const dated = evidence.audits;
+  const current = evidence.current?.audit ?? null;
   const opportunities: RecommendationOpportunity[] = [];
   const failedNotes: string[] = [];
   let fixPack = 0;
@@ -214,16 +207,8 @@ function projectLiveRecommendations(
       );
     }
   }
-  const signals = current?.stageA?.module1.replySignals ?? null;
-  const rate =
-    signals && signals.recommendationRecorded > 0
-      ? Math.round((signals.recommendationYes / signals.recommendationRecorded) * 100)
-      : null;
-  const mentions = current?.stageA?.module1.mentions ?? null;
-  const mentionRate =
-    mentions && mentions.recorded > 0
-      ? Math.round((mentions.mentioned / mentions.recorded) * 100)
-      : null;
+  const recommendation = evidence.recommendation;
+  const rate = recommendation.percent;
   const competitorNames = opportunities.filter((item) => item.id.startsWith("scene-")).length;
   const listed = opportunities.slice(0, 8);
   const extra = opportunities.length - listed.length;
@@ -244,7 +229,7 @@ function projectLiveRecommendations(
       : `${INSUFFICIENT_DATA} No stored recommendation flag or evidence falls in ${formatRangeLabel(range)}.`;
     return {
       ...base,
-      disclosure: `Window ${formatRangeLabel(range)}.`,
+      disclosure: `Window ${formatRangeLabel(range)}. ${RATE_SCOPE}`,
       kpis: emptyKpis(sentence),
       honesty: "A mention is not a recommendation. This window has no stored recommendation rate.",
       sampleNote: null,
@@ -256,18 +241,18 @@ function projectLiveRecommendations(
     };
   }
   const rateSentence =
-    signals && signals.recommendationRecorded > 0
-      ? `${signals.recommendationYes} of ${signals.recommendationRecorded} stored replies recorded a recommendation flag`
+    recommendation.numerator !== null && recommendation.denominator !== null
+      ? `${recommendation.numerator} of ${recommendation.denominator} stored replies recorded a recommendation flag`
       : INSUFFICIENT_DATA;
   return {
     ...base,
-    disclosure: `Window ${formatRangeLabel(range)}. The rate is the latest stored run in this window.`,
+    disclosure: `Window ${formatRangeLabel(range)}. The rate is the latest stored run in this window. ${RATE_SCOPE}`,
     kpis: [
       {
         id: "rate",
         label: "Recommendation rate",
-        value: rate === null ? null : `${rate}%`,
-        delta: null,
+        value: formatRate(recommendation),
+        delta: evidence.deltas.recommendation?.text ?? null,
         sentence: rateSentence,
       },
       {
@@ -292,7 +277,7 @@ function projectLiveRecommendations(
         sentence: "Names stored on replies. Not a recommendation and not a rank.",
       },
     ],
-    honesty: liveHonesty(mentionRate, mentions, rate, signals),
+    honesty: liveHonesty(evidence.mention, recommendation),
     sampleNote: extra > 0 ? `${extra} more stored rows are not listed.` : null,
     opportunities: listed,
     failedNotes,
@@ -384,20 +369,20 @@ function flagText(label: string, value: boolean | null): string | null {
 }
 
 function liveHonesty(
-  mentionRate: number | null,
-  mentions: { mentioned: number; recorded: number } | null,
-  rate: number | null,
-  signals: { recommendationYes: number; recommendationRecorded: number } | null,
+  mention: { percent: number | null; numerator: number | null; denominator: number | null },
+  recommendation: { percent: number | null; numerator: number | null; denominator: number | null },
 ): string {
-  const mention =
-    mentionRate !== null && mentions
-      ? `${mentions.mentioned} of ${mentions.recorded} stored replies mention your brand (${mentionRate}%).`
+  const mentionLine =
+    mention.percent !== null && mention.numerator !== null && mention.denominator !== null
+      ? `${mention.numerator} of ${mention.denominator} stored replies mention your brand (${mention.percent}%).`
       : "No mention rate is stored on the latest run.";
-  const recommendation =
-    rate !== null && signals
-      ? `${signals.recommendationYes} of ${signals.recommendationRecorded} stored replies recorded a recommendation (${rate}%).`
+  const recommendationLine =
+    recommendation.percent !== null &&
+    recommendation.numerator !== null &&
+    recommendation.denominator !== null
+      ? `${recommendation.numerator} of ${recommendation.denominator} stored replies recorded a recommendation (${recommendation.percent}%).`
       : "No recommendation rate is stored.";
-  return `${mention} ${recommendation} A mention is not a recommendation. No High, Medium, or Low score is stored.`;
+  return `${mentionLine} ${recommendationLine} A mention is not a recommendation. No High, Medium, or Low score is stored.`;
 }
 
 function emptyKpis(sentence: string): RecommendationKpi[] {

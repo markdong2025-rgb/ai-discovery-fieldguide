@@ -1,20 +1,25 @@
 /**
  * Mentions page view model.
- * Sample rows are illustrative and only exist inside the sample window.
- * Live rows are stored module_1 replies and monitoring rows. A recommendation
- * flag is never treated as a mention.
+ * Sample rows are illustrative and stay stamped Sample · illustrative.
+ * Live rows and by-model counts come from `projectLiveEvidence`. A
+ * recommendation flag is never treated as a mention. Monitoring rows stay on
+ * the timeline and are not added into Mention Rate.
  */
 import type { LiveEngineName } from "@/lib/audit-types";
 import {
-  auditInstant,
+  formatRate,
+  projectLiveEvidence,
+  RATE_SCOPE,
+  type EvidenceWindow,
+} from "@/lib/dashboard-evidence";
+import {
   formatRangeLabel,
-  inRange,
   SAMPLE_DISCLAIMER,
   type DashboardBundle,
   type DateRange,
 } from "@/lib/dashboard-model";
 import { ENGINE_LABEL, type MonitoringRun } from "@/lib/monitoring";
-import { INSUFFICIENT_DATA, STAGE_A_ENGINE_LABELS } from "@/lib/stage-a-contract";
+import { INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
 
 export interface StoredMentionRow {
   source: "audit" | "monitoring";
@@ -37,10 +42,11 @@ export interface MentionDay {
 
 export interface MentionEngineCount {
   engine: LiveEngineName;
-  mentions: number;
-  measured: number;
-  recommendations: number;
-  recommendationMeasured: number;
+  /** Null when this engine stored no mention flag. Not a measured zero. */
+  mentions: number | null;
+  measured: number | null;
+  recommendations: number | null;
+  recommendationMeasured: number | null;
 }
 
 export interface MentionKpi {
@@ -302,32 +308,9 @@ function projectLiveMentions(
   bundle: Extract<DashboardBundle, { mode: "live" }>,
   range: DateRange,
 ): MentionsModel {
-  const rows: StoredMentionRow[] = [];
-  for (const audit of bundle.audits) {
-    const auditAt = auditInstant(audit);
-    for (const reply of audit.stageA?.module1.replies ?? []) {
-      const at = reply.answeredAt ?? auditAt;
-      if (!at || !inRange(at, range)) continue;
-      rows.push({
-        source: "audit",
-        engine: reply.engine,
-        question: reply.question,
-        answer: reply.answer,
-        snippet: reply.snippet,
-        mention: reply.measured ? reply.mention : null,
-        recommendation: reply.measured ? reply.recommendation : null,
-        status: reply.status,
-        at,
-        measured: reply.measured,
-      });
-    }
-  }
-  for (const row of bundle.monitoring ?? []) {
-    if (!row.at || !inRange(row.at, range)) continue;
-    rows.push(row);
-  }
-  rows.sort((a, b) => ((a.at ?? "") < (b.at ?? "") ? 1 : -1));
-  const failedNotes = failedNotesFor(bundle.audits, range, rows);
+  const evidence = projectLiveEvidence(bundle, range);
+  const rows = evidence.evidenceRows;
+  const failedNotes = failedNotesFor(evidence.audits, rows);
   const base = {
     mode: "live" as const,
     title: "Mentions",
@@ -342,23 +325,23 @@ function projectLiveMentions(
       : `${INSUFFICIENT_DATA} No stored mention row falls in ${formatRangeLabel(range)}.`;
     return {
       ...base,
-      disclosure: `Window ${formatRangeLabel(range)}. Failed engines are not counted as a non-mention.`,
+      disclosure: `Window ${formatRangeLabel(range)}. Failed engines are not counted as a non-mention. ${RATE_SCOPE}`,
       rows: [],
       days: [],
       series: [],
-      kpis: insufficientKpis(sentence),
-      engines: emptyEngines(),
+      kpis: kpisFromEvidence(evidence, sentence),
+      engines: enginesFromEvidence(evidence),
       trendNote: sentence,
       failedNotes,
       empty: sentence,
-      monitoringNote: bundle.monitoringNote ?? null,
+      monitoringNote: evidence.monitoringNote,
     };
   }
   return finish(
     base,
     rows,
-    bundle.monitoringNote ?? null,
-    `Window ${formatRangeLabel(range)}. Audit replies and monitoring rows stay in separate rows and are not added into one rate.`,
+    evidence,
+    `Window ${formatRangeLabel(range)}. Audit replies and monitoring rows stay in separate rows and are not added into one rate. ${RATE_SCOPE}`,
     failedNotes,
   );
 }
@@ -366,43 +349,41 @@ function projectLiveMentions(
 function finish(
   base: Pick<MentionsModel, "mode" | "title" | "disclaimer" | "lede" | "ctaHref" | "ctaLabel">,
   rows: StoredMentionRow[],
-  monitoringNote: string | null,
+  evidence: EvidenceWindow,
   disclosure: string,
   failedNotes: string[],
 ): MentionsModel {
   const series = seriesFromRows(rows);
   const days = trendDays(rows);
-  const engines = engineCounts(rows);
+  const engines = enginesFromEvidence(evidence);
+  const rateNote =
+    evidence.mention.percent === null
+      ? `${INSUFFICIENT_DATA} Mention Rate is not stored on the latest audit in this window.`
+      : `Mention Rate on the latest stored audit is ${evidence.mention.percent}% (${evidence.mention.numerator} of ${evidence.mention.denominator}).`;
   const trendNote =
     series.length === 0
-      ? `${INSUFFICIENT_DATA} No measured mention flag falls in this window, so a trend is not drawn.`
+      ? `${INSUFFICIENT_DATA} No measured mention flag falls in this window, so a trend is not drawn. ${rateNote} This chart counts rows. It is not that rate.`
       : series.length === 1
-        ? "One day is stored in this window. A trend is not drawn from a single day."
-        : "Each point is the count of stored mention flags that day. It is not a rank.";
+        ? `One day is stored in this window. A trend is not drawn from a single day. ${rateNote} This chart counts rows. It is not that rate.`
+        : `Each point is the count of stored mention flags that day, including monitoring rows. ${rateNote} The count is not that rate.`;
   return {
     ...base,
     disclosure,
     rows,
     days,
     series,
-    kpis: kpisFromCounts(engines),
+    kpis: kpisFromEvidence(evidence),
     engines,
     trendNote,
     failedNotes,
     empty: null,
-    monitoringNote,
+    monitoringNote: evidence.monitoringNote,
   };
 }
 
-function failedNotesFor(
-  audits: Extract<DashboardBundle, { mode: "live" }>["audits"],
-  range: DateRange,
-  rows: StoredMentionRow[],
-): string[] {
+function failedNotesFor(audits: EvidenceWindow["audits"], rows: StoredMentionRow[]): string[] {
   const notes: string[] = [];
-  for (const audit of audits) {
-    const at = auditInstant(audit);
-    if (!at || !inRange(at, range)) continue;
+  for (const { audit } of audits) {
     for (const failed of audit.stageA?.module1.failed ?? []) {
       const listed = rows.some(
         (row) => row.source === "audit" && row.engine === failed.engine && !row.measured,
@@ -449,82 +430,60 @@ function daysFromSeries(series: MentionTrendPoint[]): MentionDay[] {
   }));
 }
 
-function insufficientKpis(sentence: string): MentionKpi[] {
-  return ["Mention rate", "Mentions", "Recommendation rate", "Answers measured"].map((label) => ({
-    id: label,
-    label,
-    value: null,
-    delta: null,
-    sentence,
-  }));
-}
-
-function kpisFromCounts(engines: MentionEngineCount[]): MentionKpi[] {
-  const mentions = engines.reduce((sum, engine) => sum + engine.mentions, 0);
-  const measured = engines.reduce((sum, engine) => sum + engine.measured, 0);
-  const recommendations = engines.reduce((sum, engine) => sum + engine.recommendations, 0);
-  const recommendationMeasured = engines.reduce(
-    (sum, engine) => sum + engine.recommendationMeasured,
-    0,
-  );
-  const rate = measured ? `${Math.round((mentions / measured) * 100)}%` : null;
-  const recommendationRate = recommendationMeasured
-    ? `${Math.round((recommendations / recommendationMeasured) * 100)}%`
-    : null;
-  const empty = INSUFFICIENT_DATA;
+function kpisFromEvidence(evidence: EvidenceWindow, emptySentence?: string): MentionKpi[] {
+  const mention = evidence.mention;
+  const recommendation = evidence.recommendation;
+  const empty = emptySentence ?? INSUFFICIENT_DATA;
   return [
     {
       id: "rate",
       label: "Mention rate",
-      value: rate,
-      delta: null,
-      sentence: measured ? `${mentions} of ${measured} measured answers mention your brand` : empty,
+      value: formatRate(mention),
+      delta: evidence.deltas.mention?.text ?? null,
+      sentence:
+        mention.numerator !== null && mention.denominator !== null
+          ? `${mention.numerator} of ${mention.denominator} stored replies on the latest audit mention your brand. Monitoring rows are not included.`
+          : empty,
     },
     {
       id: "count",
       label: "Mentions",
-      value: measured ? String(mentions) : null,
+      value: mention.numerator === null ? null : String(mention.numerator),
       delta: null,
-      sentence: measured ? "Stored mention flags in this window" : empty,
+      sentence:
+        mention.numerator === null
+          ? empty
+          : "Stored mention flags on the latest audit. Not a sum of the timeline.",
     },
     {
       id: "recommend",
       label: "Recommendation rate",
-      value: recommendationRate,
-      delta: null,
-      sentence: recommendationMeasured
-        ? `${recommendations} of ${recommendationMeasured} measured answers recommend your brand. A recommendation is not a mention.`
-        : empty,
+      value: formatRate(recommendation),
+      delta: evidence.deltas.recommendation?.text ?? null,
+      sentence:
+        recommendation.numerator !== null && recommendation.denominator !== null
+          ? `${recommendation.numerator} of ${recommendation.denominator} stored replies on the latest audit recommend your brand. A recommendation is not a mention.`
+          : empty,
     },
     {
       id: "measured",
       label: "Answers measured",
-      value: measured ? String(measured) : null,
+      value: mention.denominator === null ? null : String(mention.denominator),
       delta: null,
-      sentence: "Grok, Gemini, and Perplexity",
+      sentence:
+        mention.denominator === null
+          ? empty
+          : "Stored replies on the latest audit. Grok, Gemini, and Perplexity.",
     },
   ];
 }
 
-function engineCounts(rows: StoredMentionRow[]): MentionEngineCount[] {
-  return STAGE_A_ENGINE_LABELS.map((engine) => {
-    const mine = rows.filter((row) => row.engine === engine && row.measured);
-    return {
-      engine,
-      mentions: mine.filter((row) => row.mention === true).length,
-      measured: mine.filter((row) => row.mention !== null).length,
-      recommendations: mine.filter((row) => row.recommendation === true).length,
-      recommendationMeasured: mine.filter((row) => row.recommendation !== null).length,
-    };
-  });
-}
-
-function emptyEngines(): MentionEngineCount[] {
-  return STAGE_A_ENGINE_LABELS.map((engine) => ({
-    engine,
-    mentions: 0,
-    measured: 0,
-    recommendations: 0,
-    recommendationMeasured: 0,
+function enginesFromEvidence(evidence: EvidenceWindow): MentionEngineCount[] {
+  return evidence.engineShares.map((share) => ({
+    engine: share.engine,
+    mentions: share.mentionYes,
+    measured: share.mentionMeasured,
+    recommendations: share.recommendationYes,
+    recommendationMeasured: share.recommendationMeasured,
   }));
 }

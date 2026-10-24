@@ -1,14 +1,21 @@
 /**
  * Competitors page view model.
  * Sample figures are an illustration and stay on every date range.
- * Live rates are stored brand mention flags only. Competitor rates are not invented.
- * A name from a reply stays a candidate until this page confirms it.
+ * Live brand rate and per-engine bars come from `projectLiveEvidence`.
+ * Competitor rates are not invented. A name from a reply stays a candidate
+ * until this page confirms it.
  */
 import type { LiveEngineName } from "@/lib/audit-types";
 import {
-  auditInstant,
+  engineMentionReconciles,
+  formatRate,
+  percentOf,
+  projectLiveEvidence,
+  RATE_SCOPE,
+  type EvidenceWindow,
+} from "@/lib/dashboard-evidence";
+import {
   formatRangeLabel,
-  inRange,
   SAMPLE_DISCLAIMER,
   type DashboardAuditSource,
   type DashboardBundle,
@@ -378,14 +385,9 @@ function projectLiveCompetitors(
   bundle: Extract<DashboardBundle, { mode: "live" }>,
   range: DateRange,
 ): CompetitorsModel {
-  const dated = bundle.audits
-    .map((audit) => ({ audit, at: auditInstant(audit) }))
-    .filter(
-      (item): item is { audit: DashboardAuditSource; at: string } =>
-        !!item.at && inRange(item.at, range),
-    )
-    .sort((a, b) => (a.at < b.at ? 1 : -1));
-  const current = dated[0]?.audit ?? null;
+  const evidence = projectLiveEvidence(bundle, range);
+  const dated = evidence.audits;
+  const current = evidence.current?.audit ?? null;
   const entities: CompetitorEntity[] = [];
   const failedNotes: string[] = [];
   for (const { audit } of dated) {
@@ -431,12 +433,9 @@ function projectLiveCompetitors(
       );
     }
   }
-  const mentions = current?.stageA?.module1.mentions ?? null;
-  const brandRate =
-    mentions && mentions.recorded > 0
-      ? Math.round((mentions.mentioned / mentions.recorded) * 100)
-      : null;
-  const chart = brandChart(current);
+  const mention = evidence.mention;
+  const brandRate = mention.percent;
+  const chart = brandChart(evidence);
   const compare = compareFromReplies(dated.map((item) => item.audit));
   const confirmed = entities.filter((item) => item.status === "confirmed");
   const candidates = entities.filter((item) => item.status === "candidate");
@@ -454,7 +453,7 @@ function projectLiveCompetitors(
       : `${INSUFFICIENT_DATA} No stored competitor or mention falls in ${formatRangeLabel(range)}.`;
     return {
       ...base,
-      disclosure: `Window ${formatRangeLabel(range)}.`,
+      disclosure: `Window ${formatRangeLabel(range)}. ${RATE_SCOPE}`,
       kpis: emptyKpis(sentence),
       chart: null,
       chartNote: sentence,
@@ -472,16 +471,16 @@ function projectLiveCompetitors(
   }
   return {
     ...base,
-    disclosure: `Window ${formatRangeLabel(range)}. Competitor rates are not stored.`,
+    disclosure: `Window ${formatRangeLabel(range)}. Competitor rates are not stored. ${RATE_SCOPE}`,
     kpis: [
       {
         id: "brand",
         label: current?.productName || "Your brand",
-        value: brandRate === null ? null : `${brandRate}%`,
-        delta: null,
+        value: formatRate(mention),
+        delta: evidence.deltas.mention?.text ?? null,
         sentence:
-          mentions && mentions.recorded > 0
-            ? `${mentions.mentioned} of ${mentions.recorded} stored replies mention your brand`
+          mention.numerator !== null && mention.denominator !== null
+            ? `${mention.numerator} of ${mention.denominator} stored replies mention your brand`
             : INSUFFICIENT_DATA,
       },
       {
@@ -501,16 +500,16 @@ function projectLiveCompetitors(
       {
         id: "answers",
         label: "Answers measured",
-        value: mentions && mentions.recorded > 0 ? String(mentions.recorded) : null,
+        value: mention.denominator === null ? null : String(mention.denominator),
         delta: null,
         sentence:
-          mentions && mentions.recorded > 0 ? "Stored replies in this window" : INSUFFICIENT_DATA,
+          mention.denominator === null
+            ? INSUFFICIENT_DATA
+            : "Stored replies on the latest audit in this window",
       },
     ],
     chart,
-    chartNote: chart
-      ? "Bars are your brand's stored mention flags. Competitor rates are not stored."
-      : `${INSUFFICIENT_DATA} No per-model mention flag is stored.`,
+    chartNote: competitorChartNote(evidence, chart),
     sampleNote: null,
     entities,
     matrix: insufficientCategoryMatrix(liveMatrixNames(current?.productName, entities)),
@@ -524,27 +523,42 @@ function projectLiveCompetitors(
   };
 }
 
-function brandChart(audit: DashboardAuditSource | null): CompetitorChart | null {
-  const counts = audit?.stageA?.module1.engineMentions;
-  if (!counts?.length) return null;
-  const values = STAGE_A_ENGINE_LABELS.map((engine) => {
-    const count = counts.find((item) => item.engine === engine);
-    if (!count || count.recorded <= 0) return null;
-    return Math.round((count.mentioned / count.recorded) * 100);
-  });
+function brandChart(evidence: EvidenceWindow): CompetitorChart | null {
+  if (evidence.mention.percent === null || !engineMentionReconciles(evidence)) return null;
+  const values = evidence.engineShares.map((share) =>
+    share.mentionYes === null || share.mentionMeasured === null
+      ? null
+      : percentOf(share.mentionYes, share.mentionMeasured),
+  );
   if (values.every((value) => value === null)) return null;
   const peak = Math.max(...values.map((value) => value ?? 0));
   return {
     engines: [...STAGE_A_ENGINE_LABELS],
     series: [
       {
-        name: audit?.productName || "Your brand",
+        name: evidence.current?.audit.productName || "Your brand",
         color: BRAND,
         values,
       },
     ],
     max: peak <= 60 ? 60 : 100,
   };
+}
+
+function competitorChartNote(evidence: EvidenceWindow, chart: CompetitorChart | null): string {
+  const rate =
+    evidence.mention.percent === null ||
+    evidence.mention.numerator === null ||
+    evidence.mention.denominator === null
+      ? `${INSUFFICIENT_DATA} Mention Rate is not stored on the latest audit.`
+      : `Mention Rate on that run is ${evidence.mention.percent}% (${evidence.mention.numerator} of ${evidence.mention.denominator}).`;
+  if (!chart && evidence.mention.percent !== null && !engineMentionReconciles(evidence)) {
+    return `${INSUFFICIENT_DATA} Per-model flags do not add up to Mention Rate, so the bars are not drawn. ${rate} Competitor rates are not stored.`;
+  }
+  if (!chart) {
+    return `${INSUFFICIENT_DATA} No per-model mention flag is stored. ${rate} Competitor rates are not stored.`;
+  }
+  return `Bars are your brand's stored mention flags on the latest run. ${rate} Competitor rates are not stored.`;
 }
 
 function compareFromReplies(audits: DashboardAuditSource[]): PromptCompare | null {
