@@ -48,6 +48,7 @@ import { projectCompetitors } from "@/lib/dashboard-competitors";
 import { projectRecommendations } from "@/lib/dashboard-recommendations";
 import { projectMentions } from "@/lib/dashboard-mentions";
 import { projectPromptAnalysis } from "@/lib/dashboard-prompts";
+import { presentDashboardAccess } from "@/lib/dashboard-access";
 
 const ICONS = {
   overview: Home,
@@ -137,6 +138,7 @@ export function DashboardShell({
             </div>
           ) : null}
           <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+            {loaded ? <AccessStrip bundle={loaded} range={range} /> : null}
             {loaded?.mode === "live" && loaded.startWizard ? (
               <p className="text-sm text-[#3c3758]">
                 This account has no stored audit.{" "}
@@ -406,6 +408,57 @@ function DateRangeControl({
         </form>
       ) : null}
     </div>
+  );
+}
+
+function AccessStrip({ bundle, range }: { bundle: DashboardBundle; range: DateRange }) {
+  const access = presentDashboardAccess(bundle, range);
+  return (
+    <section
+      aria-label="Workspace access"
+      data-testid="dashboard-access"
+      className="mb-4 rounded-2xl border border-[#ebe7f4] bg-white px-4 py-3 text-[13px] leading-5 text-[#3c3758]"
+    >
+      <h2 className="text-[13px] font-semibold text-[#16132b]">Workspace access</h2>
+      <dl className="mt-2 space-y-1.5">
+        <div>
+          <dt className="inline font-medium text-[#6d698c]">Permission. </dt>
+          <dd
+            className="inline"
+            data-testid="dashboard-access-permission"
+            data-permission={access.permissionCode}
+          >
+            {access.permission}
+          </dd>
+        </div>
+        <div>
+          <dt className="inline font-medium text-[#6d698c]">Query quota. </dt>
+          <dd
+            className="inline"
+            data-testid="dashboard-access-quota"
+            data-quota-state={access.quotaState}
+          >
+            {access.quota}
+          </dd>
+        </div>
+        <div>
+          <dt className="inline font-medium text-[#6d698c]">Failure. </dt>
+          <dd className="inline" data-testid="dashboard-access-failure">
+            {access.failure}
+          </dd>
+        </div>
+        <div>
+          <dt className="inline font-medium text-[#6d698c]">Metrics. </dt>
+          <dd
+            className="inline"
+            data-testid="dashboard-access-metrics"
+            data-metric-source={access.metricSource}
+          >
+            {access.metrics}
+          </dd>
+        </div>
+      </dl>
+    </section>
   );
 }
 

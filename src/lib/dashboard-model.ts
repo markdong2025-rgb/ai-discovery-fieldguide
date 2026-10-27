@@ -7,6 +7,7 @@
  * Competitor lines are not invented when no competitor mention rate is stored.
  */
 import type { Audit, StageASnapshot } from "@/lib/audit-types";
+import type { LoadedDashboardAccess } from "@/lib/dashboard-access";
 import { customerCategoryText, customerPromptText } from "@/lib/stage-a";
 import type { StoredMentionRow } from "@/lib/dashboard-mentions";
 import { INSUFFICIENT_DATA } from "@/lib/stage-a-contract";
@@ -278,6 +279,11 @@ export type DashboardBundle =
       monitoringNote?: string | null;
       /** Confirmed zero account runs and no local audit. Open the Stage A wizard. */
       startWizard?: boolean;
+      /**
+       * Workspace permission and shared query quota from the preview load.
+       * Absent on hand-built bundles. That absence is not a guest session.
+       */
+      access?: LoadedDashboardAccess;
     };
 
 const BRAND_COLOR = "#6d5efc";

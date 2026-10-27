@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   DASH_CARD,
   DASH_MUTED,
@@ -8,8 +8,15 @@ import {
 } from "@/components/dashboard-chrome";
 import {
   GROWTH_TASK_STATUSES,
+  applyGrowthE2ELocal,
+  applyGrowthPageLog,
+  growthLogKey,
+  growthMoveId,
+  readGrowthPageLog,
   recommendationEvidenceHref,
+  writeGrowthPageLog,
   type GrowthChange,
+  type GrowthE2EState,
   type GrowthModel,
   type GrowthRetestStatus,
   type GrowthTask,
@@ -38,6 +45,7 @@ export function DashboardGrowth({ model }: { model: GrowthModel }) {
     model.tasks.map((task) => `${task.id}:${task.status}`).join("|"),
     model.changes.map((change) => change.id).join("|"),
   ].join("~");
+  const logKey = growthLogKey(model.mode, model.receivedId);
   const [seen, setSeen] = useState(signature);
   const [tasks, setTasks] = useState(model.tasks);
   const [changes, setChanges] = useState(model.changes);
@@ -49,27 +57,47 @@ export function DashboardGrowth({ model }: { model: GrowthModel }) {
     setRetest("Not started");
   }
 
-  function record(id: string, text: string) {
-    const change: GrowthChange = { id, text };
-    setChanges((current) => [change, ...current.filter((item) => item.id !== id)]);
+  useEffect(() => {
+    const next = applyGrowthPageLog(model.tasks, model.changes, readGrowthPageLog(logKey));
+    setTasks(next.tasks);
+    setChanges(next.changes);
+    setRetest(next.retest);
+  }, [logKey, signature, model.tasks, model.changes]);
+
+  function persist(
+    nextTasks: GrowthTask[],
+    nextChanges: GrowthChange[],
+    nextRetest: GrowthRetestStatus,
+  ) {
+    setTasks(nextTasks);
+    setChanges(nextChanges);
+    setRetest(nextRetest);
+    writeGrowthPageLog(logKey, { tasks: nextTasks, changes: nextChanges, retest: nextRetest });
   }
 
   function move(task: GrowthTask, status: GrowthTaskStatus) {
-    setTasks((current) =>
-      current.map((item) => (item.id === task.id ? { ...item, status } : item)),
-    );
-    record(
-      `move-${task.id}-${status}`,
-      model.mode === "sample"
-        ? `Marked "${task.title}" ${status} on this page. This illustration is not a stored audit.`
-        : `Marked "${task.title}" ${status} on this page. This is not a stored action.`,
-    );
+    const nextTasks = tasks.map((item) => (item.id === task.id ? { ...item, status } : item));
+    const change: GrowthChange = {
+      id: growthMoveId(task.id, status),
+      text:
+        model.mode === "sample"
+          ? `Marked "${task.title}" ${status} on this page. This illustration is not a stored audit.`
+          : `Marked "${task.title}" ${status} on this page. This is not a stored action.`,
+    };
+    persist(nextTasks, [change, ...changes.filter((item) => item.id !== change.id)], retest);
   }
 
   function queueRetest() {
     if (!model.retest.canQueue || retest === "Queued on this page") return;
-    setRetest("Queued on this page");
-    record("local-retest", "Retest queued on this page. No audit was started.");
+    const change: GrowthChange = {
+      id: "local-retest",
+      text: "Retest queued on this page. No audit was started.",
+    };
+    persist(
+      tasks,
+      [change, ...changes.filter((item) => item.id !== change.id)],
+      "Queued on this page",
+    );
   }
 
   return (
@@ -101,6 +129,8 @@ export function DashboardGrowth({ model }: { model: GrowthModel }) {
           {model.unknownTask}
         </p>
       ) : null}
+
+      <E2EPath model={model} changes={changes} retest={retest} />
 
       <section aria-label="Task board" data-testid="growth-task-board" className="space-y-3">
         <h2 className={DASH_SECTION}>Task board</h2>
@@ -208,6 +238,12 @@ export function DashboardGrowth({ model }: { model: GrowthModel }) {
           </p>
         ) : null}
         <p className={`mt-2 ${DASH_MUTED}`}>{model.compare.note}</p>
+        <p className={`mt-2 ${DASH_MUTED}`} data-testid="growth-compare-before">
+          Before run: {runSource(model.compare.beforeRun, model.compare.stamp !== null)}
+        </p>
+        <p className={DASH_MUTED} data-testid="growth-compare-after">
+          After run: {runSource(model.compare.afterRun, model.compare.stamp !== null)}
+        </p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[480px] text-left text-[13px]">
             <thead>
@@ -248,6 +284,76 @@ export function DashboardGrowth({ model }: { model: GrowthModel }) {
       </footer>
     </section>
   );
+}
+
+const E2E_STATE: Record<GrowthE2EState, string> = {
+  illustrative: "Illustrative",
+  stored: "Stored",
+  ready: "Ready",
+  recorded: "Recorded",
+  blocked: "Blocked",
+  residual: "Residual",
+};
+
+function E2EPath({
+  model,
+  changes,
+  retest,
+}: {
+  model: GrowthModel;
+  changes: GrowthChange[];
+  retest: GrowthRetestStatus;
+}) {
+  const steps = applyGrowthE2ELocal(model.e2e, { changes, retest });
+  return (
+    <section aria-label="End-to-end path" data-testid="growth-e2e" className={`${CARD} p-5`}>
+      <h2 className={DASH_SECTION}>End-to-end path</h2>
+      <p className={`mt-2 ${DASH_MUTED}`}>
+        Prompt, saved answer, brand and citations, evidenced opportunity, task, change, retest, and
+        compare. A residual step does not start an audit.
+      </p>
+      <ol className="mt-3 space-y-2">
+        {steps.map((step, index) => (
+          <li
+            key={step.id}
+            className="rounded-xl bg-[#f7f6fb] px-3 py-2"
+            data-e2e-step={step.id}
+            data-e2e-state={step.state}
+          >
+            <p className="text-[13px] font-semibold text-[#16132b]">
+              {index + 1}. {step.label}{" "}
+              <span className="font-medium text-[#6d4dff]">{E2E_STATE[step.state]}</span>
+            </p>
+            <p
+              className={`mt-1 ${DASH_MUTED}`}
+              data-testid={step.id === "retest" ? "growth-e2e-residual" : undefined}
+            >
+              {step.detail}
+            </p>
+            {step.href ? (
+              <a
+                href={step.href}
+                className="mt-1 inline-flex text-[12px] font-medium text-[#6d4dff]"
+              >
+                {stepHrefLabel(step.href)}
+              </a>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function stepHrefLabel(href: string): string {
+  if (href.startsWith("/recommendations")) return "Open Recommendations";
+  if (href.startsWith("/welcome")) return "Open first detection";
+  return "Open this step";
+}
+
+function runSource(value: string | null, illustrative: boolean): string {
+  if (value) return value;
+  return illustrative ? "not a stored run" : INSUFFICIENT_DATA;
 }
 
 function TaskColumn({
