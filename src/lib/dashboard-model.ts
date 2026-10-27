@@ -30,6 +30,10 @@ export const DASHBOARD_NAV = [
   { href: "/website-audit", id: "website-audit", label: "Website Audit" },
 ] as const;
 
+/**
+ * Account links. My workspace and Settings stay Coming.
+ * Growth Engine is the task page. Its checkout stays closed, so it is not in the main nav.
+ */
 export const DASHBOARD_COMING = [
   { href: "/workspace", id: "workspace", label: "My workspace", pro: true },
   { href: "/growth-engine", id: "growth-engine", label: "Growth Engine", pro: false },

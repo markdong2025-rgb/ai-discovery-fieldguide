@@ -39,13 +39,19 @@ describe("dashboard shell gate", () => {
     });
   });
 
-  it("shows honest Coming shells for Growth, Settings, and My workspace", () => {
+  it("shows the Growth task page with checkout closed, and Coming shells for Settings and My workspace", () => {
     render(<DashboardShell section="growth-engine" bundle={{ mode: "sample" }} />);
     expect(screen.getByRole("heading", { name: "Growth Engine" })).toBeInTheDocument();
-    expect(screen.getByText(/Weekly tasks are not part of this preview/)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Task board" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Baseline" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Retest" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Before and after" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Change log" })).toBeInTheDocument();
+    expect(screen.queryByText(/Weekly tasks are not part of this preview/)).not.toBeInTheDocument();
     expect(screen.getAllByText(/Checkout is not open/).length).toBeGreaterThan(0);
+    expect(screen.getByTestId("growth-checkout")).toBeDisabled();
     expect(screen.getAllByText("COMING").length).toBeGreaterThan(0);
-    expect(screen.queryByTestId("sample-disclaimer")).not.toBeInTheDocument();
+    expect(screen.getByTestId("sample-disclaimer")).toBeInTheDocument();
     const account = screen.getByRole("navigation", { name: "Account" });
     expect(within(account).getByRole("link", { name: /Growth Engine/ })).toHaveAttribute(
       "href",
@@ -242,8 +248,12 @@ describe("dashboard shell gate", () => {
     cleanup();
 
     render(<DashboardShell section="growth-engine" bundle={{ mode: "sample" }} />);
-    expect(screen.queryByText(/To Do|In Progress|Sample task/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Weekly tasks are not part of this preview/)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "To do" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "In progress" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Done" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Performance trend" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("article", { name: "Mention Rate" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Weekly tasks are not part of this preview/)).not.toBeInTheDocument();
     expect(document.body.textContent ?? "").not.toMatch(cjk);
     expectClosedCheckout();
   });

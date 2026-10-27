@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { projectRecommendations } from "@/lib/dashboard-recommendations";
@@ -37,7 +37,7 @@ describe("recommendations page", () => {
     const task = screen.getByRole("link", {
       name: "Create task for Gemini recommends your brand on a purchase-intent prompt",
     });
-    expect(task).toHaveAttribute("href", "/growth-engine");
+    expect(task).toHaveAttribute("href", "/growth-engine?task=gemini-recommend");
     expect(screen.getAllByText(/A mention is not a recommendation/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/ChatGPT|Claude/)).not.toBeInTheDocument();
     expect(
@@ -52,7 +52,11 @@ describe("recommendations page", () => {
     fireEvent.click(openEvidence);
     const drawer = screen.getByRole("dialog", { name: "Evidence detail" });
     expect(drawer).toHaveTextContent("Sample · illustrative");
+    expect(drawer).toHaveTextContent("Evidence id gemini-recommend");
     expect(drawer).toHaveTextContent("Gemini");
+    expect(
+      within(drawer).getByRole("link", { name: "Create task from evidence gemini-recommend" }),
+    ).toHaveAttribute("href", "/growth-engine?task=gemini-recommend");
     expect(drawer).toHaveTextContent("Mention yes");
     expect(drawer).toHaveTextContent("Recommend yes");
     fireEvent.click(screen.getByRole("button", { name: "Close evidence" }));
@@ -189,7 +193,7 @@ describe("recommendations page", () => {
   it("keeps Growth, Settings, and Website Audit on their own pages", () => {
     render(<DashboardShell section="growth-engine" bundle={{ mode: "sample" }} />);
     expect(screen.getByRole("heading", { name: "Growth Engine" })).toBeInTheDocument();
-    expect(screen.getByText(/Checkout is not open/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Checkout is not open/).length).toBeGreaterThan(0);
     cleanup();
     render(<DashboardShell section="settings" bundle={{ mode: "sample" }} />);
     expect(screen.getByRole("heading", { name: "Settings" })).toBeInTheDocument();

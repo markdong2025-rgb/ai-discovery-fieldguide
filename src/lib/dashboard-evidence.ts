@@ -154,6 +154,19 @@ export function formatRate(rate: CountRate): string | null {
   return rate.percent === null ? null : `${rate.percent}%`;
 }
 
+/** Rates for one stored audit, using the same counters as `projectLiveEvidence`. */
+export function storedRunRates(item: DatedAudit | null): {
+  mention: CountRate;
+  recommendation: CountRate;
+  citation: CountRate;
+} {
+  return {
+    mention: mentionRate(item),
+    recommendation: recommendationRate(item),
+    citation: citationRate(item),
+  };
+}
+
 /**
  * True when the selected run's per-engine mention flags add up to Mention Rate.
  * A missing engine is allowed. A different total is not.
