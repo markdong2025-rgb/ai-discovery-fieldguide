@@ -71,6 +71,12 @@ describe("dashboard shell gate", () => {
       }),
     ).toHaveAttribute("href", "/settings");
     expect(screen.queryByTestId("sample-disclaimer")).not.toBeInTheDocument();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.getByTestId("dashboard-access")).toBeInTheDocument();
+    expect(screen.getByTestId("dashboard-access-permission")).toHaveAttribute(
+      "data-permission",
+      "guest",
+    );
     expectClosedCheckout();
     cleanup();
 

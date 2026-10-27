@@ -301,8 +301,19 @@ describe("dashboard load", () => {
     const empty = await loadDashboardBundle({
       search: "",
       fetchImpl: async (input) => {
-        expect(String(input)).toContain("/api/account/runs");
-        expect(String(input)).not.toContain("email=");
+        const url = String(input);
+        expect(url).not.toContain("email=");
+        if (url.includes("/health")) {
+          return new Response(
+            JSON.stringify({
+              spend_breaker_used_calls_today: 4,
+              spend_breaker_limit_calls: 180,
+              spend_breaker_day_utc: "2026-10-27",
+            }),
+            { status: 200 },
+          );
+        }
+        expect(url).toContain("/api/account/runs");
         return new Response(JSON.stringify({ runs: [] }), { status: 200 });
       },
     });
@@ -313,6 +324,18 @@ describe("dashboard load", () => {
       monitoring: [],
       monitoringNote: null,
       startWizard: true,
+      access: {
+        permission: "session",
+        permissionCopy:
+          "Signed-in session. This browser can read stored reports for that session. The server still enforces the token.",
+        quota: {
+          state: "reported",
+          copy: "4 of 180 shared Preview slots are used on 2026-10-27 UTC. 176 remain. This is the shared daily model budget, not a personal plan balance.",
+          usedCalls: 4,
+          limitCalls: 180,
+          remainingCalls: 176,
+        },
+      },
     });
     const projected = projectOverview(empty, SAMPLE_WINDOW);
     expect(projected.disclaimer).toBeNull();

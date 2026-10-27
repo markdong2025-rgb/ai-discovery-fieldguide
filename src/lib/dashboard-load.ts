@@ -5,6 +5,7 @@
  */
 import { auditApiBase } from "@/lib/api-base";
 import { readCachedAudit } from "@/lib/audit-store";
+import { loadedWorkspacePermission, readPreviewQuota } from "@/lib/dashboard-access";
 import { fetchAccountRuns, readBrowserRuns, readStoredSession } from "@/lib/customer-session";
 import { monitoringToMentionRows, type StoredMentionRow } from "@/lib/dashboard-mentions";
 import {
@@ -34,7 +35,9 @@ export async function loadDashboardBundle(options?: {
   const session = readStoredSession();
   if (!session) return { mode: "sample" };
 
-  const runs = await fetchAccountRuns(auditApiBase(), session.token, fetchImpl);
+  const apiBase = auditApiBase();
+  const quotaPromise = readPreviewQuota(fetchImpl, apiBase);
+  const runs = await fetchAccountRuns(apiBase, session.token, fetchImpl);
   const slugs: string[] = [];
   const requested = slugFromSearch(search);
   if (requested) slugs.push(requested);
@@ -73,7 +76,8 @@ export async function loadDashboardBundle(options?: {
     if (source) audits.push(source);
   }
 
-  const monitored = await loadMonitoring(audits, fetchImpl);
+  const [monitored, quota] = await Promise.all([loadMonitoring(audits, fetchImpl), quotaPromise]);
+  const permission = loadedWorkspacePermission(session, runs);
   const startWizard =
     runs.ok &&
     runs.runs.length === 0 &&
@@ -88,6 +92,11 @@ export async function loadDashboardBundle(options?: {
     monitoring: monitored.rows,
     monitoringNote: monitored.note,
     startWizard,
+    access: {
+      permission: permission.permission,
+      permissionCopy: permission.copy,
+      quota,
+    },
   };
 }
 

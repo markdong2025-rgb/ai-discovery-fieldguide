@@ -182,6 +182,24 @@ export function engineMentionReconciles(evidence: EvidenceWindow): boolean {
   return yes === evidence.mention.numerator && recorded === evidence.mention.denominator;
 }
 
+/**
+ * Customer-facing line for the same counters as `projectLiveEvidence`.
+ * A divergent per-engine tally does not replace the stored headline.
+ */
+export function metricAlignmentNote(evidence: EvidenceWindow): string {
+  if (!evidence.current) {
+    return `${INSUFFICIENT_DATA} No stored audit is in this window, so Mention Rate, Recommendation Rate, and Citation Rate are not computed.`;
+  }
+  const slug = evidence.current.audit.slug ?? "stored run";
+  const day = evidence.current.at.slice(0, 10);
+  let note = `Mention Rate, Recommendation Rate, and Citation Rate read the newest stored audit (${slug} · ${day}). Monitoring rows are not added. An empty rate stays Insufficient data.`;
+  if (evidence.mention.percent !== null && !engineMentionReconciles(evidence)) {
+    note +=
+      " Per-engine mention flags do not add up to the stored Mention Rate, so that chart stays Insufficient data.";
+  }
+  return note;
+}
+
 export function projectLiveEvidence(
   bundle: Extract<DashboardBundle, { mode: "live" }>,
   range: DateRange,

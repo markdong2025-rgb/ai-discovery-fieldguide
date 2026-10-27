@@ -91,6 +91,22 @@ describe("growth task contract", () => {
     expect(shown.compare.note).toMatch(/do not show that a task caused a change/);
     expect(shown.compare.note).toMatch(/not two stored runs/);
     expect(shown.retest.canQueue).toBe(true);
+    expect(shown.retest.residual).toMatch(/does not call POST \/api\/audit/);
+    expect(shown.retest.residual).toMatch(/Grok, Gemini, Perplexity/);
+    expect(shown.compare.beforeRun).toBeNull();
+    expect(shown.compare.afterRun).toBeNull();
+    expect(shown.e2e.map((step) => step.id)).toEqual([
+      "prompt",
+      "answer",
+      "identify",
+      "opportunity",
+      "task",
+      "change",
+      "retest",
+      "compare",
+    ]);
+    expect(shown.e2e.find((step) => step.id === "retest")?.state).toBe("residual");
+    expect(shown.e2e.find((step) => step.id === "compare")?.state).toBe("illustrative");
     expect(shown.checkoutLabel).toBe("Checkout is coming");
     expect(JSON.stringify(shown)).not.toMatch(/\$69\.99|\$29\.99|\$4\.99|\$19|\$39|\$79/);
     expect(JSON.stringify(shown)).not.toMatch(
@@ -137,6 +153,11 @@ describe("growth task contract", () => {
       [formatRate(before.citation), formatRate(after.citation)],
     ]);
     expect(shown.compare.note).toMatch(/do not show that a task caused a change/);
+    expect(shown.compare.beforeRun).toBe("rpt-2026-10-02T00:00:00.000Z · 2026-10-02");
+    expect(shown.compare.afterRun).toBe("rpt-2026-10-20T00:00:00.000Z · 2026-10-20");
+    expect(shown.e2e.find((step) => step.id === "compare")?.state).toBe("stored");
+    expect(shown.e2e.find((step) => step.id === "task")?.state).toBe("recorded");
+    expect(shown.e2e.find((step) => step.id === "retest")?.state).toBe("residual");
     expect(formatRate(before.recommendation)).not.toBe(formatRate(after.recommendation));
     expect(JSON.stringify(shown)).not.toMatch(/42%|28%|19%|-12%/);
     expect(JSON.stringify(shown)).not.toMatch(/Sample · illustrative/);
@@ -155,6 +176,9 @@ describe("growth task contract", () => {
     expect(alone.boardEmpty).toMatch(/Insufficient data/);
     expect(alone.baseline.mention).toBe(formatRate(storedRunRates(aloneEvidence.current).mention));
     expect(alone.compare.rows.every((row) => row.after === null)).toBe(true);
+    expect(alone.compare.afterRun).toBeNull();
+    expect(alone.e2e.find((step) => step.id === "compare")?.state).toBe("blocked");
+    expect(alone.e2e.find((step) => step.id === "compare")?.detail).toMatch(/Insufficient data/);
     expect(alone.changeEmpty).toMatch(/Insufficient data/);
 
     const outside = projectGrowth(bundle, { start: "2020-01-01", end: "2020-01-31" }, evidenceId);
@@ -194,6 +218,14 @@ describe("growth engine page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Queue retest" }));
     expect(screen.getByTestId("growth-retest-status")).toHaveTextContent("Queued on this page");
     expect(screen.getByText(/No audit was started/)).toBeInTheDocument();
+    expect(screen.getByTestId("growth-e2e-residual")).toHaveTextContent(
+      /does not call POST \/api\/audit/,
+    );
+    expect(screen.getByTestId("growth-e2e-residual")).toHaveTextContent(
+      /Status on this page: Queued on this page/,
+    );
+    expect(screen.getByTestId("growth-compare-before")).toHaveTextContent("not a stored run");
+    expect(screen.getByTestId("growth-compare-after")).toHaveTextContent("not a stored run");
     expect(within(compare).getByRole("row", { name: /Mention rate/ }).textContent).toBe(mention);
     expect(screen.getByRole("button", { name: "Retest queued" })).toBeDisabled();
 
@@ -255,5 +287,51 @@ describe("growth engine page", () => {
     expect(document.body.textContent ?? "").not.toMatch(/\bSample\b/);
     expect(screen.queryByRole("heading", { name: "Settings" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "My workspace" })).not.toBeInTheDocument();
+    expect(screen.getByTestId("dashboard-access-metrics")).toHaveAttribute(
+      "data-metric-source",
+      "none",
+    );
+    expect(
+      screen.getByTestId("growth-e2e").querySelector('[data-e2e-step="compare"]'),
+    ).toHaveAttribute("data-e2e-state", "blocked");
+  });
+
+  it("restores a recorded change in this browser without filling After", () => {
+    sessionStorage.clear();
+    render(
+      <DashboardShell
+        section="growth-engine"
+        bundle={{ mode: "sample" }}
+        search="?task=gemini-recommend"
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Mark Write a purchase-intent answer Gemini can recommend Done",
+      }),
+    );
+    expect(
+      screen.getByTestId("growth-e2e").querySelector('[data-e2e-step="change"]'),
+    ).toHaveAttribute("data-e2e-state", "recorded");
+    cleanup();
+
+    render(
+      <DashboardShell
+        section="growth-engine"
+        bundle={{ mode: "sample" }}
+        search="?task=gemini-recommend"
+      />,
+    );
+    expect(
+      within(screen.getByRole("region", { name: "Done" })).getByText(
+        "Write a purchase-intent answer Gemini can recommend",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("growth-compare-after")).toHaveTextContent("not a stored run");
+    expect(screen.getByTestId("growth-e2e-residual")).toHaveTextContent(
+      /does not write an After rate/,
+    );
+    expect(screen.getByTestId("growth-checkout")).toBeDisabled();
+    sessionStorage.clear();
   });
 });
