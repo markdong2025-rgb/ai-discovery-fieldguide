@@ -36,7 +36,13 @@ import { DashboardRecommendations } from "@/components/dashboard-recommendations
 import { DashboardPromptAnalysis } from "@/components/dashboard-prompts";
 import { DashboardSection } from "@/components/dashboard-section";
 import { DashboardWebsiteAudit } from "@/components/dashboard-website-audit";
+import { DashboardGrowth } from "@/components/dashboard-growth";
 import { projectWebsiteAudit } from "@/lib/dashboard-website-audit";
+import {
+  projectGrowth,
+  readGrowthTaskParam,
+  readRecommendationEvidenceParam,
+} from "@/lib/dashboard-growth";
 import { projectCitations } from "@/lib/dashboard-citations";
 import { projectCompetitors } from "@/lib/dashboard-competitors";
 import { projectRecommendations } from "@/lib/dashboard-recommendations";
@@ -56,17 +62,29 @@ const ICONS = {
 export function DashboardShell({
   section,
   bundle,
+  search: searchProp,
 }: {
   section: DashboardSectionId;
   bundle?: DashboardBundle;
+  /** Query string, including `?`. Tests pass this. The page reads `window.location.search`. */
+  search?: string;
 }) {
   const [loaded, setLoaded] = useState<DashboardBundle | null>(bundle ?? null);
   const [range, setRange] = useState<DateRange>(SAMPLE_WINDOW);
   const [navOpen, setNavOpen] = useState(false);
+  const [search, setSearch] = useState(searchProp ?? "");
 
   useEffect(() => {
     setRange(readDashboardRange());
   }, []);
+
+  useEffect(() => {
+    if (searchProp !== undefined) {
+      setSearch(searchProp);
+      return;
+    }
+    setSearch(window.location.search);
+  }, [searchProp]);
 
   useEffect(() => {
     if (bundle) {
@@ -127,7 +145,7 @@ export function DashboardShell({
                 </a>
               </p>
             ) : loaded ? (
-              <DashboardBody section={section} bundle={loaded} range={range} />
+              <DashboardBody section={section} bundle={loaded} range={range} search={search} />
             ) : (
               <p role="status" className="text-sm text-[#6d698c]">
                 Checking this browser for a session. Sample figures stay hidden until that check
@@ -145,10 +163,12 @@ function DashboardBody({
   section,
   bundle,
   range,
+  search,
 }: {
   section: DashboardSectionId;
   bundle: DashboardBundle;
   range: DateRange;
+  search: string;
 }) {
   if (section === "overview") {
     return <DashboardOverview model={projectOverview(bundle, range)} />;
@@ -166,9 +186,17 @@ function DashboardBody({
     return <DashboardCitations model={projectCitations(bundle, range)} />;
   }
   if (section === "recommendations") {
-    return <DashboardRecommendations model={projectRecommendations(bundle, range)} />;
+    return (
+      <DashboardRecommendations
+        model={projectRecommendations(bundle, range)}
+        evidenceId={readRecommendationEvidenceParam(search)}
+      />
+    );
   }
-  if (section === "workspace" || section === "growth-engine" || section === "settings") {
+  if (section === "growth-engine") {
+    return <DashboardGrowth model={projectGrowth(bundle, range, readGrowthTaskParam(search))} />;
+  }
+  if (section === "workspace" || section === "settings") {
     return <ComingPanel section={section} />;
   }
   if (section === "website-audit") {
@@ -241,9 +269,11 @@ function Sidebar({
                   </span>
                 ) : null}
               </span>
-              <span className="shrink-0 text-[10px] font-medium tracking-wide text-[#a29eb8]">
-                COMING
-              </span>
+              {item.id === "workspace" || item.id === "settings" ? (
+                <span className="shrink-0 text-[10px] font-medium tracking-wide text-[#a29eb8]">
+                  COMING
+                </span>
+              ) : null}
             </a>
           );
         })}
@@ -281,7 +311,6 @@ function TopBar({
         <a href="/growth-engine" className="inline-flex items-center gap-1.5 text-[#5c5878]">
           <Sparkles className="h-3.5 w-3.5 text-[#6d4dff]" aria-hidden="true" />
           Growth Engine
-          <span className="text-[10px] font-medium tracking-[0.08em] text-[#a29eb8]">COMING</span>
         </a>
       </div>
       <DateRangeControl range={range} onApply={onApply} />
@@ -380,15 +409,11 @@ function DateRangeControl({
   );
 }
 
-function ComingPanel({ section }: { section: "workspace" | "growth-engine" | "settings" }) {
+function ComingPanel({ section }: { section: "workspace" | "settings" }) {
   const copy = {
     workspace: {
       title: "My workspace",
       body: "Pro is coming. Checkout is not open on this page.",
-    },
-    "growth-engine": {
-      title: "Growth Engine",
-      body: "Growth Engine is coming. Checkout is not open. Weekly tasks are not part of this preview.",
     },
     settings: {
       title: "Settings",

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, Sparkles } from "lucide-react";
 import { DASH_CARD, DASH_PILL, DASH_TITLE } from "@/components/dashboard-chrome";
+import { growthTaskHref } from "@/lib/dashboard-growth";
 import type {
   RecommendationOpportunity,
   RecommendationsModel,
@@ -17,7 +18,13 @@ const PRIORITY_CLASS = {
   Low: "bg-[#f3f1f8] text-[#5c5878]",
 } as const;
 
-export function DashboardRecommendations({ model }: { model: RecommendationsModel }) {
+export function DashboardRecommendations({
+  model,
+  evidenceId,
+}: {
+  model: RecommendationsModel;
+  evidenceId: string | null;
+}) {
   const [priority, setPriority] = useState<(typeof PRIORITY_FILTERS)[number]>("All");
   const [openId, setOpenId] = useState<string | null>(null);
   const visible =
@@ -27,8 +34,12 @@ export function DashboardRecommendations({ model }: { model: RecommendationsMode
   const openItem = model.opportunities.find((item) => item.id === openId) ?? null;
 
   useEffect(() => {
+    if (evidenceId && model.opportunities.some((item) => item.id === evidenceId)) {
+      setOpenId(evidenceId);
+      return;
+    }
     setOpenId(null);
-  }, [model]);
+  }, [model, evidenceId]);
 
   useEffect(() => {
     if (!openId) return;
@@ -135,8 +146,8 @@ export function DashboardRecommendations({ model }: { model: RecommendationsMode
             <p className="text-sm font-semibold text-[#1a1630]">Next step</p>
             <p className="mt-1 text-sm text-[#5c5878]">
               {model.mode === "sample"
-                ? "Create task opens Growth Engine, which is still Coming. Checkout is not open, and this illustration is not a stored audit."
-                : "Create task opens Growth Engine, which is still Coming. Checkout is not open. A stored flag is not a task."}
+                ? "Create task opens that evidence on Growth Engine. Checkout is not open, and this illustration is not a stored audit. Retest status does not start an audit."
+                : "Create task opens that stored evidence on Growth Engine. Checkout is not open. A stored flag is not a task until you open it there. Retest status does not start an audit."}
             </p>
           </div>
         </div>
@@ -193,13 +204,19 @@ function Opportunity({
             View evidence
           </button>
           <a
-            href="/growth-engine"
+            href={growthTaskHref(item.id)}
             className="inline-flex rounded-full border border-[#d9d4f5] px-3 py-1.5 text-[12px] font-medium text-[#6d4dff]"
             aria-label={`Create task for ${item.title}`}
           >
             Create task
           </a>
-          <span className="text-[12px] text-[#9a96ad]">Retest is coming</span>
+          <a
+            href={`${growthTaskHref(item.id)}#retest`}
+            className="text-[12px] font-medium text-[#6d4dff]"
+            aria-label={`Retest status for ${item.title}`}
+          >
+            Retest status
+          </a>
         </div>
       </div>
       <p className="mt-3 text-sm leading-6 text-[#3c3758]">{item.reason}</p>
@@ -265,6 +282,7 @@ function EvidenceDrawer({
               Priority not stored
             </p>
           )}
+          <p className="text-[12px] font-medium text-[#5c5878]">Evidence id {item.id}</p>
           <h3 className="text-[15px] font-semibold leading-6 text-[#1a1630]">{item.title}</h3>
           <p className="text-sm leading-6 text-[#3c3758]">{item.reason}</p>
           {mode === "sample" ? (
@@ -293,6 +311,13 @@ function EvidenceDrawer({
             </p>
           )}
           <p className="text-[12px] leading-5 text-[#9a96ad]">{item.certainty}</p>
+          <a
+            href={growthTaskHref(item.id)}
+            className="inline-flex rounded-full bg-[#6d4dff] px-3 py-1.5 text-[12px] font-medium text-white"
+            aria-label={`Create task from evidence ${item.id}`}
+          >
+            Create task
+          </a>
         </div>
       </aside>
     </div>

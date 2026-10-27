@@ -229,11 +229,14 @@ describe("dashboard shell", () => {
       "href",
       "/growth-engine",
     );
+    expect(within(account).getByRole("link", { name: /Growth Engine/ })).not.toHaveTextContent(
+      "COMING",
+    );
     expect(within(account).getByRole("link", { name: /Settings/ })).toHaveAttribute(
       "href",
       "/settings",
     );
-    expect(within(account).getAllByText("COMING")).toHaveLength(3);
+    expect(within(account).getAllByText("COMING")).toHaveLength(2);
     expect(screen.getByRole("heading", { name: "Overview" })).toBeInTheDocument();
     expect(screen.getByTestId("sample-disclaimer")).toHaveTextContent(SAMPLE_DISCLAIMER);
     expect(screen.getByRole("link", { name: /View recommendations/ })).toHaveAttribute(
@@ -271,14 +274,16 @@ describe("dashboard shell", () => {
     expect(screen.getByText(/not recorded as 0%/i)).toBeInTheDocument();
   });
 
-  it("shows a coming state without a checkout control", () => {
+  it("shows Growth checkout closed without a payment link", () => {
     render(<DashboardShell section="growth-engine" bundle={{ mode: "sample" }} />);
     expect(screen.getByRole("heading", { name: "Growth Engine" })).toBeInTheDocument();
-    expect(screen.getByText(/Checkout is not open/)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Task board" })).toBeInTheDocument();
+    expect(screen.getAllByText(/Checkout is not open/).length).toBeGreaterThan(0);
+    expect(screen.getByTestId("growth-checkout")).toBeDisabled();
     expect(
       document.querySelector('a[href*="stripe"], a[href*="checkout"], a[href="/upgrade"]'),
     ).toBeNull();
-    expect(screen.queryByText(/\$4\.99|\$19|\$39|\$79/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$4\.99|\$19|\$39|\$69\.99|\$79/)).not.toBeInTheDocument();
   });
 });
 

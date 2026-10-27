@@ -147,7 +147,7 @@ function projectSampleRecommendations(range: DateRange): RecommendationsModel {
     ],
     honesty: SAMPLE_HONESTY,
     sampleNote:
-      "These four rows are not the 28 of 100 answers. Priorities are not a live score. Create task opens a Coming page and does not start a retest.",
+      "These four rows are not the 28 of 100 answers. Priorities are not a live score. Create task opens that evidence id on Growth Engine and does not start a retest.",
     opportunities: SAMPLE_OPPORTUNITIES,
     failedNotes: [],
     fixPackNote: null,
