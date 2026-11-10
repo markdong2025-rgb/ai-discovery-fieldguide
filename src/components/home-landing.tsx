@@ -757,6 +757,9 @@ export function MarketingHome() {
             id="home-hero-heading"
             className="mt-6 text-5xl font-bold tracking-tight text-[#14132b] sm:text-6xl sm:leading-[1.05]"
           >
+            <span className="mb-3 block text-lg font-semibold tracking-normal text-[#5b45f0] sm:text-xl">
+              AI search visibility audit
+            </span>
             Be the Answer
             <span className="mt-1 block bg-gradient-to-r from-[#3b6cf6] to-[#7c3aed] bg-clip-text text-transparent">
               in AI Search

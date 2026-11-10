@@ -56,6 +56,7 @@ export function FaqList({
   labelledBy = "faq-heading",
   embedded = false,
   openFirst = false,
+  asHeadings = false,
 }: {
   items: readonly FaqItem[];
   heading?: string;
@@ -63,7 +64,30 @@ export function FaqList({
   /** Render only the accordion, for a parent that already has the heading. */
   embedded?: boolean;
   openFirst?: boolean;
+  /** Visible question headings. Used on /faq so questions are in the document outline. */
+  asHeadings?: boolean;
 }) {
+  if (asHeadings) {
+    return (
+      <section id="faq" className="mt-10 scroll-mt-24" aria-labelledby={labelledBy}>
+        <h2 id={labelledBy} className="text-xl font-semibold tracking-tight text-[#1b1733]">
+          {heading}
+        </h2>
+        <div className="mt-4 space-y-6">
+          {items.map((item) => (
+            <section key={item.id} aria-labelledby={`${labelledBy}-${item.id}`}>
+              <h3 id={`${labelledBy}-${item.id}`} className="text-lg font-semibold text-[#1b1733]">
+                {item.question}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#5c5878]">
+                <FaqAnswer item={item} />
+              </p>
+            </section>
+          ))}
+        </div>
+      </section>
+    );
+  }
   const list = (
     <FaqItems
       items={items}

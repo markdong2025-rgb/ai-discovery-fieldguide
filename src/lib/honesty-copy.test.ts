@@ -2,15 +2,6 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { GROK_SCOPE_LINE, modelTestState } from "./honesty-copy";
-import { FND01_NON_PRODUCT_CHATGPT_PHRASES } from "./public-copy";
-
-/** FND-01 names an assistant in a reader checklist, a denial, and a planned guide slug. */
-function withoutFnd01ChatGptMentions(line: string): string {
-  return FND01_NON_PRODUCT_CHATGPT_PHRASES.reduce(
-    (text, phrase) => text.split(phrase).join(""),
-    line,
-  );
-}
 
 const STALE_SCOPE = [
   /Grok only/i,
@@ -81,7 +72,7 @@ describe("Grok honesty copy", () => {
       const lines = readFileSync(file, "utf8").split("\n");
       lines.forEach((line, index) => {
         if (line.includes("chatgpt|claude")) return;
-        if (forbidden.test(withoutFnd01ChatGptMentions(line))) {
+        if (forbidden.test(line)) {
           hits.push(`${relative(root, file)}:${index + 1}`);
         }
       });

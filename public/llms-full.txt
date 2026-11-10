@@ -22,21 +22,25 @@ Key facts:
 
 ## Guides
 - [Guides](https://findorai.com/guides): index of Findora AI guides
-- [AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit): what the audit measures on public pages and in Grok, Gemini, and Perplexity replies, and what it does not promise
 - [Answer engine optimization (AEO)](https://findorai.com/aeo): stating a direct, checkable answer on your own page
 - [Generative engine optimization (GEO)](https://findorai.com/geo): making facts easy for AI answers to quote and trace
 - [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo): how the three differ and what to fix for each
+- [What is an AI search visibility audit: how to run one and what it does not promise](https://findorai.com/guides/ai-search-visibility-audit): An AI search visibility audit checks public pages and asks Grok, Gemini, and Perplexity about your brand. No mention guarantee. Start with a free audit.
+- [How to appear in AI answers from Grok, Gemini, and Perplexity](https://findorai.com/guides/how-to-appear-in-ai-answers): Make public pages state what you sell, who it is for, and what it costs so Grok, Gemini, and Perplexity can mention or cite you. No mention guarantee.
+- [Brand mentions in AI answers: mention, recommendation, and citation](https://findorai.com/guides/brand-mentions-in-ai-answers): Mention, recommendation, and citation are three different events in an AI answer, not one visibility score. Findora AI does not produce those rates today.
+- [AEO vs GEO: what to change on your pages](https://findorai.com/guides/aeo-vs-geo-what-to-fix): AEO vs GEO in practice: change your public pages so they carry direct answers and citable facts. What Findora AI can observe, and what it does not measure.
+- [AI visibility audit vs monitoring: fix pages first, then decide on trends](https://findorai.com/guides/ai-visibility-audit-vs-monitoring): A one-time AI visibility audit is not ongoing monitoring. Findora AI’s free audit and $29.99 Fix Pack are live; Growth monitoring is Coming, not live.
 - [Methodology](https://findorai.com/methodology): how findings are labeled and what we refuse to publish
 
 ## Optional
 - [Full text for language models](https://findorai.com/llms-full.txt)
 
-Last updated: 2026-10-21
+Last updated: 2026-11-10
 
-# Make Your Brand Easier to Find in AI Search
+# AI search visibility audit: Be the Answer in AI Search
 
 URL: https://findorai.com/
-Last updated: 2026-10-21
+Last updated: 2026-11-10
 
 Findora AI is an AI search visibility audit. It checks your public pages for the facts AI answers need and asks Grok, Gemini, and Perplexity about your brand, then gives you fixes you can verify.
 
@@ -101,10 +105,10 @@ A: The audit shows where and how your brand appears in answers from Grok, Gemini
 Q: How do I log back in to see my reports?
 A: Log in and Start free trial open the same sign-in page. Enter the email on your account and use the sign-in link we send. An email in the address bar is not a login. Your reports stay on that account after you sign in.
 
-# Pricing
+# Pricing: Free audit and $29.99 Fix Pack
 
 URL: https://findorai.com/pricing
-Last updated: 2026-10-21
+Last updated: 2026-11-10
 
 Findora AI has two live options and one coming plan. Free: one audit with top findings. Fix Pack: $29.99 one-time unlocks the full report: findings, suggested fixes, and acceptance criteria. AI Visibility Growth: $69.99/mo ongoing monitoring, coming and not live yet.
 
@@ -143,7 +147,7 @@ A: No. No audit can guarantee an AI mention, recommendation, or citation. Findor
 # Answer engine optimization (AEO): answer the buyer's question on your own page
 
 URL: https://findorai.com/aeo
-Last updated: 2026-10-21
+Last updated: 2026-11-10
 
 Answer engine optimization (AEO) is making your page state a direct, checkable answer: what you sell, who it's for, and what it costs. Findora AI audits whether your public pages do this.
 
@@ -157,7 +161,7 @@ A page that forces the reader to guess the offer is hard for a person to use. Th
 
 Findora AI fetches public pages and records findings with evidence you can open. A finding can point at a missing price, a vague product description, or a page that never states the audience. The free summary includes the checks that ran, top findings, and a short evidence quote.
 
-The one-time Fix Pack unlocks the full report: findings, suggested fixes, and acceptance criteria listed in the report for your self-check after you edit. Findora does not re-crawl or retest after you edit. Suggested drafts stay marked DRAFT in this browser and are not written to your site. Marking a task done records your progress only. This version does not run a rescan, so that mark is not a new observation.
+The one-time Fix Pack ($29.99) unlocks the full report: findings, suggested fixes, and acceptance criteria listed in the report for your self-check after you edit. Start a free audit on [findorai.com](https://findorai.com), then unlock the Fix Pack on [pricing](https://findorai.com/pricing). Findora does not re-crawl or retest after you edit. Suggested drafts stay marked DRAFT in this browser and are not written to your site. Marking a task done records your progress only. This version does not run a rescan, so that mark is not a new observation.
 
 ## What this page does not measure
 
@@ -176,7 +180,7 @@ These links are the documents behind the sentences on this page. Findora AI does
 # Generative engine optimization (GEO): make your facts easy for AI to quote
 
 URL: https://findorai.com/geo
-Last updated: 2026-10-21
+Last updated: 2026-11-10
 
 Generative engine optimization (GEO) is making your facts easy for an AI-written answer to quote and trace back to your page. Findora AI checks your pages for quotable facts. It does not measure citation rates.
 
@@ -196,7 +200,7 @@ If the service cannot fetch a URL, that URL stays unscanned. An unscanned page i
 
 There is no citation leaderboard and no share of voice on this page. There is no customer story, because we are not publishing one. The audit does not guarantee an AI recommendation, mention, or citation.
 
-AI Visibility Growth is listed at $69.99/mo and marked Coming — monitoring not live yet. Checkout for that plan is disabled. A one-shot check of Grok, Gemini, and Perplexity is not a monitored citation rate. The way to start today is the public-page audit, then the methodology labels that explain each finding.
+The purchasable item today is the Fix Pack at $29.99, paid once, which unlocks the full report. See [pricing](https://findorai.com/pricing). AI Visibility Growth is listed at $69.99/mo and marked Coming — monitoring not live yet. Checkout for that plan is disabled. A one-shot check of Grok, Gemini, and Perplexity is not a monitored citation rate. The way to start today is the public-page audit, then the methodology labels that explain each finding.
 
 ## Sources
 
@@ -209,12 +213,16 @@ Aggarwal and coauthors describe generative engine optimization as work that make
 # Guides
 
 URL: https://findorai.com/guides
-Last updated: 2026-10-21
+Last updated: 2026-11-10
 
 Findora AI guides explain what an AI search visibility audit checks, how it differs from SEO, AEO, and GEO, and what the product does not promise.
 
 - [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo): How search rankings, direct answers, and AI-written answers differ, and what Findora AI checks on a public page today.
-- [What is an AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit): What a one-time audit checks on public pages and in Grok, Gemini, and Perplexity replies, and what it does not promise.
+- [What is an AI search visibility audit: how to run one and what it does not promise](https://findorai.com/guides/ai-search-visibility-audit): An AI search visibility audit checks public pages and asks Grok, Gemini, and Perplexity about your brand. No mention guarantee. Start with a free audit.
+- [How to appear in AI answers from Grok, Gemini, and Perplexity](https://findorai.com/guides/how-to-appear-in-ai-answers): Make public pages state what you sell, who it is for, and what it costs so Grok, Gemini, and Perplexity can mention or cite you. No mention guarantee.
+- [Brand mentions in AI answers: mention, recommendation, and citation](https://findorai.com/guides/brand-mentions-in-ai-answers): Mention, recommendation, and citation are three different events in an AI answer, not one visibility score. Findora AI does not produce those rates today.
+- [AEO vs GEO: what to change on your pages](https://findorai.com/guides/aeo-vs-geo-what-to-fix): AEO vs GEO in practice: change your public pages so they carry direct answers and citable facts. What Findora AI can observe, and what it does not measure.
+- [AI visibility audit vs monitoring: fix pages first, then decide on trends](https://findorai.com/guides/ai-visibility-audit-vs-monitoring): A one-time AI visibility audit is not ongoing monitoring. Findora AI’s free audit and $29.99 Fix Pack are live; Growth monitoring is Coming, not live.
 
 # SEO vs AEO vs GEO: what each one optimizes for
 
@@ -247,118 +255,572 @@ Google's introduction to structured data and Bing's webmaster guidelines describ
 - [Bing Webmaster Guidelines](https://www.bing.com/webmasters/help/webmasters-guidelines-30fba23a)
 - [Aggarwal et al., GEO: Generative Engine Optimization (arXiv 2311.09735)](https://arxiv.org/abs/2311.09735)
 
-# What Is an AI Search Visibility Audit: How to Run One, What It Measures, and What It Does Not Promise
+# What is an AI search visibility audit: how to run one and what it does not promise
 
 URL: https://findorai.com/guides/ai-search-visibility-audit
-Last updated: 2026-10-21
+Last updated: 2026-11-10
 
-A checkable pass over your public pages and how Grok, Gemini, and Perplexity talk about your brand. Findora AI does not promise a mention.
+An **AI search visibility audit**, sometimes called an AI visibility audit, is a review you can verify. First it checks whether the public URLs you submit clearly state what you sell, who the product is for, and what it costs. Then it asks Grok, Gemini, and Perplexity what they know about your brand and whether they mention you. Finally it labels each finding with evidence and turns gaps into fixes you can accept or reject.
 
-## One-sentence definition
+It is not a Google ranking report, and it is not a dashboard of how often you are recommended. No audit can guarantee that an AI system will mention, cite, or recommend your brand. The useful output is narrower and more honest: what your public pages say today, how those three engines answered, and what you can still change on the site.
 
-An **AI search visibility audit** (also called an AI visibility audit) is a checkable review: first, whether the public URLs you submit clearly state what you sell, who it is for, and what it costs; then, asking Grok, Gemini, and Perplexity what they know about your brand and whether they mention you; finally, labeling findings with evidence and turning gaps into acceptance-ready fixes.
+## Why teams run this kind of audit now
 
-It is **not** a Google ranking report and **not** a “how often you are recommended” dashboard. No audit can **guarantee** that an AI will mention, cite, or recommend your brand. It only shows what your public pages say today, how models answer, and what you can still change.
+Buyers often ask assistants category questions instead of only clicking a list of search results. In that setting, a brand may be mentioned, recommended, or cited — or left out — and the facts in the answer may be wrong. Those are different events; see [Brand mentions in AI answers](https://findorai.com/guides/brand-mentions-in-ai-answers).
 
-## Why teams are doing this now
+You do not need unlabeled traffic-scare percentages to take this seriously. Google Search Central documents [AI features and your website](https://developers.google.com/search/docs/appearance/ai-features). On Findora AI, [AEO](https://findorai.com/aeo) and [GEO](https://findorai.com/geo) turn the same idea into writable, checkable page facts: a direct answer on the page, and a fact a generated answer could quote and trace back. Findora’s [GEO page](https://findorai.com/geo) points to research such as Aggarwal et al. (arXiv 2311.09735) and states the product limit: the audit checks whether pages state citable facts. It does not measure citation rates.
 
-Buyers ask assistants category questions instead of only clicking traditional search results. Whether a brand is **mentioned, recommended, or cited**, and whether the facts in the answer are correct, is a new blind spot.
+For terminology, start with [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo). For the page edits those practices imply, see [AEO vs GEO: what to change on your pages](https://findorai.com/guides/aeo-vs-geo-what-to-fix).
 
-You do not need unlabeled traffic-scare percentages to take this seriously. Google Search Central documents [AI features and your website](https://developers.google.com/search/docs/appearance/ai-features). On Findora, [AEO](https://findorai.com/aeo) and [GEO](https://findorai.com/geo) turn the same idea into writable, checkable page facts. Findora's [GEO page](https://findorai.com/geo) cites research such as Aggarwal et al. (arXiv 2311.09735) and stresses that the product checks whether pages state citable facts — it does not claim to measure citation rates.
+## What one audit usually includes
 
-- [Google Search Central: AI features and your website](https://developers.google.com/search/docs/appearance/ai-features)
-- [Aggarwal et al., GEO: Generative Engine Optimization (arXiv 2311.09735)](https://arxiv.org/abs/2311.09735)
+### Public-page review
 
-## Public-page review
+The audit reads publicly reachable pages on the site you submit — for example home, pricing, FAQ, about, and product pages — and checks whether the product one-liner, the audience, and the pricing or plans are clear. It does not log in, fill forms, or read content behind a paywall. A brand name without a public URL is not scanned.
 
-The audit reads publicly reachable pages on the site you submit (for example home, pricing, FAQ, about, and product pages) and checks whether the product one-liner, audience, and pricing or plans are clear. It does not log in, fill forms, or read content behind a paywall.
+Each finding should include a quote plus a URL so you can open the page and verify the wording. Findora AI uses three evidence labels, described on the [methodology](https://findorai.com/methodology) page:
 
-Each finding should include a **quote plus URL** so you can open the page and verify. Findora uses three evidence labels (see [Methodology](https://findorai.com/methodology)):
+- **Observed:** Text the audit fetched from a public URL, shown with a quote and that URL. You can open the page and find the same wording. Observed does not mean an assistant said this.
+- **Inferred:** A reading of pages already fetched. It is not a measurement of how Grok, Gemini, or Perplexity will answer.
+- **Hypothesis:** A suggested explanation the fetched pages have not confirmed. The label does not upgrade just because a later screen might prefer the word “confirmed.”
 
-- **Observed:** Text the audit fetched from a public URL, with a quote and that URL. You can open the page and find the same wording. It does not mean an assistant said this.
-- **Inferred:** A reading of pages already fetched — not a measurement of how Grok, Gemini, or Perplexity will answer.
-- **Hypothesis:** A suggested explanation the page has not confirmed. The label does not upgrade just because a UI might prefer confirmed.
+### Model checks
 
-## Model checks
+Questions go to Grok (xAI), Gemini, and Perplexity: what they know about the brand, how they categorize it, and whether they mention it. Replies are shown as returned by each service, including “doesn’t know,” failures, and reasons.
 
-Questions go to Grok (xAI), Gemini, and Perplexity: what they know about the brand, how they categorize it, and whether they mention it. Replies are shown as returned by each service — including when an engine does not know the brand, failures, and reasons.
+Findora AI does not roll those replies into a visibility score, ranking, mention rate, recommendation rate, or citation rate. That boundary matches the live [FAQ](https://findorai.com/faq). Charts in sample reports use fictional brands, such as a Northwind-style demo, and illustrative numbers to show layout only. They are not live customer results. The sample route is marked noindex so those charts are not indexed as Findora AI results.
 
-Important boundary (aligned with the [FAQ](https://findorai.com/faq)): Findora does **not** roll those replies into a visibility score, ranking, mention rate, or citation rate. Charts in sample reports use fictional brands to show layout only — not real customer results.
+### Optional competitor notes
 
-## Optional: competitor notes
-
-You may add competitor names as notes. Competitor sites are **not** scanned by default. Any comparison is a reading of pages you submitted — not which brand assistants prefer.
+You may add competitor URLs if you want those sites compared. Findora AI accepts up to three competitor URLs in a run. Competitor sites are not scanned unless you add them. Any comparison is a reading of the public pages that were fetched. A gap is not a claim that assistants prefer the other brand, and an Inference label on a gap is not a share of voice.
 
 ## A checklist you can run without tools
 
-You can run a minimal audit without buying any SaaS.
+You can run a minimal audit without buying any software:
 
-Afterward you will know whether the gap is that page facts are thin or that today's model answers do not include you. Those are the two things a one-time audit is meant to separate first.
+1. **List 5–10 non-brand questions** buyers would ask an assistant. Use category and scenario language, such as “tools for indie SaaS doing X,” not only your brand name.
+2. **Ask in fresh sessions** on Grok, Gemini, and Perplexity. Start a new chat and reduce personalization or history where the product allows it. If you also check an assistant your buyers use that Findora AI does not query, keep that result as a personal note. It is not a Findora finding.
+3. **Record four things for each answer:** Was the brand mentioned? Was it recommended as an option? Was your domain cited? Were the facts correct?
+4. **Open your own home and pricing pages.** For anything wrong or missing in the answers, ask whether the public page never stated it clearly.
+5. **Turn gaps into fix tasks.** Typical gaps are a missing audience, unclear pricing, a weak comparison structure, or no citable one-line definition. Write down how you will accept the change when it is done.
+6. **Optional follow-up.** Re-ask the same set a few days later as a note only. Do not treat swings as if you already have a monitoring console.
 
-1. List 5–10 non-brand questions buyers would ask an AI (for example “tools for indie SaaS doing X,” not only your brand name).
-2. Ask in fresh sessions on ChatGPT, Gemini, and Perplexity (reduce personalization or history where you can).
-3. Record four things: mentioned, recommended, your domain cited, and whether the facts are correct.
-4. Open your own home and pricing pages. For anything wrong or missing, ask whether the public page never stated it clearly.
-5. Turn gaps into fix tasks (audience, pricing, comparison structure, a citable one-line definition) with a clear way you will accept the fix when it is done.
-6. Optional: re-ask the same set a few days later as a note only. Do not treat swings as if you already have a monitoring console.
+Afterward you should be able to separate two problems: “page facts are thin” and “today’s model answers do not include you.” That split is the first job of a one-time audit. For a longer hands-on path focused on page facts and those three engines, see [How to appear in AI answers](https://findorai.com/guides/how-to-appear-in-ai-answers).
 
 ## What an audit includes and does not include
 
 | Usually includes | Usually does not include |
 | --- | --- |
 | Whether public pages state what you sell, who it is for, and what it costs | Logged-in content, form-only flows, and paywalled pages |
-| Findings with quotes and URLs, labeled Observed, Inferred, or Hypothesis | A single 0–100 GEO score or visibility total without a method |
+| Findings with quotes and URLs, labeled Observed, Inferred, or Hypothesis | A single 0–100 “GEO score” or visibility total without a method |
 | Verbatim Grok, Gemini, and Perplexity replies | Mention rate, recommendation rate, citation rate, or rankings |
-| Acceptance-ready fix suggestions at Fix Pack level | A guarantee of an AI mention, recommendation, or citation |
-| Optional competitor-name notes | Default full competitor-site crawls, or ongoing multi-prompt trend monitoring |
+| Acceptance-ready fix suggestions at the Fix Pack level | A guarantee of an AI mention, recommendation, or citation |
+| Optional comparison of competitor URLs you add | Default crawls of competitors you did not submit; ongoing multi-prompt trend monitoring |
 
 ## One-time audit vs ongoing monitoring
 
-When comparing tools, be wary of guaranteed placement or guaranteed recommendation, single scores without a method, and sample charts treated as real customer results. Whether you audit first or buy a monitoring console first depends on whether you can already verify what you sell, who it is for, and what it costs on public pages. Most teams should fix pages first.
+A one-time audit answers a snapshot question: are my public-page facts clear, and how do these engines talk about me now? Ongoing monitoring answers a timeline question: how do mentions, citations, or competitive share move across prompts and engines?
 
-| Topic | One-time audit (Findora today) | Ongoing monitoring (common category positioning) |
-| --- | --- | --- |
-| Purpose | Make pages checkable and get a fixable list | Multi-engine, multi-prompt trends over time |
-| Output | Public-page findings, model replies, and an optional Fix Pack | Mention, recommendation, or citation-style metrics over time |
-| Findora status | Live: free first audit. Fix Pack $29.99 | AI Visibility Growth $69.99/mo is Coming — not live; checkout is closed |
+Findora AI today ships the snapshot. The first audit is free. The optional Fix Pack is $29.99, paid once. Ongoing monitoring is planned as AI Visibility Growth at $69.99 per month. That plan is marked Coming, it is not live, and checkout is disabled. One Grok, Gemini, and Perplexity check is not that monitoring plan.
 
-## How Findora does this
+When you compare tools, be wary of guaranteed placement, guaranteed recommendation, a single score with no method, and sample charts treated as real customer results. Most teams should make “what / who / price” checkable on public pages before they shop for a trend dashboard. The longer comparison is in [AI visibility audit vs monitoring](https://findorai.com/guides/ai-visibility-audit-vs-monitoring).
 
-[Findora AI](https://findorai.com) productizes the steps above, with the same boundaries as the site [FAQ](https://findorai.com/faq) and [pricing](https://findorai.com/pricing).
+## How Findora AI runs this audit
 
-**Primary CTA:** Open [findorai.com](https://findorai.com), submit your brand name and URL, and run a free first audit.
+[Findora AI](https://findorai.com) turns the handbook steps above into a productized run, with the same boundaries as [How it works](https://findorai.com/how-it-works), [pricing](https://findorai.com/pricing), and the [FAQ](https://findorai.com/faq):
 
-**Secondary CTA:** When you need full findings and acceptance checks, see [Fix Pack $29.99](https://findorai.com/pricing). For human help, write to [contact@findorai.com](mailto:contact@findorai.com).
+- **Free ($0):** one audit, top findings, a short evidence quote for each, and verbatim replies from Grok, Gemini, and Perplexity.
+- **Fix Pack ($29.99, one-time):** full findings, a matching fix for each one, and acceptance checks. Suggested copy stays marked DRAFT and is not written to your site. You are buying an executable fix list, not a mention, recommendation, or citation.
+- **AI Visibility Growth ($69.99/mo):** Coming, not live. Checkout is disabled.
 
-- **Free ($0):** one audit, top findings, and short evidence quotes, plus verbatim replies from Grok, Gemini, and Perplexity.
-- **Fix Pack ($29.99, one-time):** full findings, matching fixes, and acceptance checks. Suggested copy is marked draft and is not applied to your live site. You are buying an executable fix list, not one recommendation. Findora does not re-crawl or retest after you edit.
-- **AI Visibility Growth ($69.99/mo):** Coming, not live; checkout is disabled. One Grok, Gemini, and Perplexity check is not that monitoring plan.
-
-## Next steps
-
-Remember: make pages checkable before you talk monitoring. Do not promise mentions. Promise findings with evidence.
-
-1. Run the checklist above by hand, or submit a free first audit at [findorai.com](https://findorai.com).
-2. Compare options on [pricing](https://findorai.com/pricing) if you want to unlock Fix Pack.
-3. For terminology, read [AEO](https://findorai.com/aeo), [GEO](https://findorai.com/geo), and the [SEO vs AEO vs GEO guide](https://findorai.com/guides/seo-vs-aeo-vs-geo).
-4. Related: [Does ChatGPT know my brand?](https://findorai.com/guides/does-chatgpt-know-my-brand) · [Audit vs monitoring](https://findorai.com/guides/ai-visibility-audit-vs-monitoring) · [Mention, recommendation, citation](https://findorai.com/guides/ai-mention-recommendation-citation) · [How to use Fix Pack](https://findorai.com/guides/findora-fix-pack).
+To start, open [findorai.com](https://findorai.com), submit your brand name and a public https URL, and run a free first audit. If you need the full findings and acceptance checks, see the Fix Pack on [pricing](https://findorai.com/pricing). For a human question, write to contact@findorai.com.
 
 ## FAQ
 
-Q: Can an audit guarantee that ChatGPT or another assistant will mention me?
-A: No. No audit can guarantee an AI mention, recommendation, or citation. An audit only shows what public pages state today, how models answer, and what you can change.
+### Can an audit guarantee that an assistant will mention me?
 
-Q: How does this relate to AEO / GEO?
-A: AEO emphasizes that the page itself gives a checkable direct answer. GEO emphasizes facts that generative answers can cite and trace back to your page. An AI search visibility audit checks whether those page conditions hold, plus model questions. It is not a separate mystery score.
+No. No audit can guarantee an AI mention, recommendation, or citation. An audit only shows what public pages state today, how the engines that were queried answered, and what you can change.
 
-Q: How does this relate to a traditional SEO audit?
-A: They complement each other. SEO audits lean toward discovery, crawl, index, and links. This page focuses on whether you appear in answers and whether page facts are clear. Both need helpful, reliable, people-first content. See Google Search Central: Creating helpful, reliable, people-first content.
+### How does this relate to AEO and GEO?
 
-Q: Does Findora give a visibility score or mention rate?
-A: No. Findings use only Observed, Inferred, or Hypothesis labels. Model replies are shown as returned. See Methodology and the FAQ.
+[AEO](https://findorai.com/aeo) emphasizes that the page itself gives a checkable direct answer. [GEO](https://findorai.com/geo) emphasizes facts that a generative answer can cite and trace back to your page. An AI search visibility audit checks whether those page conditions hold, and it separately records model replies. It is not a third mystery score. See also [AEO vs GEO: what to change on your pages](https://findorai.com/guides/aeo-vs-geo-what-to-fix).
 
-Q: Does Fix Pack change my website?
-A: No. Suggested copy stays draft and is not written to your site. You change pages yourself and confirm with the acceptance checks. Findora does not re-crawl or retest after you edit.
+### How does this relate to a traditional SEO audit?
+
+They complement each other. SEO audits lean toward discovery, crawl, index, and links. This guide focuses on whether page facts are clear and how Grok, Gemini, and Perplexity answer questions about the brand. Both still need helpful, reliable, people-first content. See Google Search Central: [Creating helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content).
+
+### Does Findora AI give a visibility score or mention rate?
+
+No. Findings use only Observed, Inferred, or Hypothesis labels. Model replies are shown as returned. See [Methodology](https://findorai.com/methodology) and the [FAQ](https://findorai.com/faq).
+
+### Does the Fix Pack change my website?
+
+No. Suggested copy stays marked DRAFT and is not written to your site. You change pages yourself and confirm the work with the acceptance checks.
+
+## Next steps
+
+1. Run the checklist above by hand, or submit a free first audit at [findorai.com](https://findorai.com).
+2. Compare options on [pricing](https://findorai.com/pricing) if you want to unlock the Fix Pack.
+3. For terminology, read [AEO](https://findorai.com/aeo), [GEO](https://findorai.com/geo), and [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo).
+4. Related guides: [How to appear in AI answers](https://findorai.com/guides/how-to-appear-in-ai-answers), [Brand mentions in AI answers](https://findorai.com/guides/brand-mentions-in-ai-answers), [AEO vs GEO: what to change on your pages](https://findorai.com/guides/aeo-vs-geo-what-to-fix), and [AI visibility audit vs monitoring](https://findorai.com/guides/ai-visibility-audit-vs-monitoring).
+
+Make pages checkable before you talk about monitoring. Do not promise mentions. Promise findings with evidence.
+
+# How to appear in AI answers from Grok, Gemini, and Perplexity
+
+URL: https://findorai.com/guides/how-to-appear-in-ai-answers
+Last updated: 2026-11-10
+
+If you want your brand to appear in AI answers, start with facts a person can check on your public pages. Grok, Gemini, and Perplexity can only mention or cite what they can find or already know. Clear pages improve the conditions. They do not guarantee a mention, a recommendation, or a citation.
+
+## What it means to appear in an AI answer
+
+People often treat “the assistant knows us” as one result. It is usually three different events:
+
+- **Mention:** Your brand or product name appears in the answer body. The tone may be positive, neutral, or “not much is known.”
+- **Recommendation:** The brand is presented as an option, a trial suggestion, or “you might consider” language.
+- **Citation:** Your domain, a specific URL, or a clickable source is listed as evidence.
+
+These can separate. You can be named without being recommended. You can be recommended while the answer cites a review site instead of your domain. You can have a page cited for a fact and still be left off a shortlist. For fuller definitions and examples, see [Brand mentions in AI answers](https://findorai.com/guides/brand-mentions-in-ai-answers).
+
+Findora AI uses this language to describe what happened in an answer. It does not turn those events into a mention rate, recommendation rate, citation rate, visibility score, or ranking.
+
+## Start with facts a person can check
+
+Before you ask why an engine omitted you, open the pages a buyer — and a crawler — can reach without logging in. For each of the following, ask whether a careful reader could answer from the page alone:
+
+1. **What you sell.** A one-sentence product definition, not only a slogan.
+2. **Who it is for.** The audience, use case, or team size, stated in plain language.
+3. **What it costs.** A price, a plan range, or a clear statement that pricing is not public, if that is truly the case.
+
+If those facts are missing, vague, or split across a signup wall, an assistant that tries to summarize you has to guess. Guessing is how brands get miscategorized, assigned the wrong price, or skipped. This is the same page work described in [AEO](https://findorai.com/aeo) and [GEO](https://findorai.com/geo): put a direct answer on the page, and write facts that can be quoted and traced to a stable URL.
+
+Making the page checkable is necessary work. It is not a promise that Grok, Gemini, or Perplexity will use the sentence next time.
+
+## What to put on the pages that matter most
+
+You do not need a new microsite to do this well. Tighten the public pages most people, and most fetchers, will actually open.
+
+### Home
+
+Lead with a definition a stranger can reuse. “We help X do Y” is more useful than a metaphor that only insiders understand. Name the product category. If you serve a narrow audience, say so on the first screen, not only in a later blog post.
+
+### Pricing
+
+If you have a public price or plan grid, put it on a stable URL. State who each plan is for. If a plan is coming and cannot be purchased, say that clearly — the same way Findora AI marks AI Visibility Growth as Coming and leaves checkout disabled. Hidden prices are a common reason answers invent a number or refuse to describe the offer.
+
+### Product, about, and FAQ pages
+
+Use full-sentence answers to the questions buyers already ask: what the product does, what it does not do, who it is for, and how it is priced. A FAQ that answers in fragments, or that only says “contact us,” gives both people and models less to quote.
+
+For a concrete edit list that separates AEO changes from GEO changes, see [AEO vs GEO: what to change on your pages](https://findorai.com/guides/aeo-vs-geo-what-to-fix). The broader glossary is [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo).
+
+## How to check whether you appear today
+
+You can do a careful manual check before you use a productized audit. Keep the method small and repeatable.
+
+1. **Start a fresh session** on Grok, Gemini, and Perplexity. Reduce personalization where the product allows it. Follow-ups in a thread that already contains your brand can make it look as if the engine “already knows you.”
+2. **Ask 5–10 non-brand buyer questions first.** Category plus scenario is enough: how to choose a tool for a job, or options for a team like yours. Do not put your brand name in these questions. The point is whether you appear under natural buyer phrasing.
+3. **Then ask 1–2 brand fact questions.** What the brand does, who it sells to, and how it is priced. Check whether the description is accurate, miscategorized, or invents a feature or a price.
+4. **Record four things per answer:** mentioned, recommended, whose site was cited, and whether the facts were correct. Note the engine, the exact question, and the date.
+5. **Open your home and pricing pages.** For anything wrong or missing, ask whether the public page never stated it clearly. Turn each gap into a sentence-level edit and a way you will accept the change.
+
+If you also ask an assistant your buyers use that is not Grok, Gemini, or Perplexity, treat that as a personal note. Findora AI does not query other engines, and a manual check of one is not a Findora result.
+
+Re-ask the same set a few days later only as a note. Answers drift with session, region, and model updates. One screenshot is not a monitoring dashboard. For that distinction, see [AI visibility audit vs monitoring](https://findorai.com/guides/ai-visibility-audit-vs-monitoring).
+
+Google Search Central’s note on [AI features and your website](https://developers.google.com/search/docs/appearance/ai-features) is useful context here: AI features relate to content and crawlability. That supports fixing public-page facts first, not chasing unlabeled traffic claims.
+
+## Common mistakes
+
+- **Searching only your brand name.** That tests recognition when the name is already in the prompt. It does not test whether buyers asking the category hear about you.
+- **Treating one engine’s one reply as a global conclusion.** Grok, Gemini, and Perplexity can disagree on the same day: one may mention you, another may miscategorize you, a third may cite a competitor.
+- **Reading sample charts as your rates.** Homepage and sample reports on [findorai.com](https://findorai.com) use fictional brands and illustrative numbers for layout only. They are not live customer results.
+- **Collapsing mention, recommendation, and citation into one win.** A single name-drop is not proof that the answer is accurate or that your page was the source.
+- **Promising that the next answer will include you.** Page work changes what can be checked. It does not purchase a placement.
+
+## What Findora AI checks today
+
+A productized run is useful when you want the same question pass against Grok, Gemini, and Perplexity, with verbatim replies, plus findings tied to public-page quotes. That is the [AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit) Findora AI runs, described also in [How it works](https://findorai.com/how-it-works).
+
+- **Free ($0):** one audit, top findings, a short evidence quote for each, and the three engines’ replies as returned.
+- **Fix Pack ($29.99, one-time):** full findings, a fix for each one, and acceptance checks. Suggested copy stays marked DRAFT and is not written to your site. The Fix Pack does not buy a mention, recommendation, or citation.
+- **AI Visibility Growth ($69.99/mo):** Coming, not live. Checkout is disabled. A one-shot check of Grok, Gemini, and Perplexity is not ongoing monitoring.
+
+Findings are labeled Observed, Inferred, or Hypothesis. None of those labels is a visibility score. Details are on the [methodology](https://findorai.com/methodology) page and in the [FAQ](https://findorai.com/faq).
+
+To start, submit a brand name and a public https URL at [findorai.com](https://findorai.com). For the full fix list, see [pricing](https://findorai.com/pricing). For a human question, write to contact@findorai.com.
+
+## What this work cannot promise
+
+Clearer public pages make it easier for a person, a crawler, and an assistant to describe you accurately. They do not guarantee that Grok, Gemini, or Perplexity will mention, recommend, or cite you. Engines change, retrieval varies, and answers can omit a brand that has excellent pages.
+
+The honest goal is narrower: make “what you sell, who it is for, and what it costs” checkable, see how the three engines Findora AI queries answer today, and fix the gaps you can actually edit.
+
+## FAQ
+
+### Is it enough to ask only one engine?
+
+Usually not. The same brand can be described differently by Grok, Gemini, and Perplexity. Cover at least the engines your buyers use, and remember that Findora AI itself queries only those three.
+
+### Does a mention mean the work succeeded?
+
+No. Also check whether the facts are accurate, whether you were treated as an option, and whether a source points back to your page. A mention without checkable pages still leaves a gap.
+
+### Can I pay to be mentioned in an answer?
+
+Not through Findora AI. The Fix Pack is an executable list of page fixes and acceptance checks. It does not buy a mention, recommendation, or citation.
+
+### Is one manual check the same as monitoring?
+
+No. One check is a snapshot. Monitoring would repeat a prompt set over time. Findora AI’s monitoring plan is not live yet.
+
+## Next steps
+
+1. Rewrite the home and pricing sentences that should state what you sell, who it is for, and what it costs.
+2. Run the fresh-session checklist on Grok, Gemini, and Perplexity, non-brand questions first.
+3. Or submit a free first audit at [findorai.com](https://findorai.com) for public-page findings and verbatim model replies.
+4. If you need the full findings and acceptance checks, see Fix Pack $29.99 on [pricing](https://findorai.com/pricing).
+
+Do not promise that AI “knows” your brand. Promise that you can verify what the pages say today and how these engines answered.
+
+# Brand mentions in AI answers: mention, recommendation, and citation
+
+URL: https://findorai.com/guides/brand-mentions-in-ai-answers
+Last updated: 2026-11-10
+
+A brand mention in an AI answer is not the same event as a recommendation, and it is not the same event as a citation. These are three different things you can observe in a reply. They are not one visibility score.
+
+## Why the three words should stay separate
+
+When buyers ask assistants category questions, a brand may be named, treated as an option, or used as a source — or any mix of the three. If you fold those outcomes into one “visibility result,” a weak mention can look like success, and a citation of someone else’s review can look like your page did the work.
+
+Homepage sample charts often use mention, recommendation, and citation language to show layout. Without clear definitions, illustrative numbers look like real customer rates. Aligned with the [FAQ](https://findorai.com/faq): sample reports on [findorai.com](https://findorai.com) use fictional brands, for example a Northwind-style demo, and illustrative numbers for layout only. They are not live scan results. The sample route is marked noindex so those charts are not indexed as Findora AI results.
+
+After this guide you should be able to define each signal, give examples where they separate, and know that Findora AI does not produce mention, recommendation, or citation rates, and does not calculate a visibility score, today.
+
+## Definitions you can check
+
+| Signal | What you see in the answer | Not the same as |
+| --- | --- | --- |
+| Mention | The brand or product name appears in the body | Being recommended; your site being cited |
+| Recommendation | The brand is presented as an option, “worth considering,” or try-this language | A citation to your domain; the facts being accurate |
+| Citation | A domain, URL, or clickable source is listed as evidence | A brand-voice recommendation |
+
+### Mention
+
+Your brand or product name appears in the answer body. Tone may be positive, neutral, or “not much is known.” A mention does not equal a recommendation, and it does not equal a citation to your site.
+
+### Recommendation
+
+The brand is presented as an option, a trial suggestion, or “you might consider” language. A recommendation can appear with a mention. You can also be mentioned without being recommended, or recommended without a citation to your source.
+
+### Citation
+
+Your domain, a URL, or a clickable source is listed as evidence. You can be cited without being recommended. You can be recommended while the answer cites a competitor or a third-party review instead of your page.
+
+The three can separate. Collapsing them into one 0–100 “GEO score” or visibility total, without saying which prompts, which engines, and which time window were used, reads more like marketing copy than a checkable measurement. That is one reason Findora’s [methodology](https://findorai.com/methodology) states there is no visibility score.
+
+## How the three signals can separate
+
+Use scenarios. This article does not invent mention rates, lift percentages, or industry averages.
+
+1. **Mentioned, not treated as an option.** The assistant writes the brand name but says little is known, or moves on quickly. Mention is present. Recommendation is weak or absent.
+2. **Recommended you, cited a review site.** You appear on a shortlist, but the source is a third-party review or an aggregator. Recommendation is present. The citation is not necessarily your site.
+3. **Cited your page, not on the shortlist.** The assistant pulls a fact from your pricing or FAQ but never puts you on a “you can choose” list. Citation is present. Recommendation is absent.
+
+A single composite that blends “mentioned, recommended, cited” without method notes is hard to use as an acceptance check. Observing signals in an answer is also not the same as a product dashboard of rates.
+
+Some category pages use a three-way split as an education frame. That language is fine to reuse. It does not mean Findora AI produces those rates.
+
+## How to observe the three signals by hand
+
+You do not need a long toolkit for a first pass:
+
+1. Start a **fresh session** on Grok, Gemini, and Perplexity, and reduce personalization where the product allows it.
+2. Ask **5–10 non-brand buyer questions** first, category plus scenario, without putting your brand name in the prompt.
+3. Then ask **1–2 brand fact questions**: what the product does, who it is for, and how it is priced.
+4. **Note four things separately:** mentioned, recommended, whose site was cited, and whether the facts were correct.
+5. **Open home and pricing.** For errors or omissions, ask whether public pages never stated the fact clearly.
+
+If you also check an assistant your buyers use that Findora AI does not query, keep that result as a personal note. It is not a Findora finding. A longer page-first checklist is in [How to appear in AI answers](https://findorai.com/guides/how-to-appear-in-ai-answers). What an audit measures, and what it does not promise, is in [What is an AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit).
+
+One screenshot is not a monitoring dashboard. Results drift with session, region, and model updates. For the difference between a one-time check and ongoing monitoring, see [AI visibility audit vs monitoring](https://findorai.com/guides/ai-visibility-audit-vs-monitoring).
+
+Google Search Central also covers [AI features and your website](https://developers.google.com/search/docs/appearance/ai-features). AI features relate to content and crawlability, which supports checking public-page facts first, not scare lines without a source.
+
+## What Findora AI measures today, and what it does not
+
+Aligned with the [FAQ](https://findorai.com/faq) and [Methodology](https://findorai.com/methodology):
+
+| Topic | Findora AI today |
+| --- | --- |
+| What it measures | Whether public pages clearly state what you sell, who it is for, and what it costs; questions to Grok, Gemini, and Perplexity, with verbatim replies, including “doesn’t know,” failures, and reasons; findings labeled Observed, Inferred, or Hypothesis, with URL quotes |
+| What it does not measure or produce | Mention rate, recommendation rate, citation rate, visibility score, or rankings |
+| Samples | Homepage and sample reports use fictional brands and layout demos; the sample route is noindex; these are not live scan results |
+| Monitoring | Mention and recommendation monitoring are not live. AI Visibility Growth is $69.99/mo and marked Coming. Checkout is closed. One three-engine check is not that plan |
+
+The free tier shows top findings and short quotes, plus the model replies as returned. Full findings, matching fixes, and acceptance checks are the **Fix Pack at $29.99**, paid once. Suggested copy stays marked DRAFT and is not written to your site. The Fix Pack does not buy a mention, recommendation, or citation. See [pricing](https://findorai.com/pricing) and [How it works](https://findorai.com/how-it-works).
+
+This split matches on-site [AEO](https://findorai.com/aeo) and [GEO](https://findorai.com/geo): checkable direct answers on the page, and facts a generative answer could cite and trace. The three signals describe what happened in an answer. They are not a Findora score product. For page-level edits, see [AEO vs GEO: what to change on your pages](https://findorai.com/guides/aeo-vs-geo-what-to-fix). For the glossary, see [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo).
+
+## How to read rates and scores when shopping tools
+
+When another product or service page shows a mention rate, a citation rate, or a GEO score, ask:
+
+- **Which prompts were sampled?** Brand queries, or buyer category queries?
+- **Which engines, and which time window?** One snapshot, or repeated sampling?
+- **Are mention, recommendation, and citation reported separately?** Or blended into one score?
+- **Where is the method?** A single GEO score with no method should be read as a marketing summary, not an acceptance metric.
+
+Findora AI’s difference is public-page evidence labels plus verbatim replies from Grok, Gemini, and Perplexity — not composite rates. If another tool measures rates or trends, follow that vendor’s own documentation. For audit-first versus monitor-first, see [AI visibility audit vs monitoring](https://findorai.com/guides/ai-visibility-audit-vs-monitoring). This article does not invent a competitor feature matrix, and it does not claim to replace a monitoring console.
+
+## FAQ
+
+### Will Findora AI give me a mention rate?
+
+No. The product today does not produce mention, recommendation, or citation rates, and it does not calculate a visibility score or ranking. Findings use only Observed, Inferred, or Hypothesis. See the [FAQ](https://findorai.com/faq) and [Methodology](https://findorai.com/methodology).
+
+### Are the rates on the homepage real customer data?
+
+No. The homepage and the sample report use fictional brands and illustrative numbers for layout. The sample is noindex. Those figures are not live results.
+
+### Does a mention mean optimization succeeded?
+
+No. Also check whether facts are accurate, whether you were treated as an option, and whether sources trace to your page. The three signals can separate. One mention is not a lasting metric.
+
+### How does this relate to AEO and GEO?
+
+The three signals are observation language for what happened in the answer. On-site [AEO](https://findorai.com/aeo) and [GEO](https://findorai.com/geo) explain how to write checkable answers and traceable facts onto pages. They are not a way to sell a visibility total.
+
+### Does one hands-on observation count as monitoring?
+
+No. One chat screenshot is not a monitoring dashboard. Ongoing monitoring, if you need it, is a different job. Findora AI’s Growth plan is not live yet.
+
+## Next steps
+
+1. Open [findorai.com](https://findorai.com), submit a brand name and URL, and run a **free first audit** for public-page evidence plus verbatim Grok, Gemini, and Perplexity replies.
+2. For full findings, fixes, and acceptance checks, see **Fix Pack $29.99** on [pricing](https://findorai.com/pricing). Suggested copy stays DRAFT and is not applied to your site.
+3. For a practical checklist, read [How to appear in AI answers](https://findorai.com/guides/how-to-appear-in-ai-answers). For audit boundaries, read [What is an AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit).
+4. Human questions: contact@findorai.com.
+
+No audit can guarantee an AI mention, recommendation, or citation. It only shows what public pages say today, how models answered, and what you can still change.
+
+# AEO vs GEO: what to change on your pages
+
+URL: https://findorai.com/guides/aeo-vs-geo-what-to-fix
+Last updated: 2026-11-10
+
+AEO and GEO ask for different page work, but both start with text a person can check without logging in. This guide is a practice companion to the live comparison [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo). It does not replace that glossary. It focuses on what to change on the page, then on what [Findora AI](https://findorai.com) can actually observe.
+
+## Start with the comparison, then edit the page
+
+On Findora AI’s terms:
+
+- **SEO** asks whether a person and a classic crawler can understand the page from its own text.
+- **AEO**, or answer engine optimization, asks whether the page itself states a direct, checkable answer to a buyer’s question: what you sell, who it is for, and what it costs. See [What is AEO](https://findorai.com/aeo).
+- **GEO**, or generative engine optimization, asks whether the page states a fact a generated answer could quote and trace back to a stable URL. See [What is GEO](https://findorai.com/geo).
+
+The comparison page is the place to keep those definitions straight. This page is about the edits. Clearer pages improve the conditions for answers and citations. They do not guarantee that an assistant will mention, recommend, or cite you.
+
+## What to change for AEO
+
+AEO work is successful when a careful reader can answer a specific question from the page in front of them. The fix is almost always a sentence, not a slogan.
+
+**Put the offer in the opening.** The first screen of the home or product page should say what the product is, in a sentence a stranger could reuse. If the only clear definition lives in a blog post or a signup flow, move a short version onto the public page.
+
+**Name the audience.** “For mid-market finance teams” or “for indie SaaS founders” is checkable. “For modern teams” is not. If you serve more than one audience, say which plan or product is for which group.
+
+**State the price, or state that it is not public.** If you have a public plan grid, put it on a stable pricing URL and say who each plan is for. If a plan cannot be purchased yet, say so in plain language. If pricing is truly sales-led and not on the site, say that — do not leave a blank and hope an assistant fills it in correctly.
+
+**Answer FAQs in complete sentences.** A heading followed by “Contact us” gives a person, and an answer engine, almost nothing to verify. Write the actual answer, then offer a contact path for the leftover cases.
+
+**Do not hide the exception.** If the product does not do something buyers often assume, say that on the page. A direct “this is not X” is more useful than letting a model invent a capability.
+
+Findora AI can observe whether those answers are present or missing on a fetched public page. It does not query an answer engine to decide whether AEO “worked.” Model checks of Grok, Gemini, and Perplexity are a separate result, shown as returned.
+
+## What to change for GEO
+
+GEO work is successful when a fact can stand on its own and point back to your page. The fix is a quotable sentence at a URL that still works tomorrow.
+
+**Write facts that can be lifted without the rest of the paragraph.** “The Fix Pack is $29.99, paid once” is easier to quote than a long brand story that buries the number. Definitions, plan names, limits, and “what this is not” statements are good candidates.
+
+**Keep the URL stable.** A fact on a campaign landing page that will be unpublished next month is a weak source. Prefer durable paths such as pricing, product, about, or a standing FAQ.
+
+**Make the source obvious to a person.** If you cite a method, a paper, or a policy, link it. Findora’s own [GEO](https://findorai.com/geo) page points to Aggarwal et al. (arXiv 2311.09735) as research context, and still states the product limit: the audit checks whether pages state citable facts. It does not measure citation rates.
+
+**Do not write as if a model has already cited you.** “Built so generative engines can quote this page” is a writing goal. “We are cited in AI answers” is a claim you should only make if you have a real example you are willing to show. Sample charts on Findora AI use fictional brands and illustrative numbers for layout only. They are not evidence that GEO already worked for a customer.
+
+**Give the sentence a home a crawler can fetch.** If the only accurate fact sits behind a login, a form, or a paywall, Findora AI will not read it, and many other fetchers will not either.
+
+## Where the two practices overlap
+
+Most useful edits serve both. A pricing page that says who a plan is for and what it costs is an AEO answer and a GEO source. A one-line product definition at the top of the home page is the same.
+
+The overlap has an order. If the page cannot be understood from its own text, later answer-engine and generative-engine work both stall. Start with the public-page facts. Then look at how Grok, Gemini, and Perplexity describe the brand. A practical checklist for that second step is in [How to appear in AI answers](https://findorai.com/guides/how-to-appear-in-ai-answers). For how mention, recommendation, and citation can separate in a reply, see [Brand mentions in AI answers](https://findorai.com/guides/brand-mentions-in-ai-answers).
+
+## A practical order of edits
+
+1. **Make the page readable on its own.** Titles, headings, and body text should state the offer without a login. This is the SEO foundation in the [comparison guide](https://findorai.com/guides/seo-vs-aeo-vs-geo).
+2. **Place direct answers where buyers look first.** Home, pricing, and FAQ should each answer what you sell, who it is for, or what it costs, as relevant to that URL.
+3. **Turn key answers into quotable facts on stable URLs.** Short, specific sentences beat clever copy that cannot be lifted.
+4. **Then review model replies.** Use a fresh session and non-brand questions first, or run an [AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit). Fix the page gaps you can verify before you treat a missing mention as a monitoring problem. See [AI visibility audit vs monitoring](https://findorai.com/guides/ai-visibility-audit-vs-monitoring).
+
+This order does not guarantee better answers. It keeps the work honest: change what you can check, then look at how engines responded.
+
+## What Findora AI can observe
+
+The audit fetches public pages it can reach from the URL you submit. A finding keeps a quote and that URL so you can open the same words. Labels are Observed, Inferred, or Hypothesis, as explained on the [methodology](https://findorai.com/methodology) page:
+
+- **Observed** is text fetched from a public URL. It does not mean an assistant said it.
+- **Inferred** is a reading of pages already fetched. It is not a measurement of what Grok, Gemini, or Perplexity would answer, and a competitive gap is not a share of voice.
+- **Hypothesis** is a suggested explanation the fetched pages did not confirm. The current product does not relabel it, and it does not run a rescan when you mark a fix done.
+
+If you add up to three competitor URLs, those public sites can be compared. Sites you do not add are not scanned. A gap is not a claim that an assistant prefers the other brand.
+
+Separately, Findora AI asks Grok, Gemini, and Perplexity about the brand and shows each reply as returned, including “doesn’t know,” failures, and reasons. Those replies are not an AEO score, a GEO score, or a citation rate.
+
+The free audit ($0) returns the checks that ran, top findings with short quotes, and the model replies. The optional Fix Pack is $29.99, paid once, and adds full findings, a fix for each one, and acceptance checks. Suggested copy stays marked DRAFT and is not written to your site. The Fix Pack does not buy a mention, recommendation, or citation. See [pricing](https://findorai.com/pricing) and [How it works](https://findorai.com/how-it-works).
+
+## What Findora AI does not measure
+
+- Rankings, a visibility score, a mention rate, a recommendation rate, or a citation rate
+- Whether a generative product has already quoted your page
+- Logged-in content, form-only flows, or paywalled pages
+- Ongoing mention or recommendation monitoring. AI Visibility Growth is $69.99/mo, marked Coming, not live, and checkout is disabled. A one-shot check of Grok, Gemini, and Perplexity is not that plan.
+
+The audit does not guarantee an AI mention, recommendation, or citation. Sample reports elsewhere on the site use fictional brands to show layout. They are not proof that SEO, AEO, or GEO worked.
+
+## FAQ
+
+### Does Findora AI tell me my AEO or GEO score?
+
+No. There is no AEO score, GEO score, or visibility total. Findings are labeled Observed, Inferred, or Hypothesis. Model replies are shown as returned.
+
+### If I write citable facts, will Perplexity cite me?
+
+Not necessarily. Writing a quotable fact on a stable URL is work you can check. A later citation is a separate event, and Findora AI does not measure citation rates.
+
+### Should I rewrite pages or buy monitoring first?
+
+If home and pricing still do not state what you sell, who it is for, and what it costs, fix the pages first. Monitoring does not write those facts for you, and Findora AI’s monitoring plan is not live yet.
+
+### Does the Fix Pack apply the copy to my site?
+
+No. Suggested copy stays marked DRAFT. You make the page changes and use the acceptance checks to confirm them.
+
+## Next steps
+
+1. Read the glossary on [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo), then edit home and pricing so each URL carries a direct, quotable answer.
+2. Run a free first audit at [findorai.com](https://findorai.com) if you want public-page findings plus Grok, Gemini, and Perplexity replies.
+3. Unlock Fix Pack $29.99 on [pricing](https://findorai.com/pricing) when you need the full list and acceptance checks.
+4. Questions: contact@findorai.com.
+
+Change what a person can verify on the page. Do not promise that an assistant will use it.
+
+# AI visibility audit vs monitoring: fix pages first, then decide on trends
+
+URL: https://findorai.com/guides/ai-visibility-audit-vs-monitoring
+Last updated: 2026-11-10
+
+A one-time AI visibility audit and ongoing monitoring are two different jobs. They answer different questions. Neither replaces the other, and neither can guarantee that an assistant will mention, recommend, or cite your brand.
+
+## How the two jobs differ
+
+Teams stuck on AI search visibility often face the same choice: fix public pages first, or buy a monthly monitoring console? Use the table as a split, not as a sales pitch.
+
+| Topic | One-time audit | Ongoing monitoring |
+| --- | --- | --- |
+| Main question | Are my public-page facts clear? How do engines talk about me now? | How do mentions, citations, or competitive share change over time? |
+| Typical output | Findings with URL evidence, plus acceptance-ready fixes | Repeated sampling, prompt panels, and trend views, according to each vendor’s own docs |
+| Cadence | Once, or on demand | A subscription and a repeated prompt set |
+| Findora AI today | Live: free first audit and Fix Pack $29.99, paid once | AI Visibility Growth at $69.99/mo is Coming. Monitoring is not live. Checkout is closed. |
+
+An audit answers: what pages say today, how assistants answered, and what you can still change. Monitoring answers: how the same question set moves on a timeline. Treating one screenshot as a monitoring console, or treating a dashboard as proof that pricing is already clear, both miss the point.
+
+If you are new to what an audit measures, start with [What is an AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit). For a hands-on pass on Grok, Gemini, and Perplexity, see [How to appear in AI answers](https://findorai.com/guides/how-to-appear-in-ai-answers).
+
+## When to audit first
+
+These signals usually mean you should audit, or hand-check, first:
+
+- **The site or the offer is still being written.** Home, pricing, or FAQ are changing week to week. Trends on unstable pages are hard to interpret.
+- **The pricing page is vague.** What you sell, who it is for, and what it costs are unclear. Wrong model answers often trace back to those gaps, not to a missing dashboard.
+- **You have never asked a fixed question set.** You do not yet have non-brand buyer questions and brand fact questions you can reuse. Build that list before you look for a trend line.
+- **You want a fixable list in the $0–$29.99 range.** The free audit shows top findings and short quotes, plus verbatim Grok, Gemini, and Perplexity replies. Full findings, fixes, and acceptance checks are the Fix Pack. Suggested copy stays marked DRAFT and is not written to your site.
+- **You need quotes a teammate can open and verify.** Each finding should carry a quote and a URL, not a percentage alone. Findora AI labels evidence Observed, Inferred, or Hypothesis, as described in [Methodology](https://findorai.com/methodology). It does not produce a visibility score, mention rate, recommendation rate, citation rate, or ranking.
+
+In short: if you cannot yet verify “what, who, and price” on public pages, most teams should fix pages first. Concrete edit patterns are in [AEO vs GEO: what to change on your pages](https://findorai.com/guides/aeo-vs-geo-what-to-fix).
+
+## When ongoing monitoring is a better fit
+
+These cases usually make ongoing monitoring more valuable. Tool choice should follow each vendor’s own site. This article does not invent a feature matrix, and it does not describe Findora AI’s Growth plan as available.
+
+- **The content system is stable**, and you want to track mention or citation changes across engines and prompts over time.
+- **An agency or internal team needs recurring reports**, with a repeatable sample, not one-off manual chats.
+- **Competitive share and a prompt library are already part of the workflow.** You care which question classes you lose, not only whether today’s page is clear.
+
+Other vendors sell ongoing monitoring. Evaluate their capabilities, engines, and prices on their own sites. Findora AI today is not a full substitute for a monitoring console. The [FAQ](https://findorai.com/faq) already states the limit: each audit is a one-time check. Ongoing monitoring is planned as AI Visibility Growth and is not live yet.
+
+If you only need a periodic gut check, you can also re-run a short manual question set on Grok, Gemini, and Perplexity and keep dated notes. That is still not a monitoring product. Do not treat the swing between two screenshots as a rate.
+
+## Where Findora AI sits today
+
+Aligned with [pricing](https://findorai.com/pricing), [How it works](https://findorai.com/how-it-works), and the [FAQ](https://findorai.com/faq):
+
+- **Free ($0):** one audit, top findings, a short evidence quote for each, and verbatim replies from Grok (xAI), Gemini, and Perplexity.
+- **Fix Pack ($29.99, one-time):** full findings, a matching fix for each one, and acceptance checks. This is not “one recommendation,” and it does not buy a mention, recommendation, or citation.
+- **AI Visibility Growth ($69.99/mo):** Coming. Monitoring is not live. Checkout is disabled. A one-shot check of Grok, Gemini, and Perplexity is not that plan.
+
+We do not describe Coming as a billable subscription. We do not claim to replace other monitoring suites. On-site [AEO](https://findorai.com/aeo) and [GEO](https://findorai.com/geo) explain how to write checkable answers and traceable facts into pages. An audit checks whether those conditions hold, and it records the three engines’ replies. Monitoring, whether from a third party or from a future Growth plan, would repeat sampling over time. For terminology, see [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo). For how mention, recommendation, and citation differ, see [Brand mentions in AI answers](https://findorai.com/guides/brand-mentions-in-ai-answers).
+
+Homepage and sample reports use fictional brands and illustrative numbers for layout only. They are not live customer results, and they are not a look at a monitoring product.
+
+## An honest path: audit, fix, then decide
+
+1. **Run one audit.** Use the checklist in [How to appear in AI answers](https://findorai.com/guides/how-to-appear-in-ai-answers), or submit a free first audit at [findorai.com](https://findorai.com). Separate public-page gaps from how models answered today.
+2. **Fix public pages against acceptance checks.** Do the work yourself, or unlock the $29.99 Fix Pack for the full list. Confirm the change on the live page. Suggested copy stays DRAFT. The product does not write to your site. The current audit does not treat “marked done” as a new observation, because it does not run a rescan.
+3. **Then decide on monitoring.** You can keep periodic self-checks, evaluate a third-party console on that vendor’s site, or revisit Findora AI when Growth actually ships. Monitoring while page facts are still muddy mostly repeats the same wrong answers.
+
+This path does not guarantee better citations. It only keeps the order honest: checkable pages first, then trends.
+
+## What neither job can promise
+
+An audit cannot promise that next week’s answers will match this week’s snapshot. Monitoring cannot promise that a clear trend will turn into a mention. Neither one writes missing prices onto your site, and neither one can guarantee an AI mention, recommendation, or citation.
+
+Be wary of tools or service pages that offer guaranteed placement, a single score with no method, or sample charts presented as real customer rates. Ask which prompts, which engines, and which time window sit behind any rate you are shown.
+
+## FAQ
+
+### Can an audit replace monitoring?
+
+No. An audit is a snapshot of today’s public pages and today’s model answers. Monitoring is repeated sampling and trends. A useful audit this week does not mean next week’s answers stay the same.
+
+### Can monitoring replace writing clear pricing?
+
+No. If a dashboard shows “not mentioned” while home and pricing never state what you sell, who it is for, and what it costs, fix the pages first. Monitoring will not write those facts onto your site.
+
+### Is Findora AI a monitoring platform today?
+
+No. Findora AI today is a one-time public-page audit, a Grok, Gemini, and Perplexity check, and an optional Fix Pack. AI Visibility Growth is Coming, not live, and checkout is disabled. If you need monitoring now, evaluate a vendor that already ships it, using that vendor’s own documentation and pricing.
+
+### Should I compare vendor prices before doing anything?
+
+You can read pricing pages first, but still run a minimal hand check or a free audit before you choose. Confirm whether the gap is mainly page facts or trend tracking. Findora AI’s free tier and Fix Pack prices are on [pricing](https://findorai.com/pricing). Other vendors’ prices always follow their sites.
+
+### Does Findora AI give a visibility score or mention rate?
+
+No. Findings use only Observed, Inferred, or Hypothesis. Model replies are shown as returned. See [Methodology](https://findorai.com/methodology).
+
+## Next steps
+
+If you need to see page gaps first, open [findorai.com](https://findorai.com), submit a brand name and URL, and run a **free first audit**. For full findings, fixes, and acceptance checks, see **Fix Pack $29.99** on [pricing](https://findorai.com/pricing). Human help: contact@findorai.com.
+
+If you already have stable content and clearly need multi-engine trends, evaluate monitoring vendors on their own sites. Until Findora AI Growth is live, we will not describe Coming as a plan you can buy.
+
+Related reading: [What is an AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit), [How to appear in AI answers](https://findorai.com/guides/how-to-appear-in-ai-answers), [Brand mentions in AI answers](https://findorai.com/guides/brand-mentions-in-ai-answers), and [AEO vs GEO: what to change on your pages](https://findorai.com/guides/aeo-vs-geo-what-to-fix). Company context is on [About](https://findorai.com/about).
+
+Fix checkable pages before you decide on a dashboard. Do not promise mentions. Say clearly when monitoring is not live.
 
 # Findora AI audit methodology: how every finding is labeled
 
@@ -403,13 +865,11 @@ Google's people-first content guide is why a finding has to be something a perso
 # How a Findora AI audit runs
 
 URL: https://findorai.com/how-it-works
-Last updated: 2026-10-21
+Last updated: 2026-11-10
 
 Findora AI audits a website in four steps: you enter a URL, it reads the public pages and asks Grok, Gemini, and Perplexity about the brand, you get a free summary, and you can unlock the full report for $29.99.
 
 ## The run, in order
-
-AI Visibility Growth is listed at $69.99/mo and marked Coming — monitoring not live yet. Checkout for that plan is disabled. It is not one of the four audit steps, and it is not a one-shot check of Grok, Gemini, and Perplexity.
 
 1. Enter your website. Enter a brand name, a public https URL, a target market, and an email for the free summary. Add up to three competitor URLs only if you want those sites compared. A name without a URL is not scanned.
 2. Run the audit. Findora AI fetches the public pages it can reach, asks Grok, Gemini, and Perplexity about the brand, and extracts findings.
@@ -424,10 +884,12 @@ You leave with evidence you can open and fixes you can check on your own site. L
 
 It is not a claim that Grok, Gemini, or Perplexity recommended the brand. It is not mention monitoring. It is not a leaderboard. A sample shell in this app is an illustration and does not replace the audit. If you want the check, start it from the homepage. If you want the labels first, read the methodology.
 
+AI Visibility Growth is listed at $69.99/mo and marked Coming — monitoring not live yet. Checkout for that plan is disabled. It is not one of the four audit steps, and it is not a one-shot check of Grok, Gemini, and Perplexity.
+
 # Findora AI FAQ
 
 URL: https://findorai.com/faq
-Last updated: 2026-10-21
+Last updated: 2026-11-10
 
 Short answers about what Findora AI checks, what it costs, and what it does not do.
 

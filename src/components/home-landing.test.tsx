@@ -11,7 +11,7 @@ const FAKE_LOGOS =
 describe("home visual CTAs", () => {
   it("leads with Start free trial and View sample", () => {
     render(<MarketingHome />);
-    const hero = screen.getByRole("region", { name: "Be the Answer in AI Search" });
+    const hero = screen.getByRole("region", { name: /AI search visibility audit/ });
     const trials = screen.getAllByRole("link", { name: "Start free trial" });
     expect(trials.length).toBeGreaterThan(0);
     for (const link of trials) expect(link).toHaveAttribute("href", "/login");
@@ -36,6 +36,9 @@ describe("home visual CTAs", () => {
     expect(screen.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/login");
     const text = document.body.textContent ?? "";
     const heroText = hero.textContent ?? "";
+    expect(heroText).toMatch(/AI search visibility audit/);
+    expect(heroText).toMatch(/Be the Answer/);
+    expect(heroText).toMatch(/in AI Search/);
     expect(heroText).toContain(HERO_SUBHEAD);
     expect(heroText).not.toMatch(/Check sample/);
     expect(heroText).toMatch(/View sample/);

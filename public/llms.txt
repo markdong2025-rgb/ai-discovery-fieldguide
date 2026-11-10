@@ -22,13 +22,17 @@ Key facts:
 
 ## Guides
 - [Guides](https://findorai.com/guides): index of Findora AI guides
-- [AI search visibility audit](https://findorai.com/guides/ai-search-visibility-audit): what the audit measures on public pages and in Grok, Gemini, and Perplexity replies, and what it does not promise
 - [Answer engine optimization (AEO)](https://findorai.com/aeo): stating a direct, checkable answer on your own page
 - [Generative engine optimization (GEO)](https://findorai.com/geo): making facts easy for AI answers to quote and trace
 - [SEO vs AEO vs GEO](https://findorai.com/guides/seo-vs-aeo-vs-geo): how the three differ and what to fix for each
+- [What is an AI search visibility audit: how to run one and what it does not promise](https://findorai.com/guides/ai-search-visibility-audit): An AI search visibility audit checks public pages and asks Grok, Gemini, and Perplexity about your brand. No mention guarantee. Start with a free audit.
+- [How to appear in AI answers from Grok, Gemini, and Perplexity](https://findorai.com/guides/how-to-appear-in-ai-answers): Make public pages state what you sell, who it is for, and what it costs so Grok, Gemini, and Perplexity can mention or cite you. No mention guarantee.
+- [Brand mentions in AI answers: mention, recommendation, and citation](https://findorai.com/guides/brand-mentions-in-ai-answers): Mention, recommendation, and citation are three different events in an AI answer, not one visibility score. Findora AI does not produce those rates today.
+- [AEO vs GEO: what to change on your pages](https://findorai.com/guides/aeo-vs-geo-what-to-fix): AEO vs GEO in practice: change your public pages so they carry direct answers and citable facts. What Findora AI can observe, and what it does not measure.
+- [AI visibility audit vs monitoring: fix pages first, then decide on trends](https://findorai.com/guides/ai-visibility-audit-vs-monitoring): A one-time AI visibility audit is not ongoing monitoring. Findora AI’s free audit and $29.99 Fix Pack are live; Growth monitoring is Coming, not live.
 - [Methodology](https://findorai.com/methodology): how findings are labeled and what we refuse to publish
 
 ## Optional
 - [Full text for language models](https://findorai.com/llms-full.txt)
 
-Last updated: 2026-10-21
+Last updated: 2026-11-10

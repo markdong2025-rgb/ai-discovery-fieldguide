@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArticleSections } from "@/components/article-sections";
 import { SiteFooter, UpdatedDate } from "@/components/site-footer";
-import { ABOUT_FACTS, ABOUT_SECTIONS, PAGES } from "@/lib/public-copy";
+import { ABOUT_FACTS, ABOUT_SECTIONS, PAGE_UPDATED, PAGES } from "@/lib/public-copy";
 import { indexableRouteHead } from "@/lib/seo";
 
 const page = PAGES["/about"];
@@ -26,7 +26,7 @@ export function AboutPage() {
           {page.h1}
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-[#5c5878]">{page.lead}</p>
-        <UpdatedDate />
+        <UpdatedDate iso={PAGE_UPDATED["/about"]} />
         <dl className="mt-8 space-y-4 text-sm leading-relaxed text-[#3c3758]">
           {ABOUT_FACTS.map((fact) => (
             <div key={fact.term}>
@@ -57,7 +57,10 @@ export function AboutPage() {
               how we label findings
             </a>{" "}
             and the{" "}
-            <a href="/faq" className="font-medium text-[#4338ca] underline-offset-2 hover:underline">
+            <a
+              href="/faq"
+              className="font-medium text-[#4338ca] underline-offset-2 hover:underline"
+            >
               FAQ
             </a>
             .

@@ -2,23 +2,23 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://findorai.com/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://findorai.com/pricing</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://findorai.com/aeo</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://findorai.com/geo</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://findorai.com/guides</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://findorai.com/guides/seo-vs-aeo-vs-geo</loc>
@@ -26,7 +26,23 @@
   </url>
   <url>
     <loc>https://findorai.com/guides/ai-search-visibility-audit</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-11-10</lastmod>
+  </url>
+  <url>
+    <loc>https://findorai.com/guides/how-to-appear-in-ai-answers</loc>
+    <lastmod>2026-11-10</lastmod>
+  </url>
+  <url>
+    <loc>https://findorai.com/guides/brand-mentions-in-ai-answers</loc>
+    <lastmod>2026-11-10</lastmod>
+  </url>
+  <url>
+    <loc>https://findorai.com/guides/aeo-vs-geo-what-to-fix</loc>
+    <lastmod>2026-11-10</lastmod>
+  </url>
+  <url>
+    <loc>https://findorai.com/guides/ai-visibility-audit-vs-monitoring</loc>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://findorai.com/methodology</loc>
@@ -34,11 +50,11 @@
   </url>
   <url>
     <loc>https://findorai.com/how-it-works</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://findorai.com/faq</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://findorai.com/about</loc>

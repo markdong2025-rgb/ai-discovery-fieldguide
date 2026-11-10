@@ -3,6 +3,8 @@ import "./lib/error-capture";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { robotsTagForRequest } from "./lib/seo";
+import { withSeoFileCache } from "./lib/seo-files";
+import { proxyUpgradeRequest } from "./lib/upgrade-proxy";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -62,9 +64,14 @@ function withNoindex(request: Request, response: Response): Response {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const upgrade = await proxyUpgradeRequest(request);
+      if (upgrade) return withNoindex(request, upgrade);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return withNoindex(request, await normalizeCatastrophicSsrResponse(response));
+      return withNoindex(
+        request,
+        withSeoFileCache(request.url, await normalizeCatastrophicSsrResponse(response)),
+      );
     } catch (error) {
       console.error(error);
       return withNoindex(

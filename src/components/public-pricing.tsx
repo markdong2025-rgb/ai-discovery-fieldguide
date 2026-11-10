@@ -1,6 +1,6 @@
 import { ANALYZE_CTA } from "@/components/entry-mode";
 import { UpdatedDate } from "@/components/site-footer";
-import { PRICING_LEAD } from "@/lib/public-copy";
+import { PAGE_UPDATED, PAGES, PRICING_LEAD } from "@/lib/public-copy";
 import { GROWTH_STAMP, PRICING_TIERS } from "@/lib/pricing-sample";
 
 export function PublicPricing({
@@ -22,10 +22,12 @@ export function PublicPricing({
           id="pricing-heading"
           className="text-3xl font-semibold tracking-tight text-[#1b1733]"
         >
-          Pricing
+          {headingLevel === "h1" ? PAGES["/pricing"].h1 : "Pricing"}
         </Heading>
         <p className="mx-auto mt-3 max-w-2xl text-[#5c5878]">{PRICING_LEAD}</p>
-        {showUpdated ? <UpdatedDate className="mt-3 text-sm text-[#6d698c]" /> : null}
+        {showUpdated ? (
+          <UpdatedDate className="mt-3 text-sm text-[#6d698c]" iso={PAGE_UPDATED["/pricing"]} />
+        ) : null}
       </div>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {PRICING_TIERS.map((tier) => (

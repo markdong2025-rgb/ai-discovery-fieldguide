@@ -3,12 +3,11 @@
  * is served from www, fly.dev, or the preview app. This wave does not 301 those hosts.
  */
 import {
-  AUDIT_GUIDE_FAQ,
   CONTACT_EMAIL,
-  CONTENT_UPDATED,
   FAQ,
   HOME_FAQ,
   INDEXABLE_PATHS,
+  PAGE_UPDATED,
   PAGES,
   PRICING_FAQ,
   PRODUCT_CLARITY_DEFINITION,
@@ -16,11 +15,13 @@ import {
   type FaqItem,
   type IndexablePath,
 } from "@/lib/public-copy";
+import { guideFaqs, isGuidePath, NEW_GUIDE_PATHS } from "@/lib/guide-articles";
 
 export {
   CONTENT_UPDATED,
   HOME_FAQ,
   INDEXABLE_PATHS,
+  PAGE_UPDATED,
   PRODUCT_CLARITY_DEFINITION,
 } from "@/lib/public-copy";
 
@@ -116,6 +117,8 @@ export function indexableHead(input: { title: string; description: string; path:
       { property: "og:description", content: input.description },
       { property: "og:url", content: url },
       { property: "og:site_name", content: BRAND_NAME },
+      { name: "twitter:title", content: input.title },
+      { name: "twitter:description", content: input.description },
     ],
     links: [{ rel: "canonical", href: url }],
   };
@@ -250,8 +253,8 @@ export function techArticleJsonLd(path: IndexablePath) {
     url,
     mainEntityOfPage: url,
     inLanguage: "en",
-    datePublished: "2026-10-21",
-    dateModified: CONTENT_UPDATED,
+    datePublished: isGuidePath(path) && NEW_GUIDE_PATHS.has(path) ? "2026-11-10" : "2026-10-21",
+    dateModified: PAGE_UPDATED[path],
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
     about: [{ "@type": "Thing", name: TECH_ARTICLE_ABOUT[path] ?? page.h1 }],
@@ -340,10 +343,11 @@ export function jsonLdForPath(path: IndexablePath): object[] {
       ]),
     );
   }
-  if (path === "/guides/ai-search-visibility-audit") {
+  if (isGuidePath(path)) {
+    const faqs = guideFaqs(path);
     nodes.push(
       techArticleJsonLd(path),
-      faqPageJsonLd(AUDIT_GUIDE_FAQ),
+      ...(faqs.length > 0 ? [faqPageJsonLd(faqs)] : []),
       breadcrumbJsonLd([
         { name: "Home", path: "/" },
         { name: "Guides", path: "/guides" },
