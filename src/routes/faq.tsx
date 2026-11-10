@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FaqList } from "@/components/faq-list";
 import { SiteFooter, UpdatedDate } from "@/components/site-footer";
-import { FAQ, PAGES } from "@/lib/public-copy";
+import { FAQ, PAGE_UPDATED, PAGES } from "@/lib/public-copy";
 import { indexableRouteHead } from "@/lib/seo";
 
 const page = PAGES["/faq"];
@@ -26,10 +26,13 @@ function FaqPage() {
           {page.h1}
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-[#5c5878]">{page.lead}</p>
-        <UpdatedDate />
-        <FaqList items={FAQ} heading="Questions" labelledBy="faq-page-questions" />
+        <UpdatedDate iso={PAGE_UPDATED["/faq"]} />
+        <FaqList items={FAQ} heading="Questions" labelledBy="faq-page-questions" asHeadings />
         <p className="mt-8 text-sm text-[#5c5878]">
-          <a href="/about" className="font-medium text-[#4338ca] underline-offset-2 hover:underline">
+          <a
+            href="/about"
+            className="font-medium text-[#4338ca] underline-offset-2 hover:underline"
+          >
             About Findora AI
           </a>
           {" · "}

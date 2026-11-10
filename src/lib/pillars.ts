@@ -1,7 +1,6 @@
 import { PAGES, type IndexablePath } from "@/lib/public-copy";
 
-export type PillarKey =
-  "aeo" | "geo" | "comparison" | "methodology" | "howItWorks" | "guides" | "visibilityAudit";
+export type PillarKey = "aeo" | "geo" | "comparison" | "methodology" | "howItWorks" | "guides";
 
 export type PillarMeta = {
   key: PillarKey;
@@ -34,10 +33,6 @@ export const PILLARS: Record<PillarKey, PillarMeta> = {
   methodology: pillar("methodology", "/methodology"),
   howItWorks: pillar("howItWorks", "/how-it-works"),
   guides: pillar("guides", "/guides"),
-  visibilityAudit: {
-    ...pillar("visibilityAudit", "/guides/ai-search-visibility-audit"),
-    parent: { href: "/guides", label: "Guides" },
-  },
 };
 
 export const PILLAR_LIST = Object.values(PILLARS);

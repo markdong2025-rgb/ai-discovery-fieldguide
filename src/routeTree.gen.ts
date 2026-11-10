@@ -39,7 +39,11 @@ import { Route as WebsiteAuditRouteImport } from './routes/website-audit'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as GuidesIndexRouteImport } from './routes/guides/index'
+import { Route as GuidesAeoVsGeoWhatToFixRouteImport } from './routes/guides/aeo-vs-geo-what-to-fix'
 import { Route as GuidesAiSearchVisibilityAuditRouteImport } from './routes/guides/ai-search-visibility-audit'
+import { Route as GuidesAiVisibilityAuditVsMonitoringRouteImport } from './routes/guides/ai-visibility-audit-vs-monitoring'
+import { Route as GuidesBrandMentionsInAiAnswersRouteImport } from './routes/guides/brand-mentions-in-ai-answers'
+import { Route as GuidesHowToAppearInAiAnswersRouteImport } from './routes/guides/how-to-appear-in-ai-answers'
 import { Route as GuidesSeoVsAeoVsGeoRouteImport } from './routes/guides/seo-vs-aeo-vs-geo'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as LoginGoogleRouteImport } from './routes/login/google'
@@ -202,10 +206,33 @@ const GuidesIndexRoute = GuidesIndexRouteImport.update({
   path: '/guides/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesAeoVsGeoWhatToFixRoute = GuidesAeoVsGeoWhatToFixRouteImport.update({
+  id: '/guides/aeo-vs-geo-what-to-fix',
+  path: '/guides/aeo-vs-geo-what-to-fix',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidesAiSearchVisibilityAuditRoute =
   GuidesAiSearchVisibilityAuditRouteImport.update({
     id: '/guides/ai-search-visibility-audit',
     path: '/guides/ai-search-visibility-audit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesAiVisibilityAuditVsMonitoringRoute =
+  GuidesAiVisibilityAuditVsMonitoringRouteImport.update({
+    id: '/guides/ai-visibility-audit-vs-monitoring',
+    path: '/guides/ai-visibility-audit-vs-monitoring',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesBrandMentionsInAiAnswersRoute =
+  GuidesBrandMentionsInAiAnswersRouteImport.update({
+    id: '/guides/brand-mentions-in-ai-answers',
+    path: '/guides/brand-mentions-in-ai-answers',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesHowToAppearInAiAnswersRoute =
+  GuidesHowToAppearInAiAnswersRouteImport.update({
+    id: '/guides/how-to-appear-in-ai-answers',
+    path: '/guides/how-to-appear-in-ai-answers',
     getParentRoute: () => rootRouteImport,
   } as any)
 const GuidesSeoVsAeoVsGeoRoute = GuidesSeoVsAeoVsGeoRouteImport.update({
@@ -294,7 +321,11 @@ export interface FileRoutesByFullPath {
   '/website-audit': typeof WebsiteAuditRoute
   '/welcome': typeof WelcomeRoute
   '/workspace': typeof WorkspaceRoute
+  '/guides/aeo-vs-geo-what-to-fix': typeof GuidesAeoVsGeoWhatToFixRoute
   '/guides/ai-search-visibility-audit': typeof GuidesAiSearchVisibilityAuditRoute
+  '/guides/ai-visibility-audit-vs-monitoring': typeof GuidesAiVisibilityAuditVsMonitoringRoute
+  '/guides/brand-mentions-in-ai-answers': typeof GuidesBrandMentionsInAiAnswersRoute
+  '/guides/how-to-appear-in-ai-answers': typeof GuidesHowToAppearInAiAnswersRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
   '/login/google': typeof LoginGoogleRoute
   '/sample/citations': typeof SampleCitationsRoute
@@ -338,7 +369,11 @@ export interface FileRoutesByTo {
   '/website-audit': typeof WebsiteAuditRoute
   '/welcome': typeof WelcomeRoute
   '/workspace': typeof WorkspaceRoute
+  '/guides/aeo-vs-geo-what-to-fix': typeof GuidesAeoVsGeoWhatToFixRoute
   '/guides/ai-search-visibility-audit': typeof GuidesAiSearchVisibilityAuditRoute
+  '/guides/ai-visibility-audit-vs-monitoring': typeof GuidesAiVisibilityAuditVsMonitoringRoute
+  '/guides/brand-mentions-in-ai-answers': typeof GuidesBrandMentionsInAiAnswersRoute
+  '/guides/how-to-appear-in-ai-answers': typeof GuidesHowToAppearInAiAnswersRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
   '/login/google': typeof LoginGoogleRoute
   '/sample/citations': typeof SampleCitationsRoute
@@ -383,7 +418,11 @@ export interface FileRoutesById {
   '/website-audit': typeof WebsiteAuditRoute
   '/welcome': typeof WelcomeRoute
   '/workspace': typeof WorkspaceRoute
+  '/guides/aeo-vs-geo-what-to-fix': typeof GuidesAeoVsGeoWhatToFixRoute
   '/guides/ai-search-visibility-audit': typeof GuidesAiSearchVisibilityAuditRoute
+  '/guides/ai-visibility-audit-vs-monitoring': typeof GuidesAiVisibilityAuditVsMonitoringRoute
+  '/guides/brand-mentions-in-ai-answers': typeof GuidesBrandMentionsInAiAnswersRoute
+  '/guides/how-to-appear-in-ai-answers': typeof GuidesHowToAppearInAiAnswersRoute
   '/guides/seo-vs-aeo-vs-geo': typeof GuidesSeoVsAeoVsGeoRoute
   '/login/google': typeof LoginGoogleRoute
   '/sample/citations': typeof SampleCitationsRoute
@@ -429,7 +468,11 @@ export interface FileRouteTypes {
     | '/website-audit'
     | '/welcome'
     | '/workspace'
+    | '/guides/aeo-vs-geo-what-to-fix'
     | '/guides/ai-search-visibility-audit'
+    | '/guides/ai-visibility-audit-vs-monitoring'
+    | '/guides/brand-mentions-in-ai-answers'
+    | '/guides/how-to-appear-in-ai-answers'
     | '/guides/seo-vs-aeo-vs-geo'
     | '/login/google'
     | '/sample/citations'
@@ -473,7 +516,11 @@ export interface FileRouteTypes {
     | '/website-audit'
     | '/welcome'
     | '/workspace'
+    | '/guides/aeo-vs-geo-what-to-fix'
     | '/guides/ai-search-visibility-audit'
+    | '/guides/ai-visibility-audit-vs-monitoring'
+    | '/guides/brand-mentions-in-ai-answers'
+    | '/guides/how-to-appear-in-ai-answers'
     | '/guides/seo-vs-aeo-vs-geo'
     | '/login/google'
     | '/sample/citations'
@@ -517,7 +564,11 @@ export interface FileRouteTypes {
     | '/website-audit'
     | '/welcome'
     | '/workspace'
+    | '/guides/aeo-vs-geo-what-to-fix'
     | '/guides/ai-search-visibility-audit'
+    | '/guides/ai-visibility-audit-vs-monitoring'
+    | '/guides/brand-mentions-in-ai-answers'
+    | '/guides/how-to-appear-in-ai-answers'
     | '/guides/seo-vs-aeo-vs-geo'
     | '/login/google'
     | '/sample/citations'
@@ -562,7 +613,11 @@ export interface RootRouteChildren {
   WebsiteAuditRoute: typeof WebsiteAuditRoute
   WelcomeRoute: typeof WelcomeRoute
   WorkspaceRoute: typeof WorkspaceRoute
+  GuidesAeoVsGeoWhatToFixRoute: typeof GuidesAeoVsGeoWhatToFixRoute
   GuidesAiSearchVisibilityAuditRoute: typeof GuidesAiSearchVisibilityAuditRoute
+  GuidesAiVisibilityAuditVsMonitoringRoute: typeof GuidesAiVisibilityAuditVsMonitoringRoute
+  GuidesBrandMentionsInAiAnswersRoute: typeof GuidesBrandMentionsInAiAnswersRoute
+  GuidesHowToAppearInAiAnswersRoute: typeof GuidesHowToAppearInAiAnswersRoute
   GuidesSeoVsAeoVsGeoRoute: typeof GuidesSeoVsAeoVsGeoRoute
   LoginGoogleRoute: typeof LoginGoogleRoute
   SampleCitationsRoute: typeof SampleCitationsRoute
@@ -789,11 +844,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/aeo-vs-geo-what-to-fix': {
+      id: '/guides/aeo-vs-geo-what-to-fix'
+      path: '/guides/aeo-vs-geo-what-to-fix'
+      fullPath: '/guides/aeo-vs-geo-what-to-fix'
+      preLoaderRoute: typeof GuidesAeoVsGeoWhatToFixRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/ai-search-visibility-audit': {
       id: '/guides/ai-search-visibility-audit'
       path: '/guides/ai-search-visibility-audit'
       fullPath: '/guides/ai-search-visibility-audit'
       preLoaderRoute: typeof GuidesAiSearchVisibilityAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/ai-visibility-audit-vs-monitoring': {
+      id: '/guides/ai-visibility-audit-vs-monitoring'
+      path: '/guides/ai-visibility-audit-vs-monitoring'
+      fullPath: '/guides/ai-visibility-audit-vs-monitoring'
+      preLoaderRoute: typeof GuidesAiVisibilityAuditVsMonitoringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/brand-mentions-in-ai-answers': {
+      id: '/guides/brand-mentions-in-ai-answers'
+      path: '/guides/brand-mentions-in-ai-answers'
+      fullPath: '/guides/brand-mentions-in-ai-answers'
+      preLoaderRoute: typeof GuidesBrandMentionsInAiAnswersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/how-to-appear-in-ai-answers': {
+      id: '/guides/how-to-appear-in-ai-answers'
+      path: '/guides/how-to-appear-in-ai-answers'
+      fullPath: '/guides/how-to-appear-in-ai-answers'
+      preLoaderRoute: typeof GuidesHowToAppearInAiAnswersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guides/seo-vs-aeo-vs-geo': {
@@ -906,7 +989,12 @@ const rootRouteChildren: RootRouteChildren = {
   WebsiteAuditRoute: WebsiteAuditRoute,
   WelcomeRoute: WelcomeRoute,
   WorkspaceRoute: WorkspaceRoute,
+  GuidesAeoVsGeoWhatToFixRoute: GuidesAeoVsGeoWhatToFixRoute,
   GuidesAiSearchVisibilityAuditRoute: GuidesAiSearchVisibilityAuditRoute,
+  GuidesAiVisibilityAuditVsMonitoringRoute:
+    GuidesAiVisibilityAuditVsMonitoringRoute,
+  GuidesBrandMentionsInAiAnswersRoute: GuidesBrandMentionsInAiAnswersRoute,
+  GuidesHowToAppearInAiAnswersRoute: GuidesHowToAppearInAiAnswersRoute,
   GuidesSeoVsAeoVsGeoRoute: GuidesSeoVsAeoVsGeoRoute,
   LoginGoogleRoute: LoginGoogleRoute,
   SampleCitationsRoute: SampleCitationsRoute,

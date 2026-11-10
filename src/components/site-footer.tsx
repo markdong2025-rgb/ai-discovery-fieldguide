@@ -1,5 +1,14 @@
 import { GROK_SCOPE_LINE } from "@/lib/honesty-copy";
-import { CONTACT_EMAIL, CONTENT_UPDATED, CONTENT_UPDATED_LABEL } from "@/lib/public-copy";
+import { CONTACT_EMAIL, CONTENT_UPDATED } from "@/lib/public-copy";
+
+const UPDATED_LABELS: Record<string, string> = {
+  "2026-10-21": "October 21, 2026",
+  "2026-11-10": "November 10, 2026",
+};
+
+export function updatedLabel(iso: string): string {
+  return UPDATED_LABELS[iso] ?? iso;
+}
 
 export const FOOTER_LINKS = [
   { href: "/how-it-works", label: "How it works" },
@@ -15,20 +24,26 @@ export const FOOTER_LINKS = [
 ] as const;
 
 /** Lowercase `datetime` — the SSR renderer keeps React's `dateTime` prop camelCase, and the AEO checker matches `datetime="20xx-.."`. */
-function UpdatedTime() {
+function UpdatedTime({ iso = CONTENT_UPDATED }: { iso?: string }) {
   return (
     <span
       dangerouslySetInnerHTML={{
-        __html: `<time datetime="${CONTENT_UPDATED}">${CONTENT_UPDATED_LABEL}</time>`,
+        __html: `<time datetime="${iso}">${updatedLabel(iso)}</time>`,
       }}
     />
   );
 }
 
-export function UpdatedDate({ className = "mt-3 text-sm text-[#6d698c]" }: { className?: string }) {
+export function UpdatedDate({
+  className = "mt-3 text-sm text-[#6d698c]",
+  iso = CONTENT_UPDATED,
+}: {
+  className?: string;
+  iso?: string;
+}) {
   return (
     <p className={className}>
-      Last updated <UpdatedTime />
+      Last updated <UpdatedTime iso={iso} />
     </p>
   );
 }

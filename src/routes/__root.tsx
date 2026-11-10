@@ -101,6 +101,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Findora AI" },
       { name: "description", content: PAGES["/"].description },
+      { name: "twitter:title", content: PAGES["/"].title },
+      { name: "twitter:description", content: PAGES["/"].description },
       ...verificationMeta(),
       { property: "og:site_name", content: "Findora AI" },
       { property: "og:type", content: "website" },

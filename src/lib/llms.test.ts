@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   CONTENT_UPDATED,
-  FND01_NON_PRODUCT_CHATGPT_PHRASES,
   INDEXABLE_PATHS,
   OVERCLAIM,
   PAGES,
@@ -37,7 +36,7 @@ describe("llms and sitemap generation", () => {
     expect(full).not.toMatch(/turns findings into page changes/);
     expect(full).not.toMatch(/acceptance checks you can run to confirm the fix/);
     expect(full).not.toMatch(/Fix pack and acceptance checks/);
-    expect(full).not.toMatch(/full findings, fixes, and acceptance checks/);
+    // Landed guides keep their source sentence. Older product pages still use the approved Fix Pack wording below.
     expect(full).toMatch(/unlocks the full report/);
     expect(full).toMatch(/acceptance criteria listed in the report/);
     expect(full).toMatch(/does not re-crawl or retest after you edit/);
@@ -45,11 +44,10 @@ describe("llms and sitemap generation", () => {
     expect(full).toMatch(/\$29\.99/);
     expect(full).toMatch(/\$69\.99/);
     expect(full).toMatch(/not live yet/);
-    const withoutPlannedGuideMentions = FND01_NON_PRODUCT_CHATGPT_PHRASES.reduce(
-      (text, phrase) => text.split(phrase).join(""),
-      full,
-    );
-    expect(withoutPlannedGuideMentions).not.toMatch(/ChatGPT|Claude/);
+    expect(full).not.toMatch(/ChatGPT|Claude/);
+    expect(full).not.toContain("/guides/does-chatgpt-know-my-brand");
+    expect(full).not.toContain("/guides/ai-mention-recommendation-citation");
+    expect(full).not.toContain("/guides/findora-fix-pack");
   });
 
   it("serves an IndexNow key file whose body is the key", () => {

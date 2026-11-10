@@ -1,16 +1,14 @@
 import type { ReactNode } from "react";
 import { ArticleSections } from "@/components/article-sections";
-import { FaqList } from "@/components/faq-list";
 import { SiteFooter, UpdatedDate } from "@/components/site-footer";
 import {
   AEO_SECTIONS,
-  AUDIT_GUIDE_FAQ,
-  AUDIT_GUIDE_SECTIONS,
   COMPARISON_SECTIONS,
   GEO_SECTIONS,
   GUIDE_INDEX,
   HOW_IT_WORKS_SECTIONS,
   METHODOLOGY_SECTIONS,
+  PAGE_UPDATED,
 } from "@/lib/public-copy";
 import { PILLARS, type PillarMeta } from "@/lib/pillars";
 
@@ -20,8 +18,12 @@ const RELATED = [
   { href: "/aeo", label: "AEO" },
   { href: "/geo", label: "GEO" },
   { href: "/guides", label: "Guides" },
-  { href: "/guides/ai-search-visibility-audit", label: "AI search visibility audit" },
   { href: "/guides/seo-vs-aeo-vs-geo", label: "SEO vs AEO vs GEO" },
+  { href: "/guides/ai-search-visibility-audit", label: "AI search visibility audit" },
+  { href: "/guides/how-to-appear-in-ai-answers", label: "How to appear in AI answers" },
+  { href: "/guides/brand-mentions-in-ai-answers", label: "Brand mentions in AI answers" },
+  { href: "/guides/aeo-vs-geo-what-to-fix", label: "AEO vs GEO: what to change" },
+  { href: "/guides/ai-visibility-audit-vs-monitoring", label: "Audit vs monitoring" },
   { href: "/methodology", label: "Methodology" },
   { href: "/pricing", label: "Pricing" },
   { href: "/faq", label: "FAQ" },
@@ -72,7 +74,7 @@ function PillarLayout({ page, children }: { page: PillarMeta; children: ReactNod
           {page.h1}
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-[#5c5878]">{page.lede}</p>
-        <UpdatedDate />
+        <UpdatedDate iso={PAGE_UPDATED[page.path]} />
         <div className="mt-8 space-y-8 text-sm leading-relaxed text-[#3c3758]">{children}</div>
         <div className="mt-10">
           <RelatedLinks current={page.path} />
@@ -139,15 +141,6 @@ export function GuidesIndexPage() {
           </li>
         ))}
       </ul>
-    </PillarLayout>
-  );
-}
-
-export function AiSearchVisibilityAuditPage() {
-  return (
-    <PillarLayout page={PILLARS.visibilityAudit}>
-      <ArticleSections sections={AUDIT_GUIDE_SECTIONS} />
-      <FaqList items={AUDIT_GUIDE_FAQ} heading="FAQ" labelledBy="audit-guide-faq" />
     </PillarLayout>
   );
 }

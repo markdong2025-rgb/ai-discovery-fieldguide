@@ -125,6 +125,8 @@ describe("on-page seo copy", () => {
       content: "https://findorai.com/pricing",
     });
     expect(head.meta).toContainEqual({ property: "og:site_name", content: BRAND_NAME });
+    expect(head.meta).toContainEqual({ name: "twitter:title", content: `Pricing — ${BRAND_NAME}` });
+    expect(head.meta).toContainEqual({ name: "twitter:description", content: "Prices." });
     expect(JSON.stringify(head)).not.toContain("noindex");
 
     expect(isNoindexPath("/results")).toBe(true);

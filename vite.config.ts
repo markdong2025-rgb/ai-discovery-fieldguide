@@ -13,5 +13,7 @@ export default defineConfig({
     server: { entry: "server" },
   },
   // Fly preview runs Node. Lovable's own builds still pin Cloudflare inside the sandbox.
+  // Cache-Control for robots/sitemap/llms is set in nitro.config.ts (static files)
+  // and again in src/server.ts when the request reaches the app handler.
   nitro: { preset: "node-server" },
 });
